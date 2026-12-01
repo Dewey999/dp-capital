@@ -94,14 +94,17 @@ body.authenticated:not(.dashboard-ready) *, body.authenticated:not(.dashboard-re
 @media(max-width:900px){.dp-market{order:3;flex-basis:100%;display:flex;justify-content:center;gap:12px;align-items:center}.topbar .top-actions{width:auto;margin-left:auto}.topbar .brand h1{font-size:20px}:root[data-theme="luxury"] .topbar .brand h1{font-size:19px}}
 </style>
 <style>#watchKeyPanel .secondary{margin:8px 5px 0 0} #dpFinnhubStatus{display:block;font-size:12px;margin-top:8px} .watch-head{flex-wrap:wrap}</style>
+<style>#authGate #authAlternatives button{background:transparent;color:var(--accent);font-size:13px;padding:9px 12px}#authGate button:disabled{opacity:.5;cursor:default}#authGate #authExit[hidden]{display:none}#signedInEmail{overflow-wrap:anywhere;font-size:12px;color:var(--muted)}</style>
 </head>
 <body>
 <div id="sessionSplash" role="status"><strong>DP CAPITAL</strong><span>Restoring session…</span></div>
 <section id="authGate"><form class="card" id="authForm">
-<h2>DP Capital · Sign in</h2><p>Sign in with your Firebase account.</p>
+<h2>DP Capital · Sign in</h2><p id="authIntro">Sign in to your private journal.</p>
 <label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="username" required>
 <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required>
-<button id="authSubmit" type="submit" disabled>Sign in</button><div id="authMessage" role="status">Checking session…</div>
+<button id="authSubmit" type="submit" disabled>Sign in</button>
+<div id="authAlternatives" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between"><button id="authRegister" type="button" disabled>Create account</button><button id="authReset" type="button" disabled>Forgot password?</button></div>
+<button id="authExit" type="button" hidden>Sign out</button><div id="authMessage" role="status" aria-live="polite">Checking session…</div>
 </form></section>
 <div class="container">
 
@@ -120,7 +123,7 @@ body.authenticated:not(.dashboard-ready) *, body.authenticated:not(.dashboard-re
       <button class="icon-btn" id="watchBtn" onclick="toggleWatch()" title="Watchlist" aria-label="Show or hide the watchlist">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 15l5-5 4 4 5-7"/></svg>
       </button>
-      <details class="appearance-menu" id="appearanceMenu"><summary class="icon-btn" title="Appearance" aria-label="Appearance"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 1-2.8h3a3 3 0 0 0 3-3C21 6 17 3 12 3Z"/><circle cx="7.5" cy="11" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="16" cy="8" r=".7"/></svg></summary><div class="appearance-popover"><strong>Appearance</strong><label>Display mode</label><div class="mode-switch" role="group" aria-label="Display mode"><button type="button" data-display="light">☀ Light</button><button type="button" data-display="dark">☾ Dark</button></div><label for="themeSelect">Color theme</label><select class="appearance-select" id="themeSelect"><option value="luxury">Modern Luxury</option><option value="slate">Slate</option><option value="ocean">Ocean</option><option value="morning">Morning Sun</option><option value="sunset">Golden Sunset</option></select></div></details><details class="appearance-menu profile-menu" id="profileMenu"><summary class="icon-btn" aria-label="My account" title="My account"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M6.5 19a6 6 0 0 1 11 0"/></svg></summary><div class="appearance-popover"><strong>My account</strong><button class="icon-btn labeled" id="signOutBtn" type="button">Sign out</button></div></details>
+      <details class="appearance-menu" id="appearanceMenu"><summary class="icon-btn" title="Appearance" aria-label="Appearance"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 1-2.8h3a3 3 0 0 0 3-3C21 6 17 3 12 3Z"/><circle cx="7.5" cy="11" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="16" cy="8" r=".7"/></svg></summary><div class="appearance-popover"><strong>Appearance</strong><label>Display mode</label><div class="mode-switch" role="group" aria-label="Display mode"><button type="button" data-display="light">☀ Light</button><button type="button" data-display="dark">☾ Dark</button></div><label for="themeSelect">Color theme</label><select class="appearance-select" id="themeSelect"><option value="luxury">Modern Luxury</option><option value="slate">Slate</option><option value="ocean">Ocean</option><option value="morning">Morning Sun</option><option value="sunset">Golden Sunset</option></select></div></details><details class="appearance-menu profile-menu" id="profileMenu"><summary class="icon-btn" aria-label="My account" title="My account"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M6.5 19a6 6 0 0 1 11 0"/></svg></summary><div class="appearance-popover"><strong>My account</strong><span id="signedInEmail"></span><button class="icon-btn labeled" id="signOutBtn" type="button">Sign out</button></div></details>
     </div></div>
   </header>
 
@@ -377,15 +380,28 @@ const auth = firebase.auth();
 let authorized = false;
 const db = firebase.database();
 db.goOffline();
-const dataRef = db.ref("optionsTracker");
-
+// Keep the original owner's existing records in place.
+const ownerUid = "rDKLG3YGY5Mc6DfWwGnifsi9uQm2";
+let activeUid = null;
+let dataRef = null;
+function storagePath(uid) { return uid === ownerUid ? "optionsTracker" : "users/" + uid + "/optionsTracker"; }
+function userKey(key) { if (!activeUid) throw new Error("No signed-in account"); return key + ":" + activeUid; }
+function restoreUserSetting(key) {
+  try {
+    let value = localStorage.getItem(userKey(key));
+    if (value === null && activeUid === ownerUid) {
+      value = localStorage.getItem(key);
+      if (value !== null) { localStorage.setItem(userKey(key), value); localStorage.removeItem(key); }
+    }
+    return value;
+  } catch(e) { return null; }
+}
 let FINNHUB_API_KEY = "";
-try { FINNHUB_API_KEY = localStorage.getItem("dpFinnhubKey") || ""; } catch(e) {}
 const ACCOUNT_KEY = "optionsTrackerAccount";
 
 let accounts = {};
 let manualYears = new Set();
-let currentAccount = loadSavedAccount() || "Main";
+let currentAccount = "Main";
 
 /* ---------- helpers ---------- */
 
@@ -411,10 +427,10 @@ function newId() {
 }
 
 function loadSavedAccount() {
-  try { return localStorage.getItem(ACCOUNT_KEY); } catch (e) { return null; }
+  return restoreUserSetting(ACCOUNT_KEY);
 }
 function saveAccountChoice(name) {
-  try { localStorage.setItem(ACCOUNT_KEY, name); } catch (e) { /* ignore */ }
+  try { localStorage.setItem(userKey(ACCOUNT_KEY), name); } catch (e) { /* ignore */ }
 }
 
 function toArray(v) {
@@ -436,6 +452,7 @@ function setStatus(text, online = false) {
 /* ---------- cloud sync ---------- */
 
 function loadFromCloud(snapshot) {
+  if (!authorized || !activeUid || auth.currentUser?.uid !== activeUid) return;
   const data = snapshot.val() || {};
   accounts = {};
   Object.keys(data.accounts || {}).forEach(name => {
@@ -2143,7 +2160,13 @@ document.addEventListener("visibilitychange", () => {
 const authMessage = document.getElementById("authMessage");
 const authSubmit = document.getElementById("authSubmit");
 const authPassword = document.getElementById("authPassword");
-const allowedUid = "rDKLG3YGY5Mc6DfWwGnifsi9uQm2";
+const authRegister = document.getElementById("authRegister");
+const authReset = document.getElementById("authReset");
+const authExit = document.getElementById("authExit");
+let authBusy = false;
+function setAuthControls(enabled) {
+  authSubmit.disabled = authRegister.disabled = authReset.disabled = !enabled;
+}
 let revealPending = false;
 function revealDashboard() {
   if (!authorized || revealPending || document.body.classList.contains("dashboard-ready")) return;
@@ -2156,33 +2179,52 @@ function revealDashboard() {
   });
 }
 function cloudError(err) {
-  revealDashboard();
-  setStatus("Connection error — check Firebase rules");
+  // Never show an editable empty journal if the database refused access.
+  lockDashboard();
+  document.body.classList.add("auth-resolved");
+  authMessage.textContent = "Unable to open your private journal. Check the database rules or connection, then reload or sign out.";
+  setAuthControls(false);
+  authExit.hidden = false;
   console.error(err);
 }
 function lockDashboard() {
-  const wasAuthorized = authorized;
   authorized = false;
   document.body.classList.remove("authenticated", "dashboard-ready");
-  dataRef.off("value", loadFromCloud);
+  if (dataRef) dataRef.off("value", loadFromCloud);
   db.goOffline();
   accounts = {}; manualYears = new Set(); watchlist = []; quotes = {}; flashDir = {}; quotePending = false;
-  if (reconnectTimer) clearTimeout(reconnectTimer);
-  if (socket) { socket.onclose = null; socket.close(); socket = null; }
+  FINNHUB_API_KEY = "";
+  document.getElementById("dpFinnhubInput").value = "";
+  document.getElementById("signedInEmail").textContent = "";
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if (socket) { socket.onopen = null; socket.onclose = null; socket.onmessage = null; socket.close(); socket = null; }
   subscribedSyms.clear();
   setStatus("Signed out");
-  if (wasAuthorized) render();
 }
-auth.onAuthStateChanged(async user => {
-  if (!user || user.uid !== allowedUid) {
+auth.onAuthStateChanged(user => {
+  const uid = user?.uid || null;
+  // A fresh document on account changes clears all forms, chart caches and pending callbacks.
+  if (activeUid && uid !== activeUid) {
     lockDashboard();
-    document.body.classList.add("auth-resolved");
-    authSubmit.disabled = false;
-    authMessage.textContent = user ? "This account is not authorized." : "Sign in to access your records.";
-    if (user) { await auth.signOut(); authMessage.textContent = "This account is not authorized."; }
+    document.body.classList.remove("auth-resolved");
+    location.reload();
     return;
   }
-  if (authorized) return;
+  if (!user) {
+    lockDashboard();
+    document.body.classList.add("auth-resolved");
+    authExit.hidden = true;
+    if (!authBusy) setAuthControls(true);
+    authMessage.textContent = "Sign in or create your own account.";
+    return;
+  }
+  if (activeUid === uid) return;
+  activeUid = uid;
+  dataRef = db.ref(storagePath(uid));
+  currentAccount = loadSavedAccount() || "Main";
+  FINNHUB_API_KEY = restoreUserSetting("dpFinnhubKey") || "";
+  updateFinnhubSettings();
+  document.getElementById("signedInEmail").textContent = user.email || "Signed in";
   authorized = true;
   document.body.classList.add("authenticated", "auth-resolved");
   authPassword.value = "";
@@ -2190,16 +2232,52 @@ auth.onAuthStateChanged(async user => {
   authMessage.textContent = "Loading dashboard…";
   db.goOnline();
   dataRef.on("value", loadFromCloud, cloudError);
-}, () => { document.body.classList.add("auth-resolved"); authMessage.textContent = "Authentication unavailable. Check your internet connection."; authSubmit.disabled = false; });
-document.getElementById("authForm").addEventListener("submit", async e => {
-  e.preventDefault(); authSubmit.disabled = true; authMessage.textContent = "Signing in…";
-  try {
-    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-    await auth.signInWithEmailAndPassword(document.getElementById("authEmail").value.trim(), authPassword.value);
-  } catch (err) {
-    authMessage.textContent = err.code === "auth/network-request-failed" ? "Network error. Check your connection." : "Sign-in failed. Check your credentials and Firebase Email/Password settings.";
-  } finally { authPassword.value = ""; authSubmit.disabled = false; }
+}, () => {
+  lockDashboard();
+  document.body.classList.add("auth-resolved");
+  authMessage.textContent = "Authentication unavailable. Reload and check your connection.";
+  setAuthControls(false);
 });
+function authError(err) {
+  const messages = {
+    "auth/network-request-failed": "Network error. Check your connection.",
+    "auth/weak-password": "Choose a stronger password (at least six characters).",
+    "auth/email-already-in-use": "Unable to create an account. Try signing in or resetting your password.",
+    "auth/too-many-requests": "Too many attempts. Try again later.",
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase.",
+    "auth/password-does-not-meet-requirements": "Choose a password that meets the password policy."
+  };
+  return messages[err.code] || "Unable to complete the request. Check your details and try again.";
+}
+async function submitAuth(mode) {
+  if (authBusy || activeUid) return;
+  const emailField = document.getElementById("authEmail");
+  if (!emailField.reportValidity()) return;
+  const email = emailField.value.trim();
+  if (mode !== "reset" && !authPassword.reportValidity()) return;
+  if (mode === "register" && authPassword.value.length < 6) {
+    authMessage.textContent = "Choose a password with at least six characters."; return;
+  }
+  authBusy = true;
+  setAuthControls(false);
+  authMessage.textContent = mode === "reset" ? "Requesting password reset…" : mode === "register" ? "Creating account…" : "Signing in…";
+  try {
+    if (mode === "reset") {
+      try { await auth.sendPasswordResetEmail(email); } catch (err) { if (err.code !== "auth/user-not-found") throw err; }
+      authMessage.textContent = "If an account exists for this email, a password reset link will be sent.";
+    } else {
+      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      if (mode === "register") await auth.createUserWithEmailAndPassword(email, authPassword.value);
+      else await auth.signInWithEmailAndPassword(email, authPassword.value);
+    }
+  } catch (err) { authMessage.textContent = authError(err); }
+  finally { authPassword.value = ""; authBusy = false; if (!activeUid) setAuthControls(true); }
+}
+document.getElementById("authForm").addEventListener("submit", e => { e.preventDefault(); submitAuth("signin"); });
+authRegister.addEventListener("click", () => submitAuth("register"));
+authReset.addEventListener("click", () => submitAuth("reset"));
+authExit.addEventListener("click", () => auth.signOut().catch(() => { authMessage.textContent = "Sign-out failed. Try again."; }));
 function updateFinnhubSettings() {
   document.getElementById("dpFinnhubStatus").textContent = FINNHUB_API_KEY ? "Key saved on this device" : "No key configured";
   const note = document.getElementById("watchNote");
@@ -2207,7 +2285,7 @@ function updateFinnhubSettings() {
   if (!FINNHUB_API_KEY && note) note.textContent = "Use the key icon to configure Finnhub on this device.";
 }
 function changeFinnhubKey(value) {
-  try { if(value) localStorage.setItem("dpFinnhubKey", value); else localStorage.removeItem("dpFinnhubKey"); }
+  try { if (!authorized) return; if(value) localStorage.setItem(userKey("dpFinnhubKey"), value); else { localStorage.removeItem(userKey("dpFinnhubKey")); if(activeUid === ownerUid) localStorage.removeItem("dpFinnhubKey"); } }
   catch(e) { document.getElementById("dpFinnhubStatus").textContent = "Unable to save on this device."; return; }
   FINNHUB_API_KEY = value;
   if(reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
@@ -2223,8 +2301,9 @@ document.getElementById("dpFinnhubClear").addEventListener("click", () => change
 document.getElementById("watchKeyBtn").addEventListener("click", () => { const panel = document.getElementById("watchKeyPanel"); const open = panel.classList.toggle("open"); document.getElementById("watchKeyBtn").setAttribute("aria-expanded", String(open)); if(open) document.getElementById("dpFinnhubInput").focus(); });
 updateFinnhubSettings();
 document.getElementById("signOutBtn").addEventListener("click", async () => {
-  try { await auth.signOut(); location.reload(); } catch(e) { alert("Sign-out failed. Please try again."); }
+  try { await auth.signOut(); } catch(e) { alert("Sign-out failed. Please try again."); }
 });
+window.addEventListener("pageshow", e => { if (e.persisted) { lockDashboard(); location.reload(); } });
 </script>
 <script>
 (function(){
