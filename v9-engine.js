@@ -196,3 +196,91 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   return finish(null);
  };
 })(globalThis.DPV9);
+
+/* V1.0.1: stock-driven estimates. Historical volatility is NOT implied volatility.
+   European Black-Scholes delta, r=q=0, calendar-year approximation; no option prices. */
+(function(E){'use strict';
+ const finite=Number.isFinite;
+ const cdf=x=>{const a=Math.abs(x),t=1/(1+.2316419*a),v=1-Math.exp(-a*a/2)/Math.sqrt(2*Math.PI)*t*(.319381530+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>=0?v:1-v};
+ const inverse=p=>{let lo=-9,hi=9;for(let i=0;i<45;i++){const m=(lo+hi)/2;if(cdf(m)<p)lo=m;else hi=m;}return (lo+hi)/2};
+ E.modelDelta=(s,k,vol,dte,side)=>{if(![s,k,vol,dte].every(finite)||Math.min(s,k,vol,dte)<=0||!['put','call'].includes(side))return NaN;const t=dte/365,d1=(Math.log(s/k)+.5*vol*vol*t)/(vol*Math.sqrt(t));return cdf(d1)-(side==='put'?1:0)};
+ E.stockRanges=function(ind,quote,inputs,now=Date.now(),technicalStatus='Limited'){
+  const no=reason=>({put:null,call:null,quantitative:null,reason:'Unsure: '+reason});
+  const p=quote?.price,age=now-Date.parse(quote?.asOf),{dte,minDelta,maxDelta}=inputs||{};
+  if(!Number.isInteger(dte)||dte<1||dte>90||!finite(minDelta)||!finite(maxDelta)||!(minDelta>0&&minDelta<=maxDelta&&maxDelta<1))return no('Enter valid 1–90 calendar DTE and absolute delta bounds.');
+  if(!ind?.quality?.ok||!['Good','Limited'].includes(technicalStatus)||!finite(ind.atr)||ind.atr<=0||!finite(ind.vol)||ind.vol<=0||!finite(ind.price)||ind.price<=0)return no('Insufficient validated stock history, ATR or historical volatility.');
+  if(!finite(p)||p<=0||!finite(age)||age<0||age>120000)return no('A matching stock trade no older than two minutes is required.');
+  if(Math.abs(p-ind.price)>3*ind.atr)return no('Stock price deviates by more than three ATR from completed history.');
+  const vol=ind.vol,t=dte/365,sigma=vol*Math.sqrt(t),move=p*sigma;
+  const lower=p*Math.exp(-.5*sigma*sigma-sigma),upper=p*Math.exp(-.5*sigma*sigma+sigma),buffer=ind.atr*Math.sqrt(Math.max(1,dte*5/7))*.25;
+  if(![sigma,move,lower,upper,buffer].every(finite)||lower<=0||upper<=0)return no('Model produced invalid price boundaries.');
+  const validZone=z=>finite(z.low)&&finite(z.high)&&z.low>0&&z.high>=z.low;
+  const support=(ind.support||[]).filter(z=>validZone(z)&&z.high<p).sort((a,b)=>b.high-a.high)[0],resistance=(ind.resistance||[]).filter(z=>validZone(z)&&z.low>p).sort((a,b)=>a.low-b.low)[0];
+  const strike=d=>p*Math.exp(.5*sigma*sigma-inverse(d)*sigma);
+  const range=(side,zone)=>{if(!zone)return null;let low,high;if(side==='put'){low=strike(1-minDelta);high=Math.min(strike(1-maxDelta),zone.low,p-buffer);}else{low=Math.max(strike(maxDelta),zone.high,p+buffer);high=strike(minDelta);} // Round inward, never widening a model range.
+   low=Math.ceil(low*100-1e-8)/100;high=Math.floor(high*100+1e-8)/100;if(!finite(low)||!finite(high)||low<=0||high<low)return null;
+   const delta=[E.modelDelta(p,low,vol,dte,side),E.modelDelta(p,high,vol,dte,side)];if(delta.some(d=>!finite(d)||Math.abs(d)<minDelta-1e-7||Math.abs(d)>maxDelta+1e-7))return null;
+   return{low,high,delta:[Math.min(...delta),Math.max(...delta)],distance:[(low-p)/p,(high-p)/p],estimated:true};};
+  const put=range('put',support),call=range('call',resistance);
+  return {put,call,quantitative:{expectedMove:move,lower,upper,volatility:vol,atrBuffer:buffer,model:'European Black-Scholes delta; historical 30-return annualized volatility; r=0; q=0; DTE/365; no implied volatility'},reason:put||call?'Stock-based estimates only. Not listed strikes or market Greeks; verify expiration, delta and premium with broker.'+(!put?' Put: no range meets model and support constraints.':'')+(!call?' Call: no range meets model and resistance constraints.':''):'Unsure: no modeled strikes satisfy both technical zones and requested delta bounds.'};
+ };
+ const legacySnapshot=E.analysisSnapshot,legacyCheck=E.crossValidate;
+ E.stockSnapshot=function(args={},now=Date.now()){
+  const {ticker='',bars=[],ind={},quote,historySource='',warnings=[],inputs={}}=args;
+  const old=E.assessQuality({ticker,bars,ind,quote,historySource,warnings},now),age=now-Date.parse(quote?.asOf);
+  const sourceOK=/^Alpaca (IEX|SIP)\b/i.test(historySource)||historySource.startsWith(ticker+' · Alpaca ')&&/^Alpaca (IEX|SIP)\b/i.test(historySource.slice(ticker.length+3)),quoteSourceOK=/^Alpaca (IEX|SIP)\b/i.test(quote?.source||'');
+  const recent=bars.slice(-31),weekdays=recent.length?(()=>{let n=0;for(let t=Date.parse(recent[0].date),end=Date.parse(recent.at(-1).date);t<=end&&n<1000;t+=86400000)if(![0,6].includes(new Date(t).getUTCDay()))n++;return n;})():0;
+  const coverageOK=recent.length===31&&recent.every(b=>![0,6].includes(new Date(b.date+'T00:00:00Z').getUTCDay()))&&weekdays>0&&recent.length/weekdays>=.85;
+  const raw=ticker&&sourceOK&&quoteSourceOK&&coverageOK?E.stockRanges(ind,quote,inputs,now,old.technical.status):{put:null,call:null,quantitative:null,reason:!coverageOK&&ticker?'Unsure: insufficient recent weekday history coverage.':'Unsure: matching Alpaca stock data required.'};
+  const options={status:!ticker?'Unavailable':!raw.quantitative?'Poor':'Limited',reasons:[raw.reason,...(raw.quantitative?['Historical volatility is not implied volatility. Model delta is an estimate; no options quotes or Greeks used.']:[])]};
+  const quality={technical:old.technical,options,status:!ticker?'Unavailable':old.technical.status==='Poor'||options.status==='Poor'?'Poor':'Limited'};
+  const s=legacySnapshot({...args,chain:null,quality},now);delete s.chain;delete s.ivRange;delete s.inputs.optionFeed;
+  if(s.quote)s.quote.fresh=finite(age)&&age>=0&&age<=120000;
+  Object.assign(s,{model:'stock-v1',put:raw.put,call:raw.call,quantitative:raw.quantitative,canEvaluate:!!raw.quantitative,reason:raw.reason,quality});return s;
+ };
+ E.crossValidate=function(s,answer,opts={}){
+  if(s?.model!=='stock-v1')return legacyCheck(s,answer,opts);
+  const raw=String(answer||''),matches=[...raw.matchAll(/^```dp-validation[ \t]*\r?$/gm)],prose=(matches.length?raw.slice(0,matches[0].index):raw).trim();
+  const block=matches.length===1?raw.slice(matches[0].index).match(/^```dp-validation[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*\s*$/):null;
+  let report;try{if(block&&block[1].length<=24000)report=JSON.parse(block[1])}catch{}
+  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),valid=opts.complete!==false&&obj(report)&&report.version===2&&report.ticker===s.ticker&&s.matched&&obj(report.metrics)&&obj(report.ranges)&&Object.keys(report).every(k=>['version','ticker','metrics','ranges'].includes(k))&&Object.keys(report.ranges).every(k=>['put','call'].includes(k));
+  const wrap=(results,reason)=>{const counts={match:0,conflict:0,unsupported:0};for(const r of results)counts[r.status]++;const lines=['**Local cross-check — '+(reason||!results.length?'Unsure':counts.conflict||counts.unsupported?'Disagreement or insufficient evidence':'Reported claims checked')+'**',...(reason?[reason]:results.map(r=>'- '+r.label+': '+r.detail)),'Checks compare explicit claims with the send-time stock snapshot and modeled ranges, not live options Greeks, contract availability or all prose. Agreement is not a forecast or trade validation.'];if(prose)lines.push('**Grok analysis (not independently verified in full)**',prose);return{text:lines.join('\n\n'),results,counts,reason,prose};};
+  if(!valid)return wrap([],'Incomplete, missing, malformed or mismatched structured stock-model claims.');
+  // Reuse existing tested technical claim comparison, but never pass it an options chain.
+  const metricsReport={version:1,ticker:report.ticker,metrics:report.metrics,ranges:{}};
+  const checked=legacyCheck({...s,chain:null,quote:s.quote?{...s.quote,fresh:s.quote.fresh&&((opts.now??Date.now())-Date.parse(s.quote.asOf)<=120000)}:null},'```dp-validation\n'+JSON.stringify(metricsReport)+'\n```',opts);
+  if(checked.reason)return wrap([],checked.reason);const results=[...checked.results];
+  for(const side of ['put','call']){const r=report.ranges[side];if(r==null)continue;const local=s[side],age=(opts.now??Date.now())-Date.parse(s.quote?.asOf),label=side==='put'?'Estimated put range':'Estimated call range';let status='unsupported',detail='Unsure — missing, stale or invalid matching stock-model evidence.';
+   if(s.canEvaluate&&s.quote?.fresh&&age>=0&&age<=120000&&obj(r)&&Object.keys(r).every(k=>['low','high','estimated'].includes(k))&&r.estimated===true&&finite(r.low)&&finite(r.high)&&r.low>0&&r.high>=r.low&&s.quantitative){const ds=[r.low,r.high].map(k=>Math.abs(E.modelDelta(s.quote.price,k,s.quantitative.volatility,s.inputs.dte,side)));if(ds.every(d=>finite(d)&&d>=s.inputs.minDelta-1e-6&&d<=s.inputs.maxDelta+1e-6)){status=local&&Math.abs(local.low-r.low)<=.005&&Math.abs(local.high-r.high)<=.005?'match':'conflict';detail=status==='match'?'Matches local modeled bounds within rounding tolerance.':'Modeled delta bounds fit, but local technical criteria or range differ. Neither is automatically preferred.';}else{status='conflict';detail='Reported bounds do not satisfy local model delta constraints.';}}
+   results.push({status,label,detail});}
+  return wrap(results,results.length?null:'No checkable claims supplied.');
+ };
+})(globalThis.DPV9);
+
+/* Browser-only market-data sockets. Fixed TLS destinations, no key in URLs/storage/logs.
+   Web Locks prevents duplicate streams across same-origin tabs for the same credential ID.
+   Without locks or provider access, continue using authenticated REST polling. */
+(function(E){'use strict';
+ E.createStream=function({WS=globalThis.WebSocket,locks=globalThis.navigator?.locks,clock=Date.now}={}){
+  let ws=null,release=null,pending=false,epoch=0,cfg=null,keyId='',want=[],subscribed=[],authed=false,ready=false,retry=0,failures=0,deadline=null;const lastTrade=new Map();
+  const notify=v=>{if(ready!==v){ready=v;cfg?.state?.(v);}};
+  const clear=()=>{clearTimeout(deadline);deadline=null;};
+  const close=(failed=false)=>{++epoch;clear();const old=ws;ws=null;authed=false;subscribed=[];notify(false);if(old){old.onopen=old.onmessage=old.onerror=old.onclose=null;try{old.close()}catch{}}if(release){release();release=null;}pending=false;if(failed){failures=Math.min(6,failures+1);retry=clock()+Math.min(120000,2000*2**failures)+Math.random()*1000;}};
+  const send=(msg)=>{if(ws?.readyState!==1)return false;try{ws.send(JSON.stringify(msg));return true;}catch{close(true);return false;}};
+  function subscribe(){if(!authed||!ws)return;const remove=subscribed.filter(x=>!want.includes(x)),add=want.filter(x=>!subscribed.includes(x));if(remove.length&&!send({action:'unsubscribe',trades:remove}))return;if(add.length&&!send({action:'subscribe',trades:add}))return;subscribed=want.slice();if(add.length||remove.length){notify(false);clear();deadline=setTimeout(()=>{if(!ready)close(true)},12000);}}
+  function connect(e){if(e!==epoch||!cfg?.active()||!want.length)return false;const url=cfg.feed==='crypto'?'wss://stream.data.alpaca.markets/v1beta3/crypto/us':'wss://stream.data.alpaca.markets/v2/'+(cfg.feed==='sip'?'sip':'iex');let w;try{w=new WS(url);}catch{close(true);return false;}ws=w;clear();deadline=setTimeout(()=>{if(e===epoch&&!ready)close(true)},15000);
+   w.onopen=()=>{if(e!==epoch||!cfg.active()){close();return;}send({action:'auth',key:cfg.key,secret:cfg.secret});};
+   w.onmessage=evt=>{if(e!==epoch||!cfg.active())return;let rows;try{rows=JSON.parse(evt.data);}catch{return;}if(!Array.isArray(rows))return;for(const r of rows){if(e!==epoch||!r||typeof r!=='object')break;if(r.T==='error'){close(true);break;}if(r.T==='success'&&r.msg==='authenticated'){authed=true;subscribe();continue;}if(r.T==='subscription'){if(authed&&Array.isArray(r.trades)&&want.every(s=>r.trades.includes(s))){clear();failures=0;retry=0;notify(true);}continue;}if((r.T==='c'||r.T==='x')&&want.includes(r.S)&&lastTrade.get(r.S)?.id===(r.T==='c'?r.oi:r.i)){const old=lastTrade.get(r.S);lastTrade.delete(r.S);cfg.invalidate?.(r.S,old.time);continue;}if(r.T!=='t'||!ready||!want.includes(r.S)||!Number.isFinite(r.p)||r.p<=0)continue;
+    // Conservative regular-trade subset; odd lots, late reports and special conditions do not update current stock price.
+    if(cfg.feed!=='crypto'&&(!Array.isArray(r.c)||r.c.some(x=>x!=='@'&&x!==' ')))continue;
+    const t=Date.parse(r.t),age=clock()-t;if(!Number.isFinite(t)||age<0||age>120000)continue;
+    const prior=lastTrade.get(r.S);if(prior&&(t<prior.time||(t===prior.time&&typeof r.t==='string'&&typeof prior.stamp==='string'&&r.t<prior.stamp)))continue;lastTrade.set(r.S,{id:r.i,time:t,stamp:r.t});cfg.receive(r.S,{price:r.p,asOf:r.t,source:cfg.feed==='crypto'?'Alpaca US crypto · stream':'Alpaca '+cfg.feed.toUpperCase()+' · stream',previousClose:null});
+   }};w.onerror=w.onclose=()=>{if(e===epoch)close(true)};return true;
+  }
+  return {get ready(){return ready},stop(){close();lastTrade.clear();cfg=null;keyId='';want=[];retry=0;failures=0;},sync(next){const symbols=[...new Set(next.symbols||[])].filter(s=>next.feed==='crypto'?s==='BTC/USD':/^[A-Z][A-Z0-9.\-]{0,15}$/.test(s)).slice(0,30).sort();if(!next.active()||!symbols.length||!WS||!locks?.request){this.stop();return;}const id=next.uid+'|'+next.generation+'|'+next.feed;if(keyId!==id){this.stop();keyId=id;}cfg=next;want=symbols;if(ws){subscribe();return;}if(pending||clock()<retry)return;pending=true;const e=++epoch;
+   // Hash only the key ID (never secret) for the lock name, to coordinate same credentials across accounts/tabs.
+   const lockName=async()=>{if(!globalThis.crypto?.subtle)return 'dp101-stream:'+next.feed+':'+next.uid;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(next.key));return 'dp101-stream:'+next.feed+':'+Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');};
+   lockName().then(name=>{if(e!==epoch)return;return locks.request(name,{ifAvailable:true,mode:'exclusive'},lock=>{if(e!==epoch)return;if(!lock){pending=false;retry=clock()+15000;return;}return new Promise(resolve=>{release=resolve;pending=false;if(!connect(e)){release=null;resolve();}});});}).catch(()=>{if(e===epoch){pending=false;retry=clock()+30000;}});
+  }};
+ };
+})(globalThis.DPV9);
