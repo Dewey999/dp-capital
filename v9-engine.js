@@ -4,7 +4,7 @@ const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;
 const sma=(a,n)=>a.length>=n?mean(a.slice(-n)):NaN;
 const emaSeries=(a,n)=>{if(a.length<n)return[];let v=mean(a.slice(0,n)),out=[v];for(const x of a.slice(n)){v+=(x-v)*2/(n+1);out.push(v)}return out};
 const wilder=(a,n)=>{if(a.length<n)return NaN;let v=mean(a.slice(0,n));for(const x of a.slice(n))v=(v*(n-1)+x)/n;return v};
-const sd=a=>Math.sqrt(mean(a.map(x=>(x-mean(a))**2)));
+const sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)));};
 function quality(a,now=Date.now()){
  if(!Array.isArray(a)||!a.length)return {ok:false,reason:'No completed bars'};
  let prior=0,maxGap=0;
@@ -63,8 +63,9 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
  const group=()=>({status:'Good',reasons:[]});
  function note(g,status,reason){if(rank[status]>rank[g.status])g.status=status;g.reasons.push(reason)}
  function stampAge(stamp,now){const t=Date.parse(stamp);return Number.isFinite(t)?(now-t)/60000:NaN}
- function session(now){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));const mins=Number(parts.hour)*60+Number(parts.minute);return !['Sat','Sun'].includes(parts.weekday)&&mins>=570&&mins<960}
- function previousWeekday(now){const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}),p=Object.fromEntries(f.formatToParts(now).map(x=>[x.type,x.value])),d=new Date(Date.UTC(+p.year,+p.month-1,+p.day));do{d.setUTCDate(d.getUTCDate()-1)}while([0,6].includes(d.getUTCDay()));return d.toISOString().slice(0,10)}
+ const sessionFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),weekdayFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+ function session(now){const parts=Object.fromEntries(sessionFmt.formatToParts(now).map(x=>[x.type,x.value]));const mins=Number(parts.hour)*60+Number(parts.minute);return !['Sat','Sun'].includes(parts.weekday)&&mins>=570&&mins<960}
+ function previousWeekday(now){const p=Object.fromEntries(weekdayFmt.formatToParts(now).map(x=>[x.type,x.value])),d=new Date(Date.UTC(+p.year,+p.month-1,+p.day));do{d.setUTCDate(d.getUTCDate()-1)}while([0,6].includes(d.getUTCDay()));return d.toISOString().slice(0,10)}
  E.assessQuality=function({ticker='',bars=[],ind,quote,chain,historySource='',warnings=[],optionError=''}={},now=Date.now()){
   const technical=group(),options=group();
   if(!ticker){note(technical,'Unavailable','Select a stock.');note(options,'Unavailable','Select a stock.');return{status:'Unavailable',technical,options}}
@@ -203,6 +204,7 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
  const finite=Number.isFinite;
  const cdf=x=>{const a=Math.abs(x),t=1/(1+.2316419*a),v=1-Math.exp(-a*a/2)/Math.sqrt(2*Math.PI)*t*(.319381530+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>=0?v:1-v};
  const inverse=p=>{let lo=-9,hi=9;for(let i=0;i<45;i++){const m=(lo+hi)/2;if(cdf(m)<p)lo=m;else hi=m;}return (lo+hi)/2};
+ E.inverseNormal=inverse;
  E.modelDelta=(s,k,vol,dte,side)=>{if(![s,k,vol,dte].every(finite)||Math.min(s,k,vol,dte)<=0||!['put','call'].includes(side))return NaN;const t=dte/365,d1=(Math.log(s/k)+.5*vol*vol*t)/(vol*Math.sqrt(t));return cdf(d1)-(side==='put'?1:0)};
  E.stockRanges=function(ind,quote,inputs,now=Date.now(),technicalStatus='Limited'){
   const no=reason=>({put:null,call:null,quantitative:null,reason:'Unsure: '+reason});
@@ -289,21 +291,32 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
 (function(E){'use strict';
  const num=Number.isFinite, good=s=>s==='Good'||s==='Limited', mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
  const sampleVar=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)};
- const cache=new WeakMap();
+ const cache=new WeakMap(),deltaCache=new Map();
+ function inv(p){if(!deltaCache.has(p)){if(deltaCache.size>=128)deltaCache.delete(deltaCache.keys().next().value);deltaCache.set(p,E.inverseNormal(p));}return deltaCache.get(p);}
  function evidence(ind,bars,now){
   if(cache.has(ind))return cache.get(ind);
   const ret=bars.slice(1).map((b,i)=>Math.log(b.close/bars[i].close)),r30=ret.slice(-30),r60=ret.slice(-60);
   let vol=ind.vol,volInfo='30-return sample historical volatility',ratio=null;
   if(r60.length===60&&r60.every(num)&&r30.length===30){const v30=sampleVar(r30),v60=sampleVar(r60);if(v30>0&&v60>0){let ew=sampleVar(r60.slice(0,20));for(const r of r60.slice(20))ew=.94*ew+.06*r*r;const mix=.5*v30+.25*v60+.25*ew;ratio=Math.sqrt(Math.max(v30,v60,ew)/Math.min(v30,v60,ew));if(num(mix)&&mix>0){vol=Math.sqrt(252*mix);volInfo='50% 30-return sample variance, 25% 60-return sample variance, 25% EWMA variance (lambda .94; 20-return seed); annualized sqrt(252)';}}}
-  // Retain all validated daily clusters, not just the nearest three relative to yesterday.
-  const zones=(ind.levels||[...(ind.support||[]),...(ind.resistance||[])]).filter(z=>[z.low,z.high,z.value].every(num)&&z.low>0&&z.high>=z.low);
-  // Independent wider pivots and completed-week extremes. Require two distinct historical touches.
-  const pts=[];for(const radius of [2,5])for(let i=radius;i<bars.length-radius;i++){const b=bars[i],near=bars.slice(i-radius,i+radius+1);if(near.every(x=>b.high>=x.high)&&near.some(x=>b.high>x.high))pts.push({p:b.high,i,scale:radius});if(near.every(x=>b.low<=x.low)&&near.some(x=>b.low<x.low))pts.push({p:b.low,i,scale:radius});}
+  const zones=[],pts=[],n=bars.length,tol=Math.max(ind.atr*.35,ind.price*.002);
+  // Completed daily pivots at two scales; include recent, not-yet-confirmed extremes separately.
+  for(const radius of [2,5])for(let i=radius;i<n-radius;i++){const b=bars[i],near=bars.slice(i-radius,i+radius+1);if(near.every(x=>b.high>=x.high)&&near.some(x=>b.high>x.high))pts.push({p:b.high,i,scale:radius,role:"high"});if(near.every(x=>b.low<=x.low)&&near.some(x=>b.low<x.low))pts.push({p:b.low,i,scale:radius,role:"low"});}
   const weeks=new Map(),weekKey=date=>{const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);};
-  const currentWeek=weekKey(new Date(now).toISOString().slice(0,10));for(let i=0;i<bars.length;i++){const b=bars[i],key=weekKey(b.date);if(key>=currentWeek)continue;let w=weeks.get(key);if(!w){w={high:b.high,low:b.low,hi:i,li:i};weeks.set(key,w);}if(b.high>w.high){w.high=b.high;w.hi=i;}if(b.low<w.low){w.low=b.low;w.li=i;}}
-  const weekly=[...weeks.values()];for(let i=1;i<weekly.length-1;i++){const w=weekly[i],near=weekly.slice(i-1,i+2);if(near.every(x=>w.high>=x.high)&&near.some(x=>w.high>x.high))pts.push({p:w.high,i:w.hi,scale:7});if(near.every(x=>w.low<=x.low)&&near.some(x=>w.low<x.low))pts.push({p:w.low,i:w.li,scale:7});}
-  const groups=[];const tol=Math.max(ind.atr*.35,ind.price*.002);for(const pt of pts.sort((a,b)=>a.p-b.p)){const g=groups.at(-1);if(g&&pt.p-g[0].p<=tol)g.push(pt);else groups.push([pt]);}
-  for(const g of groups){const seen=new Map();for(const pt of g)seen.set(pt.i+'|'+pt.p,pt);const distinct=new Set(g.map(x=>x.i));if(distinct.size<2||!g.some(x=>x.scale>=5))continue;const ps=[...seen.values()].map(x=>x.p),z={low:Math.min(...ps),high:Math.max(...ps),value:mean(ps),count:distinct.size};if(!zones.some(x=>Math.abs(x.value-z.value)<=tol*.5))zones.push(z);}
+  const currentWeek=weekKey(new Date(now).toISOString().slice(0,10));for(let i=0;i<n;i++){const b=bars[i],key=weekKey(b.date);if(key>=currentWeek)continue;let w=weeks.get(key);if(!w){w={high:b.high,low:b.low,hi:i,li:i};weeks.set(key,w);}if(b.high>w.high){w.high=b.high;w.hi=i;}if(b.low<w.low){w.low=b.low;w.li=i;}}
+  const weekly=[...weeks.values()];for(let i=1;i<weekly.length-1;i++){const w=weekly[i],near=weekly.slice(i-1,i+2);if(near.every(x=>w.high>=x.high)&&near.some(x=>w.high>x.high))pts.push({p:w.high,i:w.hi,scale:7,role:"high"});if(near.every(x=>w.low<=x.low)&&near.some(x=>w.low<x.low))pts.push({p:w.low,i:w.li,scale:7,role:"low"});}
+  const groups=[];for(const pt of pts.sort((a,b)=>a.p-b.p)){const g=groups.at(-1);if(g&&pt.p-g[0].p<=tol)g.push(pt);else groups.push([pt]);}
+  for(const g of groups){
+   const unique=[...new Set(g.map(x=>x.p))],low=Math.min(...unique),high=Math.max(...unique);
+   // After a material close through a zone, require fresh role-specific touches to reconfirm it.
+   // A broken level can still be a tentative reference, but cannot silently become a hard constraint.
+   for(const role of ['low','high']){let broken=-1;for(let i=0;i<n;i++)if(role==='low'?bars[i].close<low-tol:bars[i].close>high+tol)broken=i;
+    const rolePoints=g.filter(x=>x.role===role&&x.i>broken),distinct=[...new Set(rolePoints.map(x=>x.i))].sort((a,b)=>a-b),separated=[];for(const i of distinct)if(!separated.length||i-separated.at(-1)>=3)separated.push(i);
+    if(!rolePoints.length)continue;const values=[...new Set(rolePoints.map(x=>x.p))];zones.push({low:Math.min(...values),high:Math.max(...values),value:mean(values),count:separated.length,last:distinct.at(-1),kind:separated.length>=2?'confirmed':'tentative',role,source:rolePoints.some(x=>x.scale===7)?'daily/weekly pivots':'daily pivots'});
+   }
+  }
+  for(const window of [5,10,20,30,60,90,200]){if(n<window)continue;const recent=bars.slice(-window);for(const side of ['low','high']){let i=0;for(let j=1;j<recent.length;j++)if(side==='low'?recent[j].low<=recent[i].low:recent[j].high>=recent[i].high)i=j;const value=recent[i][side];zones.push({low:value,high:value,value,count:1,last:n-window+i,kind:'tentative',role:side,source:window+'-session '+side});}}
+  // Moving averages are dynamic references, not proven support/resistance.
+  for(const [label,value] of [['SMA 20',ind.sma20],['SMA 50',ind.sma50],['SMA 200',ind.sma200],['EMA 20',ind.ema20]])if(num(value)&&value>0)zones.push({low:value,high:value,value,count:0,last:n-1,kind:'tentative',source:label});
   const out={vol,volInfo,ratio,zones};cache.set(ind,out);return out;
  }
  E.adaptiveRanges=function(ind,quote,p,now=Date.now(),status='Limited',bars=[],prechecked=null){
@@ -312,10 +325,18 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   const gate=prechecked||E.stockRanges(ind,quote,p,now,status);if(!gate.quantitative)return fail(gate.reason.replace(/^Unsure: /,''));
   const {vol,volInfo,ratio,zones}=evidence(ind,bars,now),spot=quote.price,{dte,minDelta,maxDelta}=p,t=dte/365,sig=vol*Math.sqrt(t),buffer=gate.quantitative.atrBuffer;
   const lower=spot*Math.exp(-.5*sig*sig-sig),upper=spot*Math.exp(-.5*sig*sig+sig);if(![sig,lower,upper,buffer].every(num)||sig<=0||lower<=0||upper<=0)return fail('Invalid volatility model boundaries.');
-  const support=zones.filter(z=>z.high<spot).sort((a,b)=>b.high-a.high)[0]||null,resistance=zones.filter(z=>z.low>spot).sort((a,b)=>a.low-b.low)[0]||null;
+  // Limit hard constraints to confirmed zones within a DTE-scaled reach; report other levels explicitly.
+  const reach=Math.max(spot*sig*1.5,ind.atr*1.5),n=bars.length;
+  function select(side){const put=side==='put',distance=z=>put?spot-z.high:z.low-spot;const rank=z=>2*Math.min(z.count,5)+3*Math.exp(-(n-1-z.last)/60)-4*distance(z)/reach;
+   const candidates=zones.filter(z=>distance(z)>0&&num(z.value)&&(!z.role||z.role===(put?'low':'high'))).sort((a,b)=>rank(b)-rank(a));
+   const confirmed=candidates.filter(z=>z.kind==='confirmed'),relevant=confirmed.filter(z=>distance(z)<=reach);
+   const zone=relevant[0]||null,reference=zone||confirmed[0]||candidates.filter(z=>z.kind==='tentative').sort((a,b)=>distance(a)-distance(b))[0]||null;
+   return{zone,reference:reference?{...reference,relevant:!!zone,distance:distance(reference),score:rank(reference)}:null};}
+  const selectedPut=select('put'),selectedCall=select('call'),support=selectedPut.zone,resistance=selectedCall.zone;
   // Invert the same delta function used to validate the rounded bounds.
-  const strike=(delta,side)=>{let a=-9,b=9;for(let i=0;i<55;i++){const m=(a+b)/2,k=spot*Math.exp(m*sig+.5*sig*sig),v=Math.abs(E.modelDelta(spot,k,vol,dte,side));if(side==='put'?v<delta:v>delta)a=m;else b=m;}return spot*Math.exp((a+b)/2*sig+.5*sig*sig);};
-  const sideReasons={};
+  const strike=(delta,side)=>spot*Math.exp(.5*sig*sig-inv(side==='put'?1-delta:delta)*sig);
+  const sideReasons={},unconstrained={};
+  for(const side of ['put','call']){const put=side==='put',low=Math.ceil(strike(put?minDelta:maxDelta,side)*100-1e-8)/100,high=Math.floor(strike(put?maxDelta:minDelta,side)*100+1e-8)/100;if(low>0&&high>=low&&[low,high].every(k=>{const d=Math.abs(E.modelDelta(spot,k,vol,dte,side));return num(d)&&d>=minDelta-1e-7&&d<=maxDelta+1e-7;}))unconstrained[side]={low,high,estimated:true};}
   function range(side,zone){const put=side==='put',baseLow=strike(put?minDelta:maxDelta,side),baseHigh=strike(put?maxDelta:minDelta,side);let low=put?baseLow:Math.max(baseLow,spot+buffer),high=put?Math.min(baseHigh,spot-buffer):baseHigh;
    if(zone){if(put)high=Math.min(high,zone.low);else low=Math.max(low,zone.high);}
    const constrained=low>baseLow+1e-8||high<baseHigh-1e-8;low=Math.ceil(low*100-1e-8)/100;high=Math.floor(high*100+1e-8)/100;
@@ -325,7 +346,7 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
    return{low,high,delta:[Math.min(...delta),Math.max(...delta)],distance:[(low-spot)/spot,(high-spot)/spot],estimated:true,confirmation:zone?'technical':'model-only',constrained,zone:zone?.value??null};
   }
   const put=range('put',support),call=range('call',resistance),reason=(put||call?'Stock-based estimates only. Not listed strikes or market Greeks; verify expiration, delta and premium with broker.':'Unsure: no modeled strikes satisfy requested delta and applicable constraints.')+(!put?' Put: '+sideReasons.put:'')+(!call?' Call: '+sideReasons.call:'');
-  return{put,call,support,resistance,sideReasons,reason,quantitative:{expectedMove:spot*sig,lower,upper,volatility:vol,atrBuffer:buffer,volatilityMethod:volInfo,volatilityRatio:ratio,model:'European Black-Scholes delta; r=q=0; DTE/365; historical volatility, not IV'}};
+  return{put,call,support,resistance,levelReferences:{support:selectedPut.reference,resistance:selectedCall.reference},unconstrained,sideReasons,reason,quantitative:{expectedMove:spot*sig,lower,upper,volatility:vol,atrBuffer:buffer,volatilityMethod:volInfo,volatilityRatio:ratio,model:'European Black-Scholes delta; r=q=0; DTE/365; historical volatility, not IV'}};
  };
  E.adaptiveSnapshot=function(args={},now=Date.now()){
   const {ind={},bars=[],quote,inputs={}}=args;
@@ -345,26 +366,28 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   const quality=!base.matched?'Unavailable':!dataRaw.quantitative?'Poor':tech.status==='Poor'||tech.status==='Unavailable'?'Poor':limitations.length||dataRaw.quantitative.volatilityRatio>2||now-Date.parse(quote?.asOf)>60000?'Limited':'Good';
   base.inputs={dte:num(inputs.dte)?inputs.dte:null,minDelta:num(inputs.minDelta)?inputs.minDelta:null,maxDelta:num(inputs.maxDelta)?inputs.maxDelta:null};
   base.quality={status:quality,technical:{...tech},options:{status:!validInput&&quality!=='Poor'&&quality!=='Unavailable'?'Unavailable':quality,reasons:[raw.reason,coverage,...(hybrid?['Finnhub spot and Alpaca completed history; previous close consistency '+(baselineOK?'passed':'not established')+'. Cross-provider model, not consolidated quotes.']:[]),'Data quality measures stock evidence, not forecast or trade quality. Historical volatility is not implied volatility.',...(dataRaw.quantitative&&now-Date.parse(quote?.asOf)>60000?['Underlying quote is over one minute old; model requires a quote no older than two minutes.']:[]),...(dataRaw.quantitative?.volatilityRatio>2?['Short/long/EWMA volatility regimes differ materially.']:[])]}};
-  if(base.matched&&base.technical?.metrics&&dataRaw.quantitative){base.technical.metrics.support=dataRaw.support?.value??null;base.technical.metrics.resistance=dataRaw.resistance?.value??null;base.technical.supportZones=dataRaw.support?[dataRaw.support]:[];base.technical.resistanceZones=dataRaw.resistance?[dataRaw.resistance]:[];}
-  Object.assign(base,{model:'stock-v2',put:raw.put,call:raw.call,quantitative:raw.quantitative,sideReasons:raw.sideReasons,reason:raw.reason,canEvaluate:!!raw.quantitative,snapshotAt:new Date(now).toISOString()});
+  if(base.matched&&base.technical?.metrics&&!dataRaw.quantitative){base.technical.metrics.support=null;base.technical.metrics.resistance=null;base.technical.supportZones=[];base.technical.resistanceZones=[];}
+  if(base.matched&&base.technical?.metrics&&dataRaw.quantitative){base.technical.metrics.support=dataRaw.support?.value??null;base.technical.metrics.resistance=dataRaw.resistance?.value??null;base.technical.supportZones=dataRaw.support?[dataRaw.support]:[];base.technical.resistanceZones=dataRaw.resistance?[dataRaw.resistance]:[];base.technical.levelReferences=dataRaw.levelReferences||{};}
+  Object.assign(base,{model:'stock-v2',put:raw.put,call:raw.call,quantitative:raw.quantitative,unconstrained:validInput?raw.unconstrained:null,sideReasons:raw.sideReasons,reason:raw.reason,canEvaluate:!!raw.quantitative,snapshotAt:new Date(now).toISOString()});
   return base;
  };
  E.rangeMarkers=function(r,side){if(!r||![r.low,r.high].every(num)||r.low<=0||r.high<r.low)return null;return{conservative:side==='put'?r.low:r.high,middle:(r.low+r.high)/2,aggressive:side==='put'?r.high:r.low};};
- E.checkAdaptive=function(s,answer,{complete=true,intent='custom'}={}){
+ E.checkAdaptive=function(s,answer,{complete=true,intent='custom',expectedVersion=null}={}){
   const raw=String(answer||'').trim(),marker=[...raw.matchAll(/^```dp-validation[ \t]*\r?$/gm)];let report=null,prose=raw;
   try{if(marker.length===1){prose=raw.slice(0,marker[0].index).trim();const b=raw.slice(marker[0].index).match(/^```dp-validation[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/);if(b&&b[1].length<=24000)report=JSON.parse(b[1]);}else if(!marker.length&&raw.length<=24000){report=JSON.parse(raw);prose='';}}catch{}
   const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),only=(x,keys)=>obj(x)&&Object.keys(x).every(k=>keys.includes(k));
   const fail=(reason,status='Unsure')=>({status,reason,results:[],report:null,prose:prose.slice(0,12000),text:status+' — '+reason+(prose?'\n\n'+prose:'')});
   if(!complete)return fail('Response incomplete.');if(!s?.matched)return fail('No matched stock snapshot.','Not cross-checked');
   if(!report)return fail('Missing or malformed structured response.');
-  if(!only(report,['version','ticker','context','metrics','ranges','summary'])||report.version!==3||!obj(report.metrics)||!only(report.ranges,['put','call'])||!only(report.context,['dte','expiration','minDelta','maxDelta','asOf'])||typeof report.summary!=='string'||report.summary.length>2000)return fail('Unsupported structured response format.');
+  if(expectedVersion!==null&&report.version!==expectedVersion)return fail('Unexpected response protocol version. Verify matching backend and website releases.');
+  if(!only(report,['version','ticker','context','metrics','ranges','summary'])||![3,4].includes(report.version)||!obj(report.metrics)||!only(report.ranges,['put','call'])||!only(report.context,['dte','expiration','minDelta','maxDelta','asOf'])||typeof report.summary!=='string'||report.summary.length>2000)return fail('Unsupported structured response format.');
   const p=s.inputs,c=report.context;if(report.ticker!==s.ticker||c.dte!==p.dte||c.minDelta!==p.minDelta||c.maxDelta!==p.maxDelta||c.expiration!==p.expiration||c.asOf!==(s.quote?.asOf??null))return fail('Ticker, DTE, delta, expiration or price timestamp mismatched.');
   const now=Date.parse(s.snapshotAt),age=now-Date.parse(s.quote?.asOf),quoteOK=s.quote?.fresh===true&&num(age)&&age>=0&&age<=120000,metrics=s.technical?.metrics||{},results=[];
-  const tol={price:.005,changePct:.00005,rsi:.05,atr:.005,macd:.0005,signal:.0005,vol:.0005,sma20:.005,sma50:.005,sma200:.005,ema20:.005,bbLower:.005,bbUpper:.005,historicalClose:.005,support:.005,resistance:.005,expectedMove:.005,lower:.005,upper:.005,trend:0,dte:0,minDelta:.0005,maxDelta:.0005};
+  const tol={price:.005,changePct:.00005,rsi:.05,atr:.005,macd:.0005,signal:.0005,vol:.0005,historicalVol:.0005,modelVol:.0005,sma20:.005,sma50:.005,sma200:.005,ema20:.005,bbLower:.005,bbUpper:.005,historicalClose:.005,support:.005,resistance:.005,expectedMove:.005,lower:.005,upper:.005,trend:0,dte:0,minDelta:.0005,maxDelta:.0005};
   const unknown=Object.keys(report.metrics).filter(k=>!Object.prototype.hasOwnProperty.call(tol,k));for(const k of unknown)results.push({key:k,status:'unsupported',local:null,grok:null});
-  const safeMetrics={};for(const [key,v] of Object.entries(report.metrics)){if(v===null||!Object.prototype.hasOwnProperty.call(tol,key))continue;const expected=['dte','minDelta','maxDelta'].includes(key)?p[key]:['price','changePct'].includes(key)?(quoteOK?s.quote[key]:null):['expectedMove','lower','upper'].includes(key)?s.quantitative?.[key]:good(s.quality.technical.status)?metrics[key]:null;const supported=key==='trend'?['up','down','flat','unknown'].includes(v)&&typeof expected==='string':num(v)&&num(expected);if(supported)safeMetrics[key]=v;results.push({key,status:!supported?'unsupported':key==='trend'?v===expected?'match':'conflict':Math.abs(v-expected)<=tol[key]+1e-9?'match':'conflict',local:expected,grok:v});}
-  const safeRanges={};for(const side of ['put','call']){const r=report.ranges[side];if(r==null)continue;const valid=only(r,['low','high','estimated'])&&r.estimated===true&&num(r.low)&&num(r.high)&&r.low>0&&r.high>=r.low;if(!valid){results.push({key:side,status:'unsupported',local:s[side],grok:null});continue;}let status='unsupported';const local=s[side];if(quoteOK&&s.canEvaluate&&s.quantitative){const delta=[r.low,r.high].map(k=>Math.abs(E.modelDelta(s.quote.price,k,s.quantitative.volatility,p.dte,side)));const inside=delta.every(d=>num(d)&&d>=p.minDelta-1e-7&&d<=p.maxDelta+1e-7);const constraints=side==='put'?r.high<=s.quote.price-s.quantitative.atrBuffer+1e-8&&(!s.technical.supportZones?.length||r.high<=s.technical.supportZones[0].low+1e-8):r.low>=s.quote.price+s.quantitative.atrBuffer-1e-8&&(!s.technical.resistanceZones?.length||r.low>=s.technical.resistanceZones[0].high-1e-8);status=inside&&constraints&&local&&Math.abs(local.low-r.low)<=.005000001&&Math.abs(local.high-r.high)<=.005000001?'match':'conflict';if(inside&&constraints)safeRanges[side]=r;}results.push({key:side,status,local,grok:r});}
-  const required=intent==='put'||intent==='call'?[intent]:intent==='chart'?['trend','rsi','atr']:intent==='levels'?['support','resistance']:[];
+  const safeMetrics={};for(const [key,v] of Object.entries(report.metrics)){if(v===null||!Object.prototype.hasOwnProperty.call(tol,key))continue;const expected=['dte','minDelta','maxDelta'].includes(key)?p[key]:['price','changePct'].includes(key)?(quoteOK?s.quote[key]:null):['expectedMove','lower','upper'].includes(key)?s.quantitative?.[key]:key==='modelVol'?s.quantitative?.volatility:key==='historicalVol'?metrics.vol:good(s.quality.technical.status)?metrics[key]:null;const supported=key==='trend'?['up','down','flat','unknown'].includes(v)&&typeof expected==='string':num(v)&&num(expected)&&(!['vol','historicalVol','modelVol'].includes(key)||(v>0&&v<=10));if(supported)safeMetrics[key]=v;results.push({key,status:!supported?'unsupported':key==='trend'?v===expected?'match':'conflict':Math.abs(v-expected)<=tol[key]+1e-9?'match':'conflict',local:expected,grok:v});}
+  const safeRanges={};for(const side of ['put','call']){const r=report.ranges[side];if(r==null)continue;const valid=only(r,['low','high','estimated'])&&r.estimated===true&&num(r.low)&&num(r.high)&&r.low>0&&r.high>=r.low;if(!valid){results.push({key:side,status:'unsupported',local:s[side],grok:null});continue;}let status='unsupported';const local=s[side];if(quoteOK&&s.canEvaluate&&s.quantitative){const modelVol=report.version===4?report.metrics.modelVol:s.quantitative.volatility;const declaredValid=num(modelVol)&&modelVol>0&&modelVol<=10;const delta=[r.low,r.high].map(k=>Math.abs(E.modelDelta(s.quote.price,k,declaredValid?modelVol:NaN,p.dte,side)));const inside=delta.every(d=>num(d)&&d>=p.minDelta-1e-7&&d<=p.maxDelta+1e-7);const constraints=side==='put'?r.high<=s.quote.price-s.quantitative.atrBuffer+1e-8&&(!s.technical.supportZones?.length||r.high<=s.technical.supportZones[0].low+1e-8):r.low>=s.quote.price+s.quantitative.atrBuffer-1e-8&&(!s.technical.resistanceZones?.length||r.low>=s.technical.resistanceZones[0].high-1e-8);status=!declaredValid?'unsupported':inside&&constraints&&local&&Math.abs(local.low-r.low)<=.005000001&&Math.abs(local.high-r.high)<=.005000001?'match':'conflict';if(declaredValid&&inside&&constraints)safeRanges[side]=r;if(report.version===4){results.push({key:side+'Constraints',status:constraints?'match':'conflict',local:'Required local ATR and confirmed-zone bounds',grok:constraints?'Satisfied':'Not satisfied'});results.push({key:side+'ModelDelta',status:!declaredValid?'unsupported':inside?'match':'conflict',local:[p.minDelta,p.maxDelta].map(x=>x.toFixed(3)).join('–'),grok:declaredValid?delta.map(x=>x.toFixed(4)).join(' / '):null});}}results.push({key:side,status,local,grok:r});}
+  const required=intent==='put'||intent==='call'?(report.version===4?[intent,'historicalVol','modelVol']:[intent]):intent==='chart'?['trend','rsi','atr']:intent==='levels'?['support','resistance']:[];
   const missing=required.some(k=>!results.some(r=>r.key===k));const status=results.some(r=>r.status==='conflict')?'Disagreement':missing||!results.some(r=>!['dte','minDelta','maxDelta'].includes(r.key))||results.some(r=>r.status==='unsupported')?'Unsure':'Agreement';
   const reason=status==='Agreement'?'Reported claims match the send-time stock model within rounding tolerance.':status==='Disagreement'?'One or more reported claims differ from the local snapshot/model.':'Required claims missing or insufficient matching evidence.'+(unknown.length?' Unrecognized claims excluded: '+unknown.join(', ').slice(0,200)+'.':'');
   const clean={...report,metrics:safeMetrics,ranges:safeRanges};const rangeStatus=Object.fromEntries(['put','call'].map(side=>[side,results.find(r=>r.key===side)?.status||'unsupported']));return{status,rangeStatus,reason,report:clean,results,prose:prose.slice(0,12000),text:status+' — '+reason+'\n\n'+report.summary+(prose?'\n\n'+prose:'')};
@@ -374,4 +397,20 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
 /* V1.0.4: actual listed strike metadata is availability evidence only. */
 (function(E){'use strict';
  E.matchListed=function(s,listing){const none={status:'unverified',put:[],call:[]};if(!s?.matched||!listing?.complete||listing.ticker!==s.ticker||listing.expiration!==s.inputs?.expiration||listing.dte!==s.inputs?.dte||!Array.isArray(listing.strikes?.put)||!Array.isArray(listing.strikes?.call))return none;const out={status:listing.strikes.put.length||listing.strikes.call.length?'verified':'no-expiration',put:[],call:[]};for(const side of ['put','call']){const r=s[side];if(!r||!s.quote?.fresh||!s.canEvaluate)continue;out[side]=[...new Set(listing.strikes[side].filter(k=>Number.isFinite(k)&&k>=r.low&&k<=r.high))].sort((a,b)=>a-b);}return out;};
+})(globalThis.DPV9);
+
+/* V1.0.6: bounded quote scheduling and connection health, separate from trade freshness. */
+(function(E){'use strict';
+ E.quotePlan=function(symbols,quotes,lastPoll,now,day,regular,remaining,force=false){
+  const missing=s=>!quotes[s]||!Number.isFinite(quotes[s].price),baseline=s=>quotes[s]?.baselineDay===day&&Number.isFinite(quotes[s]?.prevClose),age=s=>now-(quotes[s]?.updatedAt||0),wait=s=>now-(lastPoll.get(s)||0);
+  const due=s=>wait(s)>=(missing(s)?15000:!baseline(s)?30000:force?10000:age(s)<60000?120000:regular?30000:180000);
+  const priority=s=>missing(s)?0:!baseline(s)?1:age(s)>=60000?2:3;
+  return [...new Set(symbols)].filter(due).sort((a,b)=>priority(a)-priority(b)||(lastPoll.get(a)||0)-(lastPoll.get(b)||0)).slice(0,Math.max(0,Math.min(12,remaining)));
+ };
+ E.watchHealth=function({open,watched,quotes,now,regular,lastRest,retrying}){const fresh=watched.filter(t=>Number.isFinite(quotes[t]?.updatedAt)&&now-quotes[t].updatedAt>=-1000&&now-quotes[t].updatedAt<60000).length;const recent=watched.filter(t=>Number.isFinite(quotes[t]?.updatedAt)&&now-quotes[t].updatedAt>=-1000&&now-quotes[t].updatedAt<120000).length;const restOK=lastRest>0&&now-lastRest<120000;
+  const hasQuotes=watched.some(t=>Number.isFinite(quotes[t]?.price));const severe=watched.length>0&&(!hasQuotes||(regular&&recent<Math.ceil(watched.length/2)));
+  return {fresh,recent,severe,mode:open?(severe?'partial':'stream'):retrying?'reconnecting':restOK?'partial':'disconnected',label:open?(severe?'Delayed':'Live'):retrying?'Reconnecting':restOK?'Delayed':'Offline'};
+ };
+ // Strict allowlist: no local estimates, local indicators, technical zones or prior chat history sent for quick prompts.
+ E.independentContext=function(s){return {ticker:s.ticker,company:s.company,inputs:s.inputs,quote:s.quote,history:{source:s.technical?.historySource,bars:s.technical?.bars,first:s.technical?.first,last:s.technical?.last},matched:s.matched,validatedHistory:['Good','Limited'].includes(s.quality?.technical?.status),modelInputsUsable:s.canEvaluate===true,snapshotAt:s.snapshotAt};};
 })(globalThis.DPV9);
