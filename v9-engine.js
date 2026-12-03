@@ -315,10 +315,32 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
    }
   }
   for(const window of [5,10,20,30,60,90,200]){if(n<window)continue;const recent=bars.slice(-window);for(const side of ['low','high']){let i=0;for(let j=1;j<recent.length;j++)if(side==='low'?recent[j].low<=recent[i].low:recent[j].high>=recent[i].high)i=j;const value=recent[i][side];zones.push({low:value,high:value,value,count:1,last:n-window+i,kind:'tentative',role:side,source:window+'-session '+side});}}
+  // Recent one-session swings add provisional evidence only. A later material close through
+  // the level invalidates it; these points never enter the confirmed pivot clusters.
+  for(let i=Math.max(1,n-20);i<n-1;i++)for(const role of ['low','high']){
+   const value=bars[i][role],a=bars[i-1][role],b=bars[i+1][role],isLow=role==='low';
+   if(!(isLow?value<=a&&value<=b&&(value<a||value<b):value>=a&&value>=b&&(value>a||value>b)))continue;
+   if(bars.slice(i+1).some(x=>isLow?x.close<value-tol:x.close>value+tol))continue;
+   zones.push({low:value,high:value,value,count:1,last:i,kind:'tentative',role,source:'Recent daily swing '+role});
+  }
   // Moving averages are dynamic references, not proven support/resistance.
   for(const [label,value] of [['SMA 20',ind.sma20],['SMA 50',ind.sma50],['SMA 200',ind.sma200],['EMA 20',ind.ema20]])if(num(value)&&value>0)zones.push({low:value,high:value,value,count:0,last:n-1,kind:'tentative',source:label});
   const out={vol,volInfo,ratio,zones};cache.set(ind,out);return out;
  }
+ // V1.0.8: distinguish actionable-horizon evidence from historical context.
+ // Scores are explicit heuristics, not probabilities or guarantees. Confirmation rules unchanged.
+ E.selectTechnicalLevel=function(zones,{side,spot,reach,dte,n}){
+  const put=side==='put',distance=z=>put?spot-z.high:z.low-spot;
+  const age=z=>Math.max(0,n-1-z.last),horizon=Math.max(10,Math.min(60,dte*2)),maxTentativeAge=Math.max(20,Math.min(90,dte*3));
+  const score=z=>1.25*Math.min(z.count,4)+4*Math.exp(-age(z)/horizon)-5*distance(z)/reach;
+  const candidates=zones.filter(z=>num(z.low)&&num(z.high)&&num(z.value)&&z.low>0&&z.low<=z.value&&z.value<=z.high&&distance(z)>0&&(!z.role||z.role===(put?'low':'high')));
+  const confirmed=candidates.filter(z=>z.kind==='confirmed'&&z.count>=2),nearby=confirmed.filter(z=>distance(z)<=reach).sort((a,b)=>score(b)-score(a)||distance(a)-distance(b));
+  const zone=nearby[0]||null;
+  const tentative=candidates.filter(z=>z.kind==='tentative'&&distance(z)<=reach&&age(z)<=maxTentativeAge).sort((a,b)=>(score(b)-(b.count===0?1:0))-(score(a)-(a.count===0?1:0))||distance(a)-distance(b));
+  const historical=confirmed.filter(z=>distance(z)>reach).sort((a,b)=>score(b)-score(a)||distance(a)-distance(b))[0]||null;
+  const describe=(z,relevant)=>z?{...z,relevant,distance:distance(z),score:score(z)}:null;
+  return {zone,reference:describe(zone||tentative[0]||null,!!zone),historical:describe(historical,false)};
+ };
  E.adaptiveRanges=function(ind,quote,p,now=Date.now(),status='Limited',bars=[],prechecked=null){
   const fail=reason=>({put:null,call:null,quantitative:null,reason:'Unsure: '+reason,sideReasons:{put:reason,call:reason},support:null,resistance:null});
   // Reuse the original input, freshness, history and outlier gates before modeling.
@@ -327,11 +349,7 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   const lower=spot*Math.exp(-.5*sig*sig-sig),upper=spot*Math.exp(-.5*sig*sig+sig);if(![sig,lower,upper,buffer].every(num)||sig<=0||lower<=0||upper<=0)return fail('Invalid volatility model boundaries.');
   // Limit hard constraints to confirmed zones within a DTE-scaled reach; report other levels explicitly.
   const reach=Math.max(spot*sig*1.5,ind.atr*1.5),n=bars.length;
-  function select(side){const put=side==='put',distance=z=>put?spot-z.high:z.low-spot;const rank=z=>2*Math.min(z.count,5)+3*Math.exp(-(n-1-z.last)/60)-4*distance(z)/reach;
-   const candidates=zones.filter(z=>distance(z)>0&&num(z.value)&&(!z.role||z.role===(put?'low':'high'))).sort((a,b)=>rank(b)-rank(a));
-   const confirmed=candidates.filter(z=>z.kind==='confirmed'),relevant=confirmed.filter(z=>distance(z)<=reach);
-   const zone=relevant[0]||null,reference=zone||confirmed[0]||candidates.filter(z=>z.kind==='tentative').sort((a,b)=>distance(a)-distance(b))[0]||null;
-   return{zone,reference:reference?{...reference,relevant:!!zone,distance:distance(reference),score:rank(reference)}:null};}
+  function select(side){return E.selectTechnicalLevel(zones,{side,spot,reach,dte,n});}
   const selectedPut=select('put'),selectedCall=select('call'),support=selectedPut.zone,resistance=selectedCall.zone;
   // Invert the same delta function used to validate the rounded bounds.
   const strike=(delta,side)=>spot*Math.exp(.5*sig*sig-inv(side==='put'?1-delta:delta)*sig);
@@ -342,11 +360,11 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
    const constrained=low>baseLow+1e-8||high<baseHigh-1e-8;low=Math.ceil(low*100-1e-8)/100;high=Math.floor(high*100+1e-8)/100;
    if(![low,high].every(num)||low<=0||high<low){sideReasons[side]=zone?'Technical zone or ATR buffer conflicts with requested delta.':'ATR buffer conflicts with requested delta; no confirmed technical zone.';return null;}
    const delta=[E.modelDelta(spot,low,vol,dte,side),E.modelDelta(spot,high,vol,dte,side)];if(delta.some(d=>!num(d)||Math.abs(d)<minDelta-1e-7||Math.abs(d)>maxDelta+1e-7)){sideReasons[side]='No valid rounded modeled delta range.';return null;}
-   sideReasons[side]=zone?(constrained?'Limited by technical constraints':'Technical zone and model aligned'):'Model only · no confirmed '+(put?'support':'resistance');
+   sideReasons[side]=zone?(constrained?'Limited by technical constraints':'Technical zone and model aligned'):'Model only · no nearby confirmed '+(put?'support':'resistance');
    return{low,high,delta:[Math.min(...delta),Math.max(...delta)],distance:[(low-spot)/spot,(high-spot)/spot],estimated:true,confirmation:zone?'technical':'model-only',constrained,zone:zone?.value??null};
   }
   const put=range('put',support),call=range('call',resistance),reason=(put||call?'Stock-based estimates only. Not listed strikes or market Greeks; verify expiration, delta and premium with broker.':'Unsure: no modeled strikes satisfy requested delta and applicable constraints.')+(!put?' Put: '+sideReasons.put:'')+(!call?' Call: '+sideReasons.call:'');
-  return{put,call,support,resistance,levelReferences:{support:selectedPut.reference,resistance:selectedCall.reference},unconstrained,sideReasons,reason,quantitative:{expectedMove:spot*sig,lower,upper,volatility:vol,atrBuffer:buffer,volatilityMethod:volInfo,volatilityRatio:ratio,model:'European Black-Scholes delta; r=q=0; DTE/365; historical volatility, not IV'}};
+  return{put,call,support,resistance,levelReferences:{support:selectedPut.reference,resistance:selectedCall.reference},historicalReferences:{support:selectedPut.historical,resistance:selectedCall.historical},unconstrained,sideReasons,reason,quantitative:{expectedMove:spot*sig,lower,upper,volatility:vol,atrBuffer:buffer,volatilityMethod:volInfo,volatilityRatio:ratio,model:'European Black-Scholes delta; r=q=0; DTE/365; historical volatility, not IV'}};
  };
  E.adaptiveSnapshot=function(args={},now=Date.now()){
   const {ind={},bars=[],quote,inputs={}}=args;
@@ -367,7 +385,7 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   base.inputs={dte:num(inputs.dte)?inputs.dte:null,minDelta:num(inputs.minDelta)?inputs.minDelta:null,maxDelta:num(inputs.maxDelta)?inputs.maxDelta:null};
   base.quality={status:quality,technical:{...tech},options:{status:!validInput&&quality!=='Poor'&&quality!=='Unavailable'?'Unavailable':quality,reasons:[raw.reason,coverage,...(hybrid?['Finnhub spot and Alpaca completed history; previous close consistency '+(baselineOK?'passed':'not established')+'. Cross-provider model, not consolidated quotes.']:[]),'Data quality measures stock evidence, not forecast or trade quality. Historical volatility is not implied volatility.',...(dataRaw.quantitative&&now-Date.parse(quote?.asOf)>60000?['Underlying quote is over one minute old; model requires a quote no older than two minutes.']:[]),...(dataRaw.quantitative?.volatilityRatio>2?['Short/long/EWMA volatility regimes differ materially.']:[])]}};
   if(base.matched&&base.technical?.metrics&&!dataRaw.quantitative){base.technical.metrics.support=null;base.technical.metrics.resistance=null;base.technical.supportZones=[];base.technical.resistanceZones=[];}
-  if(base.matched&&base.technical?.metrics&&dataRaw.quantitative){base.technical.metrics.support=dataRaw.support?.value??null;base.technical.metrics.resistance=dataRaw.resistance?.value??null;base.technical.supportZones=dataRaw.support?[dataRaw.support]:[];base.technical.resistanceZones=dataRaw.resistance?[dataRaw.resistance]:[];base.technical.levelReferences=dataRaw.levelReferences||{};}
+  if(base.matched&&base.technical?.metrics&&dataRaw.quantitative){base.technical.metrics.support=dataRaw.support?.value??null;base.technical.metrics.resistance=dataRaw.resistance?.value??null;base.technical.supportZones=dataRaw.support?[dataRaw.support]:[];base.technical.resistanceZones=dataRaw.resistance?[dataRaw.resistance]:[];base.technical.levelReferences=dataRaw.levelReferences||{};base.technical.historicalReferences=dataRaw.historicalReferences||{};}
   Object.assign(base,{model:'stock-v2',put:raw.put,call:raw.call,quantitative:raw.quantitative,unconstrained:validInput?raw.unconstrained:null,sideReasons:raw.sideReasons,reason:raw.reason,canEvaluate:!!raw.quantitative,snapshotAt:new Date(now).toISOString()});
   return base;
  };
