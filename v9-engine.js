@@ -432,3 +432,44 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
  // Strict allowlist: no local estimates, local indicators, technical zones or prior chat history sent for quick prompts.
  E.independentContext=function(s){return {ticker:s.ticker,company:s.company,inputs:s.inputs,quote:s.quote,history:{source:s.technical?.historySource,bars:s.technical?.bars,first:s.technical?.first,last:s.technical?.last},matched:s.matched,validatedHistory:['Good','Limited'].includes(s.quality?.technical?.status),modelInputsUsable:s.canEvaluate===true,snapshotAt:s.snapshotAt};};
 })(globalThis.DPV9);
+
+/* V1.0.9: bounded review evidence and deterministic sensitivity calculation.
+   A review verdict is qualitative, not independent numerical agreement. */
+(function(E){'use strict';
+ const n=Number.isFinite, obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x), exact=(x,keys)=>obj(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(x,k));
+ E.optionPreferences=function(x){return obj(x)&&Number.isInteger(x.dte)&&x.dte>=1&&x.dte<=90&&n(x.minDelta)&&n(x.maxDelta)&&x.minDelta>=.01&&x.maxDelta<=.99&&x.minDelta<=x.maxDelta?{dte:x.dte,minDelta:x.minDelta,maxDelta:x.maxDelta}:null;};
+ E.reviewContext=function(s,bars=[],intent='put'){
+  const t=s.technical||{},m=t.metrics||{},q=s.quantitative||{};
+  const metricKeys=intent==='chart'?['trend','rsi','atr','macd','signal','sma20','sma50','sma200','vol']:['trend','rsi','atr','vol','support','resistance'];
+  const level=z=>z?{value:z.value,kind:z.kind,low:z.low,high:z.high,count:z.count,source:z.source,relevant:z.relevant}:null;
+  const refs=Object.fromEntries(['support','resistance'].map(k=>[k,level(t.levelReferences?.[k])]));
+  const compactRange=r=>r?{low:r.low,high:r.high,delta:r.delta,confirmation:r.confirmation,constrained:r.constrained}:null;
+  return {ticker:s.ticker,company:s.company,context:{dte:s.inputs.dte,expiration:s.inputs.expiration,minDelta:s.inputs.minDelta,maxDelta:s.inputs.maxDelta,asOf:s.quote?.asOf??null},quote:{price:s.quote?.price,source:s.quote?.source,previousClose:s.quote?.previousClose,asOf:s.quote?.asOf},snapshotAt:s.snapshotAt,history:{source:t.historySource,bars:t.bars,first:t.first,last:t.last,recentHLC:bars.slice(-12).map(b=>[b.date,b.high,b.low,b.close])},quality:{status:s.quality?.status,technical:s.quality?.technical?.status,options:s.quality?.options?.status,reasons:(s.quality?.options?.reasons||[]).slice(0,8)},metrics:Object.fromEntries(metricKeys.map(k=>[k,m[k]??null])),technicalReferences:refs,confirmedZones:{support:level(t.supportZones?.[0]),resistance:level(t.resistanceZones?.[0])},model:{historicalVol:m.vol??null,modelVol:q.volatility??null,volatilityMethod:q.volatilityMethod??null,volatilityRatio:q.volatilityRatio??null,atrBuffer:q.atrBuffer??null,expectedMove:q.expectedMove??null,assumptions:'European delta; r=q=0; calendar DTE/365; historical volatility, not IV'},ranges:{put:compactRange(s.put),call:compactRange(s.call)},sideReasons:s.sideReasons,canEvaluate:s.canEvaluate===true};
+ };
+ E.reviewScenario=function(s,vol,side){
+  const p=s?.inputs||{},spot=s?.quote?.price,buf=s?.quantitative?.atrBuffer,age=Date.parse(s?.snapshotAt)-Date.parse(s?.quote?.asOf);
+  if(!s?.matched||!s.canEvaluate||s.quote?.fresh!==true||!n(age)||age<0||age>120000||!E.optionPreferences(p)||!n(spot)||spot<=0||!n(buf)||buf<0||!n(vol)||vol<=0||vol>10||!['put','call'].includes(side))return null;
+  const put=side==='put',sig=vol*Math.sqrt(p.dte/365),strike=d=>spot*Math.exp(.5*sig*sig-sig*E.inverseNormal(put?1-d:d));
+  let lo=strike(put?p.minDelta:p.maxDelta),hi=strike(put?p.maxDelta:p.minDelta);
+  // Hold send-time confirmed constraints fixed for a sensitivity scenario; do not promote or reselect levels.
+  const zone=put?s.technical?.supportZones?.[0]:s.technical?.resistanceZones?.[0];
+  if(put)hi=Math.min(hi,spot-buf,zone?.low??Infinity);else lo=Math.max(lo,spot+buf,zone?.high??-Infinity);
+  lo=Math.ceil(lo*100-1e-8)/100;hi=Math.floor(hi*100+1e-8)/100;
+  if(!n(lo)||!n(hi)||lo<=0||hi<lo)return null;
+  const delta=[lo,hi].map(k=>E.modelDelta(spot,k,vol,p.dte,side));if(delta.some(d=>!n(d)||Math.abs(d)<p.minDelta-1e-7||Math.abs(d)>p.maxDelta+1e-7))return null;
+  return {low:lo,high:hi,delta:[Math.min(...delta),Math.max(...delta)],estimated:true};
+ };
+ E.checkReview=function(s,answer,{complete=true,intent='put'}={}){
+  const fail=reason=>({valid:false,reason,report:null,scenario:null,text:'Review unavailable — '+reason});
+  if(!complete)return fail('Response incomplete.');if(!s?.matched||!['put','call','chart','levels'].includes(intent)||!['Good','Limited'].includes(s.quality?.technical?.status))return fail('No matching usable snapshot.');
+  let r;try{if(typeof answer!=='string'||answer.length>12000)return fail('Invalid response size.');r=JSON.parse(answer);}catch{return fail('Malformed review response.');}
+  const p=s.inputs,c=r?.context,short=x=>typeof x==='string'&&x.trim().length>0&&x.length<=1200;
+  if(!exact(r,['version','ticker','context','verdict','summary','risk','alternative'])||r.version!==5||!exact(c,['dte','expiration','minDelta','maxDelta','asOf'])||!['consistent','challenge','unsure'].includes(r.verdict)||!short(r.summary)||!short(r.risk))return fail('Unsupported review schema.');
+  if(r.ticker!==s.ticker||c.dte!==p.dte||c.expiration!==p.expiration||c.minDelta!==p.minDelta||c.maxDelta!==p.maxDelta||c.asOf!==(s.quote?.asOf??null))return fail('Review does not match the frozen market snapshot.');
+  if(r.alternative!==null&&(!['put','call'].includes(intent)||!exact(r.alternative,['volatility','reason'])||!n(r.alternative.volatility)||r.alternative.volatility<=0||r.alternative.volatility>10||!short(r.alternative.reason)))return fail('Invalid alternative volatility assumption.');
+  const scenario=r.alternative&&r.verdict!=='unsure'?E.reviewScenario(s,r.alternative.volatility,intent):null;
+  const reason=r.verdict==='consistent'?'No material objection reported; not independent numerical confirmation.':r.verdict==='challenge'?'Grok challenges the local assumptions; review the evidence.':'Grok reports insufficient evidence.';
+  const text='Grok evidence review (interpretation, not independently verified) — '+reason+'\n\n'+r.summary+'\n\nRisk: '+r.risk+(r.alternative?'\n\nAlternative volatility scenario (unverified assumption): '+(r.alternative.volatility*100).toFixed(2)+'%. '+r.alternative.reason+' '+(scenario?'Local sensitivity range: '+scenario.low.toFixed(2)+' – '+scenario.high.toFixed(2):'No verified scenario range displayed.'):'');
+  return {valid:true,reason,report:r,scenario,text};
+ };
+})(globalThis.DPV9);
