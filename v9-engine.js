@@ -109,7 +109,7 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
  };
 })(globalThis.DPV9);
 
-/* V9.0.5: one structured snapshot for the visible options panel and Grok context. */
+/* V9.0.5: one structured snapshot for the visible options panel. */
 (function(E){'use strict';
  const finite=x=>Number.isFinite(x)?x:null;
  const good=q=>q==='Good'||q==='Limited';
@@ -131,70 +131,6 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   const evidence=matchingChain?{ticker,expiration:matchingChain.expiration,dte:matchingChain.dte,sessions:matchingChain.sessions,feed:matchingChain.feed,fetchedAt:matchingChain.fetchedAt,complete:matchingChain.complete,warnings:matchingChain.warnings||[],contracts:matchingChain.contracts.filter(c=>Number.isFinite(c.strike)&&c.strike>0&&Number.isFinite(c.delta)&&Number.isFinite(Date.parse(c.quoteAsOf))&&now-Date.parse(c.quoteAsOf)<=1200000&&Date.parse(c.quoteAsOf)<=now+60000).map(compactContract)}:null;
   const iv=canEvaluate?evidence.contracts.map(c=>c.iv).filter(v=>Number.isFinite(v)&&v>0):[];
   return {matched,ticker:matched?ticker:null,company:matched?company||null:null,inputs:params,quote:q,chain:evidence,put:compactRange(raw.put),call:compactRange(raw.call),canEvaluate,reason:canEvaluate&&!raw.put&&!raw.call&&!raw.reason.startsWith('Unsure')?'No listed contracts satisfy both the selected delta and technical criteria.':raw.reason,ivRange:iv.length?{low:Math.min(...iv),high:Math.max(...iv)}:null,technical:{status:quality.technical.status,metrics,historySource:matched?historySource:null,bars:matched?bars.length:0,first:matched?bars[0]?.date||null:null,last:matched?bars.at(-1)?.date||null:null,supportZones:histOK?ind.support||[]:[],resistanceZones:histOK?ind.resistance||[]:[]},quality,fetchedAt:matched?fetchedAt:null};
- };
-})(globalThis.DPV9);
-
-/* V9.0.16: deterministic checks of explicitly reported Grok claims against the
-   exact send-time snapshot. No networking, credentials, or trading actions. */
-(function(E){'use strict';
- const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
- const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
- const only=(o,keys)=>record(o)&&Object.keys(o).every(k=>keys.includes(k));
- const num=x=>typeof x==='number'&&Number.isFinite(x);
- const good=x=>x==='Good'||x==='Limited';
- const fresh=(stamp,now)=>{const a=now-Date.parse(stamp);return Number.isFinite(a)&&a>=-60000&&a<=1200000;};
- // Absolute rounding allowances, in the snapshot's units (not confidence scores).
- const tolerances=Object.freeze({price:.005,changePct:.00005,rsi:.05,atr:.005,macd:.0005,signal:.0005,vol:.0005,sma20:.005,sma50:.005,sma200:.005,ema20:.005,bbLower:.005,bbUpper:.005,historicalClose:.005,support:.005,resistance:.005,dte:0,minDelta:.0005,maxDelta:.0005});
- const labels={price:'Current price',changePct:'Price change (fraction)',rsi:'RSI',atr:'ATR',macd:'MACD',signal:'MACD signal',vol:'Historical volatility (fraction)',sma20:'SMA 20',sma50:'SMA 50',sma200:'SMA 200',ema20:'EMA 20',bbLower:'Lower Bollinger Band',bbUpper:'Upper Bollinger Band',historicalClose:'Historical close',support:'Support',resistance:'Resistance',dte:'DTE',minDelta:'Minimum absolute delta',maxDelta:'Maximum absolute delta'};
- const close=(a,b,t)=>num(a)&&num(b)&&Math.abs(a-b)<=t+Number.EPSILON*Math.max(1,Math.abs(a),Math.abs(b))*4;
- const fmt=n=>String(Number(n.toPrecision(10)));
- E.crossValidate=function(snapshot,answer,{complete=true,now=Date.now()}={}){
-  const raw=String(answer||''),marker=/^```dp-validation[ \t]*\r?$/gm,starts=[...raw.matchAll(marker)];
-  const prose=(starts.length?raw.slice(0,starts[0].index):raw).trim();
-  const results=[];
-  const add=(status,label,detail)=>results.push({status,label,detail});
-  function finish(reason){
-   const counts={match:0,conflict:0,unsupported:0};for(const r of results)counts[r.status]++;
-   const lines=['**Local cross-check — '+(reason?'Unsure':counts.unsupported||counts.conflict?'Disagreement or insufficient evidence':results.length?'Reported claims checked':'Unsure')+'**'];
-   if(reason)lines.push(reason);else if(!results.length)lines.push('No checkable numerical claims were supplied.');
-   else for(const r of results)lines.push('- '+r.label+': '+r.detail);
-   if(snapshot?.quality?.technical?.status==='Limited'||snapshot?.quality?.options?.status==='Limited')lines.push('Available data has coverage or quality limitations.');
-   lines.push('Checks cover only the structured claims against the supplied snapshot, not all prose, external sources, model-derived Greeks or future outcomes. Agreement is not a forecast or trade validation.');
-   if(prose)lines.push('**Grok analysis (not independently verified in full)**',prose);
-   return {text:lines.join('\n\n'),results,counts,reason:reason||null,prose};
-  }
-  if(!complete)return finish('Response incomplete; no structured claims verified.');
-  if(starts.length!==1)return finish('Missing or ambiguous structured claims; no numerical verification performed.');
-  const block=raw.slice(starts[0].index).match(/^```dp-validation[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*\s*$/);
-  if(!block||block[1].length>24000)return finish('Malformed or oversized structured claims; no numerical verification performed.');
-  let report;try{report=JSON.parse(block[1]);}catch{return finish('Invalid structured claims; no numerical verification performed.');}
-  if(!only(report,['version','ticker','metrics','ranges'])||report.version!==1||!record(report.metrics)||!only(report.ranges,['put','call'])||!only(report.metrics,Object.keys(tolerances)))return finish('Unsupported claim format; no numerical verification performed.');
-  if(!snapshot?.matched||!snapshot.ticker||report.ticker!==snapshot.ticker)return finish('No matching ticker evidence; no numerical verification performed.');
-  const s=snapshot,p=s.inputs||{},q=s.quote,tech=s.technical||{},chain=s.chain;
-  const quoteOK=q?.fresh===true&&fresh(q.asOf,now)&&num(q.price)&&q.price>0;
-  const histOK=good(tech.status)&&good(s.quality?.technical?.status)&&tech.bars>0;
-  const chainOK=s.canEvaluate===true&&quoteOK&&histOK&&good(s.quality?.options?.status)&&chain?.complete===true&&chain.ticker===s.ticker&&chain.dte===p.dte&&chain.feed===p.optionFeed&&fresh(chain.fetchedAt,now)&&Array.isArray(chain.contracts)&&Number.isInteger(chain.sessions)&&chain.sessions>=0&&Number.isInteger(p.dte)&&p.dte>=1&&p.dte<=90&&num(p.minDelta)&&num(p.maxDelta)&&p.minDelta>0&&p.minDelta<=p.maxDelta&&p.maxDelta<1;
-  for(const [key,value] of Object.entries(report.metrics)){
-   if(value===null)continue;
-   let expected;if(key==='price'||key==='changePct')expected=quoteOK?q[key]:null;else if(key==='dte')expected=Number.isInteger(p.dte)&&p.dte>=1&&p.dte<=90?p.dte:null;else if(key==='minDelta'||key==='maxDelta')expected=num(p.minDelta)&&num(p.maxDelta)&&p.minDelta>0&&p.minDelta<=p.maxDelta&&p.maxDelta<1?p[key]:null;else expected=histOK?tech.metrics?.[key]:null;
-   if(!num(value)||!num(expected)){add('unsupported',labels[key],'Unsure — unavailable, stale or invalid matching evidence.');continue;}
-   if(close(value,expected,tolerances[key]))add('match',labels[key],'Agrees with local value '+fmt(expected)+' within rounding tolerance.');
-   else add('conflict',labels[key],'Grok '+fmt(value)+' vs local '+fmt(expected)+'; disagreement, neither result assumed correct.');
-  }
-  for(const side of ['put','call']){
-   if(!own(report.ranges,side)||report.ranges[side]===null)continue;
-   const r=report.ranges[side],label=side==='put'?'Put range':'Call range';
-   if(!chainOK||!only(r,['expiration','low','high','contracts'])||r.expiration!==chain.expiration||!num(r.low)||!num(r.high)||r.low<=0||r.high<r.low||!Array.isArray(r.contracts)||!r.contracts.length||r.contracts.length>240||r.contracts.some(x=>typeof x!=='string'||!x||x.length>100)||new Set(r.contracts).size!==r.contracts.length){add('unsupported',label,'Unsure — range or matching fresh chain evidence is unavailable or invalid.');continue;}
-   const rows=r.contracts.map(symbol=>{const matches=chain.contracts.filter(c=>c.symbol===symbol);return matches.length===1?matches[0]:null;});
-   const eligible=c=>c&&c.side===side&&num(c.strike)&&c.strike>0&&num(c.delta)&&(side==='put'?c.delta<0:c.delta>0)&&Math.abs(c.delta)>=p.minDelta&&Math.abs(c.delta)<=p.maxDelta&&fresh(c.quoteAsOf,now)&&num(c.bid)&&num(c.ask)&&c.bid>=0&&c.ask>0&&c.bid<=c.ask;
-   if(!rows.every(eligible)||!close(r.low,Math.min(...rows.map(c=>c.strike)),.000001)||!close(r.high,Math.max(...rows.map(c=>c.strike)),.000001)){add('unsupported',label,'Unsure — reported contract IDs, side, delta, quotes or range endpoints do not match supplied listed contracts.');continue;}
-   const local=s[side],localIds=new Set(local?.contracts||[]),overlap=r.contracts.filter(x=>localIds.has(x)).length;
-   const detail=r.contracts.length+' listed contract(s) match expiration, side, delta and quote checks; '+overlap+' overlap with local qualifying contracts. Bounds do not imply every intervening strike exists.';
-   if(!local||!num(local.low)||!num(local.high)){add('conflict',label,detail+' Local engine produced no qualifying range; unsure about suitability.');continue;}
-   if(overlap===r.contracts.length&&overlap===localIds.size&&close(r.low,local.low,.000001)&&close(r.high,local.high,.000001))add('match',label,detail+' Agrees with the local range.');
-   else add('conflict',label,detail+' Grok '+fmt(r.low)+'–'+fmt(r.high)+' vs local '+fmt(local.low)+'–'+fmt(local.high)+'; technical criteria differ, neither is automatically preferred.');
-  }
-  return finish(null);
  };
 })(globalThis.DPV9);
 
@@ -226,7 +162,7 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   const put=range('put',support),call=range('call',resistance);
   return {put,call,quantitative:{expectedMove:move,lower,upper,volatility:vol,atrBuffer:buffer,model:'European Black-Scholes delta; historical 30-return annualized volatility; r=0; q=0; DTE/365; no implied volatility'},reason:put||call?'Stock-based estimates only. Not listed strikes or market Greeks; verify expiration, delta and premium with broker.'+(!put?' Put: no range meets model and support constraints.':'')+(!call?' Call: no range meets model and resistance constraints.':''):'Unsure: no modeled strikes satisfy both technical zones and requested delta bounds.'};
  };
- const legacySnapshot=E.analysisSnapshot,legacyCheck=E.crossValidate;
+ const legacySnapshot=E.analysisSnapshot;
  E.stockSnapshot=function(args={},now=Date.now()){
   const {ticker='',bars=[],ind={},quote,historySource='',warnings=[],inputs={}}=args;
   const old=E.assessQuality({ticker,bars,ind,quote,historySource,warnings},now),age=now-Date.parse(quote?.asOf);
@@ -240,23 +176,7 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   if(s.quote)s.quote.fresh=finite(age)&&age>=0&&age<=120000;
   Object.assign(s,{model:'stock-v1',put:raw.put,call:raw.call,quantitative:raw.quantitative,canEvaluate:!!raw.quantitative,reason:raw.reason,quality});return s;
  };
- E.crossValidate=function(s,answer,opts={}){
-  if(s?.model!=='stock-v1')return legacyCheck(s,answer,opts);
-  const raw=String(answer||''),matches=[...raw.matchAll(/^```dp-validation[ \t]*\r?$/gm)],prose=(matches.length?raw.slice(0,matches[0].index):raw).trim();
-  const block=matches.length===1?raw.slice(matches[0].index).match(/^```dp-validation[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*\s*$/):null;
-  let report;try{if(block&&block[1].length<=24000)report=JSON.parse(block[1])}catch{}
-  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),valid=opts.complete!==false&&obj(report)&&report.version===2&&report.ticker===s.ticker&&s.matched&&obj(report.metrics)&&obj(report.ranges)&&Object.keys(report).every(k=>['version','ticker','metrics','ranges'].includes(k))&&Object.keys(report.ranges).every(k=>['put','call'].includes(k));
-  const wrap=(results,reason)=>{const counts={match:0,conflict:0,unsupported:0};for(const r of results)counts[r.status]++;const lines=['**Local cross-check — '+(reason||!results.length?'Unsure':counts.conflict||counts.unsupported?'Disagreement or insufficient evidence':'Reported claims checked')+'**',...(reason?[reason]:results.map(r=>'- '+r.label+': '+r.detail)),'Checks compare explicit claims with the send-time stock snapshot and modeled ranges, not live options Greeks, contract availability or all prose. Agreement is not a forecast or trade validation.'];if(prose)lines.push('**Grok analysis (not independently verified in full)**',prose);return{text:lines.join('\n\n'),results,counts,reason,prose};};
-  if(!valid)return wrap([],'Incomplete, missing, malformed or mismatched structured stock-model claims.');
-  // Reuse existing tested technical claim comparison, but never pass it an options chain.
-  const metricsReport={version:1,ticker:report.ticker,metrics:report.metrics,ranges:{}};
-  const checked=legacyCheck({...s,chain:null,quote:s.quote?{...s.quote,fresh:s.quote.fresh&&((opts.now??Date.now())-Date.parse(s.quote.asOf)<=120000)}:null},'```dp-validation\n'+JSON.stringify(metricsReport)+'\n```',opts);
-  if(checked.reason)return wrap([],checked.reason);const results=[...checked.results];
-  for(const side of ['put','call']){const r=report.ranges[side];if(r==null)continue;const local=s[side],age=(opts.now??Date.now())-Date.parse(s.quote?.asOf),label=side==='put'?'Estimated put range':'Estimated call range';let status='unsupported',detail='Unsure — missing, stale or invalid matching stock-model evidence.';
-   if(s.canEvaluate&&s.quote?.fresh&&age>=0&&age<=120000&&obj(r)&&Object.keys(r).every(k=>['low','high','estimated'].includes(k))&&r.estimated===true&&finite(r.low)&&finite(r.high)&&r.low>0&&r.high>=r.low&&s.quantitative){const ds=[r.low,r.high].map(k=>Math.abs(E.modelDelta(s.quote.price,k,s.quantitative.volatility,s.inputs.dte,side)));if(ds.every(d=>finite(d)&&d>=s.inputs.minDelta-1e-6&&d<=s.inputs.maxDelta+1e-6)){status=local&&Math.abs(local.low-r.low)<=.005&&Math.abs(local.high-r.high)<=.005?'match':'conflict';detail=status==='match'?'Matches local modeled bounds within rounding tolerance.':'Modeled delta bounds fit, but local technical criteria or range differ. Neither is automatically preferred.';}else{status='conflict';detail='Reported bounds do not satisfy local model delta constraints.';}}
-   results.push({status,label,detail});}
-  return wrap(results,results.length?null:'No checkable claims supplied.');
- };
+
 })(globalThis.DPV9);
 
 /* Browser-only market-data sockets. Fixed TLS destinations, no key in URLs/storage/logs.
@@ -351,6 +271,12 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   const touches=(z.touchIndices||[]).map(date).filter(Boolean);
   return {source:z.source||'Unknown',lastDate:date(z.last),touchCount:z.count??null,touchDates:touches,observations:observed.sort((a,b)=>a.date.localeCompare(b.date)),match:dynamic?'dynamic':verified?'matched':'unverified',brokenDate:date(z.brokenIndex),reason:historical?'Outside selected DTE relevance threshold; historical reference only.':z.relevant?'Highest-ranked eligible confirmed zone: recency, touches and distance. Eligible for technical constraints.':dynamic?'Nearby moving-average reference; not confirmed support or resistance.':'Highest-ranked eligible nearby provisional reference; not a hard constraint.'};
  };
+ E.structuralLevels=function(ind,bars,spot,now=Date.now()){
+  if(!ind?.quality?.ok||!num(spot)||spot<=0||!num(ind.atr)||ind.atr<=0||!Array.isArray(bars)||bars.length<60)return {};
+  const {zones}=evidence(ind,bars,now),n=bars.length;
+  const pick=side=>{const put=side==='support',dist=z=>put?spot-z.high:z.low-spot;const valid=zones.filter(z=>z.role===(put?'low':'high')&&num(z.low)&&num(z.high)&&z.low>0&&dist(z)>0&&z.count>=1&&n-1-z.last<=90);const recent=valid.filter(z=>z.kind==='confirmed'&&z.count>=2),pool=recent.length?recent:valid.filter(z=>z.kind==='tentative'&&n-1-z.last<=20);pool.sort((a,b)=>dist(a)-dist(b)||b.count-a.count||b.last-a.last);const z=pool[0];if(!z)return null;return {low:z.low,high:z.high,value:z.value,kind:z.kind,source:z.source,count:z.count,last:z.last};};
+  return {support:pick('support'),resistance:pick('resistance')};
+ };
  E.adaptiveRanges=function(ind,quote,p,now=Date.now(),status='Limited',bars=[],prechecked=null){
   const fail=reason=>({put:null,call:null,quantitative:null,reason:'Unsure: '+reason,sideReasons:{put:reason,call:reason},support:null,resistance:null});
   // Reuse the original input, freshness, history and outlier gates before modeling.
@@ -397,29 +323,11 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   if(base.matched&&base.technical?.metrics&&!dataRaw.quantitative){base.technical.metrics.support=null;base.technical.metrics.resistance=null;base.technical.supportZones=[];base.technical.resistanceZones=[];}
   if(base.matched&&base.technical?.metrics&&dataRaw.quantitative){base.technical.metrics.support=dataRaw.support?.value??null;base.technical.metrics.resistance=dataRaw.resistance?.value??null;base.technical.supportZones=dataRaw.support?[dataRaw.support]:[];base.technical.resistanceZones=dataRaw.resistance?[dataRaw.resistance]:[];base.technical.levelReferences=dataRaw.levelReferences||{};base.technical.historicalReferences=dataRaw.historicalReferences||{};base.technical.levelEvidence=dataRaw.levelEvidence||{};}
   Object.assign(base,{model:'stock-v2',put:raw.put,call:raw.call,quantitative:raw.quantitative,unconstrained:validInput?raw.unconstrained:null,sideReasons:raw.sideReasons,reason:raw.reason,canEvaluate:!!raw.quantitative,snapshotAt:new Date(now).toISOString()});
+  base.technical.structuralLevels=dataRaw.quantitative?E.structuralLevels(ind,bars,quote.price,now):{};
   return base;
  };
  E.rangeMarkers=function(r,side){if(!r||![r.low,r.high].every(num)||r.low<=0||r.high<r.low)return null;return{conservative:side==='put'?r.low:r.high,middle:(r.low+r.high)/2,aggressive:side==='put'?r.high:r.low};};
- E.checkAdaptive=function(s,answer,{complete=true,intent='custom',expectedVersion=null}={}){
-  const raw=String(answer||'').trim(),marker=[...raw.matchAll(/^```dp-validation[ \t]*\r?$/gm)];let report=null,prose=raw;
-  try{if(marker.length===1){prose=raw.slice(0,marker[0].index).trim();const b=raw.slice(marker[0].index).match(/^```dp-validation[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/);if(b&&b[1].length<=24000)report=JSON.parse(b[1]);}else if(!marker.length&&raw.length<=24000){report=JSON.parse(raw);prose='';}}catch{}
-  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),only=(x,keys)=>obj(x)&&Object.keys(x).every(k=>keys.includes(k));
-  const fail=(reason,status='Unsure')=>({status,reason,results:[],report:null,prose:prose.slice(0,12000),text:status+' — '+reason+(prose?'\n\n'+prose:'')});
-  if(!complete)return fail('Response incomplete.');if(!s?.matched)return fail('No matched stock snapshot.','Not cross-checked');
-  if(!report)return fail('Missing or malformed structured response.');
-  if(expectedVersion!==null&&report.version!==expectedVersion)return fail('Unexpected response protocol version. Verify matching backend and website releases.');
-  if(!only(report,['version','ticker','context','metrics','ranges','summary'])||![3,4].includes(report.version)||!obj(report.metrics)||!only(report.ranges,['put','call'])||!only(report.context,['dte','expiration','minDelta','maxDelta','asOf'])||typeof report.summary!=='string'||report.summary.length>2000)return fail('Unsupported structured response format.');
-  const p=s.inputs,c=report.context;if(report.ticker!==s.ticker||c.dte!==p.dte||c.minDelta!==p.minDelta||c.maxDelta!==p.maxDelta||c.expiration!==p.expiration||c.asOf!==(s.quote?.asOf??null))return fail('Ticker, DTE, delta, expiration or price timestamp mismatched.');
-  const now=Date.parse(s.snapshotAt),age=now-Date.parse(s.quote?.asOf),quoteOK=s.quote?.fresh===true&&num(age)&&age>=0&&age<=120000,metrics=s.technical?.metrics||{},results=[];
-  const tol={price:.005,changePct:.00005,rsi:.05,atr:.005,macd:.0005,signal:.0005,vol:.0005,historicalVol:.0005,modelVol:.0005,sma20:.005,sma50:.005,sma200:.005,ema20:.005,bbLower:.005,bbUpper:.005,historicalClose:.005,support:.005,resistance:.005,expectedMove:.005,lower:.005,upper:.005,trend:0,dte:0,minDelta:.0005,maxDelta:.0005};
-  const unknown=Object.keys(report.metrics).filter(k=>!Object.prototype.hasOwnProperty.call(tol,k));for(const k of unknown)results.push({key:k,status:'unsupported',local:null,grok:null});
-  const safeMetrics={};for(const [key,v] of Object.entries(report.metrics)){if(v===null||!Object.prototype.hasOwnProperty.call(tol,key))continue;const expected=['dte','minDelta','maxDelta'].includes(key)?p[key]:['price','changePct'].includes(key)?(quoteOK?s.quote[key]:null):['expectedMove','lower','upper'].includes(key)?s.quantitative?.[key]:key==='modelVol'?s.quantitative?.volatility:key==='historicalVol'?metrics.vol:good(s.quality.technical.status)?metrics[key]:null;const supported=key==='trend'?['up','down','flat','unknown'].includes(v)&&typeof expected==='string':num(v)&&num(expected)&&(!['vol','historicalVol','modelVol'].includes(key)||(v>0&&v<=10));if(supported)safeMetrics[key]=v;results.push({key,status:!supported?'unsupported':key==='trend'?v===expected?'match':'conflict':Math.abs(v-expected)<=tol[key]+1e-9?'match':'conflict',local:expected,grok:v});}
-  const safeRanges={};for(const side of ['put','call']){const r=report.ranges[side];if(r==null)continue;const valid=only(r,['low','high','estimated'])&&r.estimated===true&&num(r.low)&&num(r.high)&&r.low>0&&r.high>=r.low;if(!valid){results.push({key:side,status:'unsupported',local:s[side],grok:null});continue;}let status='unsupported';const local=s[side];if(quoteOK&&s.canEvaluate&&s.quantitative){const modelVol=report.version===4?report.metrics.modelVol:s.quantitative.volatility;const declaredValid=num(modelVol)&&modelVol>0&&modelVol<=10;const delta=[r.low,r.high].map(k=>Math.abs(E.modelDelta(s.quote.price,k,declaredValid?modelVol:NaN,p.dte,side)));const inside=delta.every(d=>num(d)&&d>=p.minDelta-1e-7&&d<=p.maxDelta+1e-7);const constraints=side==='put'?r.high<=s.quote.price-s.quantitative.atrBuffer+1e-8&&(!s.technical.supportZones?.length||r.high<=s.technical.supportZones[0].low+1e-8):r.low>=s.quote.price+s.quantitative.atrBuffer-1e-8&&(!s.technical.resistanceZones?.length||r.low>=s.technical.resistanceZones[0].high-1e-8);status=!declaredValid?'unsupported':inside&&constraints&&local&&Math.abs(local.low-r.low)<=.005000001&&Math.abs(local.high-r.high)<=.005000001?'match':'conflict';if(declaredValid&&inside&&constraints)safeRanges[side]=r;if(report.version===4){results.push({key:side+'Constraints',status:constraints?'match':'conflict',local:'Required local ATR and confirmed-zone bounds',grok:constraints?'Satisfied':'Not satisfied'});results.push({key:side+'ModelDelta',status:!declaredValid?'unsupported':inside?'match':'conflict',local:[p.minDelta,p.maxDelta].map(x=>x.toFixed(3)).join('–'),grok:declaredValid?delta.map(x=>x.toFixed(4)).join(' / '):null});}}results.push({key:side,status,local,grok:r});}
-  const required=intent==='put'||intent==='call'?(report.version===4?[intent,'historicalVol','modelVol']:[intent]):intent==='chart'?['trend','rsi','atr']:intent==='levels'?['support','resistance']:[];
-  const missing=required.some(k=>!results.some(r=>r.key===k));const status=results.some(r=>r.status==='conflict')?'Disagreement':missing||!results.some(r=>!['dte','minDelta','maxDelta'].includes(r.key))||results.some(r=>r.status==='unsupported')?'Unsure':'Agreement';
-  const reason=status==='Agreement'?'Reported claims match the send-time stock model within rounding tolerance.':status==='Disagreement'?'One or more reported claims differ from the local snapshot/model.':'Required claims missing or insufficient matching evidence.'+(unknown.length?' Unrecognized claims excluded: '+unknown.join(', ').slice(0,200)+'.':'');
-  const clean={...report,metrics:safeMetrics,ranges:safeRanges};const rangeStatus=Object.fromEntries(['put','call'].map(side=>[side,results.find(r=>r.key===side)?.status||'unsupported']));return{status,rangeStatus,reason,report:clean,results,prose:prose.slice(0,12000),text:status+' — '+reason+'\n\n'+report.summary+(prose?'\n\n'+prose:'')};
- };
+
 })(globalThis.DPV9);
 
 /* V1.0.4: actual listed strike metadata is availability evidence only. */
@@ -439,47 +347,10 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   const hasQuotes=watched.some(t=>Number.isFinite(quotes[t]?.price));const severe=watched.length>0&&(!hasQuotes||(regular&&recent<Math.ceil(watched.length/2)));
   return {fresh,recent,severe,mode:open?(severe?'partial':'stream'):retrying?'reconnecting':restOK?'partial':'disconnected',label:open?(severe?'Delayed':'Live'):retrying?'Reconnecting':restOK?'Delayed':'Offline'};
  };
- // Strict allowlist: no local estimates, local indicators, technical zones or prior chat history sent for quick prompts.
- E.independentContext=function(s){return {ticker:s.ticker,company:s.company,inputs:s.inputs,quote:s.quote,history:{source:s.technical?.historySource,bars:s.technical?.bars,first:s.technical?.first,last:s.technical?.last},matched:s.matched,validatedHistory:['Good','Limited'].includes(s.quality?.technical?.status),modelInputsUsable:s.canEvaluate===true,snapshotAt:s.snapshotAt};};
 })(globalThis.DPV9);
 
-/* V1.0.9: bounded review evidence and deterministic sensitivity calculation.
-   A review verdict is qualitative, not independent numerical agreement. */
+/* Validated user preferences. */
 (function(E){'use strict';
- const n=Number.isFinite, obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x), exact=(x,keys)=>obj(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(x,k));
+ const n=Number.isFinite,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  E.optionPreferences=function(x){return obj(x)&&Number.isInteger(x.dte)&&x.dte>=1&&x.dte<=90&&n(x.minDelta)&&n(x.maxDelta)&&x.minDelta>=.01&&x.maxDelta<=.99&&x.minDelta<=x.maxDelta?{dte:x.dte,minDelta:x.minDelta,maxDelta:x.maxDelta}:null;};
- E.reviewContext=function(s,bars=[],intent='put'){
-  const t=s.technical||{},m=t.metrics||{},q=s.quantitative||{};
-  const metricKeys=intent==='chart'?['trend','rsi','atr','macd','signal','sma20','sma50','sma200','vol']:['trend','rsi','atr','vol','support','resistance'];
-  const level=z=>z?{value:z.value,kind:z.kind,low:z.low,high:z.high,count:z.count,source:z.source,relevant:z.relevant}:null;
-  const refs=Object.fromEntries(['support','resistance'].map(k=>[k,level(t.levelReferences?.[k])]));
-  const compactRange=r=>r?{low:r.low,high:r.high,delta:r.delta,confirmation:r.confirmation,constrained:r.constrained}:null;
-  return {ticker:s.ticker,company:s.company,context:{dte:s.inputs.dte,expiration:s.inputs.expiration,minDelta:s.inputs.minDelta,maxDelta:s.inputs.maxDelta,asOf:s.quote?.asOf??null},quote:{price:s.quote?.price,source:s.quote?.source,previousClose:s.quote?.previousClose,asOf:s.quote?.asOf},snapshotAt:s.snapshotAt,history:{source:t.historySource,bars:t.bars,first:t.first,last:t.last,recentHLC:bars.slice(-12).map(b=>[b.date,b.high,b.low,b.close])},quality:{status:s.quality?.status,technical:s.quality?.technical?.status,options:s.quality?.options?.status,reasons:(s.quality?.options?.reasons||[]).slice(0,8)},metrics:Object.fromEntries(metricKeys.map(k=>[k,m[k]??null])),technicalReferences:refs,confirmedZones:{support:level(t.supportZones?.[0]),resistance:level(t.resistanceZones?.[0])},model:{historicalVol:m.vol??null,modelVol:q.volatility??null,volatilityMethod:q.volatilityMethod??null,volatilityRatio:q.volatilityRatio??null,atrBuffer:q.atrBuffer??null,expectedMove:q.expectedMove??null,assumptions:'European delta; r=q=0; calendar DTE/365; historical volatility, not IV'},ranges:{put:compactRange(s.put),call:compactRange(s.call)},sideReasons:s.sideReasons,canEvaluate:s.canEvaluate===true};
- };
- E.reviewScenario=function(s,vol,side){
-  const p=s?.inputs||{},spot=s?.quote?.price,buf=s?.quantitative?.atrBuffer,age=Date.parse(s?.snapshotAt)-Date.parse(s?.quote?.asOf);
-  if(!s?.matched||!s.canEvaluate||s.quote?.fresh!==true||!n(age)||age<0||age>120000||!E.optionPreferences(p)||!n(spot)||spot<=0||!n(buf)||buf<0||!n(vol)||vol<=0||vol>10||!['put','call'].includes(side))return null;
-  const put=side==='put',sig=vol*Math.sqrt(p.dte/365),strike=d=>spot*Math.exp(.5*sig*sig-sig*E.inverseNormal(put?1-d:d));
-  let lo=strike(put?p.minDelta:p.maxDelta),hi=strike(put?p.maxDelta:p.minDelta);
-  // Hold send-time confirmed constraints fixed for a sensitivity scenario; do not promote or reselect levels.
-  const zone=put?s.technical?.supportZones?.[0]:s.technical?.resistanceZones?.[0];
-  if(put)hi=Math.min(hi,spot-buf,zone?.low??Infinity);else lo=Math.max(lo,spot+buf,zone?.high??-Infinity);
-  lo=Math.ceil(lo*100-1e-8)/100;hi=Math.floor(hi*100+1e-8)/100;
-  if(!n(lo)||!n(hi)||lo<=0||hi<lo)return null;
-  const delta=[lo,hi].map(k=>E.modelDelta(spot,k,vol,p.dte,side));if(delta.some(d=>!n(d)||Math.abs(d)<p.minDelta-1e-7||Math.abs(d)>p.maxDelta+1e-7))return null;
-  return {low:lo,high:hi,delta:[Math.min(...delta),Math.max(...delta)],estimated:true};
- };
- E.checkReview=function(s,answer,{complete=true,intent='put'}={}){
-  const fail=reason=>({valid:false,reason,report:null,scenario:null,text:'Review unavailable — '+reason});
-  if(!complete)return fail('Response incomplete.');if(!s?.matched||!['put','call','chart','levels'].includes(intent)||!['Good','Limited'].includes(s.quality?.technical?.status))return fail('No matching usable snapshot.');
-  let r;try{if(typeof answer!=='string'||answer.length>12000)return fail('Invalid response size.');r=JSON.parse(answer);}catch{return fail('Malformed review response.');}
-  const p=s.inputs,c=r?.context,short=x=>typeof x==='string'&&x.trim().length>0&&x.length<=1200;
-  if(!exact(r,['version','ticker','context','verdict','summary','risk','alternative'])||r.version!==5||!exact(c,['dte','expiration','minDelta','maxDelta','asOf'])||!['consistent','challenge','unsure'].includes(r.verdict)||!short(r.summary)||!short(r.risk))return fail('Unsupported review schema.');
-  if(r.ticker!==s.ticker||c.dte!==p.dte||c.expiration!==p.expiration||c.minDelta!==p.minDelta||c.maxDelta!==p.maxDelta||c.asOf!==(s.quote?.asOf??null))return fail('Review does not match the frozen market snapshot.');
-  if(r.alternative!==null&&(!['put','call'].includes(intent)||!exact(r.alternative,['volatility','reason'])||!n(r.alternative.volatility)||r.alternative.volatility<=0||r.alternative.volatility>10||!short(r.alternative.reason)))return fail('Invalid alternative volatility assumption.');
-  const scenario=r.alternative&&r.verdict!=='unsure'?E.reviewScenario(s,r.alternative.volatility,intent):null;
-  const reason=r.verdict==='consistent'?'No material objection reported; not independent numerical confirmation.':r.verdict==='challenge'?'Grok challenges the local assumptions; review the evidence.':'Grok reports insufficient evidence.';
-  const text='Grok evidence review (interpretation, not independently verified) — '+reason+'\n\n'+r.summary+'\n\nRisk: '+r.risk+(r.alternative?'\n\nAlternative volatility scenario (unverified assumption): '+(r.alternative.volatility*100).toFixed(2)+'%. '+r.alternative.reason+' '+(scenario?'Local sensitivity range: '+scenario.low.toFixed(2)+' – '+scenario.high.toFixed(2):'No verified scenario range displayed.'):'');
-  return {valid:true,reason,report:r,scenario,text};
- };
 })(globalThis.DPV9);
