@@ -213,18 +213,18 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
  const sampleVar=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)};
  const cache=new WeakMap(),deltaCache=new Map();
  function inv(p){if(!deltaCache.has(p)){if(deltaCache.size>=128)deltaCache.delete(deltaCache.keys().next().value);deltaCache.set(p,E.inverseNormal(p));}return deltaCache.get(p);}
- function evidence(ind,bars,now){
-  if(cache.has(ind))return cache.get(ind);
+ function evidence(ind,bars,now,factor=null){
+  const cached=cache.get(ind);if(cached?.has(factor))return cached.get(factor);
   const ret=bars.slice(1).map((b,i)=>Math.log(b.close/bars[i].close)),r30=ret.slice(-30),r60=ret.slice(-60);
   let vol=ind.vol,volInfo='30-return sample historical volatility',ratio=null;
   if(r60.length===60&&r60.every(num)&&r30.length===30){const v30=sampleVar(r30),v60=sampleVar(r60);if(v30>0&&v60>0){let ew=sampleVar(r60.slice(0,20));for(const r of r60.slice(20))ew=.94*ew+.06*r*r;const mix=.5*v30+.25*v60+.25*ew;ratio=Math.sqrt(Math.max(v30,v60,ew)/Math.min(v30,v60,ew));if(num(mix)&&mix>0){vol=Math.sqrt(252*mix);volInfo='50% 30-return sample variance, 25% 60-return sample variance, 25% EWMA variance (lambda .94; 20-return seed); annualized sqrt(252)';}}}
-  const zones=[],pts=[],n=bars.length,tol=Math.max(ind.atr*.35,ind.price*.002);
+  const zones=[],pts=[],n=bars.length,tol=factor===null?Math.max(ind.atr*.35,ind.price*.002):ind.atr*factor;
   // Completed daily pivots at two scales; include recent, not-yet-confirmed extremes separately.
   for(const radius of [2,5])for(let i=radius;i<n-radius;i++){const b=bars[i],near=bars.slice(i-radius,i+radius+1);if(near.every(x=>b.high>=x.high)&&near.some(x=>b.high>x.high))pts.push({p:b.high,i,scale:radius,role:"high"});if(near.every(x=>b.low<=x.low)&&near.some(x=>b.low<x.low))pts.push({p:b.low,i,scale:radius,role:"low"});}
   const weeks=new Map(),weekKey=date=>{const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);};
   const currentWeek=weekKey(new Date(now).toISOString().slice(0,10));for(let i=0;i<n;i++){const b=bars[i],key=weekKey(b.date);if(key>=currentWeek)continue;let w=weeks.get(key);if(!w){w={high:b.high,low:b.low,hi:i,li:i};weeks.set(key,w);}if(b.high>w.high){w.high=b.high;w.hi=i;}if(b.low<w.low){w.low=b.low;w.li=i;}}
   const weekly=[...weeks.values()];for(let i=1;i<weekly.length-1;i++){const w=weekly[i],near=weekly.slice(i-1,i+2);if(near.every(x=>w.high>=x.high)&&near.some(x=>w.high>x.high))pts.push({p:w.high,i:w.hi,scale:7,role:"high"});if(near.every(x=>w.low<=x.low)&&near.some(x=>w.low<x.low))pts.push({p:w.low,i:w.li,scale:7,role:"low"});}
-  const groups=[];for(const pt of pts.sort((a,b)=>a.p-b.p)){const g=groups.at(-1);if(g&&pt.p-g[0].p<=tol)g.push(pt);else groups.push([pt]);}
+  const groups=[];for(const points of (factor===null?[pts]:[pts.filter(x=>x.role==='low'),pts.filter(x=>x.role==='high')])){const local=[];for(const pt of points.sort((a,b)=>a.p-b.p)){const g=local.at(-1);if(g&&pt.p-g[0].p<=tol)g.push(pt);else local.push([pt]);}groups.push(...local);}
   for(const g of groups){
    const unique=[...new Set(g.map(x=>x.p))],low=Math.min(...unique),high=Math.max(...unique);
    // After a material close through a zone, require fresh role-specific touches to reconfirm it.
@@ -245,7 +245,7 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   }
   // Moving averages are dynamic references, not proven support/resistance.
   for(const [label,value] of [['SMA 20',ind.sma20],['SMA 50',ind.sma50],['SMA 200',ind.sma200],['EMA 20',ind.ema20]])if(num(value)&&value>0)zones.push({low:value,high:value,value,count:0,last:n-1,kind:'tentative',source:label});
-  const out={vol,volInfo,ratio,zones};cache.set(ind,out);return out;
+  const out={vol,volInfo,ratio,zones};const entries=cached||new Map();entries.set(factor,out);cache.set(ind,entries);return out;
  }
  // V1.0.8: distinguish actionable-horizon evidence from historical context.
  // Scores are explicit heuristics, not probabilities or guarantees. Confirmation rules unchanged.
@@ -338,9 +338,9 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
  }
  E.volatilityProfile=volProfile;
  function horizonVol(v,dte){return dte<=10?v.short:dte<=30?v.baseline:v.long;}
- function rankedLevels(ind,bars,spot,now){
+ function rankedLevels(ind,bars,spot,now,factor=.35){
   if(!ind?.quality?.ok||!num(spot)||spot<=0||!num(ind.atr)||ind.atr<=0||bars.length<60)return {};
-  const {zones}=evidence(ind,bars,now),n=bars.length,tol=Math.max(ind.atr*.35,spot*.002);
+  const {zones}=evidence(ind,bars,now,factor),n=bars.length,tol=ind.atr*factor;
   const pick=side=>{const sup=side==='support',dist=z=>sup?spot-z.high:z.low-spot;
    const candidates=zones.filter(z=>z.role===(sup?'low':'high')&&num(z.low)&&num(z.high)&&z.low>0&&z.high>=z.low&&dist(z)>0&&z.count>=1&&n-1-z.last<=180&&!(z.kind==='tentative'&&(n-1-z.last>60||bars.slice(z.last+1).some(b=>sup?b.close<z.low-tol:b.close>z.high+tol))));
    const scored=candidates.map(z=>{const touches=z.touchIndices||[],reactions=touches.filter(i=>bars.slice(i+1,i+4).some(b=>sup?b.close>=z.high+.5*ind.atr:b.close<=z.low-.5*ind.atr)).length,volumeTouches=touches.filter(i=>{const prev=bars.slice(Math.max(0,i-20),i),avg=mean(prev.map(b=>b.volume));return prev.length===20&&avg>0&&bars[i].volume>=1.25*avg;}).length;return {...z,distance:dist(z),strength:2*Math.min(z.count,4)+2*Math.exp(-(n-1-z.last)/45)+(z.kind==='confirmed'?2:0)+.5*Math.min(reactions,3)+.25*Math.min(volumeTouches,3),reactions,volumeTouches};});
@@ -348,25 +348,26 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
    const byDistance=[...scored].sort((a,b)=>a.distance-b.distance||b.strength-a.strength),unique=[];
    for(const z of byDistance){const same=unique.findIndex(x=>overlap(x,z));if(same<0)unique.push(z);else if(z.strength>unique[same].strength&&z.distance<=unique[same].distance+tol)unique[same]=z;}
    unique.sort((a,b)=>a.distance-b.distance);const nearest=unique[0],major=[...unique].filter(z=>z.kind==='confirmed').sort((a,b)=>b.strength-a.strength||a.distance-b.distance)[0];
-   const chosen=[];if(nearest)chosen.push({...nearest,tier:'Immediate'});const mid=unique.find(z=>z!==nearest&&z!==major&&(!major||z.distance<major.distance));if(mid)chosen.push({...mid,tier:'Intermediate'});if(major&&major!==nearest)chosen.push({...major,tier:'Major structural'});else if(!mid&&unique[1])chosen.push({...unique[1],tier:'Intermediate'});
+   const chosen=[];if(nearest)chosen.push({...nearest,tier:'Immediate'});const mid=unique.filter(z=>z!==nearest&&z!==major&&(!major||major===nearest||z.distance<major.distance)).slice(0,2);mid.forEach((z,i)=>chosen.push({...z,tier:i?'Intermediate 2':'Intermediate'}));if(major&&major!==nearest)chosen.push({...major,tier:'Major structural'});
    return chosen.map(z=>({...z,evidence:E.levelEvidence(z,bars)}));};
   return {support:pick('support'),resistance:pick('resistance')};
  }
  // Walk forward on completed bars; nonoverlapping within each horizon, never pool horizons.
- function historicalCheck(ind,bars){if(backtestCache.has(ind))return backtestCache.get(ind);
-  const results={};for(const h of [5,10,20]){const bucket=()=>({eligible:0,touch:0,hold:0,reject:0,break:0,reclaim:0,followup:0});const out={windows:0,support:bucket(),resistance:bucket(),coverage:{eligible:0,terminal:0,path:0}};
+ function dynamicReferences(ind,bars,spot,levels){if(!num(spot)||!num(ind.atr)||bars.length<60)return {};const recent=bars.slice(-20).map(b=>b.close);const out={};for(const side of ['support','resistance']){const sup=side==='support',zs=levels[side]||[];if(zs.filter(z=>z.tier.startsWith('Intermediate')).length>=2)continue;const refs=[['SMA 50',ind.sma50],[sup?'20-session lowest close':'20-session highest close',sup?Math.min(...recent):Math.max(...recent)]];const r=refs.find(([,v])=>num(v)&&v>0&&(sup?v<spot:v>spot)&&zs.every(z=>v<z.low-.35*ind.atr||v>z.high+.35*ind.atr));if(r)out[side]={source:r[0],value:r[1],kind:'dynamic',count:0};}return out;}
+ function historicalCheck(ind,bars,factor=.35){const existing=backtestCache.get(ind);if(existing?.has(factor))return existing.get(factor);
+  const results={};for(const h of [5,10,20]){const bucket=()=>({eligible:0,touch:0,hold:0,reject:0,break:0,reclaim:0,followup:0});const out={windows:0,support:bucket(),resistance:bucket(),coverage:{eligible:0,terminal:0,path:0},byType:{},byTouches:{}};
    for(let end=60;end+h<=bars.length;end+=h){const past=bars.slice(0,end),future=bars.slice(end,end+h),asof=Date.parse(future[0].date+'T00:00:00Z'),i=E.indicators(past,asof);if(!i.quality?.ok||!num(i.atr)||i.atr<=0)continue;
-    const levels=rankedLevels(i,past,past.at(-1).close,asof),vol=horizonVol(volProfile(past),h*7/5),spot=past.at(-1).close;out.windows++;
+    const levels=rankedLevels(i,past,past.at(-1).close,asof,factor),vol=horizonVol(volProfile(past),h*7/5),spot=past.at(-1).close;out.windows++;
     if(num(vol)&&vol>0){const move=spot*vol*Math.sqrt(h/252),lo=Math.max(0,spot-move),hi=spot+move;out.coverage.eligible++;const close=future.at(-1).close;if(close>=lo&&close<=hi)out.coverage.terminal++;if(future.every(b=>b.low>=lo&&b.high<=hi))out.coverage.path++;}
-    for(const side of ['support','resistance']){const z=levels[side]?.[0],v=out[side],sup=side==='support';if(!z)continue;v.eligible++;
-     // A gap through is a breach, not a successful touch.
-     const t=future.findIndex(b=>sup?b.low<=z.high:b.high>=z.low);if(t<0)continue;v.touch++;
-     const after=future.slice(t),outside=b=>sup?b.close<z.low:b.close>z.high,br=after.findIndex(outside);if(br<0)v.hold++;else{v.break++;if(after.slice(br+1,br+4).some(b=>sup?b.close>=z.low:b.close<=z.high))v.reclaim++;}
-     if(after.length>=4){v.followup++;if(after.slice(0,4).some(b=>sup?b.close>=z.high+.5*i.atr:b.close<=z.low-.5*i.atr))v.reject++;}
-    }
+    for(const side of ['support','resistance']){const sup=side==='support';for(const [j,z] of (levels[side]||[]).entries()){
+     const type=side+' / '+z.kind+' / '+z.tier,touchKey=side+' / '+(z.count>=4?'4+':String(z.count));const buckets=[out.byType[type]??=bucket(),out.byTouches[touchKey]??=bucket()];if(j===0)buckets.push(out[side]);
+     for(const v of buckets){v.eligible++;const t=future.findIndex(b=>sup?b.low<=z.high:b.high>=z.low);if(t<0)continue;v.touch++;const after=future.slice(t),outside=b=>sup?b.close<z.low:b.close>z.high,br=after.findIndex(outside);if(br<0)v.hold++;else{v.break++;if(after.slice(br+1,br+4).some(b=>sup?b.close>=z.low:b.close<=z.high))v.reclaim++;}if(after.length>=4){v.followup++;if(after.slice(0,4).some(b=>sup?b.close>=z.high+.5*i.atr:b.close<=z.low-.5*i.atr))v.reject++;}}
+    }}
    }results[h]=out;
-  }const out={...results[10],horizons:results,historyBars:bars.length};backtestCache.set(ind,out);return out;
+  }const out={...results[10],horizons:results,historyBars:bars.length};const entries=existing||new Map();entries.set(factor,out);backtestCache.set(ind,entries);return out;
  }
+ // Offline research only: evaluate predeclared thresholds on supplied completed bars.
+ E.validateStructuralHistory=function(bars,factor=.35){if(![.25,.35,.5,.75].includes(factor))throw Error('Unsupported research threshold');if(!Array.isArray(bars)||bars.length<65)throw Error('At least 65 completed bars required');const now=Date.parse(bars.at(-1).date+'T00:00:00Z')+86400000,ind=E.indicators(bars,now);if(!ind.quality?.ok)throw Error('Invalid history');return historicalCheck(ind,bars,factor);};
  E.technicalSnapshot=function({ticker='',company='',bars=[],ind={},quote,historySource='',warnings=[],inputs={},fetchedAt=null}={},now=Date.now()){
   const dte=Number.isInteger(inputs.dte)&&inputs.dte>=1&&inputs.dte<=90?inputs.dte:null;
   const quality=E.assessQuality({ticker,bars,ind,quote,historySource,warnings},now),tech=quality.technical;
@@ -382,7 +383,7 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   const diagnostics=historyOK?[`History: ${bars.length} completed sessions; ${recent.length}/${weekdays} recent weekday slots (holidays not independently verified).`,feed==='IEX'?'IEX volume and price extremes may differ from consolidated data; cross-feed OHLC accuracy unverified.':'SIP history; independent OHLC accuracy unverified.',basisOK?`Prior-close difference: ${(Math.abs(quote.previousClose-ind.price)/ind.price*100).toFixed(3)}%; quote age ${Math.round(age/1000)}s.`:'Live quote basis not verified.',v?.ratio>1.5?'Volatility windows disagree materially; range is regime-sensitive.':'Volatility estimates are historical, not forward-calibrated.',ind.weeklyTrend!=='unknown'&&ind.trend!==ind.weeklyTrend?'Daily and weekly trend measures disagree; directional evidence is mixed.':'Trend measures are descriptive, not forecasts.']:[];
   const horizonReason=!dte?'Expiration analysis disabled; enter 1–90 calendar days.':!quantitative?'Expiration analysis unavailable: fresh consistent price and valid volatility required.':'Historical-volatility estimate, not implied volatility or a probability guarantee.';
   const metrics={};for(const k of ['rsi','atr','macd','signal','sma20','sma50','sma200','ema20','vol','price'])metrics[k]=historyOK&&num(ind[k])?ind[k]:null;metrics.trend=historyOK?ind.trend:null;metrics.weeklyTrend=historyOK?ind.weeklyTrend:null;metrics.vol=v?.baseline??null;metrics.support=levels.support?.[0]?.value??null;metrics.resistance=levels.resistance?.[0]?.value??null;
-  return {matched:!!ticker,ticker,company,inputs:{dte},quote:basisOK?quote:null,spot,priceBasis:basisOK?'Live Finnhub price':'Completed daily close',reason,quantitative,relevance,canEvaluate:!!quantitative,quality:{status,technical:{status,reasons:[reason,...diagnostics,...tech.reasons]},options:{status:!dte?'Unavailable':quantitative?'Limited':'Poor',reasons:[horizonReason]}},technical:{metrics,historySource,structuralLevels:{support:levels.support?.[0],resistance:levels.resistance?.[0]},rankedLevels:levels,volatility:v?.baseline??null,volatilityMethod:v?'Adaptive variance blend of available 10/20/30/60-session sample volatility and EWMA (lambda .94); sqrt(252) annualization':null,volatilityProfile:v,volatilityRatio:v?.ratio??null,relativeVolume:historyOK&&bars.slice(-21,-1).length===20?(()=>{const avg=mean(bars.slice(-21,-1).map(b=>b.volume));return avg>0&&num(bars.at(-1).volume)?bars.at(-1).volume/avg:null;})():null,backtest:historyOK?historicalCheck(ind,bars):null},fetchedAt};
+  return {matched:!!ticker,ticker,company,inputs:{dte},quote:basisOK?quote:null,spot,priceBasis:basisOK?'Live Finnhub price':'Completed daily close',reason,quantitative,relevance,canEvaluate:!!quantitative,quality:{status,technical:{status,reasons:[reason,...diagnostics,...tech.reasons]},options:{status:!dte?'Unavailable':quantitative?'Limited':'Poor',reasons:[horizonReason]}},technical:{metrics,historySource,structuralLevels:{support:levels.support?.[0],resistance:levels.resistance?.[0]},rankedLevels:levels,dynamicReferences:historyOK?dynamicReferences(ind,bars,spot,levels):{},volatility:v?.baseline??null,volatilityMethod:v?'Adaptive variance blend of available 10/20/30/60-session sample volatility and EWMA (lambda .94); sqrt(252) annualization':null,volatilityProfile:v,volatilityRatio:v?.ratio??null,relativeVolume:historyOK&&bars.slice(-21,-1).length===20?(()=>{const avg=mean(bars.slice(-21,-1).map(b=>b.volume));return avg>0&&num(bars.at(-1).volume)?bars.at(-1).volume/avg:null;})():null,backtest:historyOK?historicalCheck(ind,bars):null},fetchedAt};
  };
 
  E.rangeMarkers=function(r,side){if(!r||![r.low,r.high].every(num)||r.low<=0||r.high<r.low)return null;return{conservative:side==='put'?r.low:r.high,middle:(r.low+r.high)/2,aggressive:side==='put'?r.high:r.low};};
