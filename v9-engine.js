@@ -326,6 +326,49 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   base.technical.structuralLevels=dataRaw.quantitative?E.structuralLevels(ind,bars,quote.price,now):{};
   return base;
  };
+
+ // V1.0.14: observed price zones, no delta or option-strike calculation on this path.
+ const backtestCache=new WeakMap();
+ function rankedLevels(ind,bars,spot,now){
+  if(!ind?.quality?.ok||!num(spot)||spot<=0||!num(ind.atr)||ind.atr<=0||bars.length<60)return {};
+  const {zones}=evidence(ind,bars,now),n=bars.length,tol=Math.max(ind.atr*.35,spot*.002);
+  const pick=side=>{const isSupport=side==='support',dist=z=>isSupport?spot-z.high:z.low-spot;
+   const candidates=zones.filter(z=>z.role===(isSupport?'low':'high')&&num(z.low)&&num(z.high)&&z.low>0&&z.high>=z.low&&dist(z)>0&&z.count>=1&&n-1-z.last<=90&&!(z.kind==='tentative'&&(n-1-z.last>20||bars.slice(z.last+1).some(b=>isSupport?b.close<z.low-tol:b.close>z.high+tol))));
+   const score=z=>{const touches=z.touchIndices||[], reactions=touches.filter(i=>bars.slice(i+1,i+4).some(b=>isSupport?b.close>=z.high+.5*ind.atr:b.close<=z.low-.5*ind.atr)).length, volumeTouches=touches.filter(i=>{const prev=bars.slice(Math.max(0,i-20),i);return prev.length===20&&mean(prev.map(b=>b.volume))>0&&bars[i].volume>=1.25*mean(prev.map(b=>b.volume));}).length;return 2*Math.min(z.count,4)+2*Math.exp(-(n-1-z.last)/30)-Math.min(8,dist(z)/ind.atr)+(z.source==='daily/weekly pivots'?1:0)+.5*Math.min(reactions,3)+.25*Math.min(volumeTouches,3);};
+   candidates.sort((a,b)=>(b.kind==='confirmed')-(a.kind==='confirmed')||score(b)-score(a)||dist(a)-dist(b));
+   const chosen=[];for(const z of candidates){if(chosen.some(x=>z.low<=x.high+tol&&z.high>=x.low-tol))continue;chosen.push(z);if(chosen.length===2)break;}
+   return chosen.map(z=>({...z,distance:dist(z),evidence:E.levelEvidence(z,bars)}));};
+  return {support:pick('support'),resistance:pick('resistance')};
+ }
+ // Nonoverlapping, chronological 10-session windows. No future bars enter signal construction.
+ function historicalCheck(ind,bars){if(backtestCache.has(ind))return backtestCache.get(ind);
+  const out={windows:0,support:{eligible:0,touch:0,hold:0,reject:0,break:0,reclaim:0},resistance:{eligible:0,touch:0,hold:0,reject:0,break:0,reclaim:0}};
+  for(let end=100;end+10<=bars.length;end+=10){const past=bars.slice(0,end),future=bars.slice(end,end+10),asof=Date.parse(future[0].date+'T00:00:00Z'),i=E.indicators(past,asof);if(!i.quality?.ok||!num(i.atr)||i.atr<=0)continue;
+   const levels=rankedLevels(i,past,past.at(-1).close,asof);out.windows++;
+   for(const side of ['support','resistance']){const z=levels[side]?.[0],v=out[side],sup=side==='support';if(z?.kind!=='confirmed')continue;v.eligible++;
+    const t=future.findIndex(b=>b.low<=z.high&&b.high>=z.low);if(t<0)continue;v.touch++;
+    const after=future.slice(t),outside=b=>sup?b.close<z.low:b.close>z.high,br=after.findIndex(outside);if(br<0)v.hold++;else{v.break++;if(after.slice(br+1,br+4).some(b=>sup?b.close>=z.low:b.close<=z.high))v.reclaim++;}
+    if(after.slice(0,4).some(b=>sup?b.close>=z.high+.5*i.atr:b.close<=z.low-.5*i.atr))v.reject++;
+   }
+  }backtestCache.set(ind,out);return out;
+ }
+ E.technicalSnapshot=function({ticker='',company='',bars=[],ind={},quote,historySource='',warnings=[],inputs={},fetchedAt=null}={},now=Date.now()){
+  const dte=Number.isInteger(inputs.dte)&&inputs.dte>=1&&inputs.dte<=90?inputs.dte:null;
+  const quality=E.assessQuality({ticker,bars,ind,quote,historySource,warnings},now),tech=quality.technical;
+  const feed=String(historySource).match(/Alpaca (IEX|SIP)\b/i)?.[1]?.toUpperCase(),age=now-Date.parse(quote?.asOf),live=!!ticker&&/^Finnhub stock (quote|trade)$/.test(quote?.source||'')&&num(quote?.price)&&quote.price>0&&num(age)&&age>=0&&age<=120000;
+  const recent=bars.slice(-31),weekdays=recent.length?(()=>{let n=0;for(let t=Date.parse(recent[0].date),end=Date.parse(recent.at(-1).date);t<=end&&n<1000;t+=86400000)if(![0,6].includes(new Date(t).getUTCDay()))n++;return n;})():0;
+  const historyOK=!!ticker&&!!feed&&ind.quality?.ok&&ind.quality.ageDays<=4&&recent.length===31&&weekdays>0&&recent.length/weekdays>=.85&&recent.every(b=>![0,6].includes(new Date(b.date+'T00:00:00Z').getUTCDay()))&&num(ind.price)&&ind.price>0&&num(ind.atr)&&ind.atr>0;
+  const basisOK=live&&historyOK&&num(quote.previousClose)&&quote.previousClose>0&&Math.abs(quote.previousClose-ind.price)<=Math.max(.02,ind.price*.015)&&Math.abs(quote.price-ind.price)<=3*ind.atr;
+  const spot=historyOK?(basisOK?quote.price:ind.price):null,levels=historyOK?rankedLevels(ind,bars,spot,now):{},v=historyOK?evidence(ind,bars,now):null;
+  const status=!ticker?'Unavailable':!historyOK?'Poor':!basisOK||age>60000||feed==='IEX'||tech.status!=='Good'||!levels.support?.length||!levels.resistance?.length||v?.ratio>2?'Limited':'Good';
+  const reason=!ticker?'Select a stock.':!historyOK?'Insufficient validated completed Alpaca history.':!basisOK?'Historical close basis only; fresh consistent Finnhub price not established.':`Finnhub price / Alpaca ${feed} completed history; prior-close consistency passed.`;
+  let quantitative=null;if(dte&&basisOK&&num(v?.vol)&&v.vol>0){const sigma=v.vol*Math.sqrt(dte/365),lower=spot*Math.exp(-.5*sigma*sigma-sigma),upper=spot*Math.exp(-.5*sigma*sigma+sigma);if([sigma,lower,upper].every(num)&&lower>0)quantitative={expectedMove:spot*sigma,lower,upper,volatility:v.vol,volatilityMethod:v.volInfo};}
+  const relevance=quantitative?Object.fromEntries(['support','resistance'].map(side=>[side,(levels[side]||[]).map(z=>({distance:z.distance,expectedMoveRatio:z.distance/quantitative.expectedMove,withinBoundary:side==='support'?z.high>=quantitative.lower:z.low<=quantitative.upper}))])):null;
+  const horizonReason=!dte?'Expiration analysis disabled; enter 1–90 calendar days.':!quantitative?'Expiration analysis unavailable: fresh consistent price and valid volatility required.':'Historical-volatility estimate, not implied volatility or a probability guarantee.';
+  const metrics={};for(const k of ['rsi','atr','macd','signal','sma20','sma50','sma200','ema20','vol','price'])metrics[k]=historyOK&&num(ind[k])?ind[k]:null;metrics.trend=historyOK?ind.trend:null;metrics.weeklyTrend=historyOK?ind.weeklyTrend:null;metrics.vol=v?.vol??null;metrics.support=levels.support?.[0]?.value??null;metrics.resistance=levels.resistance?.[0]?.value??null;
+  return {matched:!!ticker,ticker,company,inputs:{dte},quote:basisOK?quote:null,spot,priceBasis:basisOK?'Live Finnhub price':'Completed daily close',reason,quantitative,relevance,canEvaluate:!!quantitative,quality:{status,technical:{status,reasons:[reason,...tech.reasons]},options:{status:!dte?'Unavailable':quantitative?'Limited':'Poor',reasons:[horizonReason]}},technical:{metrics,historySource,structuralLevels:{support:levels.support?.[0],resistance:levels.resistance?.[0]},rankedLevels:levels,volatility:v?.vol??null,volatilityMethod:v?.volInfo||null,volatilityRatio:v?.ratio??null,relativeVolume:historyOK&&bars.slice(-21,-1).length===20?(()=>{const avg=mean(bars.slice(-21,-1).map(b=>b.volume));return avg>0&&num(bars.at(-1).volume)?bars.at(-1).volume/avg:null;})():null,backtest:historyOK?historicalCheck(ind,bars):null},fetchedAt};
+ };
+
  E.rangeMarkers=function(r,side){if(!r||![r.low,r.high].every(num)||r.low<=0||r.high<r.low)return null;return{conservative:side==='put'?r.low:r.high,middle:(r.low+r.high)/2,aggressive:side==='put'?r.high:r.low};};
 
 })(globalThis.DPV9);
