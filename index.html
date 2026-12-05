@@ -553,31 +553,23 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 
 
 
-<div class="pro-page" data-page="market"><div class="dp-overview-head v905-overview-head"><div class="v905-overview-actions"><span class="v902-provider" data-state="off" id="dpFinnTop" title="Finnhub disconnected">Finnhub</span><span class="v902-provider" data-state="off" id="dpAlpacaTop" title="Alpaca disconnected">Alpaca</span><span class="v902-provider" data-state="off" id="dpClaudeTop" title="Claude not configured" aria-label="Claude not configured">Claude</span><button aria-label="Refresh market data" class="v902-icon" id="dpOverviewRefresh" title="Refresh market data" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><path d="M20 11a8 8 0 0 0-13.7-5.7L4 8m0-5v5h5m-5 5a8 8 0 0 0 13.7 5.7L20 16m0 5v-5h-5"></path></svg></button></div></div><div aria-label="Market Overview" class="dp-overview" id="dpOverview" role="region"><div class="pro-stat">SPY · S&amp;P 500 proxy<strong>—</strong></div><div class="pro-stat">QQQ · Nasdaq-100 proxy<strong>—</strong></div><div class="pro-stat">DIA · Dow proxy<strong>—</strong></div><div class="pro-stat">BTC/USD · Bitcoin<strong>—</strong></div></div><details class="pro-card" id="earnCalendar">
-  <summary>Earnings Calendar</summary>
-  <label for="earnSearch">Ticker or company</label>
-  <div class="earn-search">
-    <input id="earnSearch" type="search" autocomplete="off" placeholder="Search ticker or company">
-    <button id="earnClear" type="button" hidden>Clear selection</button>
+<div class="pro-page" data-page="market"><div class="dp-overview-head v905-overview-head"><div class="v905-overview-actions"><span class="v902-provider" data-state="off" id="dpFinnTop" title="Finnhub disconnected">Finnhub</span><span class="v902-provider" data-state="off" id="dpAlpacaTop" title="Alpaca disconnected">Alpaca</span><span class="v902-provider" data-state="off" id="dpClaudeTop" title="Claude not configured" aria-label="Claude not configured">Claude</span><button aria-label="Refresh market data" class="v902-icon" id="dpOverviewRefresh" title="Refresh market data" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><path d="M20 11a8 8 0 0 0-13.7-5.7L4 8m0-5v5h5m-5 5a8 8 0 0 0 13.7 5.7L20 16m0 5v-5h-5"></path></svg></button></div></div><div aria-label="Market Overview" class="dp-overview" id="dpOverview" role="region"><div class="pro-stat">SPY · S&amp;P 500 proxy<strong>—</strong></div><div class="pro-stat">QQQ · Nasdaq-100 proxy<strong>—</strong></div><div class="pro-stat">DIA · Dow proxy<strong>—</strong></div><div class="pro-stat">BTC/USD · Bitcoin<strong>—</strong></div></div><aside id="earnPanel" class="pro-card" role="region" aria-labelledby="earnPanelTitle" hidden>
+  <header id="earnDrag"><span aria-hidden="true">⠿</span><strong id="earnPanelTitle">Earnings Intelligence</strong><button id="earnClose" type="button" aria-label="Close earnings">×</button></header>
+  <div id="earnBody">
+    <div class="earn-identity"><div id="earnIdentity"></div><small id="earnQuarter"></small></div>
+    <div class="earn-dates"><div><small>Earnings release</small><strong id="earnRelease">—</strong><small id="earnTiming"></small></div><div><small>Days until earnings</small><strong id="earnCountdown">—</strong></div></div>
+    <h3>Earnings preview</h3>
+    <table id="earnPreview"><thead><tr><th scope="col">Metric</th><th scope="col">Estimate</th><th scope="col">YoY</th></tr></thead><tbody></tbody></table>
+    <h3>Financial performance</h3>
+    <div id="earnMetrics" role="group" aria-label="Financial metric"></div>
+    <canvas id="earnChart" height="140" role="img" hidden></canvas>
+    <p id="earnChartStatus" class="pro-note"></p>
+    <div id="earnLegend" hidden><span>● Reported</span> <span>– – Estimated</span></div>
+    <details id="earnSources"><summary>Reported results and filings</summary><div id="earnSourceRows"></div></details>
+    <small id="earnLoadStatus" class="pro-note" role="status"></small>
   </div>
-  <div id="earnSuggestions"></div>
-  <div id="earnCompany"></div>
-  <div id="earnDetails" aria-live="polite"></div>
-  <div class="earn-toolbar">
-    <button id="earnPrev" type="button" aria-label="Previous month">‹</button>
-    <strong id="earnMonth" aria-live="polite"></strong>
-    <button id="earnNext" type="button" aria-label="Next month">›</button>
-    <button id="earnReload" type="button">Refresh</button>
-  </div>
-  <div id="earnDays" role="group" aria-label="Calendar days"></div>
-  <p id="earnStatus" class="pro-note" role="status"></p>
-  <strong id="earnDay"></strong>
-  <p id="earnEmpty" class="pro-note" hidden>No matching earnings events for this date.</p>
-  <div id="earnTable" class="earn-table" tabindex="0" role="region" aria-label="Daily earnings ticker list" hidden>
-    <table aria-label="Daily earnings"><thead><tr><th scope="col">Ticker</th><th scope="col">Release</th><th scope="col">EPS est.</th><th scope="col">EPS actual</th><th scope="col">Surprise</th></tr></thead><tbody id="earnRows"></tbody></table>
-  </div>
-</details>
-<div class="pro-layout"><aside class="dp-research-column"><div class="pro-card"><div class="v907-panel-head v907-stock-head"><h2><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><path d="M3 19h18M5 15v-3m5 3V9m5 6v-5m5 5V5M3 9l6-5 5 3 6-5"></path></svg><span>Stock Research</span></h2><span class="v902-provider" data-state="off" id="dpStockConnection" title="Alpaca disconnected">Disconnected</span><button aria-controls="v908MarketWatch" aria-expanded="false" aria-label="Show watchlist" class="v902-icon" id="dpResearchWatchToggle" title="Show watchlist" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M9 4v16"></path></svg></button></div><div class="v909-research-grid"><div aria-hidden="true" id="v908MarketWatch" inert=""></div><div class="v909-research-content"><div class="v902-search"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><circle cx="10" cy="10" r="6"></circle><path d="m15 15 5 5"></path></svg><input aria-autocomplete="list" aria-controls="paCandidates" aria-expanded="false" aria-label="Search ticker or company" autocapitalize="characters" autocomplete="off" autocorrect="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-protonpass-ignore="true" form="dpCalculationFieldsForm" id="paTarget" maxlength="80" name="dp-field-paTarget" placeholder="Search ticker or company" role="combobox" spellcheck="false"/><button aria-label="Clear stock search" class="v902-icon" hidden="" id="dpSearchClear" title="Clear stock search" type="button">×</button></div><button hidden="" id="paFetch" type="button">Load stock</button><div class="dp-market-detail" id="paMarketStatus" role="status">Choose a stock to load available prices and daily history.</div><div class="dp-inline-actions v902-suggestions" id="paCandidates" role="listbox"></div><div class="dp-chart-head" hidden="" id="dpStockIdentity"><div class="v102-stock-details"><strong id="dpStockTitle"></strong><div class="v102-stock-values"><span hidden="" id="dpStockPrice"></span><small id="dpStockChange"></small><span hidden="" id="v103StockTrend"></span><span class="v104-source" id="v104StockAge"></span></div></div></div><div class="v122-tabs" role="tablist" aria-label="Stock research mode"><button type="button" id="v122TechTab" role="tab" aria-selected="true" aria-controls="v122Tech"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M6 15l5-5 4 4 6-7"/></svg><span>Market Intelligence</span></button><button type="button" id="v122ArTab" role="tab" aria-selected="false" aria-controls="arPanel" tabindex="-1"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg><span>Advanced Research</span></button><span aria-describedby="dpQualityReasons" class="v903-quality" id="dpQualityQuick" data-quality="Unavailable">Unavailable</span></div><section id="v122Tech" role="tabpanel" aria-labelledby="v122TechTab" class="v905-options v114-tech"><div class="v114-basis pro-note" id="dpLevelBasis">Select a stock</div><div class="v902-range-results"><div><div class="v103-range-head"><small>Support</small></div><small class="pro-note">Immediate</small><strong id="v113Support">—</strong><small class="pro-note" id="v113SupportStatus"></small><div class="v114-secondary v121-intermediate"><small class="pro-note">Intermediate</small><b id="v114SupportSecondary">—</b><small class="pro-note" id="v114SupportSecondaryStatus"></small><div class="v121-mid-row" id="v116SupportMidRow" hidden><b id="v116SupportMid">—</b><small class="pro-note" id="v116SupportMidStatus"></small></div></div><div class="v114-secondary"><small class="pro-note">Major structural</small><b id="v115SupportMajor">—</b><small class="pro-note" id="v115SupportMajorStatus"></small></div><div class="v114-secondary" id="v116SupportRefRow" hidden><small class="pro-note">Dynamic reference</small><b id="v116SupportRef"></b><small class="pro-note" id="v116SupportRefStatus"></small></div></div><div><div class="v103-range-head"><small>Resistance</small></div><small class="pro-note">Immediate</small><strong id="v113Resistance">—</strong><small class="pro-note" id="v113ResistanceStatus"></small><div class="v114-secondary v121-intermediate"><small class="pro-note">Intermediate</small><b id="v114ResistanceSecondary">—</b><small class="pro-note" id="v114ResistanceSecondaryStatus"></small><div class="v121-mid-row" id="v116ResistanceMidRow" hidden><b id="v116ResistanceMid">—</b><small class="pro-note" id="v116ResistanceMidStatus"></small></div></div><div class="v114-secondary"><small class="pro-note">Major structural</small><b id="v115ResistanceMajor">—</b><small class="pro-note" id="v115ResistanceMajorStatus"></small></div><div class="v114-secondary" id="v116ResistanceRefRow" hidden><small class="pro-note">Dynamic reference</small><b id="v116ResistanceRef"></b><small class="pro-note" id="v116ResistanceRefStatus"></small></div></div></div><details class="v902-tech v903-analysis" id="dpLocalAnalysis"><summary><span>Technical Indicators</span></summary><div class="v114-dte"><div><label for="dpDte">DTE (optional)</label><input id="dpDte" type="number" inputmode="numeric" min="1" max="90" step="1" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" form="dpCalculationFieldsForm" placeholder="Days"/></div><span class="pro-note" id="dpExpiry">Expiration analysis off</span></div><h3>Technical Analysis</h3><dl class="v903-metrics v116-grid" id="dpLocalMetrics"></dl><details class="v116-fold"><summary>More metrics</summary><dl class="v903-metrics v116-grid" id="dpAdvancedMetrics"></dl></details><div class="pro-note" hidden id="dpChartMeta"></div><h3>Expiration Analysis</h3><div class="pro-note" id="dpHorizonReason"></div><dl class="v903-metrics v116-grid" id="dpQuantMetrics"></dl><details class="v116-fold" id="dpRankDetails" hidden><summary>Level relevance &amp; method</summary><div class="pro-note">Historical volatility, not IV. Ranking is a heuristic, not a probability. Structural levels are independent of DTE.</div><dl class="v903-metrics" id="dpRankMetrics"></dl></details><h3>Event Risk</h3><div class="pro-note" id="dpEventResult">Not checked.</div><div class="pro-actions v116-events"><button type="button" id="dpCheckEvents">Check earnings</button><label class="v116-auto"><input type="checkbox" id="dpAutoEvents"/> Auto check</label><a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener noreferrer">SEC filings ↗</a></div><details class="v116-fold" id="dpEventDetails"><summary>Manual date &amp; IPO reference</summary><div class="v114-dte"><div><label for="dpEventDate">Verified catalyst date</label><input id="dpEventDate" type="date" autocomplete="off" form="dpCalculationFieldsForm"/></div><span class="pro-note" id="dpEventManual">Enter a date you independently verified.</span></div><div class="v116-ipo"><div><label for="dpIPODate">IPO listing date</label><input id="dpIPODate" type="date" autocomplete="off"/></div><div><label for="dpIPOPrice">Verified IPO offer price</label><input id="dpIPOPrice" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Price" autocomplete="off"/></div></div><label for="dpIPOSource">Source (issuer or SEC filing URL)</label><input id="dpIPOSource" type="url" placeholder="https://…" autocomplete="off"/><div class="pro-note" id="dpIPOReference">Optional; user-supplied, not automatically verified.</div><div class="pro-note">Auto check is session-only and off by default. Calendar coverage is not guaranteed. Verify earnings, lock-ups and other catalysts independently.</div></details><h3>Historical Validation</h3><div class="pro-note" id="dpBacktestSummary"></div><details class="v116-fold"><summary>View details</summary><div class="pro-note" id="dpBacktest"></div></details><details class="v106-info" id="v121Intraday"><summary>Intraday references</summary><p class="pro-note">Completed 5-minute bars, separate from daily levels.</p><button type="button" id="v121LoadIntraday">Load intraday data</button><div id="v121IntradayResult" class="pro-note" role="status"></div></details><div class="v904-quality-head"><h3>Data Quality</h3><span class="v903-quality" data-quality="Unavailable" id="dpQualityBadge">Unavailable</span></div><div class="pro-note" id="dpQualitySummary"></div><details class="v116-fold"><summary>Data &amp; level evidence</summary><div class="pro-note" id="dpQualityReasons"></div><div class="v112-evidence" id="v112LevelEvidence" hidden></div></details><div class="pro-note v116-note">Historical analysis is descriptive, not predictive. Verify option data and catalysts independently.</div><div hidden id="dpWorkspaceKpis"></div></details></section><section id="arPanel" role="tabpanel" aria-labelledby="v122ArTab" class="v902-tech v903-analysis" hidden><div class="v122-ar-head" id="v122ArHead" hidden><div><div class="arMeta"><span id="arStamp" class="pro-note"></span><span id="arUsage" class="pro-note"></span></div></div></div><div id="v122Empty" class="v122-empty"><span id="v122EmptyHint">Select a stock to begin.</span><button id="arRun" type="button" disabled title="Run one comprehensive paid AI research request using your own Claude key"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg><span id="arRunLabel">Start Research</span></button></div><div id="arHistory" hidden class="arHistory"><label for="arHistorySelect" class="pro-note">Research history</label><select id="arHistorySelect" aria-label="Research history"></select><button id="arHistoryDelete" type="button">Delete report</button><button id="arHistoryClear" type="button">Clear history</button></div><div id="arHistoryStatus" class="pro-note" role="status"></div><div id="arFresh" class="pro-note"></div><div id="arMessage" role="status" aria-live="polite" class="pro-note"></div><div id="arContent"></div></section></div></div></div></aside></div><dialog aria-label="Intelligence settings" id="dpSettings"><div class="dp-modal-head"><h2>API connections</h2><button id="dpSettingsClose" type="button">Close</button></div><div aria-label="API providers" class="v105-tabs" role="tablist"><button aria-controls="v105PanelFinn" aria-selected="true" id="v105TabFinn" role="tab" tabindex="0" type="button">Finnhub</button><button aria-controls="v105PanelAlpaca" aria-selected="false" id="v105TabAlpaca" role="tab" tabindex="-1" type="button">Alpaca</button><button aria-controls="v105PanelClaude" aria-selected="false" id="v105TabClaude" role="tab" tabindex="-1" type="button">Claude</button></div><div class="dp-v9-api-grid"><div aria-labelledby="v105TabFinn" class="pro-card" id="v105PanelFinn" role="tabpanel"><div id="paProviders"><div class="dp-provider-heading"><h2>Finnhub live prices</h2></div><div class="v122-credential-label"><label for="paFinnKey">Finnhub API key</label><a href="https://finnhub.io/dashboard" rel="noopener noreferrer" target="_blank">Get API key ↗</a></div><input autocomplete="off" form="dpProviderCredentialsForm" id="paFinnKey" name="provider-paFinnKey" spellcheck="false" type="password"/><div class="v122-api-actions"><div><button id="dpFinnTest" type="button">Test connection</button><label class="v105-retain"><input id="v105RememberFinn" type="checkbox"/> Remember this device</label></div><div><button id="v105FinnDisconnect" type="button">Disconnect</button><button id="v105ForgetFinn" type="button">Forget saved key</button></div></div><div class="pro-note" id="dpFinnStatus">Live price provider disconnected.</div></div></div><div aria-labelledby="v105TabAlpaca" class="pro-card" hidden="" id="v105PanelAlpaca" role="tabpanel"><div class="dp-provider-heading"><h2>Alpaca research data</h2></div><div class="v122-credential-label"><label for="paAlpacaKey">Alpaca key ID</label><a href="https://app.alpaca.markets/" rel="noopener noreferrer" target="_blank">Get API key ↗</a></div><input autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-protonpass-ignore="true" form="dpProviderCredentialsForm" id="paAlpacaKey" name="provider-paAlpacaKey" spellcheck="false" type="password"><label for="paAlpacaSecret">Alpaca secret</label><input autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-protonpass-ignore="true" form="dpProviderCredentialsForm" id="paAlpacaSecret" name="provider-paAlpacaSecret" spellcheck="false" type="password"><div class="pro-grid"><div><label for="dpFeed">Quote / contract feed</label><select autocomplete="off" form="dpCalculationFieldsForm" id="dpFeed" name="dp-field-dpFeed"><option value="iex">IEX (single exchange)</option><option value="sip">SIP (eligible plan)</option></select></div><div><label for="dpEnv">Asset directory</label><select autocomplete="off" form="dpCalculationFieldsForm" id="dpEnv" name="dp-field-dpEnv"><option value="paper">Paper</option><option value="live">Live</option></select></div></div><div class="v122-api-actions"><div><button id="dpAlpacaTest" type="button">Test connection</button><label class="v105-retain"><input id="v105RememberAlpaca" type="checkbox"/> Remember this device</label></div><div><button id="v105AlpacaDisconnect" type="button">Disconnect</button><button id="v105ForgetAlpaca" type="button">Forget saved key</button></div></div><div class="pro-note" id="dpAlpacaStatus">No connection verified.</div><p class="pro-note">Read-only data. No brokerage execution. IEX is not consolidated market data.</p></input></input></div><div aria-labelledby="v105TabClaude" class="pro-card" hidden id="v105PanelClaude" role="tabpanel"><div class="dp-provider-heading"><h2>Claude Research API</h2></div><div class="v122-credential-label"><label for="paClaudeKey">API key</label><a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">Get API key ↗</a></div><input type="password" id="paClaudeKey" autocomplete="off" spellcheck="false" data-1p-ignore="true" form="dpProviderCredentialsForm"/><label for="v122Model">Research model</label><select id="v122Model"><option value="claude-haiku-5-5">Haiku 5.5 (Fast · lowest cost)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (Balanced · higher cost)</option><option value="claude-opus-5-5">Opus 5.5 (Deep analysis · highest cost)</option></select><div class="pro-note" id="v122ModelCost"></div><div class="v122-api-actions"><div><button id="dpClaudeConnect" type="button">Test connection</button><label class="v105-retain"><input type="checkbox" id="v105RememberClaude"/> Remember this device</label></div><div><button id="v105ClaudeDisconnect" type="button">Disconnect</button><button id="v105ForgetClaude" type="button">Forget saved key</button></div></div><div id="dpClaudeStatus" class="pro-note" role="status">Not configured.</div><p class="pro-note">Optional. Only Advanced Research sends a paid model/web-search request, with only the ticker and optional DTE. No local analysis, trading records or other provider keys are sent to Claude. Remember enables automatic model-access verification on this browser after sign-in. Connect checks model access without generating tokens. The selected model is used for the complete research report. Web search and model charges apply only when requested.</p></div></div><div class="v902-remember"><label hidden=""><input autocomplete="off" form="dpCalculationFieldsForm" id="dpRemember" name="dp-field-dpRemember" type="checkbox"> Remember API keys on this device</input></label><button id="dpForget" type="button">Forget all saved keys</button><div class="pro-note" id="dpVaultStatus" role="status">Optional encrypted local storage. Never synced to Firebase. Anyone controlling this browser or page may access unlocked keys.</div></div></dialog></div>
+</aside>
+<div class="pro-layout"><aside class="dp-research-column"><div class="pro-card"><div class="v907-panel-head v907-stock-head"><h2><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><path d="M3 19h18M5 15v-3m5 3V9m5 6v-5m5 5V5M3 9l6-5 5 3 6-5"></path></svg><span>Stock Research</span></h2><span class="v902-provider" data-state="off" id="dpStockConnection" title="Alpaca disconnected">Disconnected</span><button aria-controls="v908MarketWatch" aria-expanded="false" aria-label="Show watchlist" class="v902-icon" id="dpResearchWatchToggle" title="Show watchlist" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M9 4v16"></path></svg></button></div><div class="v909-research-grid"><div aria-hidden="true" id="v908MarketWatch" inert=""></div><div class="v909-research-content"><div class="v902-search"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><circle cx="10" cy="10" r="6"></circle><path d="m15 15 5 5"></path></svg><input aria-autocomplete="list" aria-controls="paCandidates" aria-expanded="false" aria-label="Search ticker or company" autocapitalize="characters" autocomplete="off" autocorrect="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-protonpass-ignore="true" form="dpCalculationFieldsForm" id="paTarget" maxlength="80" name="dp-field-paTarget" placeholder="Search ticker or company" role="combobox" spellcheck="false"/><button aria-label="Clear stock search" class="v902-icon" hidden="" id="dpSearchClear" title="Clear stock search" type="button">×</button></div><button hidden="" id="paFetch" type="button">Load stock</button><div class="dp-market-detail" id="paMarketStatus" role="status">Choose a stock to load available prices and daily history.</div><div class="dp-inline-actions v902-suggestions" id="paCandidates" role="listbox"></div><div class="dp-chart-head" hidden="" id="dpStockIdentity"><div class="v102-stock-details"><strong id="dpStockTitle"></strong><button hidden id="earnOpen" type="button" aria-controls="earnPanel" aria-expanded="false">Earnings</button><div class="v102-stock-values"><span hidden="" id="dpStockPrice"></span><small id="dpStockChange"></small><span hidden="" id="v103StockTrend"></span><span class="v104-source" id="v104StockAge"></span></div></div></div><div class="v122-tabs" role="tablist" aria-label="Stock research mode"><button type="button" id="v122TechTab" role="tab" aria-selected="true" aria-controls="v122Tech"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M6 15l5-5 4 4 6-7"/></svg><span>Market Intelligence</span></button><button type="button" id="v122ArTab" role="tab" aria-selected="false" aria-controls="arPanel" tabindex="-1"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg><span>Advanced Research</span></button><span aria-describedby="dpQualityReasons" class="v903-quality" id="dpQualityQuick" data-quality="Unavailable">Unavailable</span></div><section id="v122Tech" role="tabpanel" aria-labelledby="v122TechTab" class="v905-options v114-tech"><div class="v114-basis pro-note" id="dpLevelBasis">Select a stock</div><div class="v902-range-results"><div><div class="v103-range-head"><small>Support</small></div><small class="pro-note">Immediate</small><strong id="v113Support">—</strong><small class="pro-note" id="v113SupportStatus"></small><div class="v114-secondary v121-intermediate"><small class="pro-note">Intermediate</small><b id="v114SupportSecondary">—</b><small class="pro-note" id="v114SupportSecondaryStatus"></small><div class="v121-mid-row" id="v116SupportMidRow" hidden><b id="v116SupportMid">—</b><small class="pro-note" id="v116SupportMidStatus"></small></div></div><div class="v114-secondary"><small class="pro-note">Major structural</small><b id="v115SupportMajor">—</b><small class="pro-note" id="v115SupportMajorStatus"></small></div><div class="v114-secondary" id="v116SupportRefRow" hidden><small class="pro-note">Dynamic reference</small><b id="v116SupportRef"></b><small class="pro-note" id="v116SupportRefStatus"></small></div></div><div><div class="v103-range-head"><small>Resistance</small></div><small class="pro-note">Immediate</small><strong id="v113Resistance">—</strong><small class="pro-note" id="v113ResistanceStatus"></small><div class="v114-secondary v121-intermediate"><small class="pro-note">Intermediate</small><b id="v114ResistanceSecondary">—</b><small class="pro-note" id="v114ResistanceSecondaryStatus"></small><div class="v121-mid-row" id="v116ResistanceMidRow" hidden><b id="v116ResistanceMid">—</b><small class="pro-note" id="v116ResistanceMidStatus"></small></div></div><div class="v114-secondary"><small class="pro-note">Major structural</small><b id="v115ResistanceMajor">—</b><small class="pro-note" id="v115ResistanceMajorStatus"></small></div><div class="v114-secondary" id="v116ResistanceRefRow" hidden><small class="pro-note">Dynamic reference</small><b id="v116ResistanceRef"></b><small class="pro-note" id="v116ResistanceRefStatus"></small></div></div></div><details class="v902-tech v903-analysis" id="dpLocalAnalysis"><summary><span>Technical Indicators</span></summary><div class="v114-dte"><div><label for="dpDte">DTE (optional)</label><input id="dpDte" type="number" inputmode="numeric" min="1" max="90" step="1" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" form="dpCalculationFieldsForm" placeholder="Days"/></div><span class="pro-note" id="dpExpiry">Expiration analysis off</span></div><h3>Technical Analysis</h3><dl class="v903-metrics v116-grid" id="dpLocalMetrics"></dl><details class="v116-fold"><summary>More metrics</summary><dl class="v903-metrics v116-grid" id="dpAdvancedMetrics"></dl></details><div class="pro-note" hidden id="dpChartMeta"></div><h3>Expiration Analysis</h3><div class="pro-note" id="dpHorizonReason"></div><dl class="v903-metrics v116-grid" id="dpQuantMetrics"></dl><details class="v116-fold" id="dpRankDetails" hidden><summary>Level relevance &amp; method</summary><div class="pro-note">Historical volatility, not IV. Ranking is a heuristic, not a probability. Structural levels are independent of DTE.</div><dl class="v903-metrics" id="dpRankMetrics"></dl></details><h3>Event Risk</h3><div class="pro-note" id="dpEventResult">Not checked.</div><div class="pro-actions v116-events"><button type="button" id="dpCheckEvents">Check earnings</button><label class="v116-auto"><input type="checkbox" id="dpAutoEvents"/> Auto check</label><a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener noreferrer">SEC filings ↗</a></div><details class="v116-fold" id="dpEventDetails"><summary>Manual date &amp; IPO reference</summary><div class="v114-dte"><div><label for="dpEventDate">Verified catalyst date</label><input id="dpEventDate" type="date" autocomplete="off" form="dpCalculationFieldsForm"/></div><span class="pro-note" id="dpEventManual">Enter a date you independently verified.</span></div><div class="v116-ipo"><div><label for="dpIPODate">IPO listing date</label><input id="dpIPODate" type="date" autocomplete="off"/></div><div><label for="dpIPOPrice">Verified IPO offer price</label><input id="dpIPOPrice" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Price" autocomplete="off"/></div></div><label for="dpIPOSource">Source (issuer or SEC filing URL)</label><input id="dpIPOSource" type="url" placeholder="https://…" autocomplete="off"/><div class="pro-note" id="dpIPOReference">Optional; user-supplied, not automatically verified.</div><div class="pro-note">Auto check is session-only and off by default. Calendar coverage is not guaranteed. Verify earnings, lock-ups and other catalysts independently.</div></details><h3>Historical Validation</h3><div class="pro-note" id="dpBacktestSummary"></div><details class="v116-fold"><summary>View details</summary><div class="pro-note" id="dpBacktest"></div></details><details class="v106-info" id="v121Intraday"><summary>Intraday references</summary><p class="pro-note">Completed 5-minute bars, separate from daily levels.</p><button type="button" id="v121LoadIntraday">Load intraday data</button><div id="v121IntradayResult" class="pro-note" role="status"></div></details><div class="v904-quality-head"><h3>Data Quality</h3><span class="v903-quality" data-quality="Unavailable" id="dpQualityBadge">Unavailable</span></div><div class="pro-note" id="dpQualitySummary"></div><details class="v116-fold"><summary>Data &amp; level evidence</summary><div class="pro-note" id="dpQualityReasons"></div><div class="v112-evidence" id="v112LevelEvidence" hidden></div></details><div class="pro-note v116-note">Historical analysis is descriptive, not predictive. Verify option data and catalysts independently.</div><div hidden id="dpWorkspaceKpis"></div></details></section><section id="arPanel" role="tabpanel" aria-labelledby="v122ArTab" class="v902-tech v903-analysis" hidden><div class="v122-ar-head" id="v122ArHead" hidden><div><div class="arMeta"><span id="arStamp" class="pro-note"></span><span id="arUsage" class="pro-note"></span></div></div></div><div id="v122Empty" class="v122-empty"><span id="v122EmptyHint">Select a stock to begin.</span><button id="arRun" type="button" disabled title="Run one comprehensive paid AI research request using your own Claude key"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg><span id="arRunLabel">Start Research</span></button></div><div id="arHistory" hidden class="arHistory"><label for="arHistorySelect" class="pro-note">Research history</label><select id="arHistorySelect" aria-label="Research history"></select><button id="arHistoryDelete" type="button">Delete report</button><button id="arHistoryClear" type="button">Clear history</button></div><div id="arHistoryStatus" class="pro-note" role="status"></div><div id="arFresh" class="pro-note"></div><div id="arMessage" role="status" aria-live="polite" class="pro-note"></div><div id="arContent"></div></section></div></div></div></aside></div><dialog aria-label="Intelligence settings" id="dpSettings"><div class="dp-modal-head"><h2>API connections</h2><button id="dpSettingsClose" type="button">Close</button></div><div aria-label="API providers" class="v105-tabs" role="tablist"><button aria-controls="v105PanelFinn" aria-selected="true" id="v105TabFinn" role="tab" tabindex="0" type="button">Finnhub</button><button aria-controls="v105PanelAlpaca" aria-selected="false" id="v105TabAlpaca" role="tab" tabindex="-1" type="button">Alpaca</button><button aria-controls="v105PanelClaude" aria-selected="false" id="v105TabClaude" role="tab" tabindex="-1" type="button">Claude</button></div><div class="dp-v9-api-grid"><div aria-labelledby="v105TabFinn" class="pro-card" id="v105PanelFinn" role="tabpanel"><div id="paProviders"><div class="dp-provider-heading"><h2>Finnhub live prices</h2></div><div class="v122-credential-label"><label for="paFinnKey">Finnhub API key</label><a href="https://finnhub.io/dashboard" rel="noopener noreferrer" target="_blank">Get API key ↗</a></div><input autocomplete="off" form="dpProviderCredentialsForm" id="paFinnKey" name="provider-paFinnKey" spellcheck="false" type="password"/><div class="v122-api-actions"><div><button id="dpFinnTest" type="button">Test connection</button><label class="v105-retain"><input id="v105RememberFinn" type="checkbox"/> Remember this device</label></div><div><button id="v105FinnDisconnect" type="button">Disconnect</button><button id="v105ForgetFinn" type="button">Forget saved key</button></div></div><div class="pro-note" id="dpFinnStatus">Live price provider disconnected.</div></div></div><div aria-labelledby="v105TabAlpaca" class="pro-card" hidden="" id="v105PanelAlpaca" role="tabpanel"><div class="dp-provider-heading"><h2>Alpaca research data</h2></div><div class="v122-credential-label"><label for="paAlpacaKey">Alpaca key ID</label><a href="https://app.alpaca.markets/" rel="noopener noreferrer" target="_blank">Get API key ↗</a></div><input autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-protonpass-ignore="true" form="dpProviderCredentialsForm" id="paAlpacaKey" name="provider-paAlpacaKey" spellcheck="false" type="password"><label for="paAlpacaSecret">Alpaca secret</label><input autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-protonpass-ignore="true" form="dpProviderCredentialsForm" id="paAlpacaSecret" name="provider-paAlpacaSecret" spellcheck="false" type="password"><div class="pro-grid"><div><label for="dpFeed">Quote / contract feed</label><select autocomplete="off" form="dpCalculationFieldsForm" id="dpFeed" name="dp-field-dpFeed"><option value="iex">IEX (single exchange)</option><option value="sip">SIP (eligible plan)</option></select></div><div><label for="dpEnv">Asset directory</label><select autocomplete="off" form="dpCalculationFieldsForm" id="dpEnv" name="dp-field-dpEnv"><option value="paper">Paper</option><option value="live">Live</option></select></div></div><div class="v122-api-actions"><div><button id="dpAlpacaTest" type="button">Test connection</button><label class="v105-retain"><input id="v105RememberAlpaca" type="checkbox"/> Remember this device</label></div><div><button id="v105AlpacaDisconnect" type="button">Disconnect</button><button id="v105ForgetAlpaca" type="button">Forget saved key</button></div></div><div class="pro-note" id="dpAlpacaStatus">No connection verified.</div><p class="pro-note">Read-only data. No brokerage execution. IEX is not consolidated market data.</p></input></input></div><div aria-labelledby="v105TabClaude" class="pro-card" hidden id="v105PanelClaude" role="tabpanel"><div class="dp-provider-heading"><h2>Claude Research API</h2></div><div class="v122-credential-label"><label for="paClaudeKey">API key</label><a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">Get API key ↗</a></div><input type="password" id="paClaudeKey" autocomplete="off" spellcheck="false" data-1p-ignore="true" form="dpProviderCredentialsForm"/><label for="v122Model">Research model</label><select id="v122Model"><option value="claude-haiku-5-5">Haiku 5.5 (Fast · lowest cost)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (Balanced · higher cost)</option><option value="claude-opus-5-5">Opus 5.5 (Deep analysis · highest cost)</option></select><div class="pro-note" id="v122ModelCost"></div><div class="v122-api-actions"><div><button id="dpClaudeConnect" type="button">Test connection</button><label class="v105-retain"><input type="checkbox" id="v105RememberClaude"/> Remember this device</label></div><div><button id="v105ClaudeDisconnect" type="button">Disconnect</button><button id="v105ForgetClaude" type="button">Forget saved key</button></div></div><div id="dpClaudeStatus" class="pro-note" role="status">Not configured.</div><p class="pro-note">Optional. Only Advanced Research sends a paid model/web-search request, with only the ticker and optional DTE. No local analysis, trading records or other provider keys are sent to Claude. Remember enables automatic model-access verification on this browser after sign-in. Connect checks model access without generating tokens. The selected model is used for the complete research report. Web search and model charges apply only when requested.</p></div></div><div class="v902-remember"><label hidden=""><input autocomplete="off" form="dpCalculationFieldsForm" id="dpRemember" name="dp-field-dpRemember" type="checkbox"> Remember API keys on this device</input></label><button id="dpForget" type="button">Forget all saved keys</button><div class="pro-note" id="dpVaultStatus" role="status">Optional encrypted local storage. Never synced to Firebase. Anyone controlling this browser or page may access unlocked keys.</div></div></dialog></div>
 </section>
 
   <div class="shell" hidden>
@@ -3108,7 +3100,7 @@ async function retrieveMarket(target,signal){
  try{if(!dpHasFinn()){throw Error('Connect Finnhub for live prices using API settings.');}
  let t=String(target).trim().toUpperCase(),company=marketContext?.ticker===t?marketContext.company:null;
  if(!validTicker(t)||!company){let rows=[];try{rows=await v103RemoteSearch(target,signal);}catch(e){if(!validTicker(t))throw e;}if(!active())throw Error('Selection changed.');const exact=rows.find(r=>r.ticker===t);if(exact){company=exact.company;}else if(rows.length===1&&!validTicker(t)){t=rows[0].ticker;company=rows[0].company;}else if(!validTicker(t)){renderSuggestions(rows);return {ticker:null};}}
- if(!active())throw Error('Selection changed.');$('paTarget').value=t;$('paTarget').dataset.resolved=t;lastTarget=t;const old=marketContext?.ticker===t?marketContext:null;
+ if(!active())throw Error('Selection changed.');earnChoose(t,company);$('paTarget').value=t;$('paTarget').dataset.resolved=t;lastTarget=t;const old=marketContext?.ticker===t?marketContext:null;
  if(historyTicker!==t){bars=[];historyTicker='';dataLabel='';resetOptions();}
  marketContext={ticker:t,company,quote:dpSharedQuote(t),warnings:[],historySource:null,fetchedAt:null};syncWatchlistStream();renderWorkspace();
  let q=dpSharedQuote(t);if((!q||!q.previousClose)&&quoteRefresh){await quoteRefresh;if(!active())throw Error('Selection changed.');q=dpSharedQuote(t);}if(!q||Date.now()-Date.parse(q.asOf)>60000||!q.previousClose){try{const r=await dpMarket('finn-quotes',{symbols:[t]},signal);if(!active())throw Error('Selection changed.');dpPublishQuotes(r.quotes);q=dpSharedQuote(t)||r.quotes?.[t]||null;}catch(e){if(!active())throw e;}}
@@ -3193,7 +3185,7 @@ let suggestSeq=0,suggestTimer=0,suggestAbort=null,suggestRows=[],suggestIndex=-1
 function closeSuggestions(){++suggestSeq;clearTimeout(suggestTimer);suggestAbort?.abort();suggestRows=[];suggestIndex=-1;$('paCandidates').replaceChildren();$('paTarget').setAttribute('aria-expanded','false');$('paTarget').removeAttribute('aria-activedescendant')}
 $('dpResearchWatchToggle').onclick=()=>toggleWatch();
 window.dpResearchSelect=ticker=>{if(validTicker(ticker)&&authorized)chooseSuggestion({ticker});};
-function chooseSuggestion(row){closeSuggestions();$('paTarget').value=row.ticker;$('paTarget').dispatchEvent(new Event('input'));closeSuggestions();requestSelectedStock()}
+function chooseSuggestion(row){closeSuggestions();$('paTarget').value=row.ticker;$('paTarget').dispatchEvent(new Event('input'));closeSuggestions();earnChoose(row.ticker,row.company);requestSelectedStock()}
 function requestSelectedStock(){const target=val('paTarget'),uid=activeUid,attempt=()=>{if(uid!==activeUid||target!==val('paTarget'))return;if(marketBusy){setTimeout(attempt,100);return;} $('paFetch').click()};attempt()}
 function renderSuggestions(rows){const host=$('paCandidates');host.replaceChildren();suggestRows=rows;suggestIndex=-1;for(const [i,r] of rows.entries()){const b=document.createElement('button');b.type='button';b.id='dpSuggestion'+i;b.setAttribute('role','option');b.setAttribute('aria-selected','false');const strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=r.ticker;small.textContent=r.company;b.append(dpLogo(r.ticker),strong,small);b.addEventListener('click',()=>chooseSuggestion(r));host.append(b)}$('paTarget').setAttribute('aria-expanded',String(rows.length>0))}
 $('paTarget').addEventListener('input',()=>{closeSuggestions();const q=val('paTarget');if(!q||!dpHasFinn()||!authorized)return;const local=v103CachedSearch(q);if(local.rows.length)renderSuggestions(local.rows);if(local.exact){if(!local.rows.length)txt('paMarketStatus','No matching stocks.');return;}const seq=suggestSeq;suggestTimer=setTimeout(async()=>{const controller=new AbortController();suggestAbort=controller;try{const rows=await v103RemoteSearch(q,controller.signal);if(seq!==suggestSeq||q!==val('paTarget'))return;renderSuggestions(rows);if(!rows.length)txt('paMarketStatus','No matching stocks.')}catch(e){if(seq===suggestSeq&&!controller.signal.aborted)txt('paMarketStatus',local.rows.length?'Local search results · provider unavailable':e.message)}},150);});
@@ -3283,342 +3275,252 @@ setInterval(()=>{arRefresh();},500);
 function arLevelTips(){for(const side of ['Support','Resistance'])for(const id of ['v113'+side,'v114'+side+'Secondary','v116'+side+'Mid','v115'+side+'Major','v116'+side+'Ref']){const el=$(id),st=$(id+'Status');if(!el||!st)continue;const tip=st.textContent;if(el.dataset.arTip===tip)continue;el.dataset.arTip=tip;el.title=tip;el.tabIndex=tip?0:-1;el.setAttribute('aria-label',el.textContent+(tip?' · '+tip:''));el.onclick=()=>{el.classList.toggle('arPriceOpen');};el.onblur=()=>el.classList.remove('arPriceOpen');}}
 let v121IntraTicker='',v121IntraSeq=0;function v121IntraReset(){const t=arContext().ticker;if(t!==v121IntraTicker){v121IntraTicker=t;++v121IntraSeq;txt('v121IntradayResult','');$('v121LoadIntraday').disabled=false;}}$('v121LoadIntraday').onclick=async()=>{v121IntraReset();const t=v121IntraTicker,uid=activeUid,seq=++v121IntraSeq;if(!sameUser(uid)||!validTicker(t)||!dpHasKeys()){txt('v121IntradayResult','Select a stock and connect Alpaca.');return;}$('v121LoadIntraday').disabled=true;txt('v121IntradayResult','Loading completed bars…');try{const r=await dpMarket('intraday',{target:t});if(!sameUser(uid)||seq!==v121IntraSeq||arContext().ticker!==t)return;const rows=Array.isArray(r.bars)?r.bars.filter(x=>Number.isFinite(x.high)&&Number.isFinite(x.low)&&x.high>=x.low&&x.low>0):[];if(r.ticker!==t||rows.length<3){txt('v121IntradayResult','Insufficient intraday history.');return;}const last=rows.at(-1),high=Math.max(...rows.map(x=>x.high)),low=Math.min(...rows.map(x=>x.low));txt('v121IntradayResult',`${r.source||'Alpaca'} · ${r.day||''} · ${rows.length} completed bars · High ${money(high)} · Low ${money(low)} · Last close ${money(last.close)} · These are observed session references, not confirmed support or resistance.`);}catch{if(sameUser(uid)&&seq===v121IntraSeq)txt('v121IntradayResult','Intraday data unavailable. Daily analysis unchanged.');}finally{if(sameUser(uid)&&seq===v121IntraSeq)$('v121LoadIntraday').disabled=false;}};$('paTarget').addEventListener('input',v121IntraReset);document.addEventListener('dpDashboardVisibility',()=>{if(!authorized){++v121IntraSeq;v121IntraTicker='';txt('v121IntradayResult','');$('v121LoadIntraday').disabled=false;}});
 var arReady=true;arSyncOwner();arRefresh();arLevelTips();$('paTarget').addEventListener('input',arRefresh);
-const earningCalendar = $('earnCalendar');
-const earningSearch = $('earnSearch');
-const releaseTimes = {bmo:'Before open',amc:'After close',dmh:'During market'};
-let earningMonth, earningDay, earningTicker = '', earningEvents = [], earningRequest;
-let earningCalendarLoaded = false, earningCompany = '';
-let earningSearchRequest, earningSearchTimer, earningDetailRequest;
+const earnPanel = $('earnPanel');
+const earnFields = {revenue:'Revenue',dilutedEps:'EPS',netIncome:'Net income'};
+const earnTiming = {bmo:'Before market open',amc:'After market close',dmh:'During market hours'};
+const earnDateFormat = new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const earnMoney = new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
+let earnStock, earnDismissed = false, earnFlight, earnData, earnMetric = 'revenue', earnDrag;
+const earnCache = new Map();
 
-function earningDate(year, month, day = 1) {
-  return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
+function earnDate(value) {
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? earnDateFormat.format(time) : '—';
 }
-function earningShiftMonth(month, offset) {
-  const [year, m] = month.split('-').map(Number);
-  return earningDate(year, m - 1 + offset).slice(0, 7);
+function earnValue(value,key) {
+  return Number.isFinite(value) ? key === 'dilutedEps' ? '$'+value.toFixed(2) : earnMoney.format(value) : '—';
 }
-function earningButton(text, handler) {
-  const button = arE('button', text);
-  button.type = 'button';
-  button.onclick = handler;
-  return button;
+function earnChoose(ticker,company) {
+  if (!sameUser(activeUid) || !validTicker(ticker) || ticker === 'BTC') return;
+  const prior = earnStock;
+  earnStock = {ticker,company:company || (prior?.ticker === ticker ? prior.company : '')};
+  $('earnOpen').hidden = false;
+  if (!earnDismissed && (earnPanel.hidden || prior?.ticker !== ticker)) earnOpen();
+  else if (!earnPanel.hidden && prior?.company !== earnStock.company) earnIdentity();
 }
-function earningRows() {
-  const filter = earningSearch.value.trim().toUpperCase();
-  return earningEvents.filter(event => earningTicker ? event.ticker === earningTicker :
-    !filter || event.ticker.includes(filter));
+function earnIdentity() {
+  const {ticker,company} = earnStock;
+  $('earnIdentity').replaceChildren(dpLogo(ticker),arE('strong',company ? company+' · '+ticker : ticker));
 }
-function earningRenderDays() {
-  const grid = $('earnDays');
-  const first = new Date(earningMonth + '-01T00:00:00Z');
-  const [year, month] = earningMonth.split('-').map(Number);
-  const counts = new Map();
-  for (const event of earningRows()) counts.set(event.date, (counts.get(event.date) || 0) + 1);
-  grid.replaceChildren();
-  for (const weekday of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']) grid.append(arE('span', weekday));
-  for (let i = 0; i < first.getUTCDay(); i++) grid.append(arE('span'));
-  for (let d = 1; d <= new Date(Date.UTC(year, month, 0)).getUTCDate(); d++) {
-    const day = earningDate(year, month - 1, d);
-    const count = counts.get(day) || 0;
-    const button = earningButton(String(d), () => {
-      earningDay = day;
-      earningRenderDays();
-      earningRenderRows();
-      grid.querySelector('[aria-pressed=true]')?.focus();
-    });
-    button.setAttribute('aria-pressed', String(day === earningDay));
-    button.setAttribute('aria-label', day + ' · ' + count + ' earnings events');
-    if (count) button.append(arE('small', String(count)));
-    grid.append(button);
-  }
+function earnClose(focus) {
+  earnDismissed = true;
+  earnFlight?.abort();
+  earnPanel.hidden = true;
+  $('earnOpen').setAttribute('aria-expanded','false');
+  if (focus && !$('earnOpen').hidden) $('earnOpen').focus();
 }
-const earningEps = value => Number.isFinite(value) ? value.toFixed(2) : '—';
-function earningRenderRows() {
-  if (!$('earnCompany').querySelector('[aria-expanded=true]')) {
-    earningDetailRequest?.abort();
-    $('earnDetails').replaceChildren();
-  }
-  $('earnTable').scrollTop = 0;
-  const rows = $('earnRows');
-  rows.replaceChildren();
-  txt('earnDay', earningDay || '');
-  for (const event of earningRows().filter(row => row.date === earningDay)) {
-    const row = rows.insertRow();
-    const button = earningButton(event.ticker, () => earningDetails(event, button));
-    button.prepend(dpLogo(event.ticker));
-    button.className = 'earn-symbol';
-    button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-controls', 'earnDetails');
-    row.insertCell().append(button);
-    const surprise = Number.isFinite(event.actual) && Number.isFinite(event.estimate) && event.estimate !== 0
-      ? (event.actual - event.estimate) / Math.abs(event.estimate) : null;
-    for (const value of [releaseTimes[event.hour] || 'Unconfirmed', earningEps(event.estimate),
-      earningEps(event.actual), Number.isFinite(surprise) ? pct(surprise) : '—']) row.insertCell().textContent = value;
-  }
-  $('earnTable').hidden = !rows.rows.length;
-  $('earnEmpty').hidden = !earningCalendarLoaded || !!rows.rows.length;
-  const company = $('earnCompany');
-  const hasMonthlyEvents = earningTicker && earningRows().length;
-  txt('earnEmpty', earningTicker && !hasMonthlyEvents
-    ? 'Finnhub returned no earnings date for ' + earningTicker + ' in this month.'
-    : 'No matching earnings events for this date.');
-  if (company.dataset.ticker === earningTicker) return;
-  company.dataset.ticker = earningTicker;
-  company.replaceChildren();
-  if (earningTicker) {
-    const button = earningButton('View ' + (earningCompany || earningTicker) + ' earnings history and SEC filings',
-      () => earningDetails({ticker:earningTicker},button));
-    button.setAttribute('aria-expanded','false');
-    button.setAttribute('aria-controls','earnDetails');
-    company.append(button);
-  }
-}
-async function earningLoad(month) {
-  earningRequest?.abort();
-  earningSearchRequest?.abort();
-  clearTimeout(earningSearchTimer);
-  $('earnSuggestions').replaceChildren();
-  earningRequest = new AbortController();
-  const current = earningRequest;
-  const today = v909NYDay();
-  earningMonth = month;
-  earningDay = today.startsWith(month) ? today : month + '-01';
-  earningEvents = [];
-  earningCalendarLoaded = false;
-  const [year, m] = month.split('-').map(Number);
-  const end = earningDate(year, m, 0);
-  txt('earnMonth', new Intl.DateTimeFormat(undefined, {month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month + '-01T00:00:00Z')));
-  $('earnPrev').disabled = month <= earningShiftMonth(today.slice(0, 7), -2);
-  $('earnNext').disabled = month >= earningShiftMonth(today.slice(0, 7), 2);
-  earningRenderDays();
-  earningRenderRows();
-  $('earnEmpty').hidden = true;
-  if (!dpHasFinn()) {
-    txt('earnStatus','Connect Finnhub in API Connections to load earnings.');
-    return;
-  }
-  txt('earnStatus','Loading Finnhub earnings…');
-  try {
-    const result = await dpMarket('finn-calendar',{from:month + '-01',to:end},current.signal);
-    if (current.signal.aborted) return;
-    if (!Array.isArray(result.events)) throw Error('Invalid calendar response.');
-    earningEvents = result.events;
-    earningCalendarLoaded = true;
-    const nearest = earningRows().find(row => row.date >= earningDay);
-    if (!earningRows().some(row => row.date === earningDay) && nearest) earningDay = nearest.date;
-    earningRenderDays();
-    earningRenderRows();
-    txt('earnStatus','Finnhub · Dates and release times may change.');
-  } catch {
-    if (!current.signal.aborted) txt('earnStatus','Finnhub calendar unavailable. Check provider access and retry.');
-  }
-}
-function earningSearchRender() {
-  const matching = earningRows();
-  if (matching.length && !matching.some(row => row.date === earningDay)) earningDay = matching[0].date;
-  earningRenderDays();
-  earningRenderRows();
-}
-function earningSelect({ticker,company}) {
-  earningSearchRequest?.abort();
-  clearTimeout(earningSearchTimer);
-  earningTicker = ticker;
-  earningCompany = company || '';
-  earningSearch.value = ticker;
-  $('earnClear').hidden = false;
-  $('earnSuggestions').replaceChildren();
-  earningSearchRender();
-  $('earnCompany').querySelector('button[aria-expanded=false]')?.click();
-  earningSearch.focus();
-}
-function earningLocalMatches(query) {
-  const name = query.toLowerCase().replace(/[^a-z0-9]/g,'');
-  return ['spacex','spaceexplorationtechnologies','spcx'].includes(name)
-    ? [{ticker:'SPCX',company:'Space Exploration Technologies (SpaceX)'}] : [];
-}
-function earningSuggestions(matches) {
-  const seen = new Set();
-  const buttons = [];
-  for (const {ticker,company} of matches) {
-    if (!/^[A-Z][A-Z0-9.\-]{0,15}$/.test(ticker) || seen.has(ticker)) continue;
-    seen.add(ticker);
-    const button = earningButton(ticker + (company ? ' · ' + company : ''), () => earningSelect({ticker,company}));
-    button.prepend(dpLogo(ticker));
-    buttons.push(button);
-    if (buttons.length === 6) break;
-  }
-  $('earnSuggestions').replaceChildren(...buttons);
-}
-$('earnClear').onclick = () => {
-  earningSearch.value = '';
-  earningSearch.oninput();
-  earningSearch.focus();
-};
-earningSearch.oninput = () => {
-  $('earnClear').hidden = !earningSearch.value;
-  earningDetailRequest?.abort();
-  $('earnDetails').replaceChildren();
-  earningTicker = '';
-  earningCompany = '';
-  earningSearchRequest?.abort();
-  clearTimeout(earningSearchTimer);
-  earningSearchRender();
-  const query = earningSearch.value.trim();
-  const local = earningLocalMatches(query);
-  earningSuggestions(local);
-  if (local.length) {
-    const match = local[0];
-    earningSearchTimer = setTimeout(() => {
-      if (earningSearch.value.trim() === query) earningSelect(match);
-    }, 250);
-    return;
-  }
-  if (!dpHasFinn() || query.length < 2) return;
-  earningSearchTimer = setTimeout(async () => {
-    const request = new AbortController();
-    earningSearchRequest = request;
-    try {
-      const matches = await v103RemoteSearch(query, request.signal);
-      if (!request.signal.aborted && earningSearch.value.trim() === query) earningSuggestions(matches);
-    } catch { /* Explicit ticker entry remains usable. */ }
-  }, 250);
-};
-earningSearch.onkeydown = event => {
-  const first = $('earnSuggestions').firstElementChild;
-  if (event.key === 'Escape') $('earnSuggestions').replaceChildren();
-  if (event.key === 'ArrowDown' && first) {
-    event.preventDefault();
-    first.focus();
-  }
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    const query = earningSearch.value.trim().toUpperCase();
-    if (first) first.click();
-    else if (/^[A-Z][A-Z0-9.\-]{0,15}$/.test(query)) earningSelect({ticker:query});
-  }
-};
-
-function earningReaction(data) {
-  const values = [1,3,5].filter(days => Number.isFinite(data.returns?.[days]))
-    .map(days => days + 'D ' + pct(data.returns[days]));
-  return data.source && values.length ? values.join(' · ') + ' · ' + data.source : '';
-}
-async function earningDetails(event, button) {
-  earningDetailRequest?.abort();
-  const host = $('earnDetails');
-  host.replaceChildren();
-  const wasOpen = button.getAttribute('aria-expanded') === 'true';
-  for (const row of earningCalendar.querySelectorAll('[aria-controls=earnDetails]')) row.setAttribute('aria-expanded','false');
-  if (wasOpen) return;
-  button.setAttribute('aria-expanded','true');
+async function earnOpen() {
+  if (!earnStock || !sameUser(activeUid)) return;
+  earnDismissed = false;
+  earnPanel.hidden = false;
+  $('earnOpen').setAttribute('aria-expanded','true');
+  const {ticker} = earnStock;
+  const key = JSON.stringify([activeUid,dpCredentialGeneration,dpHasFinn(),ticker]);
+  if (earnFlight?.key === key && !earnFlight.signal.aborted) return;
+  earnFlight?.abort();
   const request = new AbortController();
-  earningDetailRequest = request;
-  const close = earningButton('Close details', () => {
-    if (request.signal.aborted) return;
-    request.abort();
-    button.setAttribute('aria-expanded','false');
-    host.replaceChildren();
-    button.focus();
+  request.key = key;
+  earnFlight = request;
+  earnIdentity();
+  $('earnSources').open = false;
+  $('earnBody').scrollTop = 0;
+  const hit = earnCache.get(key);
+  if (hit && Date.now()-hit.at < 300000) {
+    earnData = hit.data;
+    earnRender();
+    return;
+  }
+  earnData = {};
+  earnRender(true);
+  const {signal} = request, target = {target:ticker}, today = v909NYDay();
+  const until = new Date(Date.parse(today)+90*86400000).toISOString().slice(0,10);
+  const sec = dpApi('sec-financials',{method:'POST',body:JSON.stringify(target),signal}).then(async response => {
+    if (!response.ok) throw Error('SEC request failed.');
+    const result = await response.json();
+    if (result.ticker !== ticker) throw Error('Mismatched ticker.');
+    return result;
   });
-  const header = arE('div',null,'earn-detail-head');
-  header.append(arE('strong',event.ticker + (event.date ? ' · ' + event.date : '')),close);
-  const target = {target:event.ticker};
-  const sec = dpApi('sec-financials',{method:'POST',body:JSON.stringify(target),signal:request.signal})
-    .then(response => {
-      if (!response.ok) throw Error('SEC EDGAR unavailable.');
-      return response.json();
-    });
-  const history = dpHasFinn() ? dpMarket('finn-eps-history',target,request.signal) : Promise.resolve(null);
-  const market = event.date && event.date < v909NYDay() && event.hour && event.hour !== 'dmh' && credentials().alpacaKey
-    ? dpMarket('earnings-reaction',{...target,date:event.date,hour:event.hour},request.signal) : Promise.resolve(null);
-  const today = v909NYDay();
-  const end = new Date(Date.parse(today + 'T00:00:00Z') + 90 * 86400000).toISOString().slice(0,10);
-  const upcoming = !event.date && dpHasFinn()
-    ? dpMarket('finn-earnings',{...target,from:today,to:end},request.signal) : Promise.resolve(null);
-  host.scrollTop = 0;
-  host.append(header);
-  if (event.ticker === 'SPCX') {
-    host.append(arLink('https://www.sec.gov/edgar/browse/?CIK=1181412','SpaceX filings on SEC EDGAR'));
-  }
-  host.append(arE('p','Loading earnings details…','pro-note'));
-  const [filings, eps, prices, future] = await Promise.allSettled([sec,history,market,upcoming]);
-  if (request.signal.aborted) return;
-  host.lastChild.remove();
-  if (!event.date) {
-    const next = future.value?.events?.find(row => row.date >= today);
-    host.append(arE('p',next ? 'Next Finnhub date · ' + next.date + ' · Estimate' :
-      future.status === 'rejected' ? 'Upcoming Finnhub dates unavailable.' :
-      !future.value ? 'Connect Finnhub to check upcoming dates.' : 'No upcoming date returned by Finnhub in the next 90 days.','pro-note'));
-  }
-  const reports = filings.value?.earningsReports || [];
-  if (reports.length) {
-    const reported = arE('details',null,'earn-fold');
-    reported.open = !event.date;
-    reported.append(arE('summary','Reported earnings · SEC EDGAR'));
-    for (const report of reports) {
-      const line = arE('p','8-K report date · ' + report.date + ' · ');
-      line.append(arLink(report.url,report.form + ' filing'));
-      reported.append(line);
+  const jobs = [['sec',sec]];
+  if (dpHasFinn()) jobs.push(
+    ['upcoming',dpMarket('finn-earnings',{...target,from:today,to:until},signal).then(result => {
+      if (result.ticker !== ticker || result.from !== today || result.to !== until) throw Error('Mismatched date request.');
+      return result.events?.find(event => event.date >= today);
+    })],
+    ['history',dpMarket('finn-eps-history',target,signal).then(result => result.periods)]
+  );
+  let failures = 0, pending = jobs.length;
+  await Promise.all(jobs.map(async ([name,job]) => {
+    try {
+      const value = await job;
+      if (!signal.aborted) earnData[name] = value;
+    } catch {
+      failures++;
+    } finally {
+      pending--;
+      if (!signal.aborted) earnRender(pending > 0,failures > 0);
     }
-    host.append(reported);
+  }));
+  if (signal.aborted) return;
+  if (!failures) {
+    earnCache.delete(key);
+    earnCache.set(key,{at:Date.now(),data:earnData});
+    if (earnCache.size>24) earnCache.delete(earnCache.keys().next().value);
   }
-  const epsText = eps.value?.periods?.map(row => row.period + ' · ' + earningEps(row.actual) + ' actual / ' + earningEps(row.estimate) + ' est.');
-  const past = arE('details',null,'earn-fold');
-  past.append(arE('summary','Historical EPS · Finnhub'));
-  for (const line of epsText?.length ? epsText : ['Historical EPS unavailable.']) past.append(arE('p',line,'pro-note'));
-  host.append(past);
-  if (event.date && event.date < v909NYDay()) host.append(arE('p',prices.value && earningReaction(prices.value) || 'Alpaca 1/3/5-session reactions unavailable.','pro-note'));
-  const fundamentals = arE('details',null,'earn-fold');
-  fundamentals.append(arE('summary','Financials & filings · SEC EDGAR'));
-  const labels = {revenue:'Quarterly revenue',operatingIncome:'Quarterly operating income',netIncome:'Quarterly net income',dilutedEps:'Quarterly diluted EPS',assets:'Total assets',liabilities:'Total liabilities',cash:'Cash and equivalents',netMargin:'Quarterly net margin'};
-  for (const [key, metric] of Object.entries(filings.value?.metrics || {})) {
-    if (!labels[key] || !Number.isFinite(metric.value)) continue;
-    const value = metric.unit === 'ratio' ? pct(metric.value) :
-      new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',notation:metric.unit === 'USD'?'compact':'standard'}).format(metric.value);
-    const line = arE('p',labels[key] + ' · ' + value + ' · ' + metric.end + ' · ');
-    line.append(arLink(metric.url,'Filed ' + metric.filed));
-    fundamentals.append(line);
-  }
-  for (const filing of filings.value?.filings || []) {
-    const line = arE('p');
-    line.append(arLink(filing.url,filing.form + ' · ' + filing.date));
-    fundamentals.append(line);
-  }
-  if (fundamentals.childElementCount === 1) fundamentals.append(arE('p','SEC financials and filings unavailable.','pro-note'));
-  host.append(fundamentals);
+  if (earnFlight === request) earnFlight = null;
 }
-earningCalendar.ontoggle = () => {
-  if (earningCalendar.open) earningLoad(earningMonth || v909NYDay().slice(0,7));
-  else {
-    earningRequest?.abort();
-    earningDetailRequest?.abort();
-    earningSearchRequest?.abort();
-    clearTimeout(earningSearchTimer);
+function earnRender(loading=false,partial=false) {
+  const event = earnData.upcoming;
+  txt('earnQuarter',event?.quarter && event?.year ? 'Q'+event.quarter+' FY'+event.year : '');
+  txt('earnRelease',event ? earnDate(event.date) : '—');
+  txt('earnTiming',event ? [earnTiming[event.hour],'Finnhub estimate'].filter(Boolean).join(' · ') :
+    loading ? 'Checking available dates…' : dpHasFinn() ? 'No date available' : 'Connect Finnhub for dates');
+  const days = event && (Date.parse(event.date)-Date.parse(v909NYDay()))/86400000;
+  txt('earnCountdown',Number.isFinite(days) && days >= 0 ? days === 0 ? 'Today' : days+' days' : '—');
+  const table = $('earnPreview').tBodies[0];
+  table.replaceChildren();
+  for (const [key,label] of Object.entries(earnFields)) {
+    const row = table.insertRow();
+    const header = arE('th',label);
+    header.scope = 'row';
+    row.append(header);
+    row.insertCell().textContent = earnValue(event?.estimates?.[key],key);
+    const sameBasis = event?.comparisons?.[key];
+    row.insertCell().textContent = Number.isFinite(sameBasis) ? pct(sameBasis) : '—';
   }
+  $('earnSourceRows').replaceChildren();
+  const sources = $('earnSourceRows');
+  for (const [key,label] of Object.entries(earnFields)) {
+    const metric = earnData.sec?.metrics?.[key];
+    if (!metric) continue;
+    const line = arE('p',label+' · '+earnValue(metric.value,key)+' · '+earnDate(metric.end)+' ');
+    line.append(arLink(metric.url,'SEC'));
+    sources.append(line);
+  }
+  for (const filing of (earnData.sec?.earningsReports?.length ? earnData.sec.earningsReports : earnData.sec?.filings || []).slice(0,4)) {
+    const line = arE('p');
+    line.append(arLink(filing.url,filing.form+' · '+earnDate(filing.date)));
+    sources.append(line);
+  }
+  if (earnStock?.ticker === 'SPCX') sources.append(arLink('https://www.sec.gov/edgar/browse/?CIK=1181412','SpaceX filings on SEC EDGAR'));
+  if (!sources.childElementCount) sources.append(arE('p',loading ? 'Loading filings…' : 'No filings available.','pro-note'));
+  txt('earnLoadStatus',loading ? 'Loading earnings data…' : partial ? 'Some provider data is unavailable.' : '');
+  earnDraw();
+}
+function earnSeries() {
+  const metric = earnData?.sec?.metrics?.[earnMetric];
+  const history = earnData?.sec?.quarterly?.[earnMetric];
+  let points = (history?.length ? history : metric ? [metric] : [])
+    .filter(row => Number.isFinite(row.value)).map(row => ({date:row.end,actual:row.value}));
+  if (earnMetric === 'dilutedEps' && earnData?.history?.length) {
+    points = earnData.history.filter(row => Number.isFinite(row.actual))
+      .map(row => ({date:row.period,actual:row.actual,estimate:row.estimate}));
+  }
+  return points.sort((a,b)=>a.date.localeCompare(b.date)).slice(-6);
+}
+function earnDraw() {
+  if (earnPanel.hidden) return;
+  const chart = $('earnChart'), points = earnSeries();
+  chart.hidden = !points.length;
+  $('earnLegend').hidden = !points.length;
+  $('earnLegend').children[1].hidden = !points.some(point => Number.isFinite(point.estimate));
+  txt('earnChartStatus',points.length ? '' : 'Quarterly data unavailable.');
+  for (const button of $('earnMetrics').children) button.setAttribute('aria-pressed',String(button.dataset.metric===earnMetric));
+  if (!points.length) return;
+  chart.setAttribute('aria-label',earnFields[earnMetric]+': '+points.map(p=>earnDate(p.date)+' reported '+earnValue(p.actual,earnMetric)+(Number.isFinite(p.estimate)?', estimate '+earnValue(p.estimate,earnMetric):'')).join('; '));
+  const rect = chart.getBoundingClientRect(), scale = window.devicePixelRatio || 1;
+  const w = rect.width, h = rect.height;
+  if (!w || !h) return;
+  chart.width = Math.round(w*scale);
+  chart.height = Math.round(h*scale);
+  const ctx = chart.getContext('2d');
+  ctx.scale(scale,scale);
+  const values = points.flatMap(p=>[p.actual,p.estimate]).filter(Number.isFinite);
+  const min = Math.min(...values), max = Math.max(...values), pad = (max-min)*0.13 || Math.abs(max)*0.1 || 1;
+  const x = i => points.length===1 ? w/2 : 23+i*(w-46)/(points.length-1);
+  const y = v => 13+(max+pad-v)*(h-38)/(max-min+2*pad);
+  ctx.strokeStyle = getComputedStyle(earnPanel).getPropertyValue('--border').trim() || '#555';
+  for (const line of [22,60,98]) {
+    ctx.beginPath();ctx.moveTo(8,line);ctx.lineTo(w-8,line);ctx.stroke();
+  }
+  ctx.font = '10px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = getComputedStyle(earnPanel).color;
+  points.forEach((point,i)=>ctx.fillText(point.date.slice(2,7),x(i),h-5));
+  for (const [key,color,dash] of [['actual','#5688d5',[]],['estimate','#c99143',[4,4]]]) {
+    ctx.strokeStyle = color;ctx.fillStyle = color;ctx.lineWidth = 2;ctx.setLineDash(dash);
+    ctx.beginPath();
+    let adjacent = false;
+    points.forEach((point,i)=>{
+      if (!Number.isFinite(point[key])) {adjacent=false;return;}
+      if (adjacent) ctx.lineTo(x(i),y(point[key]));else ctx.moveTo(x(i),y(point[key]));
+      adjacent=true;
+    });
+    ctx.stroke();ctx.setLineDash([]);
+    points.forEach((point,i)=>{
+      if (!Number.isFinite(point[key])) return;
+      ctx.beginPath();ctx.arc(x(i),y(point[key]),3,0,Math.PI*2);ctx.fill();
+      if (key==='actual') ctx.fillText(earnValue(point[key],earnMetric),x(i),Math.max(10,y(point[key])-7));
+    });
+  }
+}
+for (const [key,label] of Object.entries(earnFields)) {
+  const button = arE('button',label);
+  button.type = 'button';
+  button.dataset.metric = key;
+  button.onclick = () => {earnMetric=key;earnDraw();};
+  $('earnMetrics').append(button);
+}
+$('earnOpen').onclick = () => {
+  if (earnPanel.hidden) {earnOpen();$('earnClose').focus();}
+  else earnClose(true);
 };
-$('earnPrev').onclick = () => earningLoad(earningShiftMonth(earningMonth,-1));
-$('earnNext').onclick = () => earningLoad(earningShiftMonth(earningMonth,1));
-$('earnReload').onclick = () => earningLoad(earningMonth);
-$('paFinnKey').addEventListener('input', () => { if (earningCalendar.open) earningLoad(earningMonth); });
-$('v105FinnDisconnect').addEventListener('click', () => { if (earningCalendar.open) earningLoad(earningMonth); });
-document.addEventListener('dpDashboardVisibility', () => {
+$('earnClose').onclick = () => earnClose(true);
+document.addEventListener('keydown',event=>{
+  if (event.key==='Escape' && !earnPanel.hidden && $('paCandidates').childElementCount===0 && !document.querySelector('dialog[open]')) earnClose(earnPanel.contains(document.activeElement));
+});
+const earnDesktop = matchMedia('(min-width:601px)');
+function earnPosition(left,top) {
+  if (!earnDesktop.matches) return;
+  const box = earnPanel.getBoundingClientRect();
+  earnPanel.style.left = Math.max(6,Math.min(left,innerWidth-box.width-6))+'px';
+  earnPanel.style.top = Math.max(6,Math.min(top,innerHeight-box.height-6))+'px';
+}
+$('earnDrag').onpointerdown = event => {
+  if (!earnDesktop.matches || event.button!==0 || event.target.closest('button')) return;
+  const box = earnPanel.getBoundingClientRect();
+  earnDrag = {id:event.pointerId,x:event.clientX-box.left,y:event.clientY-box.top};
+  $('earnDrag').setPointerCapture(event.pointerId);
+};
+$('earnDrag').onpointermove = event => {
+  if (earnDrag?.id===event.pointerId) earnPosition(event.clientX-earnDrag.x,event.clientY-earnDrag.y);
+};
+$('earnDrag').onlostpointercapture = () => {earnDrag=undefined;};
+window.addEventListener('resize',()=>{
+  if (earnPanel.hidden) return;
+  if (earnPanel.style.left && earnDesktop.matches) {
+    const box = earnPanel.getBoundingClientRect();
+    earnPosition(box.left,box.top);
+  }
+  earnDraw();
+});
+$('paTarget').addEventListener('input',()=>{
+  if ($('paTarget').value.trim()) return;
+  earnFlight?.abort();
+  earnStock=undefined;
+  earnPanel.hidden=true;
+  $('earnOpen').hidden=true;
+  $('earnOpen').setAttribute('aria-expanded','false');
+});
+document.addEventListener('dpDashboardVisibility',()=>{
   if (authorized) return;
-  earningRequest?.abort();
-  earningDetailRequest?.abort();
-  earningSearchRequest?.abort();
-  earningCalendar.open = false;
-  earningSearch.value = '';
-  $('earnClear').hidden = true;
-  earningTicker = '';
-  earningMonth = null;
-  earningCompany = '';
-  earningCalendarLoaded = false;
-  earningEvents = [];
-  $('earnCompany').replaceChildren();
-  delete $('earnCompany').dataset.ticker;
-  $('earnRows').replaceChildren();
-  $('earnDetails').replaceChildren();
-  $('earnSuggestions').replaceChildren();
+  earnFlight?.abort();
+  earnStock=undefined;
+  earnData=undefined;
+  earnDismissed=false;
+  earnCache.clear();
+  earnPanel.hidden=true;
+  $('earnOpen').hidden=true;
+  $('earnOpen').setAttribute('aria-expanded','false');
 });
 
 window.DPProTest={parseCSV,indicators};})();
@@ -4060,29 +3962,39 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 #proApp #arContent .arEvidence li small {display:block}
 </style>
 <style>
-#earnCalendar {margin-bottom:var(--dp-workspace-gap,12px)}
-#earnCalendar summary {cursor:pointer;font-weight:600}
-#earnCalendar>label {display:block;margin:12px 0 4px}
-#earnCalendar .earn-search {display:flex;align-items:center;gap:8px}
-#earnSearch {width:100%;min-width:0}
-#earnClear {flex:none}
-#earnSuggestions button,.earn-symbol {display:inline-flex;align-items:center;gap:7px}
-#earnSuggestions button {display:flex;width:100%;text-align:left}
-#earnCalendar .earn-toolbar {display:flex;align-items:center;gap:8px;margin:10px 0 6px}
-#earnReload {margin-left:auto}
-#earnDays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:560px}
-#earnDays>span {font-size:11px;text-align:center;color:var(--muted)}
-#earnDays>button {min-height:30px;padding:2px;display:flex;align-items:center;justify-content:center;gap:4px}
-#earnDays>button[aria-pressed=true] {outline:1px solid var(--text);outline-offset:-1px}
-#earnDays small {font-size:10px;color:var(--muted)}
-#earnCalendar .earn-table {max-height:min(230px,34vh);overflow:auto;scrollbar-gutter:stable}
-#earnCalendar thead th {position:sticky;top:0;z-index:1;background:var(--card,var(--input))}
-#earnCalendar .earn-detail-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
-#earnCalendar table {width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#earnCalendar :is(th,td) {border-bottom:1px solid var(--border);padding:5px 8px;white-space:nowrap}
-#earnDetails:not(:empty) {max-height:min(220px,32vh);overflow:auto;scrollbar-gutter:stable;margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:8px}
-#earnDetails p {margin:5px 0}
-#earnDetails a {color:var(--text);text-decoration:underline}
-#earnDetails .earn-fold {margin-top:6px}
+#proApp #earnPanel {position:fixed;z-index:35;inset:88px 18px auto auto;width:min(380px,calc(100vw - 28px));max-height:min(590px,calc(100dvh - 18px));display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--panel,var(--card,var(--input)));box-shadow:0 12px 36px #0004}
+#earnDrag {display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);cursor:grab;touch-action:none;user-select:none}
+#earnDrag:active {cursor:grabbing}
+#earnClose {margin-left:auto;min-width:30px;min-height:30px}
+#earnBody {overflow:auto;padding:12px;overscroll-behavior:contain}
+#earnBody h3 {font-size:13px;margin:13px 0 6px}
+#earnPanel small {color:var(--muted)}
+#earnPanel .earn-identity,#earnIdentity {display:flex;align-items:center;gap:8px;min-width:0}
+#earnIdentity {flex:1}
+#earnIdentity strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#earnQuarter {white-space:nowrap}
+#earnPanel .earn-dates {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#earnPanel .earn-dates>div {display:grid;gap:3px;align-content:start}
+#earnPreview {width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+#earnPreview :is(th,td) {text-align:right;padding:5px 0;border-bottom:1px solid var(--border)}
+#earnPreview :is(th,td):first-child {text-align:left}
+#earnPreview th {font-weight:500}
+#earnMetrics {display:flex;gap:5px}
+#earnMetrics button {padding:4px 8px;font-size:11px}
+#earnMetrics [aria-pressed=true] {border-color:var(--muted);font-weight:650}
+#earnChart {width:100%;height:140px;display:block}
+#earnLegend {text-align:center;font-size:11px}
+#earnLegend span:first-child {color:#5688d5}
+#earnLegend span:last-child {color:#a6722f}
+#earnSources {margin-top:10px}
+#earnSources summary {cursor:pointer;font-size:12px}
+#earnSourceRows p {margin:5px 0}
+#earnSourceRows a {color:var(--text);text-decoration:underline}
+#earnLoadStatus {display:block;margin-top:5px}
+#earnOpen {margin-left:8px;padding:3px 8px;font-size:11px}
+@media(max-width:600px){
+  #proApp #earnPanel {inset:auto 8px max(8px,env(safe-area-inset-bottom)) 8px!important;width:auto;max-height:55dvh}
+  #earnDrag {cursor:default;touch-action:auto}
+}
 </style>
 </html>
