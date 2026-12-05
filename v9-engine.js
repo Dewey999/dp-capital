@@ -390,7 +390,15 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
   for(const [source,v] of [['Previous completed close',bars.at(-1).close],['SMA 20',ind.sma20],['SMA 50',ind.sma50],['EMA 20',ind.ema20],[sup?'20-session lowest close':'20-session highest close',sup?Math.min(...closes):Math.max(...closes)]])if(eligible(v))out.push({low:v,high:v,value:v,role,kind:'dynamic',levelType:'dynamic-reference',source,count:0,last:n-1,touchIndices:[],evidencePoints:[]});
   return out;
  }
- function rankedLevels(ind,bars,spot,now,factor=.35){
+ // Changing the released policy is a reviewed code release after offline validation.
+ E.levelPolicy='distance-v1';
+ E.applyLevelPolicy=p=>{if(['distance-v1','confirmed-retest-v1'].includes(p))E.levelPolicy=p;};
+ function selectImmediate(zones,atr,policy){
+  const first=zones[0];
+  if(!first||policy!=='confirmed-retest-v1'||first.kind==='confirmed')return first;
+  return zones.find(z=>z.kind==='confirmed'&&z.levelType==='role-reversal'&&z.distance<=first.distance+.5*atr)||first;
+ }
+ function rankedLevels(ind,bars,spot,now,factor=.35,study=null){
   if(!ind?.quality?.ok||!num(spot)||spot<=0||!num(ind.atr)||ind.atr<=0||bars.length<60)return {};
   const {zones}=evidence(ind,bars,now,factor),n=bars.length,tol=ind.atr*factor,rev=reversalCandidates(bars);
   const pick=side=>{const sup=side==='support',dist=z=>sup?spot-z.high:z.low-spot;
@@ -408,9 +416,14 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
    for(const z of [...scored].sort((a,b)=>a.distance-b.distance||priority(b)-priority(a)||b.strength-a.strength)){
     const j=unique.findIndex(x=>overlap(x,z));if(j<0)unique.push(z);else if(priority(z)>priority(unique[j])||(priority(z)===priority(unique[j])&&z.strength>unique[j].strength))unique[j]=z;
    }
-   unique.sort((a,b)=>a.distance-b.distance);const first=unique[0],major=[...unique].filter(z=>z.kind==='confirmed').sort((a,b)=>b.strength-a.strength||a.distance-b.distance)[0];
+   unique.sort((a,b)=>a.distance-b.distance);const first=selectImmediate(unique,ind.atr,E.levelPolicy);
+   if(study){
+    const alternative=selectImmediate(unique,ind.atr,'confirmed-retest-v1');
+    study[side]={nearby:unique.slice(0,8),alternative};
+   }
+   const major=[...unique].filter(z=>z.kind==='confirmed').sort((a,b)=>b.strength-a.strength||a.distance-b.distance)[0];
    const chosen=[];if(first)chosen.push({...first,tier:'Immediate',major:first===major});
-   const mid=unique.slice(1,3);
+   const mid=unique.filter(z=>z!==first).slice(0,2);
    mid.forEach((z,i)=>chosen.push({...z,tier:i?'Intermediate 2':'Intermediate',major:z===major}));if(major&&major!==first&&!mid.includes(major))chosen.push({...major,tier:'Major structural',major:true});
    return chosen.map(z=>({...z,gapSearch:gap,evidence:E.levelEvidence(z,bars)}));};
   return {support:pick('support'),resistance:pick('resistance')};
@@ -437,14 +450,14 @@ root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')m
  }
  // Offline research only: evaluate predeclared thresholds on supplied completed bars.
  E.validateStructuralHistory=function(bars,factor=.35){if(![.25,.35,.5,.75].includes(factor))throw Error('Unsupported research threshold');if(!Array.isArray(bars)||bars.length<65)throw Error('At least 65 completed bars required');const now=Date.parse(bars.at(-1).date+'T00:00:00Z')+86400000,ind=E.indicators(bars,now);if(!ind.quality?.ok)throw Error('Invalid history');return historicalCheck(ind,bars,factor);};
- E.technicalSnapshot=function({ticker='',company='',bars=[],ind={},quote,historySource='',warnings=[],inputs={},fetchedAt=null}={},now=Date.now()){
+ E.technicalSnapshot=function({ticker='',company='',bars=[],ind={},quote,historySource='',warnings=[],inputs={},fetchedAt=null,study=null}={},now=Date.now()){
   const dte=Number.isInteger(inputs.dte)&&inputs.dte>=1&&inputs.dte<=90?inputs.dte:null;
   const quality=E.assessQuality({ticker,bars,ind,quote,historySource,warnings},now),tech=quality.technical;
   const feed=String(historySource).match(/Alpaca (IEX|SIP)\b/i)?.[1]?.toUpperCase(),age=now-Date.parse(quote?.asOf),live=!!ticker&&/^Finnhub stock (quote|trade)$/.test(quote?.source||'')&&num(quote?.price)&&quote.price>0&&num(age)&&age>=0&&age<=120000;
   const recent=bars.slice(-31),weekdays=recent.length?(()=>{let n=0;for(let t=Date.parse(recent[0].date),end=Date.parse(recent.at(-1).date);t<=end&&n<1000;t+=86400000)if(![0,6].includes(new Date(t).getUTCDay()))n++;return n;})():0;
   const historyOK=!!ticker&&!!feed&&ind.quality?.ok&&ind.quality.ageDays<=4&&recent.length===31&&weekdays>0&&recent.length/weekdays>=.85&&recent.every(b=>![0,6].includes(new Date(b.date+'T00:00:00Z').getUTCDay()))&&num(ind.price)&&ind.price>0&&num(ind.atr)&&ind.atr>0;
   const basisOK=live&&historyOK&&num(quote.previousClose)&&quote.previousClose>0&&Math.abs(quote.previousClose-ind.price)<=Math.max(.02,ind.price*.015)&&Math.abs(quote.price-ind.price)<=3*ind.atr;
-  const spot=historyOK?(basisOK?quote.price:ind.price):null,levels=historyOK?rankedLevels(ind,bars,spot,now):{},v=historyOK?volProfile(bars):null;
+  const spot=historyOK?(basisOK?quote.price:ind.price):null,levels=historyOK?rankedLevels(ind,bars,spot,now,.35,study):{},v=historyOK?volProfile(bars):null;
   const status=!ticker?'Unavailable':!historyOK?'Poor':!basisOK||age>60000||feed==='IEX'||tech.status!=='Good'||!levels.support?.length||!levels.resistance?.length||v?.ratio>2?'Limited':'Good';
   const reason=!ticker?'Select a stock.':!historyOK?'Insufficient validated completed Alpaca history.':!basisOK?'Historical close basis only; fresh consistent Finnhub price not established.':`Finnhub price / Alpaca ${feed} completed history; prior-close consistency passed.`;
   let quantitative=null;const hv=dte&&v?horizonVol(v,dte):null;if(dte&&basisOK&&num(hv)&&hv>0){const sigma=hv*Math.sqrt(dte/365),move=spot*sigma,lower=Math.max(0,spot-move),upper=spot+move;if([sigma,lower,upper].every(num))quantitative={expectedMove:move,lower,upper,volatility:hv,volatilityMethod:'Horizon-weighted sample variance and EWMA; symmetric price band'};}
