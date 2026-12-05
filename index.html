@@ -3084,9 +3084,12 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
  // One handler owns all header clicks. No inline toggle that can replace a
  // clicked SVG before a bubbling handler checks its target.
  head.addEventListener('click',event=>{
-   const target=event.target;
-   if(target.closest('.dp-add')){toggleWatchEdit();return;}
-   toggleWatch();
+   const control=event.composedPath().find(node=>node instanceof HTMLButtonElement);
+   if(control?.classList.contains('dp-add')){toggleWatchEdit();return;}
+   if(control?.id==='watchBtn'){toggleWatch();return;}
+   // Refresh and API controls own their actions; never collapse the watchlist.
+   if(control)return;
+   if(event.target.closest('h2'))toggleWatch();
  });
 })();
 </script>
