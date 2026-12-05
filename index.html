@@ -4078,4 +4078,23 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 #dpResearchEmpty strong{color:var(--text);font-size:15px;font-weight:600}
 @media(max-width:700px){#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #v122Tech:not([hidden]) #dpResearchEmpty{min-height:150px}}
 </style>
+<style id="dp-desktop-research-proportions">
+@media(min-width:1000px){
+#proApp #dpOverview .pro-stat{padding:18px 16px!important;min-height:112px!important;gap:6px!important}
+#proApp #dpOverview .pro-stat strong{font-size:clamp(20px,1.65vw,28px)!important}
+#proApp #dpOverview .pro-stat small{font-size:12px!important}
+#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #v122Tech:not([hidden]) #dpResearchEmpty{min-height:clamp(300px,48dvh,650px);gap:12px;font-size:14px}
+#proApp #dpResearchEmpty strong{font-size:17px}
+#proApp #dpResearchEmpty svg{width:36px;height:36px}
+html[data-watch=on] body #proApp .v909-research-grid{grid-template-columns:minmax(0,min(29%,340px)) minmax(0,1fr);gap:16px}
+html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{min-height:clamp(380px,53dvh,700px)!important}
+#proApp #v908MarketWatch #watchPanel .quote-row{min-height:48px!important;padding-block:8px!important}
+#proApp #v908MarketWatch #watchPanel :is(.q-price,.q-chg,.q-sym){font-size:12px!important}
+#proApp #v908MarketWatch #watchPanel .watch-head h2{font-size:14px!important}
+#proApp .v909-research-content .v902-search{min-height:44px}
+#proApp .v909-research-content .v902-search input,#proApp .v122-tabs button{font-size:14px!important}
+#proApp #v122Tech>.v902-range-results>div{padding:16px!important;gap:8px}
+#proApp #v122Tech>.v902-range-results>div>strong{font-size:21px!important}
+}
+</style>
 </html>
