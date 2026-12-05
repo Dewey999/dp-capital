@@ -546,7 +546,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <div class="container">
 
   <header class="topbar">
-    <div class="dp-header-brand"><nav id="proNav" aria-label="DP Capital workspaces"><button data-pro="market" aria-selected="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l5-5 4 3 5-7"/></svg><span>Market Intelligence</span></button><button data-pro="journal" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg><span>Trading Journal</span></button><button id="epNav" data-pro="engine" aria-selected="false" hidden>Engine Progress</button></nav></div>
+    <div class="dp-header-brand"><nav id="proNav" aria-label="DP Capital workspaces"><button data-pro="market" aria-selected="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l5-5 4 3 5-7"/></svg><span>Market Intelligence</span></button><button data-pro="journal" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg><span>Trading Journal</span></button><button id="epNav" data-pro="engine" aria-selected="false" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span>Engine Progress</span></button></nav></div>
 <div class="dp-market" title="Local device time; scheduled US equity sessions (Eastern Time), not live exchange status. Overnight is a general 8 PM–4 AM ET broker-session estimate; availability varies by broker and security."><span id="dpMarketDate" class="dp-local-clock"><span id="dpClockDigits"></span><span class="v911-clock-suffix" id="dpClockSuffix"></span></span><span id="dpMarketState" class="dp-market-state"><span class="dp-market-dot" aria-hidden="true"></span><span id="dpMarketLabel">Checking schedule</span></span><span id="dpMarketCountdown" class="dp-market-countdown"></span></div>
     <div class="top-actions"><div class="header-icon-group" role="group" aria-label="Dashboard controls">
       
@@ -4095,6 +4095,13 @@ html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{min-height:clamp(3
 #proApp .v909-research-content .v902-search input,#proApp .v122-tabs button{font-size:14px!important}
 #proApp #v122Tech>.v902-range-results>div{padding:16px!important;gap:8px}
 #proApp #v122Tech>.v902-range-results>div>strong{font-size:21px!important}
+}
+</style>
+<style id="dp-desktop-bottom-fit">
+@media(min-width:1000px){
+#proApp .v909-research-grid{min-height:max(380px,calc(100dvh - 360px))}
+html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{height:100%!important;max-height:none!important;min-height:0!important}
+#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #v122Tech:not([hidden]) #dpResearchEmpty{min-height:max(300px,calc(100dvh - 460px))}
 }
 </style>
 </html>
