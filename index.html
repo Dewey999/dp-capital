@@ -4099,9 +4099,12 @@ html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{min-height:clamp(3
 </style>
 <style id="dp-desktop-bottom-fit">
 @media(min-width:1000px){
-#proApp .v909-research-grid{min-height:max(380px,calc(100dvh - 360px))}
-html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{height:100%!important;max-height:none!important;min-height:0!important}
-#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #v122Tech:not([hidden]) #dpResearchEmpty{min-height:max(300px,calc(100dvh - 460px))}
+#proApp .v909-research-grid{min-height:0}
+html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{height:var(--dp-watch-fit,clamp(240px,calc(100dvh - 410px),720px))!important;max-height:var(--dp-watch-fit,clamp(240px,calc(100dvh - 410px),720px))!important;min-height:0!important;overflow:hidden!important}
+#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #v122Tech:not([hidden]) #dpResearchEmpty{min-height:clamp(120px,calc(var(--dp-watch-fit, 420px) - 110px),650px);box-sizing:border-box}
 }
 </style>
+<script id="dp-desktop-fit-measure">
+(()=>{const fit=()=>{const panel=document.querySelector('#proApp #v908MarketWatch #watchPanel');if(!panel||!panel.getClientRects().length||innerWidth<1000)return;const h=Math.max(180,Math.floor(innerHeight-panel.getBoundingClientRect().top-44));const v=h+'px';if(panel.style.getPropertyValue('--dp-watch-fit')!==v){panel.style.setProperty('--dp-watch-fit',v);document.querySelector('#proApp .v909-research-grid')?.style.setProperty('--dp-watch-fit',v);}};const start=()=>{const panel=document.querySelector('#proApp #v908MarketWatch #watchPanel');if(!panel)return;const ro=new ResizeObserver(fit);ro.observe(panel);const overview=document.getElementById('dpOverview');if(overview)ro.observe(overview);window.addEventListener('resize',fit);window.addEventListener('pageshow',fit);fit();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();
+</script>
 </html>
