@@ -1,6 +1,7 @@
 /* Owner workspace. The service independently authorizes every private operation. */
 window.engineProgress = (() => {
-  let serviceUid=null;
+  let serviceUid=null, policyEpoch=0, protocol=0;
+  const cacheKey='dp-approved-structural-policy-v1';
   const base='https://us-central1-tracker-807d7.cloudfunctions.net/engineProgress';
   const byId=id=>document.getElementById(id);
   let generation=0, report=null, cursor=null, policy=null, owner=null;
@@ -25,24 +26,45 @@ window.engineProgress = (() => {
   const status=text=>{byId('epStatus').textContent=text;};
   function reset(){
     generation++;owner=null;report=null;cursor=null;policy=null;
-    for(const id of ['epCards','epRows','epCompare','epDetail','epStatus','epStamp'])byId(id).replaceChildren();
+    byId('epHistory').open=false;byId('epRollback').disabled=true;byId('epRollbackConfirm').hidden=true;
+    for(const id of ['epCriteria','epVersions','epCards','epRows','epCompare','epDetail','epStatus','epStamp'])byId(id).replaceChildren();
     byId('epFilter').value='';byId('epMore').hidden=true;
     byId('epReview').disabled=true;byId('epConfirm').hidden=true;
   }
   function comparison(){
     const host=byId('epCompare');host.replaceChildren();
-    const h=report?.cohorts?.holdout;
-    const body=element('tbody'),table=element('table'),head=element('tr');
-    ['Reserved stocks and dates','Original','Candidate'].forEach(v=>head.append(element('th',v)));
-    table.createTHead().append(head);table.append(body);
-    const metrics=[['Distinct encounters',x=>Object.entries(x.outcomes).reduce((n,[k,v])=>n+(k==='untested'?0:v),0)],
-      ['Bounces',x=>x.outcomes.bounce||0],['Bounce rate',x=>x.bouncePerEncounter==null?'—':(100*x.bouncePerEncounter).toFixed(1)+'%']];
-    for(const [label,format] of metrics){const tr=element('tr');tr.append(element('th',label));
-      for(const model of ['baseline','challenger'])tr.append(element('td',h?.[model]?format(h[model]):'—'));
-      body.append(tr);}
+    const h=report?.comparison;
+    const table=element('table'),head=element('tr');
+    ['Reserved market trial','Active','Candidate'].forEach(v=>head.append(element('th',v)));
+    table.createTHead().append(head);
+    const metrics=[['Bounces per opportunity','bounce'],['Encounter coverage','coverage'],['Failed levels','failures'],
+      ['False breaks','falseBreak'],['Adverse close (ATR)','severity'],['Paired utility','utility']];
+    for(const [label,key] of metrics){
+      const tr=element('tr');tr.append(element('th',label));
+      for(const model of ['baseline','candidate']){
+        const n=h?.[model]?.[key];tr.append(element('td',Number.isFinite(n)?
+          (['utility','severity'].includes(key)?n.toFixed(3):(100*n).toFixed(1)+'%'):'—'));
+      }
+      table.append(tr);
+    }
     host.append(table);
-    byId('epReview').disabled=policy==='confirmed-retest-v1'||h?.baseline?.bouncePerEncounter==null||h?.challenger?.bouncePerEncounter==null;
-    status(policy==='confirmed-retest-v1'?'Confirmed-retest rule published.':report?'Collecting evidence. Original ranking active.':'Waiting for the first completed evaluation.');
+    const ready=report?.status==='Ready for Approval'&&!!report?.evidenceHash&&policy?.revision===report.baseline;
+    byId('epReview').disabled=!ready;
+    const state=report?.status||'Keep Collecting';
+    status(state+' · '+(report?.reason||'Waiting for the next scheduled market evaluation.'));
+    const criteria=byId('epCriteria');criteria.replaceChildren();
+    const currentParams=policy?.policy?.params,nextParams=report?.candidate?.params;
+    if(currentParams&&nextParams){
+      const labels={cluster:'ATR clustering width',retestPreference:'Confirmed retest distance (ATR)',recency:'Recency decay (sessions)',
+        reactionWeight:'Reaction weight',volumeWeight:'Volume weight',breakMargin:'Break margin (ATR)',retestWidth:'Retest width (ATR)',
+        reactionATR:'Retest reaction (ATR)',volumeRatio:'Volume confirmation ratio',weeklyBonus:'Weekly pivot bonus',rankReach:'Immediate ranking distance (ATR)'};
+      for(const [k,v] of Object.entries(nextParams))if(v!==currentParams[k])criteria.append(element('p',(labels[k]||k)+' '+currentParams[k]+' → '+v));
+    }
+    for(const check of Object.values(report?.checks||{})){
+      const line=element('div',(check.pass?'✓ ':'○ ')+check.label);
+      criteria.append(line);
+    }
+    if(Number.isFinite(report?.lowerBound))criteria.append(element('small','Paired utility lower bound '+report.lowerBound.toFixed(3)+' · one-sided α '+Number(report.alpha).toPrecision(2)));
   }
   async function more(g){
     byId('epMore').disabled=true;
@@ -53,14 +75,14 @@ window.engineProgress = (() => {
         if(!run)continue;
         const detail=element('details'),summary=element('summary');
         detail.dataset.ticker=run.ticker;
-        summary.textContent=[run.ticker,new Date(run.receivedAt).toLocaleString(),score?.excluded|| (score?'Evaluated':'Awaiting evaluation')].join(' · ');
+        summary.textContent=[run.ticker,run.origin==='historical'?'Historical import':'Automatic',new Date(run.reportAt||run.receivedAt).toLocaleString(),score?.excluded|| (score?'Evaluated':'Awaiting evaluation')].join(' · ');
         detail.append(summary);
         const table=element('table'),head=element('tr');
         ['Source','Side','Tier','Zone','Outcome'].forEach(v=>head.append(element('th',v)));table.append(head);
         for(const [field,model] of [['ranked','baseline'],['alternative','challenger'],['research',run.ranked.length?'research':'researchOnly'],['nearby','nearby']]){
           for(const z of run[field]||[]){
             const outcome=score?.levels?.find(v=>v.model===model&&v.side===z.side&&v.tier===z.tier&&v.center===(z.low+z.high)/2);
-            const row=element('tr');[model,z.side,z.tier,z.low===z.high?z.low:z.low+' – '+z.high,
+            const row=element('tr');[model==='challenger'?'Legacy retest reference':model==='baseline'?'Captured engine':model,z.side,z.tier,z.low===z.high?z.low:z.low+' – '+z.high,
               outcome?[outcome.result,outcome.event].filter(Boolean).join(' · '):'—'].forEach(v=>row.append(element('td',v)));table.append(row);
           }
         }
@@ -79,12 +101,16 @@ window.engineProgress = (() => {
     reset();owner=uid;const g=generation;status('Loading evaluation…');
     try{
       const data=await request('/summary');if(!current(g))return;
-      report=data.report;policy=data.policy;
-      const cards=byId('epCards');
-      for(const [name,value] of [['Runs received',report?.received],['Evaluated',report?.scoredRuns],
-        ['Awaiting evaluation',report?.awaiting],['Holdout encounters',report?.cohorts?.holdout?.uniqueEncounters]]){
+      report=data.state?data.report:null;policy=data.state;
+      const r=data.research,cards=byId('epCards');
+      for(const [name,value] of [['Active version',policy?.policy?.id||data.policy],['Candidate',report?.candidate?.id],
+        ['Indexed observations',r?.total],['Historical',r&& (r.historical||0)],['Automatic',r&&(r.automatic||0)],
+        ['Evaluated',r&&(r.evaluated||0)],['Awaiting',r&&(r.awaiting||0)],['Excluded',r&&(r.excluded||0)],
+        ['Encounters',report?.encounters],['Stocks',report?.stocks],['Prospective sessions',report?.days],
+        ['Approved improvements',policy?.publications]]){
         const card=element('div');card.append(element('small',name),element('strong',value??'—'));cards.append(card);}
-      byId('epStamp').textContent=report?'Evaluated '+new Date(report.evaluatedAt).toLocaleString()+' · '+report.tickers+' evaluated tickers · '+report.excluded+' excluded runs':'';
+      const stamp=report?.evaluatedAt?'Evaluated '+new Date(report.evaluatedAt).toLocaleString():'';
+      byId('epStamp').textContent=[stamp,r?.backlogScanComplete===false?'Research queue scan in progress':null,policy?.lastApproved?'Last approval '+(policy.lastApprovedPolicy?policy.lastApprovedPolicy+' · ':'')+new Date(policy.lastApproved).toLocaleString():null].filter(Boolean).join(' · ');
       comparison();await more(g);
     }catch(e){if(current(g))status(e.message.includes('Refresh')?e.message:'Evaluation service unavailable. Refresh after backend setup.');}
   }
@@ -96,15 +122,50 @@ window.engineProgress = (() => {
     byId('epPublish').onclick=async()=>{
       const g=generation;if(!report||byId('epReview').disabled)return;
       byId('epPublish').disabled=true;
-      try{const data=await request('/publish',{policy:'confirmed-retest-v1',reviewedAt:report.evaluatedAt});
-        if(current(g)){policy=data.policy;DPV9.applyLevelPolicy(policy);byId('epConfirm').hidden=true;comparison();}}
+      try{const data=await request('/publish',{revision:policy.revision,target:report.attempt,evidenceHash:report.evidenceHash});
+        if(current(g)){apply(data.state.policy);await open(owner);}}
       catch(e){if(current(g))status(e.message);}
       finally{byId('epPublish').disabled=false;}
     };
+    byId('epHistory').ontoggle=async()=>{
+      const g=generation;if(!current(g)||!byId('epHistory').open)return;
+      try{const {versions}=await request('/versions');if(!current(g))return;
+        const field=byId('epVersions');field.replaceChildren();
+        for(const item of versions){const option=element('option',item.policy);option.value=item.revision;field.append(option);}
+        if(!versions.length)field.append(element('option','No previous approved version'));
+        byId('epRollback').disabled=!versions.length;
+      }catch(e){if(current(g))status(e.message);}
+    };
+    byId('epVersions').onchange=()=>{byId('epRollbackConfirm').hidden=true;};
+    byId('epRollback').onclick=()=>{byId('epRollbackConfirm').hidden=false;};
+    byId('epRollbackConfirm').onclick=async()=>{
+      const g=generation,target=byId('epVersions').value;if(!current(g)||!target)return;
+      byId('epRollbackConfirm').disabled=true;
+      try{const data=await request('/rollback',{revision:policy.revision,target});
+        if(current(g)){apply(data.state.policy);await open(owner);}}
+      catch(e){if(current(g))status(e.message);}
+      finally{byId('epRollbackConfirm').disabled=false;}
+    };
   });
-  return {open,reset,available:uid=>uid===serviceUid,loadPolicy:async uid=>{
-    serviceUid=null;
-    try{const data=await request('/policy');if(firebase.auth().currentUser?.uid===uid){DPV9.applyLevelPolicy(data.policy);serviceUid=uid;}}
-    catch{/* The bundled market-only policy is available offline. */}
-  }};
+  function apply(value){
+    if(!DPV9.applyLevelPolicy(value))throw Error('Unsupported calculation policy');
+    try{localStorage.setItem(cacheKey,JSON.stringify(value));}catch{}
+    window.dispatchEvent(new Event('dpLevelPolicy'));
+  }
+  async function loadPolicy(uid){
+    const epoch=++policyEpoch;serviceUid=null;
+    if(firebase.auth().currentUser?.uid!==uid||!uid)return;
+    try{const cached=JSON.parse(localStorage.getItem(cacheKey));if(cached)DPV9.applyLevelPolicy(cached);}catch{}
+    try{
+      const data=await request('/policy');
+      if(epoch===policyEpoch&&firebase.auth().currentUser?.uid===uid){
+        apply(data.calculation||data.policy);serviceUid=uid;protocol=data.protocol||1;
+      }
+    }catch{/* Retain the last compatible approved policy or the bundled initial baseline. */}
+  }
+  function refresh(){const uid=firebase.auth().currentUser?.uid;if(uid)loadPolicy(uid);}
+  window.addEventListener('online',refresh);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+  setInterval(()=>{if(!document.hidden)refresh();},300000);
+  return {open,reset,available:uid=>uid===serviceUid,imports:uid=>uid===serviceUid&&protocol>=2,loadPolicy};
 })();

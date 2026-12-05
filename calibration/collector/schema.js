@@ -16,10 +16,11 @@ function zones(value, limit) {
   });
 }
 
+const {normalize}=require('./policies');
 function observation(raw, receivedAt) {
   if (!raw || !/^[A-Z][A-Z0-9.-]{0,14}$/.test(raw.ticker) || typeof raw.ticker !== 'string' ||
-      !['iex','sip'].includes(raw.feed) || !['distance-v1','confirmed-retest-v1'].includes(raw.policy) ||
-      !Number.isSafeInteger(raw.capturedAt) || Math.abs(receivedAt-raw.capturedAt)>3600000 ||
+      !['iex','sip'].includes(raw.feed) || !(normalize(raw.policy)||(/^sr1-[0-3]{11}$/.test(raw.policy)&&normalize(raw.calculation)?.id===raw.policy)) ||
+      !Number.isSafeInteger(raw.capturedAt) || raw.capturedAt>receivedAt+300000 || raw.capturedAt<946684800000 && receivedAt>946684800000 ||
       !((raw.spot==null && raw.atr==null && !raw.ranked?.length && !raw.alternative?.length) ||
         (positive(raw.spot) && positive(raw.atr) && raw.atr<raw.spot)) ||
       (raw.dte!=null && (!Number.isInteger(raw.dte)||raw.dte<1||raw.dte>90))) throw Error('Invalid observation');
@@ -28,4 +29,4 @@ function observation(raw, receivedAt) {
     capturedAt:raw.capturedAt, receivedAt, ranked:zones(raw.ranked,8), nearby:zones(raw.nearby,16),
     alternative:zones(raw.alternative,2), research:zones(raw.research,16)};
 }
-module.exports={observation};
+module.exports={observation,zones};

@@ -1,50 +1,37 @@
-# Support and resistance calibration
+# Continuous support and resistance evaluation
 
-The dashboard runs the released market-only engine. A research click captures its current ranking, up to eight nearby candidates per side and a predefined challenger before requesting Claude. Only a successful response can enqueue a contribution. Research-history reads, migrations and cached displays never enqueue. A run on a ticker without a usable local snapshot enters a separate research-only cohort. Older saved reports are outside this release.
+The browser and scheduled Cloud Run job execute the same `v9-engine.js`. Policies contain the versioned, allowlisted calculation parameters in `collector/policies.js`. Both legacy policies retain their settings. Each development cycle tests one-step changes around every adjustable parameter of the approved baseline. Only an owner publication or rollback changes the active pointer.
 
-The research panel discloses automatic contribution of structured fields. The collector allowlists the fields stored in the private bucket. The collector's server event time determines the earliest eligible outcome. Data is user-contributed observational evidence, without independent attestation of client inputs. Use independent market-only validation before any policy release.
+## Research history and sharing
 
-## Staged deployment after approval
+A successful Advanced Research request contributes structured observations through the existing private account queue. The dashboard retries its account-scoped outbox after sign-in, network recovery and refresh. **Import saved levels** in Research History submits eligible reports for the selected ticker. The collector reads the report from that account, preserves its original result timestamp and keeps only allowlisted fields. New-format reports share an account, ticker and original-report-time identity across both ingestion paths. A conservative legacy fingerprint suppresses older, unlinked reports with matching levels within the original collector's time window. Ambiguous legacy matches can suppress a genuine duplicate-looking report.
 
-The dashboard enables collection after a successful policy-service response. In Cloud Shell, bash deploy.sh provisions and deploys this backend, preserving the holdout date across retries. Use the dashboard's existing account-scoped Realtime Database rules. Confirm in staging that another account cannot access an owner's or user's sharing subtree. The queue sits beneath the same private account root as research history. Do not grant public access to the study bucket. No changes to the existing research API are required.
+The observational scorer uses subsequent Alpaca sessions. Imports are research-only. The optimizer can use observed tickers for a portion of its development panel. It never uses research prices, reports, prompts, user snapshots or Claude to select or validate calculation policies.
 
-1. Provision a dedicated private Cloud Storage bucket with public access prevention and uniform bucket access. Give the collector runtime service account object-create permission. Give the evaluator runtime service account read/write access on that bucket. Provision Secret Manager secrets containing service-owned Alpaca paper key ID and secret. Grant only the evaluator account secret access. Supported feeds require corresponding market-data access.
-2. From this directory run `npm ci --prefix collector`. Set `STUDY_BUCKET` to the bucket name in `collector/.env.tracker-807d7`. Deploy the two new triggers using `firebase deploy --config firebase.json --only functions:level-study --project tracker-807d7`. The two RTDB paths cover the legacy owner and normal accounts.
-3. Deploy the evaluator as a Cloud Run Job using the Dockerfile in `evaluator/`. Fix HOLDOUT_START as a future YYYY-MM-DD before examining outcomes. Example with operator-supplied bucket, service account, secret names and cutoff:
+## Market study and release decision
 
-```sh
-gcloud run jobs deploy dp-level-evaluator --project=tracker-807d7 --region=us-central1 \
-  --source=evaluator --tasks=1 --parallelism=1 --task-timeout=3600s \
-  --service-account="$EVALUATOR_ACCOUNT" \
-  --set-env-vars="STUDY_BUCKET=$STUDY_BUCKET,HOLDOUT_START=$HOLDOUT_START" \
-  --set-secrets="ALPACA_KEY_ID=$KEY_ID_SECRET:latest,ALPACA_SECRET_KEY=$SECRET_KEY_SECRET:latest"
-```
+The job freezes a point-in-time sample of eligible Alpaca US equities and ETFs for each baseline. The shared worker uses completed IEX daily bars on the historical-close basis. Validation applies to this feed, price basis and study population. No raw price-bar archive is maintained. Development and reserved symbols use disjoint stable hash groups. The original holdout cutoff remains a lower bound on every trial. Training begins with at least six non-overlapping seven-session blocks, selects a bounded neighbor on earlier blocks and requires a positive result on later blocks.
 
-4. Schedule the job daily using Cloud Scheduler and a service account with permission to run this job. Use the Google OAuth token option for the Cloud Run API. Example:
+The worker seals reserved forecasts before the next market open and evaluates them against the following five sessions plus two sessions for the reaction. It opens performance once at a fixed 126-session endpoint. Failed trials consume their reserved dates. Another candidate requires newly issued forecasts. Market data failures can be retried. Missing forward prices, split-basis discontinuities and missed forecast windows block release. Score receipts and issued forecasts are immutable.
 
-```sh
-gcloud scheduler jobs create http dp-level-evaluator-daily --project=tracker-807d7 --location=us-central1 \
-  --schedule='15 6 * * *' --time-zone=America/New_York --http-method=POST \
-  --uri='https://run.googleapis.com/v2/projects/tracker-807d7/locations/us-central1/jobs/dp-level-evaluator:run' \
-  --oauth-service-account-email="$SCHEDULER_ACCOUNT"
-```
+Readiness requires at least 200 distinct stock/block encounters, 30 stocks, 30 prospective sessions and 12 disjoint market blocks. The fixed trial is longer than these minimums. The paired score rewards bounces, penalizes failures and includes adverse close severity and false breaks. Confidence bounds use stock and time-block clusters, a lag adjustment and a decreasing one-sided alpha allowance. The precision gate uses a prespecified 0.08 utility effect. Coverage, both sides, major levels, previously active level types, trend/volatility subgroups and stock consistency have separate regression gates. These checks estimate performance within the study population. A calendar date creates no entitlement to a release.
 
-5. Smoke-test automatic contribution, account switching and a completed report in staging. Verify that only the dedicated bucket receives structured observations, the private queue drains, and production research works if collection is unavailable. Publish the dashboard only after approval.
+## Deployment and recovery
 
-## Scoring and release review
+From an authenticated Cloud Shell at the reviewed commit, run `bash calibration/deploy.sh`. The script reads the existing project, verifies a private recovery snapshot, checks the exported live database rules in an emulator, retains the holdout and scheduler, updates the three study functions and runs the evaluator. It reuses the existing Alpaca secrets, job and service accounts. The primary research API and database rules receive no deployment. The recovery bucket keeps immutable policy, forecast, score and audit objects. Superseded object generations have a 30-day expiry. Release snapshots deduplicate object contents by source generation.
 
-Cloud Run batches historical bars across observations of the same ticker, feed and month. It caches finished per-run scores privately. Daily reports aggregate the versioned scores, deduplicating near-identical predictions against the same price encounter. No browser reads this storage. Provider failures remain retryable. Persistently incomplete windows and splits have explicit exclusion records.
+The owner can use **Engine Progress → Approved versions and rollback** to reactivate a previously approved policy. Every decision compares the reviewed revision against the active object generation. Identical requests are safe to retry. A separate committed recovery pointer distinguishes successful releases from interrupted writes.
 
-The fixed study uses the next five full sessions for a fresh approach to within 0.1 ATR of each zone midpoint. A full previous bar must have cleared that range. Reaction scoring allows the entry day plus two more sessions, with a close at least 0.6 ATR from the midpoint. Bars crossing both boundaries are ambiguous. The evaluator distinguishes breaks, gap-throughs, unresolved and untested levels. Research-only runs use a pre-capture 14-session mean true range. DTE is recorded separately from the uniform evaluation window.
-
-The predeclared challenger prefers a confirmed role reversal within half an ATR of the closest unconfirmed level. It has no effect on live tiers. Review the paired baseline and challenger immediate levels, coverage, bounce-per-opportunity, unresolved and ambiguous outcomes, and the distribution across tickers. The report breaks out where Claude's recorded levels matched the immediate level, another captured candidate, or neither. Keep research-only observations separate from paired comparisons. Reserved symbols use a stable hash bucket; only their runs dated on or after HOLDOUT_START form the holdout. Earlier training windows must end before that date. Reports are observational; broad independent ticker/date replay and a fresh holdout are appropriate before shipping a tuned rule.
-
-The signed-in owner can review a completed holdout report and explicitly publish the bundled candidate through Engine Progress. The server verifies the owner UID and the reviewed evaluation timestamp. A create-only release record activates that named policy for authenticated clients on their next load. Future algorithms require a new code release. With fixed market inputs and engine version, the output must be identical with collection on or off.
+For disaster recovery, run `python calibration/recovery.py restore-missing snapshots/<verified-release>` in authenticated Cloud Shell with the deploy script's Python dependencies installed. This fills absent objects with independently stored copies and verifies the committed policy before restoring a missing active pointer. A conflicting live pointer requires owner review. Snapshot manifests retain private queue backups by account and original rules for targeted operator recovery. Routine policy rollback preserves observations, holdout evidence and release history.
 
 ## Local verification
 
+Run from the repository root.
+
 ```sh
-node --test collector/test.js
-python -m pip install -r evaluator/requirements.txt
-(cd evaluator && python -m unittest -v)
+python -m pip install -r calibration/evaluator/requirements.txt
+node --test calibration/collector/test*.js
+(cd calibration/evaluator && python -m unittest discover -v)
 ```
+
+Tests use controlled data and in-memory object stores. Live rules verification, cloud IAM, existing backups and the service-owned Alpaca connection are checked during deployment.
