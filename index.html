@@ -568,6 +568,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
   <p id="earnStatus" class="pro-note" role="status"></p>
   <strong id="earnDay"></strong>
   <p id="earnEmpty" class="pro-note" hidden>No matching earnings events for this date.</p>
+  <div id="earnCompany"></div>
   <div id="earnTable" class="earn-table" hidden>
     <table aria-label="Daily earnings"><thead><tr><th scope="col">Ticker</th><th scope="col">Release</th><th scope="col">EPS est.</th><th scope="col">EPS actual</th><th scope="col">Surprise</th></tr></thead><tbody id="earnRows"></tbody></table>
   </div>
@@ -3283,6 +3284,7 @@ const earningCalendar = $('earnCalendar');
 const earningSearch = $('earnSearch');
 const releaseTimes = {bmo:'Before open',amc:'After close',dmh:'During market'};
 let earningMonth, earningDay, earningTicker = '', earningEvents = [], earningRequest;
+let earningCalendarLoaded = false, earningCompany = '';
 let earningSearchRequest, earningSearchTimer, earningDetailRequest;
 
 function earningDate(year, month, day = 1) {
@@ -3348,7 +3350,20 @@ function earningRenderRows() {
       earningEps(event.actual), Number.isFinite(surprise) ? pct(surprise) : '—']) row.insertCell().textContent = value;
   }
   $('earnTable').hidden = !rows.rows.length;
-  $('earnEmpty').hidden = !!rows.rows.length;
+  $('earnEmpty').hidden = !earningCalendarLoaded || !!rows.rows.length;
+  const company = $('earnCompany');
+  company.replaceChildren();
+  const hasMonthlyEvents = earningTicker && earningRows().length;
+  txt('earnEmpty', earningTicker && !hasMonthlyEvents
+    ? 'Finnhub returned no earnings date for ' + earningTicker + ' in this month.'
+    : 'No matching earnings events for this date.');
+  if (earningTicker && !rows.rows.length) {
+    const button = earningButton('View ' + (earningCompany || earningTicker) + ' earnings history and SEC filings',
+      () => earningDetails({ticker:earningTicker},button));
+    button.setAttribute('aria-expanded','false');
+    button.setAttribute('aria-controls','earnDetails');
+    company.append(button);
+  }
 }
 async function earningLoad(month) {
   earningRequest?.abort();
@@ -3361,6 +3376,7 @@ async function earningLoad(month) {
   earningMonth = month;
   earningDay = today.startsWith(month) ? today : month + '-01';
   earningEvents = [];
+  earningCalendarLoaded = false;
   const [year, m] = month.split('-').map(Number);
   const end = earningDate(year, m, 0);
   txt('earnMonth', new Intl.DateTimeFormat(undefined, {month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month + '-01T00:00:00Z')));
@@ -3379,6 +3395,7 @@ async function earningLoad(month) {
     if (current.signal.aborted) return;
     if (!Array.isArray(result.events)) throw Error('Invalid calendar response.');
     earningEvents = result.events;
+    earningCalendarLoaded = true;
     const nearest = earningRows().find(row => row.date >= earningDay);
     if (!earningRows().some(row => row.date === earningDay) && nearest) earningDay = nearest.date;
     earningRenderDays();
@@ -3394,40 +3411,65 @@ function earningSearchRender() {
   earningRenderDays();
   earningRenderRows();
 }
-earningSearch.oninput = () => {
-  earningTicker = '';
+function earningSelect({ticker,company}) {
   earningSearchRequest?.abort();
   clearTimeout(earningSearchTimer);
-  const suggestions = $('earnSuggestions');
-  suggestions.replaceChildren();
+  earningTicker = ticker;
+  earningCompany = company || '';
+  earningSearch.value = ticker;
+  $('earnSuggestions').replaceChildren();
+  earningSearchRender();
+  earningSearch.focus();
+}
+function earningLocalMatches(query) {
+  const name = query.toLowerCase().replace(/[^a-z0-9]/g,'');
+  return ['spacex','spaceexplorationtechnologies','spcx'].includes(name)
+    ? [{ticker:'SPCX',company:'Space Exploration Technologies (SpaceX)'}] : [];
+}
+function earningSuggestions(matches) {
+  const seen = new Set();
+  const buttons = [];
+  for (const {ticker,company} of matches) {
+    if (!/^[A-Z][A-Z0-9.\-]{0,15}$/.test(ticker) || seen.has(ticker)) continue;
+    seen.add(ticker);
+    const button = earningButton(ticker + (company ? ' · ' + company : ''), () => earningSelect({ticker,company}));
+    button.prepend(dpLogo(ticker));
+    buttons.push(button);
+    if (buttons.length === 6) break;
+  }
+  $('earnSuggestions').replaceChildren(...buttons);
+}
+earningSearch.oninput = () => {
+  earningTicker = '';
+  earningCompany = '';
+  earningSearchRequest?.abort();
+  clearTimeout(earningSearchTimer);
   earningSearchRender();
   const query = earningSearch.value.trim();
-  if (!dpHasFinn() || query.length < 2) return;
+  const local = earningLocalMatches(query);
+  earningSuggestions(local);
+  if (!dpHasFinn() || query.length < 2 || local.length) return;
   earningSearchTimer = setTimeout(async () => {
     const request = new AbortController();
     earningSearchRequest = request;
     try {
       const matches = await v103RemoteSearch(query, request.signal);
-      if (request.signal.aborted || earningSearch.value.trim() !== query) return;
-      for (const {ticker, company} of matches.slice(0, 6)) {
-        const button = earningButton(ticker + (company ? ' · ' + company : ''), () => {
-          earningTicker = ticker;
-          earningSearch.value = ticker;
-          suggestions.replaceChildren();
-          earningSearchRender();
-          earningSearch.focus();
-        });
-        button.prepend(dpLogo(ticker));
-        suggestions.append(button);
-      }
-    } catch { /* The local ticker filter remains usable. */ }
+      if (!request.signal.aborted && earningSearch.value.trim() === query) earningSuggestions(matches);
+    } catch { /* Explicit ticker entry remains usable. */ }
   }, 250);
 };
 earningSearch.onkeydown = event => {
+  const first = $('earnSuggestions').firstElementChild;
   if (event.key === 'Escape') $('earnSuggestions').replaceChildren();
-  if (event.key === 'ArrowDown' && $('earnSuggestions').firstElementChild) {
+  if (event.key === 'ArrowDown' && first) {
     event.preventDefault();
-    $('earnSuggestions').firstElementChild.focus();
+    first.focus();
+  }
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    const query = earningSearch.value.trim().toUpperCase();
+    if (first) first.click();
+    else if (/^[A-Z][A-Z0-9.\-]{0,15}$/.test(query)) earningSelect({ticker:query});
   }
 };
 
@@ -3441,7 +3483,7 @@ async function earningDetails(event, button) {
   const host = $('earnDetails');
   host.replaceChildren();
   const wasOpen = button.getAttribute('aria-expanded') === 'true';
-  for (const row of $('earnRows').querySelectorAll('button')) row.setAttribute('aria-expanded','false');
+  for (const row of earningCalendar.querySelectorAll('[aria-controls=earnDetails]')) row.setAttribute('aria-expanded','false');
   if (wasOpen) return;
   button.setAttribute('aria-expanded','true');
   const request = new AbortController();
@@ -3452,10 +3494,10 @@ async function earningDetails(event, button) {
       if (!response.ok) throw Error('SEC EDGAR unavailable.');
       return response.json();
     });
-  const history = dpMarket('finn-eps-history',target,request.signal);
-  const market = event.date < v909NYDay() && event.hour && event.hour !== 'dmh' && credentials().alpacaKey
+  const history = dpHasFinn() ? dpMarket('finn-eps-history',target,request.signal) : Promise.resolve(null);
+  const market = event.date && event.date < v909NYDay() && event.hour && event.hour !== 'dmh' && credentials().alpacaKey
     ? dpMarket('earnings-reaction',{...target,date:event.date,hour:event.hour},request.signal) : Promise.resolve(null);
-  host.append(arE('strong',event.ticker + ' · ' + event.date), arE('p','Loading earnings details…','pro-note'));
+  host.append(arE('strong',event.ticker + (event.date ? ' · ' + event.date : '')), arE('p','Loading earnings details…','pro-note'));
   const [filings, eps, prices] = await Promise.allSettled([sec,history,market]);
   if (request.signal.aborted) return;
   host.lastChild.remove();
@@ -3464,7 +3506,7 @@ async function earningDetails(event, button) {
   past.append(arE('summary','Historical EPS · Finnhub'));
   for (const line of epsText?.length ? epsText : ['Historical EPS unavailable.']) past.append(arE('p',line,'pro-note'));
   host.append(past);
-  if (event.date < v909NYDay()) host.append(arE('p',prices.value && earningReaction(prices.value) || 'Alpaca 1/3/5-session reactions unavailable.','pro-note'));
+  if (event.date && event.date < v909NYDay()) host.append(arE('p',prices.value && earningReaction(prices.value) || 'Alpaca 1/3/5-session reactions unavailable.','pro-note'));
   const fundamentals = arE('details',null,'earn-fold');
   fundamentals.append(arE('summary','Financials & filings · SEC EDGAR'));
   const labels = {revenue:'Quarterly revenue',operatingIncome:'Quarterly operating income',netIncome:'Quarterly net income',dilutedEps:'Quarterly diluted EPS',assets:'Total assets',liabilities:'Total liabilities',cash:'Cash and equivalents',netMargin:'Quarterly net margin'};
@@ -3507,7 +3549,10 @@ document.addEventListener('dpDashboardVisibility', () => {
   earningSearch.value = '';
   earningTicker = '';
   earningMonth = null;
+  earningCompany = '';
+  earningCalendarLoaded = false;
   earningEvents = [];
+  $('earnCompany').replaceChildren();
   $('earnRows').replaceChildren();
   $('earnDetails').replaceChildren();
   $('earnSuggestions').replaceChildren();
