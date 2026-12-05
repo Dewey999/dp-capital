@@ -556,7 +556,10 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <div class="pro-page" data-page="market"><div class="dp-overview-head v905-overview-head"><div class="v905-overview-actions"><span class="v902-provider" data-state="off" id="dpFinnTop" title="Finnhub disconnected">Finnhub</span><span class="v902-provider" data-state="off" id="dpAlpacaTop" title="Alpaca disconnected">Alpaca</span><span class="v902-provider" data-state="off" id="dpClaudeTop" title="Claude not configured" aria-label="Claude not configured">Claude</span><button aria-label="Refresh market data" class="v902-icon" id="dpOverviewRefresh" title="Refresh market data" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><path d="M20 11a8 8 0 0 0-13.7-5.7L4 8m0-5v5h5m-5 5a8 8 0 0 0 13.7 5.7L20 16m0 5v-5h-5"></path></svg></button></div></div><div aria-label="Market Overview" class="dp-overview" id="dpOverview" role="region"><div class="pro-stat">SPY · S&amp;P 500 proxy<strong>—</strong></div><div class="pro-stat">QQQ · Nasdaq-100 proxy<strong>—</strong></div><div class="pro-stat">DIA · Dow proxy<strong>—</strong></div><div class="pro-stat">BTC/USD · Bitcoin<strong>—</strong></div></div><details class="pro-card" id="earnCalendar">
   <summary>Earnings Calendar</summary>
   <label for="earnSearch">Ticker or company</label>
-  <input id="earnSearch" type="search" autocomplete="off" placeholder="Search ticker or company">
+  <div class="earn-search">
+    <input id="earnSearch" type="search" autocomplete="off" placeholder="Search ticker or company">
+    <button id="earnClear" type="button" hidden>Clear selection</button>
+  </div>
   <div id="earnSuggestions"></div>
   <div class="earn-toolbar">
     <button id="earnPrev" type="button" aria-label="Previous month">‹</button>
@@ -569,7 +572,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
   <strong id="earnDay"></strong>
   <p id="earnEmpty" class="pro-note" hidden>No matching earnings events for this date.</p>
   <div id="earnCompany"></div>
-  <div id="earnTable" class="earn-table" hidden>
+  <div id="earnTable" class="earn-table" tabindex="0" role="region" aria-label="Daily earnings ticker list" hidden>
     <table aria-label="Daily earnings"><thead><tr><th scope="col">Ticker</th><th scope="col">Release</th><th scope="col">EPS est.</th><th scope="col">EPS actual</th><th scope="col">Surprise</th></tr></thead><tbody id="earnRows"></tbody></table>
   </div>
   <div id="earnDetails" aria-live="polite"></div>
@@ -3333,6 +3336,7 @@ const earningEps = value => Number.isFinite(value) ? value.toFixed(2) : '—';
 function earningRenderRows() {
   earningDetailRequest?.abort();
   $('earnDetails').replaceChildren();
+  $('earnTable').scrollTop = 0;
   const rows = $('earnRows');
   rows.replaceChildren();
   txt('earnDay', earningDay || '');
@@ -3357,7 +3361,7 @@ function earningRenderRows() {
   txt('earnEmpty', earningTicker && !hasMonthlyEvents
     ? 'Finnhub returned no earnings date for ' + earningTicker + ' in this month.'
     : 'No matching earnings events for this date.');
-  if (earningTicker && !rows.rows.length) {
+  if (earningTicker) {
     const button = earningButton('View ' + (earningCompany || earningTicker) + ' earnings history and SEC filings',
       () => earningDetails({ticker:earningTicker},button));
     button.setAttribute('aria-expanded','false');
@@ -3417,6 +3421,7 @@ function earningSelect({ticker,company}) {
   earningTicker = ticker;
   earningCompany = company || '';
   earningSearch.value = ticker;
+  $('earnClear').hidden = false;
   $('earnSuggestions').replaceChildren();
   earningSearchRender();
   earningSearch.focus();
@@ -3439,7 +3444,13 @@ function earningSuggestions(matches) {
   }
   $('earnSuggestions').replaceChildren(...buttons);
 }
+$('earnClear').onclick = () => {
+  earningSearch.value = '';
+  earningSearch.oninput();
+  earningSearch.focus();
+};
 earningSearch.oninput = () => {
+  $('earnClear').hidden = !earningSearch.value;
   earningTicker = '';
   earningCompany = '';
   earningSearchRequest?.abort();
@@ -3488,6 +3499,15 @@ async function earningDetails(event, button) {
   button.setAttribute('aria-expanded','true');
   const request = new AbortController();
   earningDetailRequest = request;
+  const close = earningButton('Close details', () => {
+    if (request.signal.aborted) return;
+    request.abort();
+    button.setAttribute('aria-expanded','false');
+    host.replaceChildren();
+    button.focus();
+  });
+  const header = arE('div',null,'earn-detail-head');
+  header.append(arE('strong',event.ticker + (event.date ? ' · ' + event.date : '')),close);
   const target = {target:event.ticker};
   const sec = dpApi('sec-financials',{method:'POST',body:JSON.stringify(target),signal:request.signal})
     .then(response => {
@@ -3497,10 +3517,33 @@ async function earningDetails(event, button) {
   const history = dpHasFinn() ? dpMarket('finn-eps-history',target,request.signal) : Promise.resolve(null);
   const market = event.date && event.date < v909NYDay() && event.hour && event.hour !== 'dmh' && credentials().alpacaKey
     ? dpMarket('earnings-reaction',{...target,date:event.date,hour:event.hour},request.signal) : Promise.resolve(null);
-  host.append(arE('strong',event.ticker + (event.date ? ' · ' + event.date : '')), arE('p','Loading earnings details…','pro-note'));
-  const [filings, eps, prices] = await Promise.allSettled([sec,history,market]);
+  const today = v909NYDay();
+  const end = new Date(Date.parse(today + 'T00:00:00Z') + 90 * 86400000).toISOString().slice(0,10);
+  const upcoming = !event.date && dpHasFinn()
+    ? dpMarket('finn-earnings',{...target,from:today,to:end},request.signal) : Promise.resolve(null);
+  host.scrollTop = 0;
+  host.append(header,arE('p','Loading earnings details…','pro-note'));
+  const [filings, eps, prices, future] = await Promise.allSettled([sec,history,market,upcoming]);
   if (request.signal.aborted) return;
   host.lastChild.remove();
+  if (!event.date) {
+    const next = future.value?.events?.find(row => row.date >= today);
+    host.append(arE('p',next ? 'Next Finnhub date · ' + next.date + ' · Estimate' :
+      future.status === 'rejected' ? 'Upcoming Finnhub dates unavailable.' :
+      !future.value ? 'Connect Finnhub to check upcoming dates.' : 'No upcoming date returned by Finnhub in the next 90 days.','pro-note'));
+  }
+  const reports = filings.value?.earningsReports || [];
+  if (reports.length) {
+    const reported = arE('details',null,'earn-fold');
+    reported.open = !event.date;
+    reported.append(arE('summary','Reported earnings · SEC EDGAR'));
+    for (const report of reports) {
+      const line = arE('p','8-K report date · ' + report.date + ' · ');
+      line.append(arLink(report.url,report.form + ' filing'));
+      reported.append(line);
+    }
+    host.append(reported);
+  }
   const epsText = eps.value?.periods?.map(row => row.period + ' · ' + earningEps(row.actual) + ' actual / ' + earningEps(row.estimate) + ' est.');
   const past = arE('details',null,'earn-fold');
   past.append(arE('summary','Historical EPS · Finnhub'));
@@ -3547,6 +3590,7 @@ document.addEventListener('dpDashboardVisibility', () => {
   earningSearchRequest?.abort();
   earningCalendar.open = false;
   earningSearch.value = '';
+  $('earnClear').hidden = true;
   earningTicker = '';
   earningMonth = null;
   earningCompany = '';
@@ -4000,7 +4044,9 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 #earnCalendar {margin-bottom:var(--dp-workspace-gap,12px)}
 #earnCalendar summary {cursor:pointer;font-weight:600}
 #earnCalendar>label {display:block;margin:12px 0 4px}
-#earnSearch {width:100%}
+#earnCalendar .earn-search {display:flex;align-items:center;gap:8px}
+#earnSearch {width:100%;min-width:0}
+#earnClear {flex:none}
 #earnSuggestions button,.earn-symbol {display:inline-flex;align-items:center;gap:7px}
 #earnSuggestions button {display:flex;width:100%;text-align:left}
 #earnCalendar .earn-toolbar {display:flex;align-items:center;gap:8px;margin:10px 0 6px}
@@ -4010,10 +4056,12 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 #earnDays>button {min-height:30px;padding:2px;display:flex;align-items:center;justify-content:center;gap:4px}
 #earnDays>button[aria-pressed=true] {outline:1px solid var(--text);outline-offset:-1px}
 #earnDays small {font-size:10px;color:var(--muted)}
-#earnCalendar .earn-table {overflow-x:auto}
+#earnCalendar .earn-table {max-height:min(230px,34vh);overflow:auto;scrollbar-gutter:stable}
+#earnCalendar thead th {position:sticky;top:0;z-index:1;background:var(--card,var(--input))}
+#earnCalendar .earn-detail-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
 #earnCalendar table {width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}
 #earnCalendar :is(th,td) {border-bottom:1px solid var(--border);padding:5px 8px;white-space:nowrap}
-#earnDetails:not(:empty) {margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:8px}
+#earnDetails:not(:empty) {max-height:min(220px,32vh);overflow:auto;scrollbar-gutter:stable;margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:8px}
 #earnDetails p {margin:5px 0}
 #earnDetails a {color:var(--text);text-decoration:underline}
 #earnDetails .earn-fold {margin-top:6px}
