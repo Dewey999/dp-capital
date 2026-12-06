@@ -20,3 +20,7 @@ node --test calibration/collector/test*.js
 bash calibration/stage-performance-learning.sh
 ```
 Install evaluator requirements first. The staging script verifies the existing calculation contract and copies the existing job and new module to a local temporary directory. It makes no cloud calls. Do not use the older tier-only release script for this change; its allowlist deliberately rejects broader updates. Before any future production deployment, review the job-only rollout, existing image rollback checkpoint, service permissions, and test results. Keep the guidance flag unset for the first rollout.
+
+## Guarded Cloud Shell release
+
+At the reviewed branch head, run `bash calibration/deploy-performance-learning.sh` in authenticated Cloud Shell. It checks the exact production base, runs all existing and new tests, builds a new immutable evaluator image, checkpoints the existing image, updates only the existing Cloud Run job image, checks the unchanged job configuration and scheduler, checks unauthenticated API responses, then fast-forwards main. A failed post-update check attempts image rollback if the job still points to the attempted image. No manual live evaluator execution or synthetic production observations. The first normal scheduled execution is the runtime verification; job readiness alone does not prove successful evaluation. Do not use the older full deployment script for this release. Shadow reports are not exposed in the frontend.
