@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DP Capital — Trading & Intelligence</title>
-<meta name="application-version" content="2.1">
+<meta name="application-version" content="2.0">
 <meta name="referrer" content="no-referrer">
 
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -566,7 +566,71 @@ html[data-mode=dark] #epCards [data-tone=waiting] .epStageState,html[data-mode=d
 #engineWorkspace #epHistory select,#engineWorkspace #epHistory button{margin:3px 0}#engineWorkspace #epHistory select{width:100%}#engineWorkspace #epHistory{overflow-x:hidden}
 @media(max-width:1100px){#epCards{grid-template-columns:repeat(2,minmax(0,1fr))}#epCards .epStage:nth-child(2)::after{display:none}}
 @media(max-width:700px){#engineWorkspace{margin:16px auto;padding:0 12px 20px}#epCards{grid-template-columns:1fr;gap:10px}#epCards .epStage{padding:14px}#epCards .epStage::after{display:none}#engineWorkspace .epPair{grid-template-columns:1fr;gap:12px}#engineWorkspace article{padding:15px}#engineWorkspace h2{font-size:20px}#proNav{max-width:100%;overflow-x:auto}}
-</style><style>.v908-logo.v909-ethereum:not(.has-logo){background:#627eea!important;color:#fff!important}</style></head>
+</style><style>.v908-logo.v909-ethereum:not(.has-logo){background:#627eea!important;color:#fff!important}</style><style id="dp-engine-ui-v2">
+#proApp #dpQualityQuick{display:none!important}
+#engineWorkspace [hidden]{display:none!important}
+#engineWorkspace .epSubTabs{display:flex;gap:6px;margin:14px 0 18px;border-bottom:1px solid var(--border)}
+#engineWorkspace .epSubTabs button{background:transparent;border:0;border-radius:0;border-bottom:2px solid transparent;color:var(--muted);padding:11px 14px;font-weight:600}
+#engineWorkspace .epSubTabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--text)}
+#engineWorkspace .epUiHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#engineWorkspace .epUiHead h3{margin:0;margin-right:auto}
+#engineWorkspace .epUiHead small{font-size:12px}
+#engineWorkspace .epSearchWrap{position:relative;color:var(--muted)}
+#engineWorkspace .epSearchWrap svg{position:absolute;left:12px;top:13px;pointer-events:none}
+#engineWorkspace #epFilter{padding-left:37px;margin:0}
+#engineWorkspace .epSortHead{margin:8px 0 10px}
+#engineWorkspace .epSortHead label{margin:0}
+#engineWorkspace #epSort{width:auto;max-width:65%;font-size:13px;padding:7px 30px 7px 10px}
+#engineWorkspace #epRows{max-height:420px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:grid;gap:6px;padding-right:5px;align-content:start}
+#engineWorkspace .epFolder{min-width:0;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--input)}
+#engineWorkspace .epFolderToggle{width:100%;display:flex;align-items:center;text-align:left;gap:10px;padding:11px 12px;border:0;background:transparent;border-radius:0}
+#engineWorkspace .epFolderToggle:hover{background:var(--row-hover)}
+#engineWorkspace .epFolderToggle svg{flex:none;width:17px;height:17px;color:var(--muted)}
+#engineWorkspace .epFolderIdentity{display:grid;min-width:0;flex:1;gap:2px}
+#engineWorkspace .epFolderIdentity strong{font-size:14px}
+#engineWorkspace .epFolderIdentity small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+#engineWorkspace .epFolderCount{color:var(--muted);font-size:12px;white-space:nowrap}
+#engineWorkspace .epFolderToggle[aria-expanded=true] .epFolderArrow{transform:rotate(90deg)}
+#engineWorkspace .epFolderContent{padding:0 12px 8px;overflow:auto}
+#engineWorkspace .epFolderContent details{border-top:1px solid var(--border);border-bottom:0;padding:9px 0}
+#engineWorkspace .epFolderContent summary{overflow-wrap:anywhere;white-space:normal}
+#engineWorkspace .epFolderFooter{text-align:center;margin-top:10px;display:grid;justify-items:center;gap:6px}
+#engineWorkspace #epMore{margin:0}
+#engineWorkspace #dpPerfPanel{margin:0;padding:18px}
+#engineWorkspace #dpPerfRefresh{display:inline-grid;place-items:center;padding:8px}
+#engineWorkspace #dpPerfSessions{display:flex;gap:4px;flex-wrap:wrap}
+#engineWorkspace #dpPerfSessions button{padding:7px 12px;background:transparent;color:var(--muted);border-color:transparent}
+#engineWorkspace #dpPerfSessions button[aria-pressed=true]{background:var(--input);border-color:var(--border);color:var(--text);font-weight:650}
+#engineWorkspace #dpPerfStatus{font-size:12px;margin:4px 0 10px}
+#engineWorkspace #dpPerfStatus:empty{display:none}
+#engineWorkspace .dpPerfEmpty{text-align:center;padding:22px 10px 24px;border-top:1px solid var(--border)}
+#engineWorkspace .dpPerfEmpty svg{color:var(--muted);width:30px;height:30px;display:block;margin:0 auto 9px}
+#engineWorkspace .dpPerfEmpty p{font-size:12px;color:var(--muted);margin:5px 0 0}
+#engineWorkspace .dpPerfKpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#engineWorkspace .dpPerfKpi{display:grid;gap:5px;border:1px solid var(--border);border-radius:10px;padding:14px;min-width:0}
+#engineWorkspace .dpPerfKpi strong{font-size:clamp(23px,3vw,30px);font-variant-numeric:tabular-nums}
+#engineWorkspace .dpPerfKpi small{color:var(--muted);font-size:12px}
+#engineWorkspace .dpPerfMeta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}
+#engineWorkspace .dpPerfDetails{border-top:1px solid var(--border);border-bottom:0;padding:12px 0}
+#engineWorkspace .dpPerfDetails summary{font-weight:600}
+#engineWorkspace .dpPerfDetails p{font-size:13px;overflow-wrap:anywhere}
+#engineWorkspace .dpPerfDetails th:not(:first-child),#engineWorkspace .dpPerfDetails td:not(:first-child){text-align:right}
+#engineWorkspace .dpPerfDetails td,#engineWorkspace .dpPerfDetails th{white-space:normal}
+#engineWorkspace .dpPerfLegend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:11px;margin:12px 0 0}
+#engineWorkspace .dpPerfWeek{margin:10px 0}
+#engineWorkspace .dpPerfWeekHead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+#engineWorkspace .dpPerfBarTrack{height:5px;border-radius:4px;background:var(--border);margin-top:4px;overflow:hidden}
+#engineWorkspace .dpPerfBar{height:100%;border-radius:4px}
+#engineWorkspace .dpPerfSupportBar{background:var(--green)}
+#engineWorkspace .dpPerfResistanceBar{background:#397ed0}
+#engineWorkspace .dpPerfGood{color:var(--green)}
+#engineWorkspace .dpPerfModerate{color:#9a6700}
+html[data-mode=dark] #engineWorkspace .dpPerfModerate{color:#edb65a}
+#engineWorkspace .dpPerfWeak{color:var(--red)}
+#engineWorkspace .dpPerfUnknown{color:var(--muted)}
+#engineWorkspace .dpPerfNotes{font-size:11px;color:var(--muted)}
+#engineWorkspace .dpPerfNotes summary{font-size:11px}
+</style></head>
 <body>
 <div id="sessionSplash" role="status" style="padding:24px;box-sizing:border-box"><strong>DP CAPITAL</strong><span id="dpStartupText">Restoring session…</span><div id="dpStartupHelp" hidden style="max-width:420px;line-height:1.55;font-size:14px"><p id="dpStartupDetail"></p><a href="./" style="color:inherit;text-decoration:underline">Reload dashboard</a><p style="font-size:12px">Check your internet connection and Firebase project configuration before retrying.</p></div></div>
 <script>
@@ -612,12 +676,15 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 </style>
 
 <section id="engineWorkspace" hidden aria-labelledby="epTitle">
-<header><h2 id="epTitle">Engine Progress</h2><button type="button" id="epRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>Refresh</button></header><small id="epStamp"></small>
-<div id="epCards"></div><article id="dpPerfPanel" style="padding:16px;margin:14px 0"><h3>Engine Performance</h3><p class="muted">Independent market-outcome tracking. Existing engine and release decisions are unchanged.</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="dpPerfHorizon" style="margin:0">Trading sessions</label><select id="dpPerfHorizon" style="width:auto"><option>1</option><option selected>5</option><option>10</option><option>20</option></select><button type="button" id="dpPerfRefresh">Refresh performance</button></div><p id="dpPerfStatus" role="status"></p><div id="dpPerfBody" style="overflow:auto"></div></article><div class="epPair"><article><h3>Rule comparison</h3><div id="epCompare"></div></article>
+<header><h2 id="epTitle">Engine Progress</h2><button type="button" id="epRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>Refresh</button></header><div class="epSubTabs" role="tablist" aria-label="Engine workspace"><button type="button" id="epTabProgress" role="tab" aria-selected="true" aria-controls="epProgressView">Engine Progress</button><button type="button" id="epTabPerformance" role="tab" aria-selected="false" aria-controls="dpPerfPanel" tabindex="-1">Engine Performance</button></div><div id="epProgressView" role="tabpanel" aria-labelledby="epTabProgress"><small id="epStamp"></small>
+<div id="epCards"></div><div class="epPair"><article><h3>Rule comparison</h3><div id="epCompare"></div></article>
 <article><h3>Release decision</h3><p id="epStatus" role="status"></p><div id="epCriteria"></div>
 <div class="epActions"><button id="epKeep">Keep collecting</button><button id="epReview" disabled>Approve &amp; Publish</button></div>
 <div id="epConfirm" hidden><p>Publish this reviewed calculation policy for all accounts?</p><button id="epPublish">Confirm publication</button></div><details id="epHistory"><summary>Approved versions and rollback</summary><select aria-label="Previous approved version" id="epVersions"></select> <button id="epRollback" disabled>Roll back</button><button id="epRollbackConfirm" hidden>Confirm rollback</button></details></article></div>
-<article><h3>Research observations</h3><input id="epFilter" aria-label="Filter loaded observations by ticker" placeholder="Filter loaded tickers"><p id="epDetail" role="status"></p><div id="epRows"></div><button id="epMore" hidden>Load more</button></article></section>
+<article id="epResearchFolders"><div class="epUiHead"><h3>Research observations</h3><small id="epFolderTotals" class="muted"></small></div><div class="epSearchWrap"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="epFilter" aria-label="Search loaded tickers or company names" placeholder="Search ticker or company"></div><div class="epUiHead epSortHead"><label for="epSort">Sort by</label><select id="epSort"><option value="recent">Most recent</option><option value="alpha">Alphabetical</option><option value="count">Most records</option></select></div><p id="epDetail" role="status"></p><div id="epRows"></div><div class="epFolderFooter"><small id="epFolderFooter" class="muted"></small><button id="epMore" hidden>Load more</button></div></article></div><article id="dpPerfPanel" role="tabpanel" aria-labelledby="epTabPerformance" hidden>
+<div class="epUiHead"><h3>Engine Performance</h3><span id="dpPerfActive" class="muted"></span><button type="button" id="dpPerfRefresh" aria-label="Refresh performance" title="Refresh performance"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-14-5L3 9m0-5v5h5m-4 4a8 8 0 1 0 14 5l3-3m0 5v-5h-5"/></svg></button></div>
+<div class="epUiHead"><span class="muted">Trading sessions</span><div id="dpPerfSessions" role="group" aria-label="Trading sessions"><button type="button" data-horizon="1" aria-pressed="false">1D</button><button type="button" data-horizon="5" aria-pressed="true">5D</button><button type="button" data-horizon="10" aria-pressed="false">10D</button><button type="button" data-horizon="20" aria-pressed="false">20D</button></div><select id="dpPerfHorizon" aria-label="Trading sessions" hidden><option>1</option><option selected>5</option><option>10</option><option>20</option></select></div>
+<p id="dpPerfStatus" role="status" class="muted"></p><div id="dpPerfBody"></div></article></section>
 <section id="proApp" hidden>
 
 
@@ -880,8 +947,8 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="calibration/collector/policies.js?v=1"></script>
-<script src="engine-progress.js?v=continuous3"></script>
-<script defer src="engine-performance.js?v=2.1.0"></script>
+<script src="engine-progress.js?v=2.0-ui1"></script>
+<script defer src="engine-performance.js?v=2.0-ui1"></script>
 <script src="v9-engine.js?v=continuous1" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
 <script>
 const firebaseConfig = {
@@ -3150,6 +3217,7 @@ let searchSeq=0,symbolSearchTimer,symbolSearchController=null;
 const search=document.getElementById('symbolSearch'),results=document.getElementById('symbolResults');
 function v103SearchScope(){return String(activeUid||'')+'|'+dpCredentialGeneration;}
 const v103SearchCache=new Map();let v103SearchOwner='';
+ window.dpObservationCompanyName=ticker=>{const known=watchCompanies[ticker];if(known)return known;if(v103SearchOwner===v103SearchScope())for(const entry of v103SearchCache.values())for(const row of entry.rows||[])if(row.ticker===ticker&&row.company)return row.company;return '';};
 function v103CachedSearch(q){const owner=v103SearchScope();if(owner!==v103SearchOwner){v103SearchCache.clear();v103SearchOwner=owner;}const key=q.trim().toLowerCase(),exact=v103SearchCache.get(key),known=new Map();for(const [ticker,company] of Object.entries(watchCompanies))if(ticker.toLowerCase().startsWith(key)||company.toLowerCase().includes(key)||(aliases[key]||[]).includes(ticker))known.set(ticker,{ticker,company});for(const row of v103SearchCache.values())if(Date.now()-row.at<300000)for(const r of row.rows)if(r.ticker.toLowerCase().startsWith(key)||r.company.toLowerCase().includes(key))known.set(r.ticker,r);if(exact&&Date.now()-exact.at<300000)return{rows:exact.rows,exact:true};return{rows:v103RankSearch([...known.values()],q),exact:false};}
 function v103RankSearch(rows,q){const key=q.toLowerCase(),rank=r=>r.ticker.toLowerCase()===key?0:r.company.toLowerCase().startsWith(key)?1:r.ticker.toLowerCase().startsWith(key)?2:3;return [...new Map(rows.filter(r=>r&&typeof r.ticker==='string'&&typeof r.company==='string'&&/^[A-Z][A-Z0-9.\-]{0,15}$/.test(r.ticker)).map(r=>[r.ticker,r])).values()].sort((a,b)=>rank(a)-rank(b)).slice(0,12);}
 async function v103RemoteSearch(q,signal){const owner=v103SearchScope(),r=await dpMarket('finn-search',{target:q},signal);if(owner!==v103SearchScope()||signal?.aborted)throw Error('Search changed.');const rows=v103RankSearch(r.candidates||[],q);if(v103SearchOwner!==owner){v103SearchCache.clear();v103SearchOwner=owner;}v103SearchCache.set(q.trim().toLowerCase(),{at:Date.now(),rows});while(v103SearchCache.size>80)v103SearchCache.delete(v103SearchCache.keys().next().value);return rows;}
