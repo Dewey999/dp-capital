@@ -5,7 +5,7 @@ window.engineProgress = (() => {
   const base='https://us-central1-tracker-807d7.cloudfunctions.net/engineProgress';
   const byId=id=>document.getElementById(id);
   let generation=0, report=null, cursor=null, policy=null, owner=null;
-  let indexed=null, liveCounts=null, stampText='';
+  let indexed=null, liveCounts=null, stampText='', legacyPolicy=null;
   const emptyCounts=()=>({total:0,historical:0,automatic:0,evaluated:0,awaiting:0,excluded:0});
   function countObservation(counts,run,score){
     counts.total++;
@@ -32,7 +32,7 @@ window.engineProgress = (() => {
   const current=g=>g===generation&&firebase.auth().currentUser?.uid===owner;
   const status=text=>{byId('epStatus').textContent=text;};
   function reset(){
-    generation++;owner=null;report=null;cursor=null;policy=null;indexed=null;liveCounts=null;stampText='';
+    generation++;owner=null;report=null;cursor=null;policy=null;indexed=null;liveCounts=null;stampText='';legacyPolicy=null;
     byId('epHistory').open=false;byId('epRollback').disabled=true;byId('epRollbackConfirm').hidden=true;
     for(const id of ['epCriteria','epVersions','epCards','epRows','epCompare','epDetail','epStatus','epStamp'])byId(id).replaceChildren();
     byId('epFilter').value='';byId('epMore').hidden=true;
@@ -108,14 +108,38 @@ window.engineProgress = (() => {
   }
   function renderCards(){
     const r=liveCounts||indexed,cards=byId('epCards');cards.replaceChildren();
-    const observationLabel=liveCounts?(cursor?'Loaded observations':'Stored observations'):'Indexed observations';
-    for(const [name,value] of [['Active version',policy?.policy?.id],['Candidate',report?.candidate?.id],
-      [observationLabel,r?.total],['Historical',r&&(r.historical||0)],['Automatic',r&&(r.automatic||0)],
-      ['Evaluated',r&&(r.evaluated||0)],['Awaiting',r&&(r.awaiting||0)],['Excluded',r&&(r.excluded||0)],
-      ['Encounters',report?.encounters],['Stocks',report?.stocks],['Prospective sessions',report?.days],
-      ['Approved improvements',policy?.publications]]){
-      const card=element('div');card.append(element('small',name),element('strong',value??'—'));cards.append(card);
-    }
+    const observationLabel=liveCounts?(cursor?'Loaded observations':'Collected observations'):'Indexed observations';
+    const ready=report?.status==='Ready for Approval'&&!!report?.evidenceHash&&policy?.revision===report.baseline;
+    const failed=report?.status==='Validation Failed';
+    const candidate=report?.candidate?.id;
+    const amount=k=>r?(r[k]||0):null;
+    const stage=(number,title,state,tone,description,metrics)=>{
+      const panel=element('div');panel.className='epStage';panel.dataset.tone=tone;
+      const top=element('div');top.className='epStageHeader';
+      const badge=element('span',number);badge.className='epStageNumber';
+      const heading=element('h3',title);top.append(badge,heading);
+      const label=element('span',state);label.className='epStageState';
+      const list=element('dl');list.className='epStageMetrics';
+      for(const [name,value] of metrics){
+        const row=element('div');row.append(element('dt',name),element('dd',value??'—'));list.append(row);
+      }
+      const note=element('p',description);note.className='epStageNote';
+      panel.append(top,label,list,note);cards.append(panel);
+    };
+    stage(1,'Collect',r?'Ongoing':'Waiting for data',r?'active':'idle',
+      'Research observations accumulate as you use Advanced Research or import saved reports.',
+      [[observationLabel,r?.total],['Historical imports',amount('historical')],['Auto-collected',amount('automatic')]]);
+    stage(2,'Evaluate',!r?'Waiting for data':r.awaiting>0?'Awaiting evaluation':r.evaluated>0?'Evaluated records':r.excluded>0?'Excluded records':'No observations yet',
+      r?.awaiting>0?'waiting':r?.evaluated>0?'complete':'idle',
+      'The scheduled evaluator checks research against subsequent market prices. Excluded records are not usable for reliable scoring.',
+      [['Awaiting',amount('awaiting')],['Evaluated',amount('evaluated')],['Excluded',amount('excluded')]]);
+    stage(3,'Candidate',failed?'Validation failed':ready?'Validation passed':candidate?'Under validation':report?'Searching for improvement':'Waiting for evaluation',
+      failed?'failed':ready?'complete':candidate||report?'active':'idle',
+      'An independent market study tests better calculation parameters. Research scoring is not a prerequisite for this study.',
+      [['Candidate engine',candidate],['Market encounters',report?.encounters],['Stocks',report?.stocks],['Validation sessions',report?.days]]);
+    stage(4,'Approve & Publish',ready?'Ready for approval':'Publish locked',ready?'complete':'idle',
+      'Only you can publish a validated candidate. The approved version becomes the next baseline.',
+      [['Active engine',policy?.policy?.id||legacyPolicy],['Published upgrades',policy?.publications],['Decision',ready?'Ready for Approval':report?.status==='Ready for Approval'?'Awaiting verification':report?.status||'Keep Collecting']]);
     const notes=[stampText];
     if(liveCounts){
       if(cursor)notes.push('Observation cards count loaded records only; load more for complete totals.');
@@ -127,11 +151,10 @@ window.engineProgress = (() => {
     reset();owner=uid;const g=generation;status('Loading evaluation…');
     try{
       const data=await request('/summary');if(!current(g))return;
-      report=data.state?data.report:null;policy=data.state;indexed=data.research;
+      report=data.state?data.report:null;policy=data.state;indexed=data.research;legacyPolicy=data.policy||null;
       const stamp=report?.evaluatedAt?'Evaluated '+new Date(report.evaluatedAt).toLocaleString():'';
       stampText=[stamp,indexed?.backlogScanComplete===false?'Research queue scan in progress':null,policy?.lastApproved?'Last approval '+(policy.lastApprovedPolicy?policy.lastApprovedPolicy+' · ':'')+new Date(policy.lastApproved).toLocaleString():null].filter(Boolean).join(' · ');
       renderCards();
-      if(!policy&&data.policy)byId('epCards').firstElementChild.lastElementChild.textContent=data.policy;
       comparison();await more(g);
     }catch(e){if(current(g))status(e.message.includes('Refresh')?e.message:'Evaluation service unavailable. Refresh after backend setup.');}
   }
