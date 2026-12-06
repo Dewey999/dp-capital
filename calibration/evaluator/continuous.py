@@ -44,7 +44,8 @@ def universe(api,stamp,observed=(),performance=()):
           and a.get("exchange") in ("NYSE","NASDAQ","ARCA","AMEX","BATS")}
     ordered=sorted(pool,key=lambda s:digest([stamp,s]))
     requested=set(observed)
-    guided=[s for s in performance if s in pool and not reserve(s)][:6]
+    guided=list(dict.fromkeys(s for s in performance if s in pool and not reserve(s)))[:6]
+    if len(guided)<3:guided=[]
     supplement=(guided+[s for s in ordered if not reserve(s) and s in requested and s not in guided])[:12]
     dev=(supplement+[s for s in ordered if not reserve(s) and s not in supplement])[:48]
     hold=[s for s in ordered if reserve(s)][:64]
