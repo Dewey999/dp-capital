@@ -597,7 +597,8 @@ html[data-mode=dark] #epCards [data-tone=waiting] .epStageState,html[data-mode=d
 #engineWorkspace .epFolderFooter{text-align:center;margin-top:10px;display:grid;justify-items:center;gap:6px}
 #engineWorkspace #epMore{margin:0}
 #engineWorkspace #dpPerfPanel{margin:0;padding:18px}
-#engineWorkspace #dpPerfRefresh{display:inline-grid;place-items:center;padding:8px}
+#engineWorkspace #dpPerfRefresh{display:inline-flex;align-items:center;gap:7px}
+#dpPerfRefresh svg{width:15px;height:15px;flex:none}
 #engineWorkspace #dpPerfSessions{display:flex;gap:4px;flex-wrap:wrap}
 #engineWorkspace #dpPerfSessions button{padding:7px 12px;background:transparent;color:var(--muted);border-color:transparent}
 #engineWorkspace #dpPerfSessions button[aria-pressed=true]{background:var(--input);border-color:var(--border);color:var(--text);font-weight:650}
@@ -629,6 +630,20 @@ html[data-mode=dark] #engineWorkspace .dpPerfModerate{color:#edb65a}
 #engineWorkspace .dpPerfWeak{color:var(--red)}
 #engineWorkspace .dpPerfUnknown{color:var(--muted)}
 #engineWorkspace .dpPerfNotes{font-size:11px;color:var(--muted)}
+#engineWorkspace .dpPerfTier{padding:13px;border:1px solid var(--border);border-radius:10px;margin:10px 0}
+#engineWorkspace .dpPerfTier h4,#engineWorkspace .dpPerfTrendTier h4{font-size:14px;margin:0 0 8px}
+#engineWorkspace .dpPerfTier .dpPerfKpis{margin:0 0 8px}
+#engineWorkspace .dpPerfTier .dpPerfKpi{background:var(--input)}
+#engineWorkspace .dpPerfTier .dpPerfDetails{padding:8px 0 0}
+#engineWorkspace .dpPerfChartLegend{justify-content:flex-start;gap:18px;margin:0 0 14px}
+#engineWorkspace .dpPerfChartSupport{color:var(--green)}
+#engineWorkspace .dpPerfChartResistance{color:#397ed0}
+html[data-mode=dark] #engineWorkspace .dpPerfChartResistance{color:#78adff}
+#engineWorkspace .dpPerfTrendTier{margin:12px 0 20px}
+#engineWorkspace .dpPerfTrendTier p{color:var(--muted);font-size:12px}
+#engineWorkspace .dpPerfTrendRow{display:grid;grid-template-columns:minmax(0,1fr) 62px;align-items:center;gap:10px;font-size:12px;font-variant-numeric:tabular-nums}
+#engineWorkspace .dpPerfTrendRow span{text-align:right}
+#engineWorkspace .dpPerfTrendRow .dpPerfBarTrack{margin:0}
 #engineWorkspace .dpPerfNotes summary{font-size:11px}
 </style></head>
 <body>
@@ -682,7 +697,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <div class="epActions"><button id="epKeep">Keep collecting</button><button id="epReview" disabled>Approve &amp; Publish</button></div>
 <div id="epConfirm" hidden><p>Publish this reviewed calculation policy for all accounts?</p><button id="epPublish">Confirm publication</button></div><details id="epHistory"><summary>Approved versions and rollback</summary><select aria-label="Previous approved version" id="epVersions"></select> <button id="epRollback" disabled>Roll back</button><button id="epRollbackConfirm" hidden>Confirm rollback</button></details></article></div>
 <article id="epResearchFolders"><div class="epUiHead"><h3>Research observations</h3><small id="epFolderTotals" class="muted"></small></div><div class="epSearchWrap"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="epFilter" aria-label="Search loaded tickers or company names" placeholder="Search ticker or company"></div><div class="epUiHead epSortHead"><label for="epSort">Sort by</label><select id="epSort"><option value="recent">Most recent</option><option value="alpha">Alphabetical</option><option value="count">Most records</option></select></div><p id="epDetail" role="status"></p><div id="epRows"></div><div class="epFolderFooter"><small id="epFolderFooter" class="muted"></small><button id="epMore" hidden>Load more</button></div></article></div><article id="dpPerfPanel" role="tabpanel" aria-labelledby="epTabPerformance" hidden>
-<div class="epUiHead"><h3>Engine Performance</h3><span id="dpPerfActive" class="muted"></span><button type="button" id="dpPerfRefresh" aria-label="Refresh performance" title="Refresh performance"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-14-5L3 9m0-5v5h5m-4 4a8 8 0 1 0 14 5l3-3m0 5v-5h-5"/></svg></button></div>
+<div class="epUiHead"><h3>Engine Performance</h3><span id="dpPerfActive" class="muted"></span><button type="button" id="dpPerfRefresh" aria-label="Refresh performance" title="Refresh performance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>Refresh</button></div>
 <div class="epUiHead"><span class="muted">Trading sessions</span><div id="dpPerfSessions" role="group" aria-label="Trading sessions"><button type="button" data-horizon="1" aria-pressed="false">1D</button><button type="button" data-horizon="5" aria-pressed="true">5D</button><button type="button" data-horizon="10" aria-pressed="false">10D</button><button type="button" data-horizon="20" aria-pressed="false">20D</button></div><select id="dpPerfHorizon" aria-label="Trading sessions" hidden><option>1</option><option selected>5</option><option>10</option><option>20</option></select></div>
 <p id="dpPerfStatus" role="status" class="muted"></p><div id="dpPerfBody"></div></article></section>
 <section id="proApp" hidden>
@@ -948,7 +963,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="calibration/collector/policies.js?v=1"></script>
 <script src="engine-progress.js?v=2.0-ui1"></script>
-<script defer src="engine-performance.js?v=2.0-ui1"></script>
+<script defer src="engine-performance.js?v=2.0-tiers1"></script>
 <script src="v9-engine.js?v=continuous1" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
 <script>
 const firebaseConfig = {
