@@ -505,15 +505,54 @@ html[data-privacy=on] .dp-trades-actions{visibility:hidden!important}
 @media(max-width:420px){#proApp .v122-tabs{gap:10px}#proApp .v122-tabs button{gap:5px;font-size:11px}#proApp .v122-tabs button svg{width:14px;height:14px}}
 </style><style>
 #epNav[hidden],#engineWorkspace[hidden],#engineWorkspace [hidden]{display:none!important}
-#engineWorkspace{width:min(1360px,100%);margin:16px auto;padding:0 12px;box-sizing:border-box}
-#engineWorkspace header,#epCards,.epPair{display:flex;align-items:center;gap:12px}
-#engineWorkspace header{justify-content:space-between}#engineWorkspace h2,#engineWorkspace h3{margin:8px 0}
-#epCards{flex-wrap:wrap;margin:14px 0}#epCards>div,#engineWorkspace article{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
-#epCards>div{flex:1;min-width:110px}#epCards strong{display:block;overflow-wrap:anywhere;font-size:clamp(15px,2vw,24px);font-variant-numeric:tabular-nums}
-.epPair{align-items:stretch;margin-bottom:12px}.epPair article{flex:1;min-width:0}
-#engineWorkspace table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}#engineWorkspace th,#engineWorkspace td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--border)}
-#engineWorkspace details{padding:10px 0;border-bottom:1px solid var(--border);overflow-x:auto}#engineWorkspace summary{cursor:pointer}#epStamp,#epCards small{color:var(--muted)}
-@media(max-width:700px){.epPair{flex-direction:column}#proNav{max-width:100%;overflow-x:auto}}
+#engineWorkspace{width:min(1440px,100%);margin:24px auto;padding:0 20px 28px;box-sizing:border-box;color:var(--text)}
+#engineWorkspace header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+#engineWorkspace h2{font:650 23px/1.3 system-ui;margin:0;letter-spacing:-.035em}
+#engineWorkspace h3{font:600 15px/1.4 system-ui;margin:0 0 14px}
+#epStamp{display:block;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#epCards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;gap:12px;margin:18px 0}
+#epCards>div,#engineWorkspace article{background:var(--card);border:1px solid var(--border);border-radius:12px;box-sizing:border-box;min-width:0}
+#epCards>div{display:flex;flex-direction:column;justify-content:space-between;gap:9px;padding:15px 16px;min-height:90px}
+#epCards small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+#epCards strong{display:block;font-size:25px;font-weight:650;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#epCards>div:nth-child(-n+2) strong{font-size:clamp(16px,1.4vw,22px);letter-spacing:-.025em}
+#engineWorkspace article{padding:20px}
+#engineWorkspace .epPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:14px;margin-bottom:14px}
+#engineWorkspace #epStatus{font-size:13px;line-height:1.55;margin:0 0 12px;overflow-wrap:anywhere}
+#epCriteria{display:grid;gap:7px;margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.5}
+#epCriteria:empty{display:none}
+#epCriteria p{margin:0}
+#engineWorkspace button{font:500 13px/1.35 system-ui;padding:9px 13px;border:1px solid var(--border);border-radius:8px;background:var(--input);color:var(--text);cursor:pointer;transition:background .15s,border-color .15s;white-space:normal}
+#engineWorkspace button:hover:not(:disabled){background:var(--row-hover);border-color:var(--muted)}
+#engineWorkspace button:disabled{opacity:.45;cursor:not-allowed}
+#engineWorkspace button:focus-visible,#engineWorkspace input:focus-visible,#engineWorkspace select:focus-visible,#engineWorkspace summary:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+#engineWorkspace #epReview:not(:disabled),#engineWorkspace #epPublish:not(:disabled){background:var(--text);color:var(--card);border-color:var(--text)}
+#engineWorkspace #epReview:hover:not(:disabled),#engineWorkspace #epPublish:hover:not(:disabled){opacity:.85}
+#engineWorkspace .epActions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+#engineWorkspace #epRefresh{display:inline-flex;align-items:center;gap:7px}
+#epRefresh svg{width:15px;height:15px;flex:none}
+#engineWorkspace table{width:100%;font-size:13px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#engineWorkspace th,#engineWorkspace td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border)}
+#engineWorkspace thead th{color:var(--muted);font-size:11px;font-weight:500}
+#epCompare{overflow-x:auto}
+#epCompare th:not(:first-child),#epCompare td:not(:first-child){text-align:right}
+#epCompare tr:last-child>*{border-bottom:0}
+#engineWorkspace details{padding:12px 0;border-bottom:1px solid var(--border);overflow-x:auto}
+#engineWorkspace details:last-child{border-bottom:0}
+#engineWorkspace summary{cursor:pointer;font-size:13px;line-height:1.5;font-weight:500}
+#engineWorkspace details[open] summary{margin-bottom:12px}
+#engineWorkspace #epRows details:hover{background:var(--row-hover)}
+#engineWorkspace #epFilter,#engineWorkspace #epVersions{box-sizing:border-box;min-width:0;max-width:100%;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit;font-size:13px}
+#engineWorkspace #epFilter{width:100%;margin-bottom:4px}
+#engineWorkspace #epDetail{color:var(--muted);font-size:12px;line-height:1.5;margin:8px 0}
+#engineWorkspace #epDetail:empty{display:none}
+#engineWorkspace #epMore{margin-top:12px}
+#engineWorkspace #epConfirm{padding:12px;border:1px solid var(--border);border-radius:8px;margin:12px 0}
+#engineWorkspace #epConfirm p{margin:0 0 10px;font-size:13px}
+#engineWorkspace #epHistory{margin-top:8px;border-top:1px solid var(--border)}
+#engineWorkspace #epHistory select,#engineWorkspace #epHistory button{margin:3px 3px 3px 0}
+@media(max-width:1100px){#epCards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){#engineWorkspace{margin:16px auto;padding:0 12px 20px}#epCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#epCards>div{min-height:82px;padding:12px}#epCards strong{font-size:22px}#engineWorkspace .epPair{grid-template-columns:1fr;gap:12px}#engineWorkspace article{padding:15px}#engineWorkspace h2{font-size:20px}#proNav{max-width:100%;overflow-x:auto}}
 </style><style>.v908-logo.v909-ethereum:not(.has-logo){background:#627eea!important;color:#fff!important}</style></head>
 <body>
 <div id="sessionSplash" role="status" style="padding:24px;box-sizing:border-box"><strong>DP CAPITAL</strong><span id="dpStartupText">Restoring session…</span><div id="dpStartupHelp" hidden style="max-width:420px;line-height:1.55;font-size:14px"><p id="dpStartupDetail"></p><a href="./" style="color:inherit;text-decoration:underline">Reload dashboard</a><p style="font-size:12px">Check your internet connection and Firebase project configuration before retrying.</p></div></div>
@@ -560,10 +599,10 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 </style>
 
 <section id="engineWorkspace" hidden aria-labelledby="epTitle">
-<header><h2 id="epTitle">Engine Progress</h2><button type="button" id="epRefresh">Refresh</button></header><small id="epStamp"></small>
+<header><h2 id="epTitle">Engine Progress</h2><button type="button" id="epRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>Refresh</button></header><small id="epStamp"></small>
 <div id="epCards"></div><div class="epPair"><article><h3>Rule comparison</h3><div id="epCompare"></div></article>
 <article><h3>Release decision</h3><p id="epStatus" role="status"></p><div id="epCriteria"></div>
-<button id="epKeep">Keep collecting</button> <button id="epReview" disabled>Approve &amp; Publish</button>
+<div class="epActions"><button id="epKeep">Keep collecting</button><button id="epReview" disabled>Approve &amp; Publish</button></div>
 <div id="epConfirm" hidden><p>Publish this reviewed calculation policy for all accounts?</p><button id="epPublish">Confirm publication</button></div><details id="epHistory"><summary>Approved versions and rollback</summary><select aria-label="Previous approved version" id="epVersions"></select> <button id="epRollback" disabled>Roll back</button><button id="epRollbackConfirm" hidden>Confirm rollback</button></details></article></div>
 <article><h3>Research observations</h3><input id="epFilter" aria-label="Filter loaded observations by ticker" placeholder="Filter loaded tickers"><p id="epDetail" role="status"></p><div id="epRows"></div><button id="epMore" hidden>Load more</button></article></section>
 <section id="proApp" hidden>
@@ -828,7 +867,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="calibration/collector/policies.js?v=1"></script>
-<script src="engine-progress.js?v=continuous1"></script>
+<script src="engine-progress.js?v=continuous2"></script>
 <script src="v9-engine.js?v=continuous1" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
 <script>
 const firebaseConfig = {
