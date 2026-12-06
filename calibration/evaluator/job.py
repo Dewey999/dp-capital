@@ -7,9 +7,11 @@ from research_queue import score_batch
 from scoring import NY
 from store import generation, load, write, once
 from worker import alpaca
+from time import monotonic
 
 
 def main():
+    started=monotonic()
     name=os.environ["STUDY_BUCKET"];client=storage.Client()
     bucket=client.bucket(name);backup=client.bucket(name+"-recovery")
     now=datetime.now(NY)
@@ -30,6 +32,13 @@ def main():
         # holdout marker is plain text and is in the verified initial snapshot.
         pointers={k:load(bucket,k) for k in keys[:-1]}
         once(backup,"runtime/"+now.isoformat()+".json",{"revision":revision,"pointers":pointers})
+        # Run only after all existing responsibilities complete; leave deadline headroom.
+        if monotonic()-started<2700:
+            try:
+                from performance import run_performance
+                with alpaca() as api:run_performance(bucket,api,now)
+            except Exception as error:
+                print("Independent performance evaluation deferred:",type(error).__name__,flush=True)
     finally:write(bucket,key,None,lease_gen)
 
 

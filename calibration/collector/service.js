@@ -1,6 +1,7 @@
 'use strict';
 const {read,active,change,options}=require('./registry');
 async function route({bucket,backup,owner,method,path,query={},body,contract}){
+  if(path==='/performance'||path==='/performance/record')return require('./performance-service').routePerformance({bucket,owner,method,path,body});
   if(method==='GET'&&path==='/policy'){
     const {value}=await active(bucket);
     return {data:{policy:value.policy.id,calculation:value.policy,revision:value.revision,protocol:2}};
