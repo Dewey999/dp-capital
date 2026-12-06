@@ -8,7 +8,8 @@ from hashlib import sha256
 
 from scoring import NY
 from store import archive, generation, load, once, write
-from validation import HORIZON, TRIAL, digest, evaluate, scored, select
+from validation import HORIZON, TRIAL, digest, evaluate, scored, select, paired
+from performance_learning import ROOT as LEARNING_ROOT, advisory, focus_from_index
 from worker import fetch
 
 CAL="https://paper-api.alpaca.markets/v2/calendar"
@@ -37,17 +38,26 @@ def reserve(symbol):
     return int(sha256(symbol.encode()).hexdigest()[:8],16)%5==0
 
 
-def universe(api,stamp,observed=()):
+def universe(api,stamp,observed=(),performance=()):
     assets=fetch(api,ASSETS,{"status":"active","asset_class":"us_equity"})
     pool={a["symbol"] for a in assets if a.get("tradable") and SYMBOL.fullmatch(a.get("symbol",""))
           and a.get("exchange") in ("NYSE","NASDAQ","ARCA","AMEX","BATS")}
     ordered=sorted(pool,key=lambda s:digest([stamp,s]))
     requested=set(observed)
-    supplement=[s for s in ordered if not reserve(s) and s in requested][:12]
+    guided=[s for s in performance if s in pool and not reserve(s)][:6]
+    supplement=(guided+[s for s in ordered if not reserve(s) and s in requested and s not in guided])[:12]
     dev=(supplement+[s for s in ordered if not reserve(s) and s not in supplement])[:48]
     hold=[s for s in ordered if reserve(s)][:64]
     if len(dev)<30 or len(hold)<30:raise RuntimeError("Insufficient point-in-time asset coverage")
     return {"asof":stamp,"development":dev,"reserved":hold}
+
+
+def read_performance_focus(bucket, base, day, allowed=None):
+    try:
+        return focus_from_index(load(bucket,"reports/performance-v1/index.json"),base,day,reserve,allowed)
+    except Exception as error:
+        print("Performance learning input deferred:",type(error).__name__,flush=True)
+        return []
 
 
 def market(api,symbols,start,end,adjustment):
@@ -134,8 +144,17 @@ def run_cycle(bucket,backup,api,now,cutoff,clock=None):
     opening=next(c["open"] for c in calendar if c["date"]==next_day)
     deadline=datetime.fromisoformat(next_day+"T"+opening).replace(tzinfo=NY)
     if plan is None:
-        population=universe(api,day,load(bucket,"config/study-symbols.json",[]))
-        plan=archive(bucket,backup,root+"plan.json",{"start":day,"contract":contract,"universe":population,"neighbors":replay({"neighbors":policy})})
+        # Shadow is the default. Guidance can only be opted in before a NEW plan is frozen.
+        # It cannot change a previously issued development or reserved forecast.
+        focus=read_performance_focus(bucket,base,day) if os.environ.get("PERFORMANCE_LEARNING_MODE")=="guided" else []
+        observed=load(bucket,"config/study-symbols.json",[])
+        population=universe(api,day,observed,[r["ticker"] for r in focus]) if focus else universe(api,day,observed)
+        frozen=[r for r in focus if r["ticker"] in population["development"] and not reserve(r["ticker"])]
+        plan_data={"start":day,"contract":contract,"universe":population,"neighbors":replay({"neighbors":policy})}
+        if len(frozen)>=3:
+            plan_data["performanceFocus"]=frozen
+            plan_data["performanceFocusProtocol"]="five-session-symbol-day-v1"
+        plan=archive(bucket,backup,root+"plan.json",plan_data)
     if plan.get("contract")!=contract:raise RuntimeError("Calculation contract changed during a frozen study")
     sessions=[d for d in sessions if d>=plan["start"]]
     if day not in sessions:return
@@ -167,12 +186,26 @@ def run_cycle(bucket,backup,api,now,cutoff,clock=None):
                 archive(bucket,backup,key,{"day":day,"issued":clock().isoformat(),"block":index//HORIZON,"forecasts":forecasts})
     if not attempt and day>=cutoff and index%HORIZON==0 and clock()<deadline:
         candidate=select(dev_rows,base,plan["neighbors"])
+        guided=None
+        # Only a focus frozen before development began may influence a real candidate.
+        # All final release gates remain in the unchanged paired validation protocol.
+        if plan.get("performanceFocusProtocol")=="five-session-symbol-day-v1" and os.environ.get("PERFORMANCE_LEARNING_MODE")=="guided":
+            try:
+                focus=[r for r in plan["performanceFocus"] if r["ticker"] in plan["universe"]["development"] and not reserve(r["ticker"])]
+                safe=[r for r in dev_rows if r["symbol"] in plan["universe"]["development"] and not reserve(r["symbol"])]
+                guided=advisory(safe,base,plan["neighbors"],focus,paired)
+                if guided["candidate"]:candidate=guided["candidate"]
+            except Exception as error:
+                guided=None
+                print("Performance-guided selection deferred:",type(error).__name__,flush=True)
         if candidate:
             # First possible reserved issue is today. Only development outcomes completed by now were seen.
             attempt_id="t-"+day
             trial={"id":attempt_id,"candidate":candidate,"start":day,"startIndex":index,
                    "trainingHash":digest(dev_rows),"protocol":"paired-close-v1","universe":plan["universe"]["reserved"],
                    "number":1+max(0,(today-date(2026,12,5)).days)}
+            if guided and guided["candidate"]:
+                trial["performanceGuidance"]={"protocol":plan["performanceFocusProtocol"],"focus":guided["focus"],"metrics":guided["metrics"]}
             attempt=archive(bucket,backup,root+attempt_id+"/frozen.json",trial)
             gen=generation(bucket,root+"current.json")[1]
             write(bucket,root+"current.json",attempt,gen)
@@ -242,3 +275,19 @@ def run_cycle(bucket,backup,api,now,cutoff,clock=None):
         # Keep the closed decision visible until a new development winner can be frozen.
         cur,gen=generation(bucket,root+"current.json")
         if cur and cur["id"]==attempt["id"]:write(bucket,root+"current.json",None,gen)
+
+    # A separate, advisory-only report. No candidate, status, reserved receipt or active
+    # pointer is written by this path. Current grades can be retrospective; this report
+    # is diagnostic, not independent validation and never an input to an existing plan.
+    try:
+        allowed=set(plan["universe"]["development"])
+        focus=read_performance_focus(bucket,base,day,allowed)
+        safe=[r for r in dev_rows if r["symbol"] in allowed and not reserve(r["symbol"])]
+        diagnostic=advisory(safe,base,plan["neighbors"],focus,paired)
+        write(bucket,LEARNING_ROOT+rev+"/latest.json",{
+            **diagnostic,"asOf":stamp,"policy":base,"revision":rev,"mode":"shadow",
+            "releaseEligible":False,"source":"independent-development-replay",
+            "focusProtocol":"five-session-symbol-day-v1"})
+    except Exception as error:
+        print("Performance learning shadow deferred:",type(error).__name__,flush=True)
+
