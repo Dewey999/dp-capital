@@ -11,6 +11,8 @@ STATUSES=('held','broken','untested','pending','inconclusive')
 MIN_TESTED=30
 MIN_SYMBOL_DAYS=10
 WINDOW_DAYS=90
+TIERS=('Immediate','Intermediate','Major Structural')
+TIER_MAP={'Immediate':'Immediate','Intermediate':'Intermediate','Intermediate 2':'Intermediate','Major structural':'Major Structural'}
 
 
 def classify(level, atr, rows):
@@ -66,10 +68,10 @@ def horizon_scores(r, sessions, raw, split, horizon, today):
     return {'levels':[classify(z,r['atr'],[raw[d] for d in sessions[i:i+horizon]]) for z in r['levels']]}
 
 
-def counts():return {**dict.fromkeys(STATUSES,0),'roleReversal':0,'tested':0,'rate':None}
+def counts():return {**dict.fromkeys(STATUSES,0),'roleReversal':0,'tested':0,'rate':None,'eligible':0,'encountered':0,'coverage':None}
 
 
-def aggregate(entries,today,complete):
+def _aggregate(entries,today,complete):
     out={'windowDays':WINDOW_DAYS,'asOf':None,'scanComplete':complete,'recorded':len(entries),'distinctTickers':len({x['ticker'] for x in entries.values()}),'horizons':{}}
     for h in HORIZONS:
         sides={s:counts() for s in ('support','resistance')};unique=defaultdict(set); weeks=defaultdict(lambda:{s:counts() for s in sides});week_unique=defaultdict(set)
@@ -78,15 +80,48 @@ def aggregate(entries,today,complete):
             scores=r['scores'].get(str(h));sample=(r['ticker'],r['day'])
             for j,s in enumerate(r['sides']):
                 z=scores['levels'][j] if scores is not None else {'status':'pending','roleReversal':False};k=z['status']
-                for c in (sides[s],weeks[week][s]):c[k]+=1;c['roleReversal']+=int(z.get('roleReversal',False))
+                for c in (sides[s],weeks[week][s]):
+                    c[k]+=1;c['roleReversal']+=int(z.get('roleReversal',False))
+                    if scores is not None and not scores.get('reason') and k!='pending':
+                        c['eligible']+=1
+                        c['encountered']+=int(k in ('held','broken','inconclusive'))
                 if k in ('held','broken'):unique[s].add(sample);week_unique[week,s].add(sample)
         def finish(c,n):
             c['tested']=c['held']+c['broken'];c['symbolDays']=n
+            if c['eligible']:c['coverage']=c['encountered']/c['eligible']
             if c['tested']>=MIN_TESTED and n>=MIN_SYMBOL_DAYS:c['rate']=c['held']/c['tested']
         for s,c in sides.items():finish(c,len(unique[s]))
         for w,cs in weeks.items():
             for s,c in cs.items():finish(c,len(week_unique[w,s]))
         out['horizons'][str(h)]={**sides,'evaluated':sum(c[k] for c in sides.values() for k in STATUSES if k!='pending'),'weeks':[{'week':w,**cs} for w,cs in sorted(weeks.items())]}
+    return out
+
+
+def tier_metadata_ready(entry):
+    tiers=entry.get('tiers')
+    return isinstance(tiers,list) and len(tiers)==len(entry['sides']) and all(t in TIERS for t in tiers)
+
+
+def aggregate(entries,today,complete):
+    # Retain the existing all-level report for older clients. Tier aggregation is
+    # a projection of the original per-level outcomes, not a new evaluation.
+    out=_aggregate(entries,today,complete)
+    grouped={tier:{} for tier in TIERS}
+    unknown=0
+    for key,r in entries.items():
+        if not tier_metadata_ready(r):
+            unknown+=1
+            continue
+        for tier in TIERS:
+            positions=[j for j,t in enumerate(r['tiers']) if t==tier]
+            if not positions:continue
+            grouped[tier][key]={**r,'sides':[r['sides'][j] for j in positions],
+                'scores':{h:{**score,'levels':[score['levels'][j] for j in positions]} for h,score in r['scores'].items()}}
+    out['tierMetadataPending']=unknown
+    for tier,subset in grouped.items():
+        detail=_aggregate(subset,today,complete)
+        for h in HORIZONS:
+            out['horizons'][str(h)].setdefault('tiers',{})[tier]=detail['horizons'][str(h)]
     return out
 
 
@@ -106,10 +141,17 @@ def run_performance(bucket,api,now,limit=96,budget=150):
         key=blob.name[len(ROOT+'observations/'):]
         if key.split('/')[0]<cutoff:continue
         existing=entries.get(key)
-        if existing and len(existing['scores'])==len(HORIZONS):continue
+        if existing and len(existing['scores'])==len(HORIZONS) and tier_metadata_ready(existing):continue
         r=load(bucket,blob.name)
         if not r or r.get('method')!='daily-close-v1':continue
         e=entries.setdefault(key,{'day':r['day'],'ticker':r['ticker'],'policy':r['policy'],'revision':r['revision'],'sides':[z['side'] for z in r['levels']],'scores':{}})
+        # Backfill labels from the immutable source, even for fully scored entries.
+        # Refuse inconsistent ordering; never reinterpret or overwrite outcome receipts.
+        if e['sides']!=[z['side'] for z in r['levels']]:
+            print('Performance tier metadata mismatch; entry deferred',flush=True)
+            continue
+        tiers=[TIER_MAP.get(z.get('tier')) for z in r['levels']]
+        if all(t in TIERS for t in tiers):e['tiers']=tiers
         if len(e['scores'])<len(HORIZONS):work.append((key,r,e))
     if work:
         earliest=min(r['day'] for _,r,_ in work)
