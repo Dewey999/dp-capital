@@ -6,6 +6,16 @@ window.engineProgress = (() => {
   const byId=id=>document.getElementById(id);
   let generation=0, report=null, cursor=null, policy=null, owner=null;
   let indexed=null, liveCounts=null, stampText='', legacyPolicy=null;
+  const folders=new Map();let openTicker='';
+  const displayPolicy=id=>id==='distance-v1'?'Distance-V1':id;
+  const company=ticker=>{try{return window.dpObservationCompanyName?.(ticker)||({SPCX:'SpaceX',AMD:'Advanced Micro Devices'}[ticker])||'';}catch{return '';}};
+  function selectTab(performance,focus=false){
+    const a=byId('epTabProgress'),b=byId('epTabPerformance');if(!a||!b)return;
+    a.setAttribute('aria-selected',String(!performance));b.setAttribute('aria-selected',String(performance));
+    a.tabIndex=performance?-1:0;b.tabIndex=performance?0:-1;
+    byId('epProgressView').hidden=performance;byId('dpPerfPanel').hidden=!performance;byId('epRefresh').hidden=performance;
+    if(focus)(performance?b:a).focus();
+  }
   const emptyCounts=()=>({total:0,historical:0,automatic:0,evaluated:0,awaiting:0,excluded:0});
   function countObservation(counts,run,score){
     counts.total++;
@@ -35,7 +45,9 @@ window.engineProgress = (() => {
     generation++;owner=null;report=null;cursor=null;policy=null;indexed=null;liveCounts=null;stampText='';legacyPolicy=null;
     byId('epHistory').open=false;byId('epRollback').disabled=true;byId('epRollbackConfirm').hidden=true;
     for(const id of ['epCriteria','epVersions','epCards','epRows','epCompare','epDetail','epStatus','epStamp'])byId(id).replaceChildren();
-    byId('epFilter').value='';byId('epMore').hidden=true;
+    folders.clear();openTicker='';byId('epFolderTotals').textContent='';byId('epFolderFooter').textContent='';
+    byId('epFilter').value='';byId('epSort').value='recent';byId('epMore').hidden=true;byId('epMore').disabled=false;
+    if(byId('engineWorkspace').hidden)selectTab(false);
     byId('epReview').disabled=true;byId('epConfirm').hidden=true;
   }
   function comparison(){
@@ -81,37 +93,70 @@ window.engineProgress = (() => {
       if(!liveCounts)liveCounts=emptyCounts();
       for(const {run,score} of data.rows){
         if(!run)continue;
-        const detail=element('details'),summary=element('summary');
-        detail.dataset.ticker=run.ticker;
-        summary.textContent=[run.ticker,run.origin==='historical'?'Historical import':'Automatic',new Date(run.reportAt||run.receivedAt).toLocaleString(),score?.excluded|| (score?'Evaluated':'Awaiting evaluation')].join(' · ');
-        detail.append(summary);
-        const table=element('table'),head=element('tr');
-        ['Source','Side','Tier','Zone','Outcome'].forEach(v=>head.append(element('th',v)));table.append(head);
-        for(const [field,model] of [['ranked','baseline'],['alternative','challenger'],['research',run.ranked?.length?'research':'researchOnly'],['nearby','nearby']]){
-          for(const z of run[field]||[]){
-            const outcome=score?.levels?.find(v=>v.model===model&&v.side===z.side&&v.tier===z.tier&&v.center===(z.low+z.high)/2);
-            const row=element('tr');[model==='challenger'?'Legacy retest reference':model==='baseline'?'Captured engine':model,z.side,z.tier,z.low===z.high?z.low:z.low+' – '+z.high,
-              outcome?[outcome.result,outcome.event].filter(Boolean).join(' · '):'—'].forEach(v=>row.append(element('td',v)));table.append(row);
-          }
-        }
-        detail.append(table);byId('epRows').append(detail);countObservation(liveCounts,run,score);
+        if(!folders.has(run.ticker))folders.set(run.ticker,[]);
+        folders.get(run.ticker).push({run,score});countObservation(liveCounts,run,score);
       }
       cursor=data.cursor;byId('epMore').hidden=!cursor;filter();renderCards();
       byId('epDetail').textContent='';
-      if(!byId('epRows').children.length)byId('epDetail').textContent='No contributions yet.';
+      if(!folders.size)byId('epDetail').textContent='No contributions yet.';
     }catch(e){if(current(g)){byId('epDetail').textContent=e.message;byId('epMore').hidden=false;}}
     finally{if(current(g))byId('epMore').disabled=false;}
   }
+  const stamp=r=>Number(r.run.reportAt||r.run.receivedAt)||0;
+  function svgPath(path,cls){
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
+    for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);
+    if(cls)svg.setAttribute('class',cls);p.setAttribute('d',path);svg.append(p);return svg;
+  }
+  function observationDetail(run,score){
+    const detail=element('details'),summary=element('summary');
+    summary.textContent=[run.origin==='historical'?'Historical import':'Automatic',new Date(run.reportAt||run.receivedAt).toLocaleString(),score?.excluded||(score?'Evaluated':'Awaiting evaluation')].join(' · ');
+    detail.append(summary);
+    detail.addEventListener('toggle',()=>{
+      if(!detail.open||detail.children.length>1)return;
+      const table=element('table'),head=element('tr');
+      ['Source','Side','Tier','Zone','Outcome'].forEach(v=>head.append(element('th',v)));table.append(head);
+      for(const [field,model] of [['ranked','baseline'],['alternative','challenger'],['research',run.ranked?.length?'research':'researchOnly'],['nearby','nearby']]){
+        for(const z of run[field]||[]){
+          const outcome=score?.levels?.find(v=>v.model===model&&v.side===z.side&&v.tier===z.tier&&v.center===(z.low+z.high)/2);
+          const row=element('tr');[model==='challenger'?'Legacy retest reference':model==='baseline'?'Captured engine':model,z.side,z.tier,z.low===z.high?z.low:z.low+' – '+z.high,outcome?[outcome.result,outcome.event].filter(Boolean).join(' · '):'—'].forEach(v=>row.append(element('td',v)));table.append(row);
+        }
+      }
+      detail.append(table);
+    });
+    return detail;
+  }
   function filter(){
-    const q=byId('epFilter').value.trim().toUpperCase();
-    for(const row of byId('epRows').children)row.hidden=!row.dataset.ticker.includes(q);
+    const q=byId('epFilter').value.trim().toUpperCase(),sort=byId('epSort').value,host=byId('epRows');
+    const all=[...folders].map(([ticker,rows])=>({ticker,rows,name:company(ticker),latest:rows.reduce((max,r)=>Math.max(max,stamp(r)),0)}));
+    const shown=all.filter(x=>x.ticker.toUpperCase().includes(q)||x.name.toUpperCase().includes(q));
+    shown.sort((a,b)=>sort==='alpha'?a.ticker.localeCompare(b.ticker):sort==='count'?b.rows.length-a.rows.length||b.latest-a.latest:b.latest-a.latest||a.ticker.localeCompare(b.ticker));
+    const scroll=host.scrollTop;host.replaceChildren();
+    const total=all.reduce((sum,x)=>sum+x.rows.length,0),partial=!!cursor;
+    byId('epFolderTotals').textContent=all.length+' '+(partial?'loaded ':'')+(all.length===1?'company':'companies')+' · '+total+' '+(partial?'loaded ':'')+(total===1?'observation':'observations');
+    byId('epFolderFooter').textContent=shown.length+' of '+all.length+' '+(partial?'loaded ':'')+'companies'+(partial?' · Load more to search remaining records':'');
+    if(!shown.length&&q)host.append(element('p','No matching loaded companies.'));
+    const toggles=[];
+    for(const x of shown){
+      const folder=element('div'),button=element('button'),identity=element('span'),count=element('span',x.rows.length+' '+(x.rows.length===1?'record':'records')),content=element('div');
+      folder.className='epFolder';button.type='button';button.className='epFolderToggle';identity.className='epFolderIdentity';count.className='epFolderCount';content.className='epFolderContent';
+      identity.append(element('strong',x.ticker));if(x.name)identity.append(element('small',x.name));
+      button.append(svgPath('M3 7V5a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18'),identity,count,svgPath('m9 18 6-6-6-6','epFolderArrow'));
+      const toggle=open=>{button.setAttribute('aria-expanded',String(open));content.hidden=!open;
+        if(open&&!content.children.length)for(const {run,score} of [...x.rows].sort((a,b)=>stamp(b)-stamp(a)))content.append(observationDetail(run,score));
+        if(!open)content.replaceChildren();
+      };
+      toggles.push(toggle);button.onclick=()=>{const was=openTicker===x.ticker;for(const close of toggles)close(false);openTicker=was?'':x.ticker;toggle(!was);};
+      toggle(openTicker===x.ticker);folder.append(button,content);host.append(folder);
+    }
+    host.scrollTop=scroll;
   }
   function renderCards(){
     const r=liveCounts||indexed,cards=byId('epCards');cards.replaceChildren();
     const observationLabel=liveCounts?(cursor?'Loaded observations':'Collected observations'):'Indexed observations';
     const ready=report?.status==='Ready for Approval'&&!!report?.evidenceHash&&policy?.revision===report.baseline;
     const failed=report?.status==='Validation Failed';
-    const candidate=report?.candidate?.id;
+    const candidate=displayPolicy(report?.candidate?.id);
     const amount=k=>r?(r[k]||0):null;
     const stage=(number,title,state,tone,description,metrics)=>{
       const panel=element('div');panel.className='epStage';panel.dataset.tone=tone;
@@ -139,7 +184,7 @@ window.engineProgress = (() => {
       [['Candidate engine',candidate],['Market encounters',report?.encounters],['Stocks',report?.stocks],['Validation sessions',report?.days]]);
     stage(4,'Approve & Publish',ready?'Ready for approval':'Publish locked',ready?'complete':'idle',
       'Only you can publish a validated candidate. The approved version becomes the next baseline.',
-      [['Active engine',policy?.policy?.id||legacyPolicy],['Published upgrades',policy?.publications],['Decision',ready?'Ready for Approval':report?.status==='Ready for Approval'?'Awaiting verification':report?.status||'Keep Collecting']]);
+      [['Active engine',displayPolicy(policy?.policy?.id||legacyPolicy)],['Published upgrades',policy?.publications],['Decision',ready?'Ready for Approval':report?.status==='Ready for Approval'?'Awaiting verification':report?.status||'Keep Collecting']]);
     const notes=[stampText];
     if(liveCounts){
       if(cursor)notes.push('Observation cards count loaded records only; load more for complete totals.');
@@ -153,14 +198,15 @@ window.engineProgress = (() => {
       const data=await request('/summary');if(!current(g))return;
       report=data.state?data.report:null;policy=data.state;indexed=data.research;legacyPolicy=data.policy||null;
       const stamp=report?.evaluatedAt?'Evaluated '+new Date(report.evaluatedAt).toLocaleString():'';
-      stampText=[stamp,indexed?.backlogScanComplete===false?'Research queue scan in progress':null,policy?.lastApproved?'Last approval '+(policy.lastApprovedPolicy?policy.lastApprovedPolicy+' · ':'')+new Date(policy.lastApproved).toLocaleString():null].filter(Boolean).join(' · ');
+      stampText=[stamp,indexed?.backlogScanComplete===false?'Research queue scan in progress':null,policy?.lastApproved?'Last approval '+(policy.lastApprovedPolicy?displayPolicy(policy.lastApprovedPolicy)+' · ':'')+new Date(policy.lastApproved).toLocaleString():null].filter(Boolean).join(' · ');
       renderCards();
       comparison();await more(g);
     }catch(e){if(current(g))status(e.message.includes('Refresh')?e.message:'Evaluation service unavailable. Refresh after backend setup.');}
   }
   document.addEventListener('DOMContentLoaded',()=>{
     byId('epRefresh').onclick=()=>owner&&open(owner);
-    byId('epMore').onclick=()=>more(generation);byId('epFilter').oninput=filter;
+    byId('epMore').onclick=()=>more(generation);byId('epFilter').oninput=filter;byId('epSort').onchange=filter;
+    for(const [id,performance] of [['epTabProgress',false],['epTabPerformance',true]]){const tab=byId(id);tab.onclick=()=>selectTab(performance);tab.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();selectTab(e.key==='Home'?false:e.key==='End'?true:!performance,true);}};}
     byId('epKeep').onclick=()=>{byId('epConfirm').hidden=true;status('Collection continues with the active rule.');};
     byId('epReview').onclick=()=>{byId('epConfirm').hidden=false;byId('epPublish').focus();};
     byId('epPublish').onclick=async()=>{
@@ -175,7 +221,7 @@ window.engineProgress = (() => {
       const g=generation;if(!current(g)||!byId('epHistory').open)return;
       try{const {versions}=await request('/versions');if(!current(g))return;
         const field=byId('epVersions');field.replaceChildren();
-        for(const item of versions){const option=element('option',item.policy);option.value=item.revision;field.append(option);}
+        for(const item of versions){const option=element('option',displayPolicy(item.policy));option.value=item.revision;field.append(option);}
         if(!versions.length)field.append(element('option','No previous approved version'));
         byId('epRollback').disabled=!versions.length;
       }catch(e){if(current(g))status(e.message);}
