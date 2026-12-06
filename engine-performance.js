@@ -45,32 +45,55 @@
    path.setAttribute('d','M3 3v18h18M7 15l5-5 4 3 5-7');svg.append(path);
    empty.append(svg,node('strong','Collecting performance data'),node('p','Awaiting market evaluation'));host.append(empty);
   }else{
-   const kpis=node('div');kpis.className='dpPerfKpis';
-   const sides=['support','resistance'].map(s=>data[s]);
-   for(const [i,x] of sides.entries()){
-    const card=node('div');card.className='dpPerfKpi';const value=node('strong',x.rate==null?'—':(100*x.rate).toFixed(1)+'%');value.className=tone(x.rate);
-    card.append(node('small',i===0?'Support hold rate':'Resistance hold rate'),value,node('small',x.tested+' tested'+(x.rate==null?' · Insufficient sample':'')));kpis.append(card);
+   const groups=data.tiers?['Immediate','Intermediate','Major Structural'].map(name=>[name,data.tiers[name]]).filter(([,d])=>d):[['All levels · awaiting tier indexing',data]];
+   const pct=n=>n==null?'—':(100*n).toFixed(1)+'%';
+   const meta=node('div');meta.className='dpPerfMeta';meta.append(node('span',summary.recorded+' snapshots · '+data.evaluated+' evaluated levels · '+summary.distinctTickers+' tickers'),node('span','Last '+summary.windowDays+' days'));
+   for(const [name,group] of groups){
+    const panel=node('section');panel.className='dpPerfTier';
+    const title=node('h4',name);panel.append(title);
+    const kpis=node('div');kpis.className='dpPerfKpis';
+    const sides=['support','resistance'].map(s=>group[s]);
+    for(const [i,x] of sides.entries()){
+     const card=node('div');card.className='dpPerfKpi';const value=node('strong',pct(x.rate));value.className=tone(x.rate);
+     card.append(node('small',i===0?'Support hold rate':'Resistance hold rate'),value,node('small',x.tested+' tested'+(x.rate==null?' · Insufficient sample':'')));
+     if(x.eligible!=null){const coverage=node('small','Encounter coverage: '+pct(x.coverage)+(x.eligible?' · '+x.encountered+'/'+x.eligible+' levels':''));coverage.title='Approached or crossed levels divided by completed levels with valid market data; includes unresolved encounters.';card.append(coverage);}
+     kpis.append(card);
+    }
+    panel.append(kpis);
+    const outcomes=detail('outcomes-'+name,'Outcome details'),table=node('table'),head=node('tr');['Outcome','Support','Resistance'].forEach(x=>head.append(node('th',x)));table.append(head);
+    for(const k of ['held','broken','untested','pending','inconclusive','roleReversal']){
+     const r=node('tr');r.append(node('td',k==='roleReversal'?'Role reversals':k[0].toUpperCase()+k.slice(1)));
+     for(const x of sides){const cell=node('td',x[k]||0);if(k==='held')cell.className='dpPerfGood';else if(k==='broken')cell.className='dpPerfWeak';r.append(cell);}table.append(r);
+    }
+    outcomes.append(table);panel.append(outcomes);host.append(panel);
    }
-   const meta=node('div');meta.className='dpPerfMeta';meta.append(node('span',summary.recorded+' snapshots · '+data.evaluated+' evaluated levels · '+summary.distinctTickers+' tickers'),node('span','Last '+summary.windowDays+' days'));host.append(kpis,meta);
-   const outcomes=detail('outcomes','Outcome details',true),table=node('table'),head=node('tr');['Outcome','Support','Resistance'].forEach(x=>head.append(node('th',x)));table.append(head);
-   for(const k of ['held','broken','untested','pending','inconclusive','roleReversal']){
-    const r=node('tr');r.append(node('td',k==='roleReversal'?'Role reversals':k[0].toUpperCase()+k.slice(1)));
-    for(const x of sides){const cell=node('td',x[k]||0);if(k==='held')cell.className='dpPerfGood';else if(k==='broken')cell.className='dpPerfWeak';r.append(cell);}table.append(r);
+   host.append(meta);
+   if(summary.tierMetadataPending>0)host.append(node('small',summary.tierMetadataPending+' snapshots awaiting tier metadata; tier totals are partial.'));
+   const history=detail('history','Weekly hold-rate trend'),legend=node('div');legend.className='dpPerfLegend dpPerfChartLegend';
+   const sLabel=node('span','● Support'),rLabel=node('span','● Resistance');sLabel.className='dpPerfChartSupport';rLabel.className='dpPerfChartResistance';legend.append(sLabel,rLabel);history.append(legend);
+   for(const [name,group] of groups){
+    const section=node('section');section.className='dpPerfTrendTier';section.append(node('h4',name));
+    const weeks=group.weeks||[];
+    if(!weeks.some(w=>w.support.rate!=null||w.resistance.rate!=null)){
+     section.append(node('p','Insufficient performance data'));history.append(section);continue;
+    }
+    for(const w of weeks){
+     const wrap=node('div');wrap.className='dpPerfWeek';wrap.append(node('small','Week of '+w.week));
+     for(const [s,barCls,labelCls,label] of [['support','dpPerfSupportBar','dpPerfChartSupport','Support'],['resistance','dpPerfResistanceBar','dpPerfChartResistance','Resistance']]){
+      const row=node('div');row.className='dpPerfTrendRow';const track=node('div');track.className='dpPerfBarTrack';
+      if(w[s].rate!=null){const bar=node('div');bar.className='dpPerfBar '+barCls;bar.style.width=Math.max(0,Math.min(100,100*w[s].rate))+'%';track.append(bar);}
+      const value=node('span',pct(w[s].rate));value.className=labelCls;value.title=label+' · '+w[s].tested+' tested';row.append(track,value);wrap.append(row);
+     }
+     section.append(wrap);
+    }
+    history.append(section);
    }
-   outcomes.append(table);host.append(outcomes);
-   const history=detail('history','Weekly hold-rate trend'),legend=node('div');legend.className='dpPerfLegend';const sLabel=node('span','● Support'),rLabel=node('span','● Resistance');sLabel.className='dpPerfGood';rLabel.style.color='#397ed0';legend.append(sLabel,rLabel);history.append(legend);
-   for(const w of data.weeks||[]){
-    const wrap=node('div'),head=node('div');wrap.className='dpPerfWeek';head.className='dpPerfWeekHead';
-    const show=x=>x.rate==null?'—':(100*x.rate).toFixed(1)+'%';
-    head.append(node('span','Week of '+w.week),node('span','S '+show(w.support)+' ('+w.support.tested+') · R '+show(w.resistance)+' ('+w.resistance.tested+')'));wrap.append(head);
-    for(const [s,cls] of [['support','dpPerfSupportBar'],['resistance','dpPerfResistanceBar']]){if(w[s].rate==null)continue;const track=node('div'),bar=node('div');track.className='dpPerfBarTrack';bar.className='dpPerfBar '+cls;bar.style.width=Math.max(0,Math.min(100,100*w[s].rate))+'%';track.append(bar);wrap.append(track);}history.append(wrap);
-   }
-   if(!(data.weeks||[]).length)history.append(node('p','Awaiting sufficient market data.'));host.append(history);
+   host.append(history);
   }
   const c=view?.comparison,compare=detail('comparison','Production vs. Candidate'+(c?'':' · Insufficient data'));
   compare.append(node('p',c?`Existing reserved forward trial (${c.encounters} encounters, ${c.stocks} stocks, ${c.days} sessions): ${displayPolicy(c.active)} ${c.baseline.toFixed(3)} vs ${displayPolicy(c.candidate)||'candidate'} ${c.candidateUtility.toFixed(3)} paired utility; difference ${c.delta>=0?'+':''}${c.delta.toFixed(3)}. ${c.status}. This is the existing trial metric, not a live hold-rate comparison.`:'Awaiting sufficient comparable reserved-trial evidence. No candidate is generated or promoted by this tracker.'));host.append(compare);
-  if(data){const legend=node('div');legend.className='dpPerfLegend';for(const [t,cls] of [['● ≥75%','dpPerfGood'],['● 50–74.9%','dpPerfModerate'],['● Below 50%','dpPerfWeak']]){const n=node('span',t);n.className=cls;legend.append(n);}host.append(legend);}
-  const notes=detail('notes','About these statistics');notes.classList.add('dpPerfNotes');notes.append(node('p','Rates are held ÷ (held + broken). Excluded outcomes are shown separately. Browser-reported outputs are not independently authenticated as exact calculations. Observations can be correlated; this is descriptive performance, not a probability or profitability forecast. Colors are display-only thresholds, not validated benchmarks or promotion criteria.'));host.append(notes);
+  if(data){const legend=node('div');legend.className='dpPerfLegend';for(const [t,cls] of [['● ≥75%','dpPerfGood'],['● 50–74.9%','dpPerfModerate'],['● Below 50%','dpPerfWeak'],['● Insufficient sample','dpPerfUnknown']]){const n=node('span',t);n.className=cls;legend.append(n);}host.append(legend);}
+  const notes=detail('notes','About these statistics');notes.classList.add('dpPerfNotes');notes.append(node('p','Rates are held ÷ (held + broken). Excluded outcomes are shown separately. Browser-reported outputs are not independently authenticated as exact calculations. Observations can be correlated; this is descriptive performance, not a probability or profitability forecast. Intermediate combines both intermediate levels. Each tier and side requires its own minimum sample for a hold rate. Encounter coverage includes approached or crossed levels (including unresolved valid touches), and excludes pending or invalid market windows. Chart green means Support and blue means Resistance; rate-card colors are display-only thresholds, not validated benchmarks or promotion criteria.'));host.append(notes);
  }
  async function refresh(){
   if(!visible())return;const user=firebase.auth().currentUser;owner=user.uid;const g=++epoch;remember();view=null;el('dpPerfBody').replaceChildren();el('dpPerfStatus').textContent='Loading performance…';
