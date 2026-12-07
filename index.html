@@ -4293,7 +4293,7 @@ html[data-watch=on] #proApp #v908MarketWatch{visibility:visible;pointer-events:a
 @media(prefers-reduced-motion:reduce){:is(#addTradePanel,#tradesPanel,#positionEntry,#positionRecords,.expense-entry,.expense-history){transition:none!important}}
 </style>
 <style id="v910-round9">
-#watchPanel{--watch-control:var(--v907-control,36px);--watch-gap:8px;--watch-logo:24px;--watch-cols:minmax(0,1.45fr) minmax(45px,.8fr) minmax(45px,.85fr);}
+#watchPanel{--watch-control:var(--v907-control,36px);--watch-remove-size:24px;--watch-grip-size:26px;--watch-gap:8px;--watch-logo:24px;--watch-cols:minmax(0,1.45fr) minmax(45px,.8fr) minmax(45px,.85fr);}
 html[data-watch=on] #watchPanel .watch-head,html[data-watch=on] #proApp #v908MarketWatch #watchPanel .watch-head{width:100%!important;max-width:100%!important;margin:0 0 8px!important;padding:4px 0 8px!important;min-height:48px!important;gap:var(--watch-gap)!important;border-radius:8px!important;overflow:visible!important;flex-wrap:nowrap!important;background:transparent!important;box-shadow:none!important}
 
 #watchPanel .watch-head h2,#proApp #v908MarketWatch #watchPanel .watch-head h2{font-size:14px!important;gap:6px!important;min-width:0;flex:1;white-space:nowrap}
@@ -4324,11 +4324,13 @@ html[data-watch=on] #proApp #v908MarketWatch #watchPanel{padding:12px!important;
 #watchPanel .watch-search-status{font-size:10px;padding:2px 0}
 #watchPanel .watch-table{border:0!important;background:transparent!important;min-height:76px!important}
 #watchPanel .watch-table .watch-columns,#watchPanel .watch-table .quote-row,#proApp #v908MarketWatch #watchPanel .watch-table :is(.watch-columns,.quote-row){grid-template-columns:var(--watch-cols)!important;column-gap:6px!important;padding:7px 0!important;align-items:center;min-width:0;}
-#watchPanel .watch-table.v910-editing,#proApp #v908MarketWatch #watchPanel .watch-table.v910-editing{--watch-cols:minmax(0,1.6fr) minmax(43px,.75fr) minmax(43px,.8fr) var(--watch-control)}
+#watchPanel .watch-table.v910-editing,#proApp #v908MarketWatch #watchPanel .watch-table.v910-editing{--watch-cols:minmax(0,1.6fr) minmax(43px,.75fr) minmax(43px,.8fr) var(--watch-remove-size)}
 #watchPanel .v910-remove-col{display:none}#watchPanel .v910-editing .v910-remove-col{display:block}
 #watchPanel .q-sym,#proApp #v908MarketWatch #watchPanel .q-sym{display:flex;gap:4px;align-items:center;min-width:0;}
 #watchPanel .q-sym .v910-ticker{flex:1;min-width:0;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.25;font-size:12px;}
-#watchPanel .q-sym .watch-grip{flex:0 0 9px;min-width:9px;overflow:visible;font-size:13px;}
+#watchPanel .q-sym .watch-grip{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 var(--watch-grip-size);width:var(--watch-grip-size);min-width:var(--watch-grip-size);height:36px;font-size:17px;line-height:1;border-radius:6px;cursor:grab;user-select:none;}
+#watchPanel .q-sym .watch-grip:hover,#watchPanel .q-sym .watch-grip:focus-visible{background:var(--row-hover);color:var(--text)}
+#watchPanel .q-sym .watch-grip:active{cursor:grabbing}
 #watchPanel .watch-table:not(.v910-editing) .watch-grip{display:none}
 #watchPanel .q-sym .v908-logo{width:var(--watch-logo)!important;height:var(--watch-logo)!important;min-width:var(--watch-logo)!important;flex:0 0 var(--watch-logo)!important;}
 #watchPanel .q-sym .v908-logo img{width:100%!important;height:100%!important}
@@ -4352,7 +4354,7 @@ html[data-watch=on] #proApp #v908MarketWatch #watchPanel{padding:12px!important;
 @media(max-width:700px){html[data-watch=on] #proApp .v909-research-grid{grid-template-columns:minmax(0,1fr);gap:10px}html[data-watch=on] #proApp #v908MarketWatch #watchPanel{height:340px!important;max-height:340px!important}}
 /* Narrow journal sidebar: management actions use a second line instead of clipping the ticker. */
 #watchPanel{container-type:inline-size;container-name:watch}
-@container watch (max-width:250px){#watchPanel .watch-table.v910-editing{--watch-cols:minmax(0,1.4fr) minmax(43px,.8fr) minmax(43px,.8fr)}#watchPanel .watch-table.v910-editing .v910-remove-col{display:none}#watchPanel .watch-table.v910-editing .watch-remove{grid-column:3;justify-self:end;width:var(--watch-control)!important}#watchPanel .watch-table.v910-editing .q-sym{grid-column:1;min-width:0}#watchPanel .watch-table.v910-editing .q-right{grid-column:3}#watchPanel .q-sym .v910-ticker{font-size:11px;}}
+@container watch (max-width:250px){#watchPanel .watch-table.v910-editing,#proApp #v908MarketWatch #watchPanel .watch-table.v910-editing{--watch-cols:minmax(0,1.4fr) minmax(43px,.8fr) minmax(43px,.8fr);--watch-grip-size:22px}#watchPanel .watch-table.v910-editing .v910-remove-col{display:none}#watchPanel .watch-table.v910-editing .watch-remove{grid-column:3;justify-self:end}#watchPanel .watch-table.v910-editing .q-sym{grid-column:1;min-width:0}#watchPanel .watch-table.v910-editing .q-right{grid-column:3}#watchPanel .q-sym .v910-ticker{font-size:11px;}}
 </style><style id="v911-round10">
 /* Shared compact workspace header system; no changes to theme colors or data engines. */
 :root{--v911-title:14px;--v911-heading-weight:600;--v911-header-height:56px;--v911-header-gap:8px;--v911-header-icon:18px}
@@ -4645,6 +4647,16 @@ html[data-watch=on] body #proApp .v909-research-grid{grid-template-columns:minma
 }
 @media(max-width:700px){
 html[data-watch=on] body #proApp .v909-research-grid,html[data-watch=off] body #proApp .v909-research-grid{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<style id="dp-watch-edit-control-sizing">
+#watchPanel .watch-table.v910-editing .watch-remove{width:var(--watch-remove-size)!important;min-width:var(--watch-remove-size)!important;height:var(--watch-remove-size)!important;min-height:var(--watch-remove-size)!important;flex:0 0 var(--watch-remove-size)!important;border-radius:6px!important;justify-self:end}
+#watchPanel .watch-table.v910-editing .watch-remove svg{width:14px!important;height:14px!important}
+html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disabled){background:var(--red-soft)!important;border-color:var(--red)!important;color:var(--red-text)!important}
+@media(pointer:coarse){
+#watchPanel{--watch-remove-size:36px;--watch-grip-size:32px}
+#watchPanel .watch-table.v910-editing .watch-remove{height:44px!important;min-height:44px!important}
+#watchPanel .q-sym .watch-grip{height:44px}
 }
 </style>
 </html>
