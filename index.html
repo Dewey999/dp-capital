@@ -2716,23 +2716,40 @@ async function refreshQuotes(force=false){
  if(!authorized||!dpHasFinn()||document.hidden||Date.now()<quoteRetryAt)return;
  const all=dpPollingSymbols();if(!all.length)return;if(quoteRefresh)return quoteRefresh;
  const now=Date.now();if(now-lastQuoteSync<2000)return;
- const plan=syms=>{const at=Date.now();v106PollSpend=v106PollSpend.filter(t=>at-t<60000);return DPV9.quotePlan(syms,quotes,finnPollAt,at,dpQuoteDay(),v105Regular(at),42-v106PollSpend.length,force);};
- let syms=plan(all);if(!syms.length)return;
- const controller=quoteController=new AbortController(),generation=dpCredentialGeneration,uid=activeUid,epoch=finnEpoch,attempted=new Set();
+ v106PollSpend=v106PollSpend.filter(t=>now-t<60000);
+ const batches=[],attempted=new Set(),day=dpQuoteDay(),regular=v105Regular(now);
+ let remaining=42-v106PollSpend.length;
+ // Preallocate the shared rolling request budget before starting any parallel work.
+ // The existing planner still enforces its twelve-symbol batch cap and per-symbol cooldowns.
+ for(let i=0;i<3&&remaining>0;i++){
+  const candidates=all.filter(sym=>!attempted.has(sym)&&(i===0||force||!Number.isFinite(quotes[sym]?.price)));
+  const batch=DPV9.quotePlan(candidates,quotes,finnPollAt,now,day,regular,remaining,force);
+  if(!batch.length)break;
+  batches.push(batch);remaining-=batch.length;for(const sym of batch)attempted.add(sym);
+ }
+ if(!batches.length)return;
+ const controller=quoteController=new AbortController(),generation=dpCredentialGeneration,uid=activeUid,epoch=finnEpoch;
  const active=()=>authorized&&auth.currentUser?.uid===uid&&uid===activeUid&&generation===dpCredentialGeneration&&epoch===finnEpoch&&!controller.signal.aborted;
- quoteRefresh=(async()=>{try{
-  while(syms.length&&active()&&!document.hidden&&dpHasFinn()&&Date.now()>=quoteRetryAt){
-   const at=lastQuoteSync=Date.now();
-   for(const sym of syms){attempted.add(sym);finnPollAt.set(sym,at);v106PollSpend.push(at);}
-   const d=await dpMarket('finn-quotes',{symbols:syms},controller.signal);
-   if(!active())return;
-   dpPublishQuotes(d.quotes);dpWatchCacheSave();dpBackoff=0;
-   if(Object.keys(d.quotes||{}).length)finnLastREST=Date.now();
-   if(d.rateLimited){quoteRetryAt=Date.now()+30000;break;}
-   // Drain startup gaps or explicit refresh immediately, preserving the existing quota and cooldowns.
-   syms=plan(dpPollingSymbols().filter(sym=>!attempted.has(sym)&&(force||!Number.isFinite(quotes[sym]?.price))));
-  }
- }catch(e){if(!active())return;dpBackoff=Math.min(5,dpBackoff+1);quoteRetryAt=Date.now()+Math.min(120000,5000*2**dpBackoff);if(finnSocket?.readyState!==1)finnState('limited','REST fallback unavailable; reconnecting');}})();
+ lastQuoteSync=now;
+ for(const sym of attempted){finnPollAt.set(sym,now);v106PollSpend.push(now);}
+ quoteRefresh=(async()=>{
+  let limited=false,failed=false,success=false;
+  await Promise.all(batches.map(async symbols=>{
+   try{
+    const d=await dpMarket('finn-quotes',{symbols},controller.signal);
+    if(!active())return;
+    if(d.rateLimited){limited=true;quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);}
+    dpPublishQuotes(d.quotes);dpWatchCacheSave();success=true;
+    if(Object.keys(d.quotes||{}).length)finnLastREST=Date.now();
+   }catch(e){if(!active())return;failed=true;if(/(?:429|rate.limit|too many requests|quota)/i.test(e?.message||'')){limited=true;quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);}}
+  }));
+  if(!active())return;
+  if(failed){
+   dpBackoff=Math.min(5,dpBackoff+1);
+   quoteRetryAt=Math.max(quoteRetryAt,Date.now()+Math.min(120000,5000*2**dpBackoff));
+   if(!success&&finnSocket?.readyState!==1)finnState('limited','REST fallback unavailable; reconnecting');
+  }else if(success&&!limited)dpBackoff=0;
+ })();
  try{await quoteRefresh}finally{quoteRefresh=null;if(quoteController===controller)quoteController=null;}
 }
 window.addEventListener('pagehide',()=>{dpWatchCacheSave();dpStopStreams();});
@@ -2890,7 +2907,7 @@ function paintWatchlist() {
       `${q.cached?'Cached last-reported price · ':''}${q.source} · ${v106WatchStamp.format(q.updatedAt)} · ${minutes} min old${q.prevClose?` · Prev $${q.prevClose.toFixed(2)}`:''}` : 'Waiting for quote');
     const priceText = hasPrice ? fmtPrice(q.price) : '--';
     const changeText = Number.isFinite(pct) ? (pct >= 0 ? '+' : '')+pct.toFixed(2)+'%' : '—';
-    const deltaText = q?.cached ? 'Cached' : Number.isFinite(change) ? (change >= 0 ? '+' : '')+change.toFixed(2) : '';
+    const deltaText = Number.isFinite(change) ? (change >= 0 ? '+' : '')+change.toFixed(2) : '';
     if (nodes.row.title !== title) nodes.row.title = title;
     if (nodes.row.dataset.stale !== String(stale)) nodes.row.dataset.stale = String(stale);
     if (nodes.price.textContent !== priceText) nodes.price.textContent = priceText;
