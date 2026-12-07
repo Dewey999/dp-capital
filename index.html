@@ -1406,7 +1406,8 @@ const dpWatchDesktop=window.matchMedia('(min-width: 701px)');
 function normalizeWatchPosition(value){return value==='left'?'left':'right';}
 function applyWatchPosition(value){
  const position=normalizeWatchPosition(value),root=document.documentElement;
- if(root.dataset.watchPosition!==position)root.dataset.watchPosition=position;
+ const changed=root.dataset.watchPosition!==position;
+ if(changed)root.dataset.watchPosition=position;
  const side=document.getElementById('v908MarketWatch'),grid=side?.parentElement;
  const content=grid?.querySelector('.v909-research-content');
  const right=position==='right'&&dpWatchDesktop.matches;
@@ -1418,6 +1419,7 @@ function applyWatchPosition(value){
  const divider=document.querySelector('#dpResearchWatchToggle svg path');
  if(divider)divider.setAttribute('d',right?'M15 4v16':'M9 4v16');
  document.querySelectorAll('#dpWatchPositionMenu [data-watch-position-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.watchPositionChoice===position)));
+ if(changed)document.dispatchEvent(new Event('dpWatchPositionChanged'));
 }
 function chooseWatchPosition(value){
  if(!authorized)return;
@@ -3815,7 +3817,7 @@ const earnFields = {revenue:'Revenue',dilutedEps:'EPS',netIncome:'Net income'};
 const earnTiming = {bmo:'Before market open',amc:'After market close',dmh:'During market hours'};
 const earnDateFormat = new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const earnMoney = new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
-let earnStock, earnDismissed = false, earnFlight, earnData, earnMetric = 'revenue', earnDrag;
+let earnStock, earnDismissed = false, earnFlight, earnData, earnMetric = 'revenue', earnDrag, earnManualPosition = false;
 const earnCache = new Map();
 
 function earnDate(value) {
@@ -3851,8 +3853,10 @@ async function earnOpen() {
   if (!earnStock || !sameUser(activeUid)) return;
   earnDismissed = false;
   earnPreference(false);
+  if (earnPanel.hidden) earnManualPosition = false;
   earnPanel.hidden = false;
-  if (earnPanel.style.left && earnDesktop.matches) earnPosition(parseFloat(earnPanel.style.left),parseFloat(earnPanel.style.top));
+  if (!earnManualPosition) earnDefaultPosition();
+  else if (earnPanel.style.left && earnDesktop.matches) earnPosition(parseFloat(earnPanel.style.left),parseFloat(earnPanel.style.top));
   $('earnOpen').setAttribute('aria-expanded','true');
   const {ticker} = earnStock;
   const key = JSON.stringify([activeUid,dpCredentialGeneration,dpHasFinn(),ticker]);
@@ -4025,6 +4029,20 @@ function earnPosition(left,top,box=earnPanel.getBoundingClientRect()) {
   earnPanel.style.left = Math.max(6,Math.min(left,innerWidth-box.width-6))+'px';
   earnPanel.style.top = Math.max(6,Math.min(top,innerHeight-box.height-6))+'px';
 }
+function earnDefaultPosition() {
+  earnPanel.style.removeProperty('--earn-dock-height');
+  if (innerWidth <= 700) {
+    earnPanel.style.left='';earnPanel.style.top='';
+    return;
+  }
+  const search = document.querySelector('#proApp .v909-research-content > .v902-search');
+  if (!search || !search.getClientRects().length) return;
+  const anchor=search.getBoundingClientRect();
+  const top=Math.max(6,Math.min(anchor.bottom+6,innerHeight-260));
+  earnPanel.style.setProperty('--earn-dock-height',Math.max(0,innerHeight-top-8)+'px');
+  const box=earnPanel.getBoundingClientRect();
+  earnPosition(anchor.right-box.width,top,box);
+}
 let dragFrame = 0;
 function paintEarningsDrag() {
   dragFrame = 0;
@@ -4038,6 +4056,10 @@ $('earnDrag').onpointerdown = event => {
 };
 $('earnDrag').onpointermove = event => {
   if (earnDrag?.id!==event.pointerId) return;
+  if (!earnManualPosition) {
+    earnManualPosition=true;
+    earnPanel.style.removeProperty('--earn-dock-height');
+  }
   earnDrag.left = event.clientX-earnDrag.x;
   earnDrag.top = event.clientY-earnDrag.y;
   if (!dragFrame) dragFrame = requestAnimationFrame(paintEarningsDrag);
@@ -4053,7 +4075,8 @@ function scheduleEarningsLayout() {
   earningsResizeFrame = requestAnimationFrame(() => {
     earningsResizeFrame = 0;
     if (earnPanel.hidden || app.hidden) return;
-    if (earnPanel.style.left && earnDesktop.matches) {
+    if (!earnManualPosition) earnDefaultPosition();
+    else if (earnPanel.style.left && earnDesktop.matches) {
       const box = earnPanel.getBoundingClientRect();
       earnPosition(box.left,box.top,box);
     }
@@ -4061,6 +4084,12 @@ function scheduleEarningsLayout() {
   });
 }
 window.addEventListener('resize',scheduleEarningsLayout);
+const earnResearchContent=document.querySelector('#proApp .v909-research-content');
+if (earnResearchContent && typeof ResizeObserver==='function') {
+  const earnAnchorObserver=new ResizeObserver(()=>{if(!earnManualPosition)scheduleEarningsLayout();});
+  earnAnchorObserver.observe(earnResearchContent);
+}
+document.addEventListener('dpWatchPositionChanged',()=>{if(!earnManualPosition)scheduleEarningsLayout();});
 document.addEventListener('dpAppearanceChanged',scheduleEarningsLayout);
 $('paTarget').addEventListener('input',()=>{
   if ($('paTarget').value.trim()) return;
@@ -4076,7 +4105,8 @@ document.addEventListener('dpDashboardVisibility',()=>{
   earnStock=undefined;
   earnData=undefined;
   earnDismissed=false;
-  earnPanel.style.left=""; earnPanel.style.top="";
+  earnManualPosition=false;
+  earnPanel.style.left=""; earnPanel.style.top=""; earnPanel.style.removeProperty("--earn-dock-height");
   earnCache.clear();
   earnPanel.hidden=true;
   $('earnOpen').hidden=true;
@@ -4530,12 +4560,16 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 #proApp #arContent .arEvidence li small {display:block}
 </style>
 <style>
-#proApp #earnPanel {position:fixed;z-index:35;inset:clamp(6px,calc(100dvh - 596px),88px) 18px auto auto;width:min(380px,calc(100vw - 28px));max-height:min(590px,calc(100dvh - 18px));display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--panel,var(--card,var(--input)));box-shadow:0 12px 36px #0004}
+#proApp #earnPanel {position:fixed;z-index:35;inset:clamp(6px,calc(100dvh - 596px),88px) 18px auto auto;width:min(380px,calc(100vw - 28px));max-height:min(590px,calc(100dvh - 18px),var(--earn-dock-height,590px));display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--panel,var(--card,var(--input)));box-shadow:0 12px 36px #0004}
 #earnDrag {display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);cursor:grab;touch-action:none;user-select:none}
 #earnDrag:active {cursor:grabbing}
 #earnClose {margin-left:auto;min-width:30px;min-height:30px}
 #earnClose:hover {background:var(--row-hover)!important;border-color:var(--border-hover)!important;color:var(--text)}
-#earnBody {overflow:auto;padding:12px;overscroll-behavior:contain}
+#earnBody {overflow:auto;padding:12px;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:transparent transparent;scrollbar-gutter:stable}
+#earnBody:is(:hover,:focus-within){scrollbar-color:var(--border-hover) transparent}
+#earnBody::-webkit-scrollbar{width:5px;height:5px}
+#earnBody::-webkit-scrollbar-thumb{background:transparent;border-radius:8px}
+#earnBody:is(:hover,:focus-within)::-webkit-scrollbar-thumb{background:var(--border-hover)}
 #earnBody h3 {font-size:13px;margin:13px 0 6px}
 #earnPanel small {color:var(--muted)}
 #earnPanel .earn-identity,#earnIdentity {display:flex;align-items:center;gap:8px;min-width:0}
