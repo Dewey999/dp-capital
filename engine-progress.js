@@ -6,7 +6,8 @@ window.engineProgress = (() => {
   const byId=id=>document.getElementById(id);
   let generation=0, report=null, cursor=null, policy=null, owner=null;
   let indexed=null, liveCounts=null, stampText='', legacyPolicy=null;
-  const folders=new Map();let openTicker='';
+  const PAGE_SIZE=25;
+  const observations=[];let openTicker='',visibleLimit=PAGE_SIZE,scanComplete=false,scanBusy=false,scanError=false;
   const displayPolicy=id=>id==='distance-v1'?'Distance-V1':id;
   const company=ticker=>{try{return window.dpObservationCompanyName?.(ticker)||({SPCX:'SpaceX',AMD:'Advanced Micro Devices'}[ticker])||'';}catch{return '';}};
   function selectTab(performance,focus=false){
@@ -45,8 +46,8 @@ window.engineProgress = (() => {
     generation++;owner=null;report=null;cursor=null;policy=null;indexed=null;liveCounts=null;stampText='';legacyPolicy=null;
     byId('epHistory').open=false;byId('epRollback').disabled=true;byId('epRollbackConfirm').hidden=true;
     for(const id of ['epCriteria','epVersions','epCards','epRows','epCompare','epDetail','epStatus','epStamp'])byId(id).replaceChildren();
-    folders.clear();openTicker='';byId('epFolderTotals').textContent='';byId('epFolderFooter').textContent='';
-    byId('epFilter').value='';byId('epSort').value='recent';byId('epMore').hidden=true;byId('epMore').disabled=false;
+    observations.length=0;openTicker='';visibleLimit=PAGE_SIZE;scanComplete=false;scanBusy=false;scanError=false;byId('epFolderTotals').textContent='';byId('epFolderFooter').textContent='';
+    byId('epFilter').value='';byId('epSort').value='recent';byId('epMore').hidden=true;byId('epMore').disabled=false;byId('epMore').textContent='Load more';
     if(byId('engineWorkspace').hidden)selectTab(false);
     byId('epReview').disabled=true;byId('epConfirm').hidden=true;
   }
@@ -85,22 +86,40 @@ window.engineProgress = (() => {
     }
     if(Number.isFinite(report?.lowerBound))criteria.append(element('small','Paired utility lower bound '+report.lowerBound.toFixed(3)+' · one-sided α '+Number(report.alpha).toPrecision(2)));
   }
-  async function more(g){
-    byId('epMore').disabled=true;
+  function updateMore(){
+    const button=byId('epMore');
+    button.textContent=scanError?'Retry loading':'Load more';
+    button.hidden=!scanError&&observations.length<=visibleLimit;
+    button.disabled=scanBusy&&observations.length<=visibleLimit;
+  }
+  async function scan(g){
+    if(!current(g)||scanBusy||scanComplete)return;
+    scanBusy=true;scanError=false;updateMore();renderCards();
     try{
-      const data=await request('/observations'+(cursor?'?cursor='+encodeURIComponent(cursor):''));
-      if(!current(g))return;
-      if(!liveCounts)liveCounts=emptyCounts();
-      for(const {run,score} of data.rows){
-        if(!run)continue;
-        if(!folders.has(run.ticker))folders.set(run.ticker,[]);
-        folders.get(run.ticker).push({run,score});countObservation(liveCounts,run,score);
+      do{
+        const previous=cursor;
+        const data=await request('/observations'+(cursor?'?cursor='+encodeURIComponent(cursor):''));
+        if(!current(g))return;
+        if(!Array.isArray(data.rows)||data.cursor&&data.cursor===previous)throw Error('Invalid observation page. Retry loading.');
+        if(!liveCounts)liveCounts=emptyCounts();
+        for(const {run,score} of data.rows){
+          if(!run)continue;
+          observations.push({run,score});countObservation(liveCounts,run,score);
+        }
+        cursor=data.cursor||null;scanComplete=!cursor;
+        filter();updateMore();
+      }while(cursor&&current(g));
+      if(current(g)){
+        byId('epDetail').textContent=observations.length?'':'No contributions yet.';
+        renderCards();
       }
-      cursor=data.cursor;byId('epMore').hidden=!cursor;filter();renderCards();
-      byId('epDetail').textContent='';
-      if(!folders.size)byId('epDetail').textContent='No contributions yet.';
-    }catch(e){if(current(g)){byId('epDetail').textContent=e.message;byId('epMore').hidden=false;}}
-    finally{if(current(g))byId('epMore').disabled=false;}
+    }catch(e){if(current(g)){scanError=true;byId('epDetail').textContent=e.message;renderCards();}}
+    finally{if(current(g)){scanBusy=false;updateMore();}}
+  }
+  function more(g){
+    if(!current(g))return;
+    if(scanError)return scan(g);
+    visibleLimit+=PAGE_SIZE;filter();updateMore();
   }
   const stamp=r=>Number(r.run.reportAt||r.run.receivedAt)||0;
   function svgPath(path,cls){
@@ -128,14 +147,21 @@ window.engineProgress = (() => {
   }
   function filter(){
     const q=byId('epFilter').value.trim().toUpperCase(),sort=byId('epSort').value,host=byId('epRows');
-    const all=[...folders].map(([ticker,rows])=>({ticker,rows,name:company(ticker),latest:rows.reduce((max,r)=>Math.max(max,stamp(r)),0)}));
+    const group=records=>{
+      const folders=new Map();
+      for(const row of records){const ticker=row.run.ticker;if(!folders.has(ticker))folders.set(ticker,[]);folders.get(ticker).push(row);}
+      return [...folders].map(([ticker,rows])=>({ticker,rows,name:company(ticker),latest:rows.reduce((max,r)=>Math.max(max,stamp(r)),0)}));
+    };
+    const all=group(q?observations:observations.slice(0,visibleLimit));
+    const full=group(observations);
     const shown=all.filter(x=>x.ticker.toUpperCase().includes(q)||x.name.toUpperCase().includes(q));
     shown.sort((a,b)=>sort==='alpha'?a.ticker.localeCompare(b.ticker):sort==='count'?b.rows.length-a.rows.length||b.latest-a.latest:b.latest-a.latest||a.ticker.localeCompare(b.ticker));
     const scroll=host.scrollTop;host.replaceChildren();
-    const total=all.reduce((sum,x)=>sum+x.rows.length,0),partial=!!cursor;
-    byId('epFolderTotals').textContent=all.length+' '+(partial?'loaded ':'')+(all.length===1?'company':'companies')+' · '+total+' '+(partial?'loaded ':'')+(total===1?'observation':'observations');
-    byId('epFolderFooter').textContent=shown.length+' of '+all.length+' '+(partial?'loaded ':'')+'companies'+(partial?' · Load more to search remaining records':'');
-    if(!shown.length&&q)host.append(element('p','No matching loaded companies.'));
+    const total=observations.length,visible=Math.min(visibleLimit,total);
+    byId('epFolderTotals').textContent=full.length+' '+(scanComplete?'':'loaded ')+(full.length===1?'company':'companies')+' · '+total+' '+(scanComplete?'':'loaded ')+(total===1?'observation':'observations');
+    byId('epFolderFooter').textContent=q?shown.length+' matching '+(shown.length===1?'company':'companies')+(scanComplete?'':' · Search results may be incomplete'):
+      visible+' of '+total+' '+(scanComplete?'':'loaded ')+'observations shown'+(scanComplete?'':' · Loading remaining records');
+    if(!shown.length&&q)host.append(element('p',scanComplete?'No matching companies.':'No matching loaded companies yet.'));
     const toggles=[];
     for(const x of shown){
       const folder=element('div'),button=element('button'),identity=element('span'),count=element('span',x.rows.length+' '+(x.rows.length===1?'record':'records')),content=element('div');
@@ -152,8 +178,8 @@ window.engineProgress = (() => {
     host.scrollTop=scroll;
   }
   function renderCards(){
-    const r=liveCounts||indexed,cards=byId('epCards');cards.replaceChildren();
-    const observationLabel=liveCounts?(cursor?'Loaded observations':'Collected observations'):'Indexed observations';
+    const r=scanComplete?liveCounts:indexed,cards=byId('epCards');cards.replaceChildren();
+    const observationLabel=scanComplete?'Collected observations':'Indexed observations';
     const ready=report?.status==='Ready for Approval'&&!!report?.evidenceHash&&policy?.revision===report.baseline;
     const failed=report?.status==='Validation Failed';
     const candidate=displayPolicy(report?.candidate?.id);
@@ -186,10 +212,12 @@ window.engineProgress = (() => {
       'Only you can publish a validated candidate. The approved version becomes the next baseline.',
       [['Active engine',displayPolicy(policy?.policy?.id||legacyPolicy)],['Published upgrades',policy?.publications],['Decision',ready?'Ready for Approval':report?.status==='Ready for Approval'?'Awaiting verification':report?.status||'Keep Collecting']]);
     const notes=[stampText];
-    if(liveCounts){
-      if(cursor)notes.push('Observation cards count loaded records only; load more for complete totals.');
-      if(Number.isFinite(indexed?.total))notes.push('Last evaluator index: '+indexed.total+' observations'+(!cursor&&indexed.total!==liveCounts.total?' (stored records and the index differ)':''));
-    }else if(indexed)notes.push('Observation counts are from the last evaluator index.');
+    if(scanComplete){
+      if(Number.isFinite(indexed?.total))notes.push('Last evaluator index: '+indexed.total+' observations'+(indexed.total!==liveCounts.total?' (stored records and the index differ)':''));
+    }else{
+      notes.push(scanError?'Full observation totals unavailable; retry loading.':'Loading full observation totals…');
+      if(indexed)notes.push('Showing counts from the last evaluator index.');
+    }
     byId('epStamp').textContent=notes.filter(Boolean).join(' · ');
   }
   async function open(uid){
@@ -200,7 +228,7 @@ window.engineProgress = (() => {
       const stamp=report?.evaluatedAt?'Evaluated '+new Date(report.evaluatedAt).toLocaleString():'';
       stampText=[stamp,indexed?.backlogScanComplete===false?'Research queue scan in progress':null,policy?.lastApproved?'Last approval '+(policy.lastApprovedPolicy?displayPolicy(policy.lastApprovedPolicy)+' · ':'')+new Date(policy.lastApproved).toLocaleString():null].filter(Boolean).join(' · ');
       renderCards();
-      comparison();await more(g);
+      comparison();await scan(g);
     }catch(e){if(current(g))status(e.message.includes('Refresh')?e.message:'Evaluation service unavailable. Refresh after backend setup.');}
   }
   document.addEventListener('DOMContentLoaded',()=>{
