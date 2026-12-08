@@ -3634,10 +3634,10 @@ function dpStrikeCandidates(s){
   const distinct=rows=>{const map=new Map();for(const x of rows.sort(byEvidence))if(!map.has(x.price))map.set(x.price,x);return [...map.values()].sort(byDistance);};
   const primary=distinct(strict);
   const pool=primary.length>=3?primary:distinct([...primary,...secondary]);
-  // Long-horizon fallback: historical volatility targets, never structural evidence.
-  // Only fill incomplete results; preserve complete structural sets and shorter horizons.
+  // Selected-DTE fallback: historical volatility targets, never structural evidence.
+  // Only fill incomplete results; preserve complete structural sets and blank DTE.
   const finish=slots=>{
-   if(!(dte>=14)||slots.every(Boolean))return slots;
+   if(!Number.isInteger(dte)||dte<1||dte>90||slots.every(Boolean))return slots;
    const multipliers=[1.5,1,.5],minGap=Math.max(.01,.1*atr);
    const estimates=multipliers.map(multiplier=>{
     const price=round(spot+direction*move*multiplier);
