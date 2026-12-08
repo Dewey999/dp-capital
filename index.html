@@ -3615,8 +3615,10 @@ function dpStrikeCandidates(s){
  const move=s.quantitative?.expectedMove;
  if(dte&&(!s.quote||!valid(move)))return empty('Expiration estimates unavailable; clear DTE for structural levels.');
  const buffer=Math.max(.15*atr,dte?.10*move:0);
+ const longPutRanking=Number.isInteger(dte)&&dte>=14&&dte<=30;
  const get=side=>{
   const put=side==='support',direction=put?-1:1, zones=s.technical.rankedLevels?.[side]||[];
+  const rankLongPut=put&&longPutRanking;
   const strict=[],secondary=[];
   const round=n=>(put?Math.floor(n*100+1e-8):Math.ceil(n*100-1e-8))/100;
   for(const z of zones){
@@ -3625,8 +3627,8 @@ function dpStrikeCandidates(s){
    const fallback=z.kind==='candidate'&&z.levelType==='role-reversal'&&!!z.evidence.breakoutDate;
    if(!primary&&!fallback)continue;
    const edge=put?z.low:z.high,price=round(edge+direction*buffer),distance=direction*(price-spot);
-   if(!valid(price)||!valid(distance)||(dte&&distance<.5*move))continue;
-   const item={price,pct:(price/spot-1)*100,edge,low:z.low,high:z.high,tier:z.tier,kind:z.kind,strength:Number.isFinite(z.strength)?z.strength:0,stage:primary?1:2};
+   if(!valid(price)||!valid(distance)||(dte&&distance<.5*move&&!rankLongPut))continue;
+   const item={price,pct:(price/spot-1)*100,edge,low:z.low,high:z.high,tier:z.tier,kind:z.kind,strength:Number.isFinite(z.strength)?z.strength:0,stage:primary?1:2,...(rankLongPut?{insideHalfMove:distance<.5*move}: {})};
    (primary?strict:secondary).push(item);
   }
   const byDistance=(a,b)=>Math.abs(a.pct)-Math.abs(b.pct);
@@ -3634,6 +3636,47 @@ function dpStrikeCandidates(s){
   const distinct=rows=>{const map=new Map();for(const x of rows.sort(byEvidence))if(!map.has(x.price))map.set(x.price,x);return [...map.values()].sort(byDistance);};
   const primary=distinct(strict);
   const pool=primary.length>=3?primary:distinct([...primary,...secondary]);
+  // Long-duration puts: retain matched structural evidence, use the historical
+  // move to rank rather than reject nearby support. Conservative retains its
+  // original minimum distance. These are uncalibrated reference targets.
+  if(rankLongPut){
+   const structural=distinct([...primary,...secondary]),minGap=Math.max(.01,.1*atr,.1*move),targets=[1.5,1,.5];
+   const choose=options=>{
+    let best=[null,null,null],bestScore=null;
+    const better=(a,b)=>{if(!b)return true;for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>1e-9)return a[i]>b[i];return false;};
+    const visit=(i,selected,lastDistance)=>{
+     if(i===3){
+      const filled=selected.filter(Boolean),dist=x=>Math.abs(x.price-spot),struct=x=>x.stage<=2;
+      const score=[filled.length,filled.filter(struct).length,filled.filter(x=>x.stage===1).length,
+       selected[0]&&struct(selected[0])?dist(selected[0])/move:0,
+       -selected.reduce((n,x,j)=>n+(x?Math.abs(dist(x)/move-targets[j]):0),0),
+       filled.reduce((n,x)=>n+(x.strength||0),0)];
+      if(better(score,bestScore)){bestScore=score;best=selected.slice();}
+      return;
+     }
+     visit(i+1,[...selected,null],lastDistance);
+     for(const x of options){
+      const distance=spot-x.price;
+      if(distance>lastDistance-minGap+1e-8||(i===0&&distance<.5*move-1e-8))continue;
+      visit(i+1,[...selected,x],distance);
+     }
+    };
+    visit(0,[],Infinity);return best;
+   };
+   const first=choose(structural);
+   if(first.every(Boolean))return first;
+   const estimates=targets.map(multiplier=>{
+    const price=round(spot-move*multiplier);
+    return {price,pct:(price/spot-1)*100,kind:'volatility-estimate',tier:'Historical volatility target',stage:4,multiplier};
+   }).filter(x=>valid(x.price)&&spot-x.price>=.5*move-1e-8);
+   // Midpoint only if structural evidence cannot fill the separated tiers.
+   for(let i=0;i<structural.length;i++)for(let j=i+1;j<structural.length;j++){
+    const a=structural[i],b=structural[j],price=round((a.price+b.price)/2);
+    if(valid(price)&&Math.abs(price-a.price)>=minGap&&Math.abs(price-b.price)>=minGap&&spot-price>=.5*move)
+     estimates.push({price,pct:(price/spot-1)*100,kind:'estimated',tier:'Interpolated target',stage:3,anchors:[a.price,b.price]});
+   }
+   return choose(distinct([...structural,...estimates].map(x=>({...x,strength:x.strength??0}))));
+  }
   // Selected-DTE fallback: historical volatility targets, never structural evidence.
   // Only fill incomplete results; preserve complete structural sets and blank DTE.
   const finish=slots=>{
@@ -3680,7 +3723,7 @@ function dpStrikeCandidates(s){
    ?{price:midpoint,pct:(midpoint/spot-1)*100,kind:'estimated',tier:'Interpolated target',stage:3,anchors:[near.price,far.price]}:null;
   return finish([far,estimate,near]);
  };
- return {put:get('support'),call:get('resistance'),reason:(s.quote?'Validated quote':'Historical close only')+' · '+(dte?dte+'D historical volatility filter':'Structural levels only')+(s.quality.status==='Limited'?' · Limited data':'')};
+ return {put:get('support'),call:get('resistance'),reason:(s.quote?'Validated quote':'Historical close only')+' · '+(dte?dte+'D historical volatility '+(longPutRanking?'ranking (puts) / filter (calls)':'filter'):'Structural levels only')+(s.quality.status==='Limited'?' · Limited data':'')};
 }
 function dpRenderStrikeLevels(s){
  const host=$('dpStrikeLevels');if(!host)return;
@@ -3694,8 +3737,8 @@ function dpRenderStrikeLevels(s){
   const x=data[side][i],cell=$('dpSL-'+side+'-'+i);
   cell.querySelector('strong').textContent=x?money(x.price):'—';
   cell.querySelector('.dp-sl-pct').textContent=x?(x.pct>0?'+':'')+x.pct.toFixed(2)+'%':'—';
-  cell.querySelector('.dp-sl-ref').textContent=x?(x.stage===4?'Estimated · historical volatility':x.stage===3?'Estimated · structural midpoint':(side==='put'?'Below ':'Above ')+money(x.edge)+(x.kind==='tentative'||x.stage===2?' · provisional':'')):'Insufficient level';
-  cell.title=x?(x.stage===4?'Historical volatility estimate: '+x.multiplier+'× expected move · not observed support/resistance, implied volatility or a verified option strike':x.stage===3?'Estimated midpoint between '+x.anchors.map(money).join(' and ')+' · not observed support/resistance or verified option strike':x.tier+' · '+(x.stage===2?'unretested role reversal · provisional':x.kind)+' · structural target, not verified option strike'):'No distinct eligible level';
+  cell.querySelector('.dp-sl-ref').textContent=x?(x.stage===4?'Estimated · historical volatility':x.stage===3?'Estimated · structural midpoint':(side==='put'?'Below ':'Above ')+money(x.edge)+(x.kind==='tentative'||x.stage===2?' · provisional':'')+(x.insideHalfMove?' · inside ½ move':'')):'Insufficient level';
+  cell.title=x?(x.stage===4?'Historical volatility estimate: '+x.multiplier+'× expected move · not observed support/resistance, implied volatility or a verified option strike':x.stage===3?'Estimated midpoint between '+x.anchors.map(money).join(' and ')+' · not observed support/resistance or verified option strike':x.tier+' · '+(x.stage===2?'unretested role reversal · provisional':x.kind)+(x.insideHalfMove?' · within half the historical expected move; closer downside exposure':'')+' · structural target, not verified option strike'):'No distinct eligible level';
  }
 }
 function renderOptions(){const s=analysisSnapshot();dpRenderStrikeLevels(s);txt('dpLevelBasis',s.matched&&Number.isFinite(s.spot)?'Reference price: '+money(s.spot)+(s.quote?' · validated quote':' · historical reference'):s.reason);$('dpLevelBasis').hidden=!!(s.matched&&Number.isFinite(s.spot)&&/^Live Finnhub price/i.test(s.priceBasis));for(const side of ['support','resistance']){const name=side==='support'?'Support':'Resistance',zones=s.technical.rankedLevels[side]||[];for(const [tier,id] of [['Immediate','v113'+name],['Intermediate','v114'+name+'Secondary'],['Intermediate 2','v116'+name+'Mid'],['Major structural','v115'+name+'Major']]){const z=zones.find(x=>x.tier===tier);if(tier==='Intermediate 2')$('v116'+name+'MidRow').hidden=!z;txt(id,z?money(z.low)+(z.high===z.low?'':' – '+money(z.high)):'—');txt(id+'Status',z?(z.kind==='dynamic'?'Dynamic reference · '+z.source:z.levelType==='role-reversal'?({candidate:'Role reversal candidate',retested:'Role reversal · retested',confirmed:'Role reversal · confirmed'})[z.kind]:z.kind==='confirmed'?'Confirmed historical pivots':'Provisional reference')+(z.kind==='dynamic'?' · not confirmed':' · '+z.count+(z.levelType==='role-reversal'?' retest(s)':' touch(es)'))+' · '+money(z.distance)+' away'+(z.major&&tier!=='Major structural'?' · strongest structural zone':''):s.matched?(tier==='Major structural'&&zones.some(x=>x.major)?'Strongest structural zone shown above':'No separate eligible zone'):'');}const ref=s.technical.dynamicReferences?.[side];$('v116'+name+'RefRow').hidden=!ref;txt('v116'+name+'Ref',ref?money(ref.value):'');txt('v116'+name+'RefStatus',ref?ref.source+' · not confirmed':'');}renderLocalAnalysis(s);if(arReady){arRefresh(s);arLevelTips();}try{if(authorized&&!app.hidden&&sameUser(activeUid))window.dpPerformance?.capture(s,activeUid,{schema:1,id:DPV9.levelPolicy,params:DPV9.levelParameters});}catch{/* Observational tracking never interrupts research. */}}
