@@ -367,11 +367,11 @@ html[data-watch=on] #watchPanel{height:min(480px,calc(100dvh - 40px))!important;
 #watchPanel #liveBadge.stream .dp-live-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;transform-origin:center;pointer-events:none;z-index:-1;animation:dp-market-pulse 2.2s ease-out infinite}
 @media(prefers-reduced-motion:reduce){#watchPanel #liveBadge.stream .dp-live-dot::after{animation:none!important;display:none!important}}
 /* Both header controls share one neutral style, including the expanded eye. */
-#watchPanel .watch-head :is(.dp-add,#watchBtn){box-sizing:border-box!important;width:30px!important;height:30px!important;min-width:30px!important;flex:0 0 30px!important;padding:0!important;margin:0!important;display:inline-grid;place-items:center;border:1px solid var(--border)!important;border-radius:7px!important;background:var(--card)!important;color:var(--text)!important;box-shadow:none!important;line-height:1}
-#watchPanel .watch-head :is(.dp-add,#watchBtn) svg{display:block;width:16px;height:16px;flex:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#watchPanel .watch-head :is(.dp-add,#watchBtn):hover{border-color:var(--border-hover)!important;background:var(--input)!important;color:var(--text)!important}
-#watchPanel .watch-head :is(.dp-add,#watchBtn):focus:not(:focus-visible){outline:none}
-#watchPanel .watch-head :is(.dp-add,#watchBtn):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]){box-sizing:border-box!important;width:30px!important;height:30px!important;min-width:30px!important;flex:0 0 30px!important;padding:0!important;margin:0!important;display:inline-grid;place-items:center;border:1px solid var(--border)!important;border-radius:7px!important;background:var(--card)!important;color:var(--text)!important;box-shadow:none!important;line-height:1}
+#watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]) svg{display:block;width:16px;height:16px;flex:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]):hover{border-color:var(--border-hover)!important;background:var(--input)!important;color:var(--text)!important}
+#watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]):focus:not(:focus-visible){outline:none}
+#watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 html[data-watch=off] #watchPanel .watch-head .dp-add{display:none!important}
 /* Unified record delete icon treatment; confirmation logic is untouched. */
 .icon-btn.danger:has(svg){display:inline-grid;place-items:center;color:var(--muted);border-color:transparent;background:transparent}
@@ -4588,8 +4588,8 @@ html body:not(.v904-pointer) #proApp .v902-search:has(#paTarget:focus-visible){o
 .top-actions .header-icon-group #modeToggle,.top-actions .header-icon-group #profileMenu>summary{width:var(--v907-control)!important;height:var(--v907-control)!important;min-width:var(--v907-control)!important;border:1px solid var(--border)!important;border-radius:var(--v907-radius)!important;background:var(--card)!important;box-sizing:border-box!important}
 .top-actions .header-icon-group #modeToggle:hover,.top-actions .header-icon-group #profileMenu>summary:hover{background:var(--row-hover)!important;border-color:var(--border-hover)!important}
 .top-actions #modeToggle svg,.top-actions #profileMenu>summary svg{width:18px;height:18px;stroke-width:1.7}
-html[data-watch=on] #watchPanel .watch-head :is(.dp-add,#watchBtn){width:var(--v907-control)!important;height:var(--v907-control)!important;min-width:var(--v907-control)!important;flex-basis:var(--v907-control)!important;border-radius:var(--v907-radius)!important}
-html[data-watch=on] #watchPanel .watch-head :is(.dp-add,#watchBtn) svg{width:18px;height:18px}
+html[data-watch=on] #watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]){width:var(--v907-control)!important;height:var(--v907-control)!important;min-width:var(--v907-control)!important;flex-basis:var(--v907-control)!important;border-radius:var(--v907-radius)!important}
+html[data-watch=on] #watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]) svg{width:18px;height:18px}
 html[data-watch=on] #watchPanel .watch-head{gap:var(--v907-gap)!important;padding-right:14px!important}
 #proApp .v905-overview-actions{gap:var(--v907-gap)!important;margin-right:14px}#proApp .v905-overview-actions .v902-icon{border-radius:var(--v907-radius)!important;background:var(--card)}
 @media(max-width:450px){#proApp .v907-panel-head{gap:5px}#proApp .v907-panel-head h2{font-size:14px!important}#proApp #dpStockConnection{font-size:10px;gap:7px}#proApp .dp-periods button{padding:4px 5px!important}#proApp .v902-toggle{padding:0 7px!important}#proApp .v905-overview-actions{margin-right:0} .topbar{padding-right:10px!important}}
@@ -4667,7 +4667,7 @@ html[data-watch=on] #watchPanel .watch-head,html[data-watch=on] #proApp #v908Mar
 #watchPanel:hover{border-color:var(--border)!important}
 
 html[data-watch=on] #proApp #v908MarketWatch #watchPanel .watch-head #watchBtn{display:inline-grid!important}
-html[data-watch=on] #watchPanel .watch-head :is(.dp-add,#watchBtn),html[data-watch=on] #proApp #v908MarketWatch #watchPanel .watch-head :is(.dp-add,#watchBtn),#watchPanel .dp-footer .icon-btn,#watchPanel .v910-edit-head .icon-btn,#watchPanel .watch-remove,#watchPanel .watch-result-add{box-sizing:border-box!important;width:var(--watch-control)!important;height:var(--watch-control)!important;min-width:var(--watch-control)!important;flex:0 0 var(--watch-control)!important;margin:0!important;padding:0!important;display:inline-grid!important;place-items:center;border:1px solid var(--border)!important;border-radius:var(--v907-radius,8px)!important;background:var(--card)!important;color:var(--text);box-shadow:none!important;line-height:1;}
+html[data-watch=on] #watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]),html[data-watch=on] #proApp #v908MarketWatch #watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]),#watchPanel .dp-footer .icon-btn,#watchPanel .v910-edit-head .icon-btn,#watchPanel .watch-remove,#watchPanel .watch-result-add{box-sizing:border-box!important;width:var(--watch-control)!important;height:var(--watch-control)!important;min-width:var(--watch-control)!important;flex:0 0 var(--watch-control)!important;margin:0!important;padding:0!important;display:inline-grid!important;place-items:center;border:1px solid var(--border)!important;border-radius:var(--v907-radius,8px)!important;background:var(--card)!important;color:var(--text);box-shadow:none!important;line-height:1;}
 #watchPanel :is(.icon-btn,.watch-result-add) svg{width:18px!important;height:18px!important;stroke-width:1.7!important;display:block;flex:none;pointer-events:none}
 #watchPanel :is(.icon-btn,.watch-result):hover:not(:disabled),#watchPanel .watch-result:hover:not(:disabled) .watch-result-add{background:var(--row-hover)!important;border-color:var(--border-hover)!important}
 #watchPanel .watch-remove:hover{color:var(--red-text)!important}
@@ -4836,7 +4836,7 @@ html body :is(#proApp .v902-icon,.top-actions .header-icon-group .icon-btn,#watc
   background:var(--row-hover)!important;border-color:var(--border-hover)!important;box-shadow:none!important;filter:none!important;
 }
 /* The integrated watch header has a higher-specificity layout rule. Match it explicitly. */
-html[data-watch=on] body #proApp #v908MarketWatch #watchPanel .watch-head :is(.dp-add,#watchBtn):hover:not(:disabled),html[data-watch=on] body #watchPanel .watch-head :is(.dp-add,#watchBtn):hover:not(:disabled){background:var(--row-hover)!important;border-color:var(--border-hover)!important;filter:none!important}
+html[data-watch=on] body #proApp #v908MarketWatch #watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]):hover:not(:disabled),html[data-watch=on] body #watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]):hover:not(:disabled){background:var(--row-hover)!important;border-color:var(--border-hover)!important;filter:none!important}
 /* Neutral research icons match the appearance surface; keep expanded/pressed states. */
 html body #proApp .v902-icon:not(:hover):not([aria-expanded=true]):not([aria-pressed=true]):not([aria-busy=true]):not(summary),html body #proApp details:not([open])>summary.v902-icon:not(:hover){background:var(--card)!important}
 /* Neutral toolbar toggle labels also get the shared hover treatment; checked stays blue. */
