@@ -9,7 +9,7 @@
 
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 
-<link rel="stylesheet" href="assets/css/base.css?v=1">
+<link rel="stylesheet" href="assets/css/base.css?v=2">
 </head>
 <body>
 <div id="sessionSplash" role="status" style="padding:24px;box-sizing:border-box"><strong>DP CAPITAL</strong><span id="dpStartupText">Restoring session…</span><div id="dpStartupHelp" hidden style="max-width:420px;line-height:1.55;font-size:14px"><p id="dpStartupDetail"></p><a href="./" style="color:inherit;text-decoration:underline">Reload dashboard</a><p style="font-size:12px">Check your internet connection and Firebase project configuration before retrying.</p></div></div>
@@ -332,7 +332,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <script src="quant-layer.js?v=1"></script>
 <script src="v9-engine-refactor.js?v=1" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
 <script src="client-services.js?v=1" onerror="window.dpStartup.fail('Missing client services. Verify the matching client-services.js file was published.');"></script>
-<script src="assets/js/journal.js?v=1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/journal.js?v=2" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 
 
 
@@ -500,8 +500,8 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 </script>
 
 
-<script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
-<link rel="stylesheet" href="assets/css/workspace-initial.css?v=1"><script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/workspace.css?v=1"></body>
+<script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=2" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<link rel="stylesheet" href="assets/css/workspace-initial.css?v=2"><script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/workspace.css?v=2"></body>
 <link rel="stylesheet" href="assets/css/desktop-layout.css?v=1">
 <script id="dp-desktop-fit-measure">
 (()=>{let pending=false;const fit=()=>{pending=false;const grid=document.querySelector('#proApp .v909-research-grid');if(!grid||!grid.getClientRects().length||innerWidth<1000)return;const card=grid.closest('.pro-card');if(!card)return;const cs=getComputedStyle(card);const inset=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderBottomWidth)||0);const h=Math.max(160,Math.floor(document.documentElement.clientHeight-(grid.getBoundingClientRect().top+window.scrollY)-inset-20));const v=h+'px';if(grid.style.getPropertyValue('--dp-grid-fit')!==v)grid.style.setProperty('--dp-grid-fit',v);};const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(fit);}};const start=()=>{const grid=document.querySelector('#proApp .v909-research-grid');if(!grid)return;const ro=new ResizeObserver(schedule);ro.observe(grid);for(const el of document.querySelectorAll('.topbar,#dpOverview,#proApp'))ro.observe(el);const mo=new MutationObserver(schedule);for(let el=grid;el;el=el.parentElement)mo.observe(el,{attributes:true,attributeFilter:['hidden','class']});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);schedule();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();
@@ -545,12 +545,16 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
   if(active!==input&&active?.matches('input,textarea,select,[contenteditable]:not([contenteditable=false])'))return;
   e.preventDefault();input.focus();input.select();
  });
+ function clearSelectedWatchRow(identity){
+  if(identity)identity.dataset.selected='';
+  for(const row of document.querySelectorAll('#watchList .quote-row[data-selected=true]'))row.dataset.selected='false';
+ }
  input.addEventListener('input',()=>{
   const identity=document.getElementById('dpStockIdentity'),selected=identity?.dataset.selected;
-  if(selected&&input.value.trim().toUpperCase()!==selected){identity.dataset.selected='';for(const row of document.querySelectorAll('#watchList .quote-row[data-selected=true]'))row.dataset.selected='false';}
+  if(selected&&input.value.trim().toUpperCase()!==selected)clearSelectedWatchRow(identity);
  });
  document.addEventListener('dpDashboardVisibility',()=>{
-  if(document.getElementById('proApp')?.hidden){const identity=document.getElementById('dpStockIdentity');if(identity)identity.dataset.selected='';for(const row of document.querySelectorAll('#watchList .quote-row[data-selected=true]'))row.dataset.selected='false';}
+  if(document.getElementById('proApp')?.hidden)clearSelectedWatchRow(document.getElementById('dpStockIdentity'));
  });
 })();
 </script>
