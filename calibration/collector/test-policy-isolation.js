@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const engine=require('../../v9-engine'),policies=require('./policies');
-const fs=require('node:fs'),vm=require('node:vm');
+const fs=require('node:fs'),vm=require('node:vm'),cp=require('node:child_process'),path=require('node:path');
 const now=Date.parse('2026-12-07T17:00:00Z');
 function fixture(seed){
  const bars=[];
@@ -30,10 +30,12 @@ test('explicit policy results match legacy selection and do not mutate selection
   assert.equal(engine.levelPolicy,'distance-v1');
  }finally{engine.applyLevelPolicy('distance-v1');}
 });
-test('explicit policies match frozen pre-refactor baseline', {skip:!process.env.DP_ENGINE_BASELINE},()=>{
+test('explicit policies match frozen pre-refactor baseline',()=>{
  const env={TextEncoder,TextDecoder,console};vm.createContext(env);
  vm.runInContext(fs.readFileSync(require.resolve('./policies'),'utf8'),env);
- vm.runInContext(fs.readFileSync(process.env.DP_ENGINE_BASELINE,'utf8'),env);
+ const frozen=cp.execFileSync('git',['show','1049c5b924bc38cfc7acd57c4822166962d3a39a:v9-engine.js'],{cwd:path.resolve(__dirname,'../..'),encoding:'utf8',maxBuffer:4e6});
+ if(process.env.DP_ENGINE_BASELINE)assert.equal(fs.readFileSync(process.env.DP_ENGINE_BASELINE,'utf8'),frozen);
+ vm.runInContext(frozen,env);
  const baseline=env.DPV9;
  for(const seed of [0,1,2]){
   const input=fixture(seed);
@@ -42,7 +44,7 @@ test('explicit policies match frozen pre-refactor baseline', {skip:!process.env.
    for(const dte of [null,4,7,14,30]){
     const current={...input,inputs:{dte}};
     const oldInput={...current,ind:baseline.indicators(current.bars,now)};
-    assert.equal(JSON.stringify(engine.technicalSnapshot(current,now,policy)),JSON.stringify(baseline.technicalSnapshot(oldInput,now)),`seed=${seed} policy=${policy.id} dte=${dte}`);
+    assert.deepEqual(structuredClone(engine.technicalSnapshot(current,now,policy)),structuredClone(baseline.technicalSnapshot(oldInput,now)),`seed=${seed} policy=${policy.id} dte=${dte}`);
    }
   }
  }

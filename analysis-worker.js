@@ -1,6 +1,6 @@
 /* UI-thread isolation only. The production calculation engine is unchanged. */
 'use strict';
-importScripts('calibration/collector/policies.js?v=1','v9-engine.js?v=policy-isolation1');
+importScripts('calibration/collector/policies.js?v=1','v9-engine.js?v=policy-isolation2');
 let dataset=null;
 self.onmessage=e=>{
  const m=e.data;

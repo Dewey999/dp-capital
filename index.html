@@ -1015,7 +1015,8 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <script src="engine-progress.js?v=2.0-ui2"></script>
 <script defer src="engine-performance.js?v=2.0-tiers1"></script>
 <script src="quant-layer.js?v=1"></script>
-<script src="v9-engine.js?v=policy-isolation1" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
+<script src="v9-engine.js?v=policy-isolation2" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
+<script src="client-services.js?v=1" onerror="window.dpStartup.fail('Missing client services. Verify the matching client-services.js file was published.');"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyAWlduw6lYvfuOpoQio1J-cBX7QnJ9S4Kk",
@@ -3782,7 +3783,7 @@ function dpAnalysisSubmit(job){
  if(w&&(w.uid!==job.uid||w.gen!==job.gen||w.alpacaGen!==job.alpacaGen||w.ticker!==job.input.ticker||w.history!==job.input.bars)){dpAnalysisStop();w=null;}
  if(!w){
   try{
-   const worker=new Worker('analysis-worker.js?v=policy-isolation1');
+   const worker=new Worker('analysis-worker.js?v=policy-isolation2');
    w={worker,uid:job.uid,gen:job.gen,alpacaGen:job.alpacaGen,ticker:job.input.ticker,history:job.input.bars,seq:0};dpAnalysisWorkerState=w;
    worker.onmessage=e=>{
     if(dpAnalysisWorkerState!==w)return;
