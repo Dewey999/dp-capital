@@ -71,11 +71,11 @@ function render(s,force=false){
  if(!cal){clear(loadError?'Research calibration unavailable.':'Loading research calibration…');load();return;}
  const source=String(s.source||'');
  // Exact approved metadata may be supplied only after independently inspecting the deployed history provider.
- const feed=/\bAlpaca IEX\b/i.test(source)?'iex':/\bAlpaca SIP\b/i.test(source)?'sip':'';
+ const feed=/\bAlpaca\b/i.test(source)&&/\bIEX\b/i.test(source)?'iex':/\bAlpaca\b/i.test(source)&&/\bSIP\b/i.test(source)?'sip':'';
  const adjustment=/\bsplit[- ]adjusted\b/i.test(source)||(cal.verifiedHistorySource&&source===cal.verifiedHistorySource)?'split':'';
  const ctx=F.context(cal,s.now);
- if(!force&&last?.rows===s.rows&&last.ticker===s.ticker&&last.source===source&&last.origin===ctx?.origin&&last.preOpen===ctx?.preOpen){if(model&&s.levels){levels=s.levels;draw(model,horizon);}return;}
- last={rows:s.rows,ticker:s.ticker,source,origin:ctx?.origin,preOpen:ctx?.preOpen};levels=s.levels||null;
+ if(!force&&last?.rows===s.rows&&last.ticker===s.ticker&&last.source===source&&last.origin===ctx?.origin&&last.preOpen===ctx?.preOpen){if(model&&s.levels){const old=JSON.stringify(levels),next=JSON.stringify(s.levels);if(old!==next){levels=s.levels;draw(model,horizon);}}return;}
+ last={rows:s.rows,ticker:s.ticker,source,origin:ctx?.origin,preOpen:ctx?.preOpen};levels=s.levels||levels||null;
  const p=F.prepare(cal,{ticker:s.ticker,rows:s.rows,feed,adjustment,now:s.now});if(p.reason){clear(p.reason);return;}model=p;paint(p);
  const key=[s.owner,p.ticker,p.origin,p.preOpen].join('|');if(key!==trackKey){trackKey=key;captureAndScore(s,p).catch(()=>{if(s.active())set('dpFcTracking','Device-local forecast tracking unavailable.');});}
 }

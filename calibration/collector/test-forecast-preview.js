@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),F=require('../../forecast-preview.js');
 function fixture(){
- const c={version:F.VERSION,feed:'iex',adjustment:'split',cutoff:'2025-10-20',symbols:['X'],calendarStart:'2024-01-01',calendarEnd:'2027-01-01',calendar:[],horizons:{}};
+ const c={version:F.VERSION,feed:'iex',adjustment:'split',cutoff:'2025-10-20',symbols:['X'],calendarStart:'2024-01-01',calendarEnd:'2027-12-31',calendar:[],horizons:{}};
  for(let t=Date.parse(c.calendarStart);t<=Date.parse(c.calendarEnd);t+=86400000){const d=new Date(t);if([0,6].includes(d.getUTCDay()))continue;c.calendar.push({date:d.toISOString().slice(0,10),open:'09:30',close:'16:00'});}
  for(const h of F.H)c.horizons[h]={q:[-1.3,0,1.3],b:[-.03,0,.03],n:2000};
  const now=Date.parse('2026-12-10T14:00:00Z'),ctx=F.context(c,now),rows=c.calendar.slice(ctx.index-251,ctx.index+1).map((d,i)=>{const p=100+i*.1+Math.sin(i/3)*2;return {date:d.date,open:p,close:p,low:p-1,high:p+1,volume:1000};});
