@@ -4,7 +4,7 @@ const {test}=require('node:test');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const {observation}=require('./schema');
-const engine=require('../../v9-engine');
+const engine=require('../../v9-engine-refactor');
 const html=fs.readFileSync(require.resolve('../../index.html'),'utf8');
 test('all dashboard scripts parse',()=>{
   for(const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))new vm.Script(match[1]);

@@ -20,7 +20,7 @@ function regression(){
  console.log('Passed screenshot-shaped regression, quality checks, unchanged other DTE/calls, and 150 varied scenarios.');
 }
 function replay(series){
- const engine=require(path.join(root,'v9-engine.js')),DAY=86400000;
+ const engine=require(path.join(root,'v9-engine-refactor.js')),DAY=86400000;
  const result={note:'Historical daily-close proxy for quote at as-of; nonoverlapping calendar horizons per ticker. End close/path low are underlying-only proxies, not option expiry, assignment, P&L or probabilities.',horizons:{}};
  for(const dte of [14,30]){
   const rows=Array.from({length:3},()=>({eligible:0,baselineAvailable:0,candidateAvailable:0,paired:0,baselineTerminalBelow:0,candidateTerminalBelow:0,baselinePathBelow:0,candidatePathBelow:0,baselineDistanceSum:0,candidateDistanceSum:0,baselineStructural:0,candidateStructural:0}));

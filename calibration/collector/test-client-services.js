@@ -4,15 +4,15 @@ const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(roo
 function context(){const env={TextEncoder,TextDecoder,crypto:webcrypto,console,setTimeout,clearTimeout};vm.createContext(env);vm.runInContext(read('calibration/collector/policies.js'),env);return env;}
 const old=context(),next=context();
 vm.runInContext(cp.execFileSync('git',['show','1049c5b924bc38cfc7acd57c4822166962d3a39a:v9-engine.js'],{cwd:root,encoding:'utf8',maxBuffer:4e6}),old);
-vm.runInContext(read('v9-engine.js'),next);
+vm.runInContext(read('v9-engine-refactor.js'),next);
 test('analytical runtime has no browser services; browser API and implementation are preserved',()=>{
  const names=['seal','open','deviceSeal','deviceOpen','deviceSave','deviceLoad','deviceForget','createStream','quotePlan','watchHealth'];
  for(const n of names)assert.equal(next.DPV9[n],undefined,n);
  vm.runInContext(read('client-services.js'),next);
  for(const n of names)assert.equal(String(next.DPV9[n]),String(old.DPV9[n]),n);
  assert.deepEqual(Object.keys(next.DPV9).sort(),Object.keys(old.DPV9).sort());
- const html=read('index.html');assert.ok(html.indexOf('src="v9-engine.js?')<html.indexOf('src="client-services.js?'));
- assert.ok(!read('analysis-worker.js').includes('client-services'));
+ const html=read('index.html');assert.ok(html.indexOf('src="v9-engine-refactor.js?')<html.indexOf('src="client-services.js?'));
+ assert.ok(!read('analysis-worker-refactor.js').includes('client-services'));
 });
 test('encrypted records remain compatible in both directions',async()=>{
  const data={example:'synthetic credential'},uid='test-user',pass='test-passphrase-only';

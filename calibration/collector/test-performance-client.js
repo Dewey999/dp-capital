@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const path=require('node:path');
-const file=process.env.DP_PERFORMANCE_CLIENT||path.resolve(__dirname,'../../engine-performance.js');
+const file=process.env.DP_PERFORMANCE_CLIENT||path.resolve(__dirname,'../../engine-performance-refactor.js');
 function fixture(){const queued=[],requests=[];let current={uid:'test',getIdToken:async()=>{throw Error('offline')}};const env={window:{},document:{addEventListener:()=>{}},firebase:{auth:()=>({currentUser:current})},setTimeout:f=>{queued.push(f);return 1},clearTimeout:()=>{},Date,Intl,Map,fetch:(...a)=>{requests.push(a);throw Error('offline')}};vm.createContext(env);vm.runInContext(fs.readFileSync(file,'utf8'),env);return {capture:env.window.dpPerformance.capture,queued,requests,setUser:v=>{current=v}};}
 function snapshot(){return {matched:true,ticker:'TEST',spot:105,quote:null,quality:{status:'Limited'},technical:{historySource:'Alpaca IEX daily',metrics:{atr:2,trend:'flat'},rankedLevels:{support:[{low:100,high:101,tier:'Immediate',kind:'confirmed',levelType:'traditional',strength:4}],resistance:[]}}};}
 const policy={schema:1,id:'distance-v1',params:{}};

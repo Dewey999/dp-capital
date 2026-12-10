@@ -36,7 +36,7 @@ test('quant advisory cannot change reviewed engine sources, learning clients or 
  assert.equal(fs.readFileSync(path.join(root,'v9-engine.js'),'utf8'),prior('v9-engine.js'));
  assert.equal(fs.readFileSync(path.join(root,'analysis-worker.js'),'utf8'),prior('analysis-worker.js'));
  assert.equal(fs.readFileSync(path.join(root,'engine-performance-refactor.js'),'utf8'),prior('engine-performance.js').replace("8b7d701991de17eb0adc3371bd5dc988fdabbcbe","edfb8af681e060509169250bdb1f7025da59d022"));
- assert.equal(fs.readFileSync(path.join(root,'analysis-worker-refactor.js'),'utf8').includes('v9-engine-refactor.js?v=1'),true);
+ assert.equal(cp.execFileSync('git',['hash-object','analysis-worker-refactor.js'],{cwd:root,encoding:'utf8'}).trim(),'d24e01773a11cc5c3a1043f35b4d5ce5ab98a2db');
  for(const [p,sha] of Object.entries(approved))assert.equal(cp.execFileSync('git',['hash-object',p],{cwd:root,encoding:'utf8'}).trim(),sha,p);
  const extract=h=>h.match(/function dpStrikeCandidates\(s\)\{[\s\S]*?(?=\nfunction dpRenderStrikeLevels)/)?.[0];
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.ok(extract(html));assert.equal(extract(html),extract(prior('index.html')));
