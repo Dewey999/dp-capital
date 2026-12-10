@@ -3,7 +3,16 @@
 // No cloud reads/writes, no credentials, no price/option API requests.
 // Underlying daily-close proxies only, not exact expiry, premiums, assignment or P&L.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const engine=require('../../v9-engine'),q=require('../../quant-layer');
+const q=require('../../quant-layer'),vm=require('node:vm'),{createRequire}=require('node:module');
+// Isolated offline copy: omit nested historical S/R backtests, which are not
+// inputs to strike selection or the quantitative layer. Never edit production.
+const enginePath=path.resolve(__dirname,'../../v9-engine.js');
+const source=fs.readFileSync(enginePath,'utf8'),needle='backtest:historyOK?historicalCheck(ind,bars):null';
+assert.equal(source.split(needle).length,2,'Engine changed: review offline shortcut');
+const env={TextEncoder,TextDecoder,console,module:{exports:{}},require:createRequire(enginePath)};
+vm.runInNewContext(source.replace(needle,'backtest:null'),env,{filename:enginePath});
+const engine=env.module.exports;
+let verified=false;
 const html=fs.readFileSync(path.resolve(__dirname,'../../index.html'),'utf8');
 const candidates=new Function(html.match(/function dpStrikeCandidates\(s\)\{[\s\S]*?(?=\nfunction dpRenderStrikeLevels)/)[0]+';return dpStrikeCandidates')();
 const DAY=86400000,days=[4,7,14,30],data=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
@@ -17,7 +26,7 @@ for(const item of data){
  assert.ok(typeof ticker==='string'&&/^[A-Z][A-Z0-9.-]{0,14}$/.test(ticker)&&!names.has(ticker)&&Array.isArray(bars)&&bars.length<=10000,'Invalid/duplicate ticker or history');names.add(ticker);
  assert.ok(bars.every((b,i)=>/^\d{4}-\d{2}-\d{2}$/.test(b.date)&&Number.isFinite(Date.parse(b.date))&&new Date(Date.parse(b.date)).toISOString().slice(0,10)===b.date&&(!i||bars[i-1].date<b.date)&&![0,6].includes(new Date(b.date).getUTCDay())&&[b.open,b.high,b.low,b.close,b.volume].every(Number.isFinite)&&b.low>0&&b.low<=Math.min(b.open,b.close)&&b.high>=Math.max(b.open,b.close)&&b.volume>=0),'Invalid bars');
  for(const dte of days){
-  const row=report[dte];
+  const row=report[dte];let evaluated=0;console.error('Replaying '+ticker+' '+dte+'D ...');
   for(let i=150;i<bars.length-1;){
    const start=i,cut=Date.parse(bars[i].date)+dte*DAY;let j=i+1;while(j<bars.length&&Date.parse(bars[j].date)<=cut)j++;
    if(j===bars.length)break;i=j; // no overlapping windows per symbol/horizon
@@ -25,7 +34,15 @@ for(const item of data){
    if(!future.length||Date.parse(future.at(-1).date)<cut-3*DAY||future.some((b,k)=>Date.parse(b.date)-Date.parse(k?future[k-1].date:prior.at(-1).date)>4*DAY))continue;
    if(prior.some((b,k)=>k&&Date.parse(b.date)-Date.parse(prior[k-1].date)>4*DAY))continue;
    const now=Date.parse(prior.at(-1).date)+21*3600000,spot=prior.at(-1).close,ind=engine.indicators(prior,now);
-   const snap=engine.technicalSnapshot({ticker,bars:prior,ind,historySource:'Alpaca IEX daily',quote:{source:'Finnhub stock quote',price:spot,previousClose:spot,asOf:new Date(now).toISOString()},inputs:{dte}},now);
+   const input={ticker,bars:prior,ind,historySource:'Alpaca IEX daily',quote:{source:'Finnhub stock quote',price:spot,previousClose:spot,asOf:new Date(now).toISOString()},inputs:{dte}};
+   const snap=engine.technicalSnapshot(input,now);
+   if(!verified){
+    const original=require(enginePath).technicalSnapshot(input,now);
+    original.technical.backtest=null;
+    assert.equal(JSON.stringify(snap),JSON.stringify(original),'Offline snapshot mismatch');
+    verified=true;console.error('Verified offline shortcut against original engine snapshot.');
+   }
+   if(++evaluated%25===0)console.error('  '+ticker+' '+dte+'D: '+evaluated+' windows evaluated');
    const strikes=candidates(snap),base=q.snapshot(snap,strikes);
    if(!base)continue;
    const r=prior.slice(-251).map(b=>b.close);const fit=q.fitGarch(r.slice(1).map((v,k)=>Math.log(v/r[k])));
@@ -44,6 +61,8 @@ for(const item of data){
   }
  }
 }
+assert.ok(verified,'No eligible snapshots; check history');
+console.error('Replay complete.');
 const finish=m=>({n:m.n,brier:m.n?m.brier/m.n:null,meanForecast:m.n?m.meanP/m.n:null,observed:m.n?m.actual/m.n:null,bins:m.bins.map((b,i)=>({bin:i,n:b.n,forecast:b.n?b.sumP/b.n:null,observed:b.n?b.sumY/b.n:null}))});
 for(const r of Object.values(report)){
  r.symbols=r.symbols.size;
