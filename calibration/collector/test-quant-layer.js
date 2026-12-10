@@ -34,3 +34,22 @@ test('production engine and strike selection unchanged relative to pinned base',
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.ok(extract(html));assert.equal(extract(html),extract(prior('index.html')));
  assert.equal((html.match(/class="dp-sl-otm"/g)||[]).length,6);
 });
+
+test('Strike Levels render is advisory and clears missing or pending data',()=>{
+ const html=fs.readFileSync(pathJoin(),'utf8');
+ function pathJoin(){return require('node:path').join(root,'index.html');}
+ const extract=(start,end)=>{const i=html.indexOf(start),j=html.indexOf(end,i);assert.ok(i>=0&&j>i);return html.slice(i,j);};
+ const els=new Map();
+ const el=()=>({hidden:false,textContent:'',title:'',dataset:{},setAttribute(){},getAttribute(){return null;},querySelectorAll(){return [];},querySelector(sel){this.children??=new Map();if(!this.children.has(sel))this.children.set(sel,el());return this.children.get(sel);}});
+ const $=id=>{if(!els.has(id))els.set(id,el());return els.get(id);};
+ const money=x=>'$'+Number(x).toFixed(2),set=(e,k,v)=>{e[k]=v;};
+ const render=new Function('$','window','money','dpSetUI','txt',extract('function dpStrikeCandidates(s){','// The same pinned intelligence engine')+extract('function dpStrikePending(dte){','function dpAnalysisFallback(')+';return {render:dpRenderStrikeLevels,pending:dpStrikePending};')($,{DPQuant:q},money,set,(id,v)=>set($(id),'textContent',v));
+ const sample={...s,ticker:'TEST',quantitative:{volatility:.4,expectedMove:5},technical:{metrics:{atr:2},rankedLevels:{support:[],resistance:[]}}};
+ render.render(sample);
+ assert.match($('dpSLQuant').textContent,/uncalibrated/);
+ const otm=$('dpSL-put-0').querySelector('.dp-sl-otm');
+ assert.equal(otm.hidden,false);assert.match(otm.textContent,/est\. OTM/);
+ render.pending(14);assert.equal(otm.hidden,true);assert.equal(otm.textContent,'');
+ render.render({...sample,quote:null});assert.equal(otm.hidden,true);assert.match($('dpSLQuant').textContent,/unavailable/);
+ render.render({...sample,inputs:{dte:null}});assert.equal($('dpSLQuant').hidden,true);assert.equal(otm.hidden,true);
+});
