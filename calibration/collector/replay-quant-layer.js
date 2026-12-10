@@ -25,7 +25,7 @@ for(const item of data){
    if(!future.length||Date.parse(future.at(-1).date)<cut-3*DAY||future.some((b,k)=>Date.parse(b.date)-Date.parse(k?future[k-1].date:prior.at(-1).date)>4*DAY))continue;
    if(prior.some((b,k)=>k&&Date.parse(b.date)-Date.parse(prior[k-1].date)>4*DAY))continue;
    const now=Date.parse(prior.at(-1).date)+21*3600000,spot=prior.at(-1).close,ind=engine.indicators(prior,now);
-   const snap=engine.technicalSnapshot({ticker,bars:prior,ind,historySource:'Alpaca SIP daily',quote:{source:'Finnhub stock quote',price:spot,previousClose:spot,asOf:new Date(now).toISOString()},inputs:{dte}},now);
+   const snap=engine.technicalSnapshot({ticker,bars:prior,ind,historySource:'Alpaca IEX daily',quote:{source:'Finnhub stock quote',price:spot,previousClose:spot,asOf:new Date(now).toISOString()},inputs:{dte}},now);
    const strikes=candidates(snap),base=q.snapshot(snap,strikes);
    if(!base)continue;
    const r=prior.slice(-251).map(b=>b.close);const fit=q.fitGarch(r.slice(1).map((v,k)=>Math.log(v/r[k])));
@@ -50,4 +50,4 @@ for(const r of Object.values(report)){
  r.historicalBand=r.windows?r.historicalBand/r.windows:null;r.garchBand=r.windows?r.garchBand/r.windows:null;
  for(const s of ['put','call'])for(const m of ['historical','garch'])r[s][m]=finish(r[s][m]);
 }
-console.log(JSON.stringify({protocol:'quant-offline-development-v1',note:'Descriptive development replay only. Supply adjusted, complete history; nominal 68% bands not calibrated. Multiple strikes and symbols are correlated; do not treat counts as independent or promote from this report.',horizons:report},null,2));
+console.log(JSON.stringify({protocol:'quant-offline-development-v1',note:'Descriptive IEX daily-close development replay only; synthetic quote is a close-basis proxy. Supply adjusted, complete history; nominal 68% bands not calibrated. Multiple strikes and symbols are correlated; do not treat counts as independent or promote from this report.',horizons:report},null,2));
