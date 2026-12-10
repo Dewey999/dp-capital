@@ -3547,15 +3547,15 @@ function dpRenderHeaderEarnings(ticker){
  host.hidden=!ticker;
  if(!ticker){host._earnKey='';return;}
  const show=(date,note)=>{txt('dpHeaderEarnDate',date);txt('dpHeaderEarnNote',note);};
- if(!authorized||!sameUser(activeUid)||!dpHasFinn()){host._earnKey='';show('—','Connect Finnhub for dates');return;}
- if(!dpUpcomingReady){show('—','Date unavailable');return;}
+ if(!authorized||!sameUser(activeUid)||!dpHasFinn()){host._earnKey='';show('Date unavailable','Connect Finnhub for dates');return;}
+ if(!dpUpcomingReady){show('Date unavailable','');return;}
  const key=dpUpcomingKey(ticker),entry=dpUpcomingFor(ticker);
  const paint=()=>{
   if(!sameUser(activeUid)||dpUpcomingKey(ticker)!==key||val('paTarget').toUpperCase()!==ticker||host.hidden)return;
   const e=entry.event;
   if(entry.status==='loading')show('—','Checking date…');
-  else if(entry.status==='error')show('—','Date unavailable');
-  else if(!e)show('—','No date reported in next 90 days');
+  else if(entry.status==='error')show('Date unavailable','');
+  else if(!e)show('Date unavailable','No date reported in next 90 days');
   else{const days=(Date.parse(e.date)-Date.parse(v909NYDay()))/86400000;show(earnDate(e.date),[days===0?'Today':days+' days',earnTiming[e.hour],'Finnhub estimate'].filter(Boolean).join(' · '));}
  };
  paint();
@@ -4844,7 +4844,7 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 #proApp #dpStockIdentity{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:10px;margin:8px 0 10px;min-width:0;}
 #proApp #dpStockIdentity>.v908-logo{width:38px;height:38px;min-width:38px;flex:0 0 38px;border-radius:8px;}
 #proApp #dpStockIdentity>.v908-logo img{width:100%;height:100%;padding:2px;}
-#proApp #dpStockIdentity .v102-stock-details{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:3px;}
+#proApp #dpStockIdentity .v102-stock-details{display:flex;flex:0 1 auto;min-width:0;flex-direction:column;align-items:flex-start;gap:3px;}
 #proApp #dpStockTitle{display:block;max-width:100%;overflow-wrap:anywhere;text-align:left;line-height:1.3;}
 #proApp #dpStockIdentity .v102-stock-values{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:3px 10px;min-width:0;max-width:100%;}
 #proApp #dpStockPrice,#proApp #dpStockChange{justify-self:start;grid-column:auto;text-align:left;overflow-wrap:anywhere;}
@@ -5100,7 +5100,7 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 #proApp #dpOverview .v103-card .v902-change{font-size:11px!important;justify-self:end;text-align:right;white-space:normal}
 #proApp #dpOverview .v103-card .dp-quote-meta{display:none}
 #proApp #dpOverview .v103-card[data-stale=true] .dp-quote-meta:not(:empty){display:block;grid-column:1/-1}
-#proApp #dpStockIdentity #dpHeaderEarnings{flex:0 1 auto;display:grid;justify-items:end;gap:3px;text-align:right;max-width:40%;padding-left:12px;border-left:1px solid var(--border)}
+#proApp #dpStockIdentity #dpHeaderEarnings{flex:0 1 auto;display:grid;justify-items:start;gap:3px;text-align:left;max-width:40%;margin-left:8px;padding-left:16px;border-left:1px solid var(--border)}
 #proApp #dpHeaderEarnings small{font-size:11px;color:var(--muted);line-height:1.3}
 #proApp #dpHeaderEarnDate{font-size:14px;color:var(--text);font-weight:650}
 #proApp #v122Tech .dp-ir-strength{display:inline-grid;grid-template-columns:18px 72px;align-items:center;justify-content:end;flex:0 0 96px;width:96px;margin-left:auto;gap:6px;font-size:12px;font-weight:600;line-height:1.2;text-align:left;white-space:nowrap;color:var(--muted)}
@@ -5113,6 +5113,6 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 #watchPanel .watch-columns,#proApp #v908MarketWatch #watchPanel .watch-columns{font-size:11px!important;font-weight:550}
 :root[data-mode=dark] #proApp #v122Tech .dp-ir-strength,:root[data-mode=dark] #proApp #dpLocalAnalysis .dp-ti-note:not([data-tone=up]):not([data-tone=down]):not([data-tone=amber]),:root[data-mode=dark] #proApp #dpLocalAnalysis .dp-ti-label,:root[data-mode=dark] #watchPanel .watch-columns{color:#bdbdbd}
 @media(max-width:1050px){#proApp #dpOverview .pro-stat.v103-card{grid-template-columns:minmax(0,1fr)}#proApp #dpOverview .v103-card .v902-change{justify-self:start;text-align:left}}
-@container(max-width:500px){#proApp #dpStockIdentity{flex-wrap:wrap}#proApp #dpStockIdentity #dpHeaderEarnings{flex:1 0 100%;max-width:none;justify-items:start;text-align:left;border-left:0;border-top:1px solid var(--border);padding:6px 0 0}}
+@container(max-width:500px){#proApp #dpStockIdentity{flex-wrap:wrap}#proApp #dpStockIdentity #dpHeaderEarnings{flex:1 0 100%;max-width:none;justify-items:start;text-align:left;margin-left:0;border-left:0;border-top:1px solid var(--border);padding:6px 0 0}}
 </style>
 </html>
