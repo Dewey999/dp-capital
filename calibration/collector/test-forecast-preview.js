@@ -18,7 +18,7 @@ test('forecast preview is causal, exact-session and fails closed',()=>{
 });
 test('score only complete outcomes, exclude changed origin',()=>{
  const {c,now,rows,ctx}=fixture(),p=F.prepare(c,{ticker:'X',feed:'iex',adjustment:'split',now,rows});
- const r={...p.forecasts[1],spot:p.spot,origin:p.origin,version:p.version};
+ const r={...p.forecasts[1],spot:p.spot,origin:p.origin,version:p.version,feed:p.feed};
  assert.equal(F.evaluate(r,rows,c),null);const end={...rows.at(-1),date:ctx.targets[1]};
  const scored=F.evaluate(r,[...rows,end],c);assert.ok(scored.covered);assert.ok(Number.isFinite(scored.pinball));
  const revised=rows.slice();revised[revised.length-1]={...revised.at(-1),close:p.spot*.9};assert.ok(F.evaluate(r,[...revised,end],c).excluded);
@@ -28,4 +28,14 @@ test('forecast history feed is accepted only for verified split-adjusted daily s
  assert.equal(F.historyFeed('Alpaca IEX · daily · split-adjusted'),'iex');
  assert.equal(F.historyFeed('Alpaca SIP · daily · split-adjusted'),'sip');
  for(const s of ['Alpaca IEX','Alpaca IEX · daily · raw','Alpaca IEX · 5Min · split-adjusted','unverified IEX split-adjusted','',null])assert.equal(F.historyFeed(s),null);
+});
+
+test('native SIP and IEX use matching calibration; cross-feed score is denied',()=>{
+ const {c,now,rows}=fixture(),sip={...c,feed:'sip',horizons:Object.fromEntries(F.H.map(h=>[h,{...c.horizons[h],q:[-1.5,.1,1.4]}]))},both={iex:c,sip};
+ assert.equal(F.selectCalibration(both,'Alpaca SIP · daily · split-adjusted'),sip);
+ assert.equal(F.selectCalibration(both,'Alpaca IEX · daily · split-adjusted'),c);
+ assert.equal(F.selectCalibration({sip:c},'Alpaca SIP · daily · split-adjusted'),null);
+ const p=F.prepare(sip,{ticker:'X',feed:'sip',adjustment:'split',now,rows}),q=F.prepare(c,{ticker:'X',feed:'iex',adjustment:'split',now,rows});
+ assert.ok(p.forecasts&&q.forecasts);assert.notEqual(p.forecasts[1].low,q.forecasts[1].low);
+ assert.equal(F.evaluate({...p.forecasts[1],feed:'sip',version:p.version,spot:p.spot,origin:p.origin},rows,c),null);
 });

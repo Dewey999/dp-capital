@@ -8,7 +8,7 @@ function clock(now){const p=Object.fromEntries(ny.formatToParts(new Date(now)).m
 function historyFeed(source){const m=/^Alpaca (IEX|SIP) · daily · split-adjusted$/i.exec(String(source||''));return m?m[1].toLowerCase():null;}
 function ordered(q){return Array.isArray(q)&&q.length===3&&q.every(Number.isFinite)&&q[0]<q[1]&&q[1]<q[2];}
 function validate(c){
- if(c?.version!==VERSION||c.feed!=='iex'||c.adjustment!=='split'||c.cutoff!=='2025-10-20'||!Array.isArray(c.symbols)||!c.symbols.length||!Array.isArray(c.calendar)||!c.calendar.length||!iso(c.calendarStart)||!iso(c.calendarEnd))return false;
+ if(c?.version!==VERSION||!['iex','sip'].includes(c.feed)||c.adjustment!=='split'||c.cutoff!=='2025-10-20'||!Array.isArray(c.symbols)||!c.symbols.length||!Array.isArray(c.calendar)||!c.calendar.length||!iso(c.calendarStart)||!iso(c.calendarEnd))return false;
  if(!c.calendar.every((x,i)=>iso(x.date)&&x.date>=c.calendarStart&&x.date<=c.calendarEnd&&/^\d{2}:\d{2}$/.test(x.open)&&/^\d{2}:\d{2}$/.test(x.close)&&x.open<x.close&&(!i||c.calendar[i-1].date<x.date)))return false;
  return H.every(h=>{const v=c.horizons?.[h];return v&&ordered(v.q)&&ordered(v.b)&&Number.isInteger(v.n)&&v.n>=1000&&v.q.every(x=>Math.abs(x)<10)&&v.b.every(x=>Math.abs(x)<2);});
 }
@@ -21,9 +21,10 @@ function context(c,now){
 }
 function validBar(b){return b&&iso(b.date)&&['open','high','low','close','volume'].every(k=>Number.isFinite(b[k]))&&Math.min(b.open,b.high,b.low,b.close)>0&&b.low<=Math.min(b.open,b.close)&&b.high>=Math.max(b.open,b.close)&&b.volume>=0;}
 function price(p,r){const v=p*Math.exp(r);return positive(v)?v:null;}
+function selectCalibration(calibrations,source){const feed=historyFeed(source),c=feed&&calibrations?.[feed];return c&&c.feed===feed&&validate(c)?c:null;}
 function prepare(c,{ticker,feed,adjustment,rows,now}){
  if(!validate(c))return {reason:'Calibration or exchange calendar unavailable.'};
- if(feed!==c.feed||adjustment!==c.adjustment)return {reason:'Preview requires verified IEX split-adjusted completed history.'};
+ if(feed!==c.feed||adjustment!==c.adjustment)return {reason:'Preview requires matching feed-specific calibration and verified split-adjusted completed history.'};
  if(!c.symbols.includes(ticker))return {reason:'This symbol is outside the initial research universe.'};
  const ctx=context(c,now);
  if(!ctx)return {reason:'Exchange calendar does not cover this date and all forecast horizons.'};
@@ -48,7 +49,7 @@ function prepare(c,{ticker,feed,adjustment,rows,now}){
  return {version:c.version,ticker,feed,adjustment,origin:ctx.origin,spot,preOpen:ctx.preOpen,forecasts,history:window.slice(-25),calendarIndex:ctx.index};
 }
 function evaluate(record,rows,c){
- if(record.version!==VERSION||!validate(c)||!positive(record.spot)||!Array.isArray(rows))return null;
+ if(record.version!==VERSION||!validate(c)||record.feed!==c.feed||!positive(record.spot)||!Array.isArray(rows))return null;
  const origin=rows.findIndex(b=>b.date===record.origin),end=rows.findIndex(b=>b.date===record.target);
  if(end<0)return null;
  if(origin<0||end-origin!==record.h||!positive(rows[origin]?.close)||Math.abs(rows[origin].close/record.spot-1)>.0001)return {excluded:'Origin history changed or incomplete'};
@@ -61,5 +62,5 @@ function evaluate(record,rows,c){
  const pin=(q)=>q.reduce((sum,x,i)=>{const e=y-Math.log(x/record.spot),a=[.1,.5,.9][i];return sum+Math.max(a*e,(a-1)*e);},0)/3;
  return {actual,covered:actual>=record.low&&actual<=record.high,baselineCovered:actual>=record.benchmark[0]&&actual<=record.benchmark[2],pinball:pin([record.low,record.median,record.high]),baselinePinball:pin(record.benchmark),qlike:Math.log(record.variance)+rv/record.variance,baselineQlike:Math.log(record.baselineVariance)+rv/record.baselineVariance};
 }
-return Object.freeze({H,VERSION,validate,context,prepare,evaluate,clock,historyFeed});
+return Object.freeze({H,VERSION,validate,context,prepare,evaluate,clock,historyFeed,selectCalibration});
 });
