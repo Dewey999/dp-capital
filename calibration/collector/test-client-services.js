@@ -22,6 +22,11 @@ test('encrypted records remain compatible in both directions',async()=>{
  assert.deepEqual(structuredClone(await old.DPV9.open(uid,pass,nextRecord)),data);
  await assert.rejects(next.DPV9.open('other-user',pass,oldRecord),/Vault unlock failed/);
  const key=await webcrypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
- assert.deepEqual(structuredClone(await next.DPV9.deviceOpen(uid,await old.DPV9.deviceSeal(uid,data,key))),data);
- assert.deepEqual(structuredClone(await old.DPV9.deviceOpen(uid,await next.DPV9.deviceSeal(uid,data,key))),data);
+ // deviceSave persists the non-extractable key alongside deviceSeal's ciphertext.
+ const oldDevice={key,...await old.DPV9.deviceSeal(uid,data,key)};
+ const nextDevice={key,...await next.DPV9.deviceSeal(uid,data,key)};
+ assert.deepEqual(structuredClone(await next.DPV9.deviceOpen(uid,oldDevice)),data);
+ assert.deepEqual(structuredClone(await old.DPV9.deviceOpen(uid,nextDevice)),data);
+ await assert.rejects(next.DPV9.deviceOpen('other-user',oldDevice));
+ await assert.rejects(old.DPV9.deviceOpen('other-user',nextDevice));
 });
