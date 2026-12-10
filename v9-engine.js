@@ -1,4 +1,4 @@
-/* DP Capital V9 deterministic analytics. Browser services live in client-services.js. */
+/* DP Capital V9 deterministic analytics and encrypted local credential vault. */
 (function(root){'use strict';
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;
 const sma=(a,n)=>a.length>=n?mean(a.slice(-n)):NaN;
@@ -31,11 +31,25 @@ function ranges(ind,quote,dte,now=Date.now()){
  const s=ind.support.find(z=>z.high<p),r=ind.resistance.find(z=>z.low>p);const put=s?{low:Math.max(.01,s.low-move*.5),high:Math.min(s.low,p-move*.25)}:null,call=r?{low:Math.max(r.high,p+move*.25),high:r.high+move*.5}:null;
  return{put:put&&put.high>=put.low?put:null,call:call&&call.high>=call.low?call:null,dte,reason:'Illustrative technical ranges, not option-chain strikes, probabilities, or recommendations. Verify broker strikes, premium and assignment risk.'};
 }
-root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.exports=root.DPV9;
+const enc=new TextEncoder(),dec=new TextDecoder(),b64=a=>Array.from(new Uint8Array(a),x=>x.toString(16).padStart(2,'0')).join(''),unhex=s=>Uint8Array.from(s.match(/../g)||[],x=>parseInt(x,16));
+async function derive(pass,salt){const key=await root.crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return root.crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},key,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function seal(uid,pass,obj){if(!uid||pass.length<12)throw Error('Use a vault passphrase of at least 12 characters.');const salt=root.crypto.getRandomValues(new Uint8Array(16)),iv=root.crypto.getRandomValues(new Uint8Array(12)),key=await derive(pass,salt),cipher=await root.crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode('dp9:'+uid)},key,enc.encode(JSON.stringify(obj)));return JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),cipher:b64(cipher)});}
+async function open(uid,pass,raw){try{const v=JSON.parse(raw);if(v.v!==1||!(/^[0-9a-f]{32}$/.test(v.salt))||!(/^[0-9a-f]{24}$/.test(v.iv))||!(/^[0-9a-f]{32,20000}$/.test(v.cipher))||v.cipher.length%2)throw Error();const key=await derive(pass,unhex(v.salt)),plain=await root.crypto.subtle.decrypt({name:'AES-GCM',iv:unhex(v.iv),additionalData:enc.encode('dp9:'+uid)},key,unhex(v.cipher));return JSON.parse(dec.decode(plain));}catch{throw Error('Vault unlock failed. Check passphrase or remove the saved vault.');}}
+root.DPV9={quality,indicators,ranges,seal,open};if(typeof module!=='undefined')module.exports=root.DPV9;
 })(globalThis);
 
-/* Verified option-chain calculations. */
+/* Device-local encrypted records. A non-extractable key and ciphertext share an origin;
+   this is convenience, not protection from same-origin malicious scripts. */
 (function(E){
+ const enc=new TextEncoder(),dec=new TextDecoder();
+ async function deviceSeal(uid,obj,key){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv,cipher:await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode('dp9-device:'+uid)},key,enc.encode(JSON.stringify(obj)))}}
+ async function deviceOpen(uid,record){return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv,additionalData:enc.encode('dp9-device:'+uid)},record.key,record.cipher)))}
+ const db=()=>new Promise((resolve,reject)=>{const r=indexedDB.open('dp9-device-vault',1);r.onupgradeneeded=()=>r.result.createObjectStore('keys');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Local credential storage blocked.'))});
+ async function transact(uid,mode,fn){const d=await db();try{return await new Promise((resolve,reject)=>{const t=d.transaction('keys',mode),r=fn(t.objectStore('keys'),uid);t.oncomplete=()=>resolve(r.result);t.onabort=t.onerror=()=>reject(t.error||Error('Local vault transaction failed.'))})}finally{d.close()}}
+ E.deviceSeal=deviceSeal;E.deviceOpen=deviceOpen;
+ E.deviceSave=async(uid,obj,guard)=>{if(!uid)throw Error('Sign in first.');const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']),record={key,...await deviceSeal(uid,obj,key)};if(!guard())throw Error('Account or selection changed.');await transact(uid,'readwrite',(s,k)=>s.put(record,k));};
+ E.deviceLoad=async uid=>{const record=await transact(uid,'readonly',(s,k)=>s.get(k));return record?deviceOpen(uid,record):null};
+ E.deviceForget=uid=>transact(uid,'readwrite',(s,k)=>s.delete(k));
  E.contractRanges=(chain,ind,quote,now=Date.now())=>{const none={put:null,call:null,reason:'Unsure: verified, fresh option chain and underlying history required.'};if(!chain?.complete||chain.sessions==null||!ind?.quality?.ok||!quote||!Number.isFinite(quote.price)||!Number.isFinite(Date.parse(quote.asOf))||now-Date.parse(quote.asOf)>1200000||Date.parse(quote.asOf)>now+60000||!Number.isFinite(ind.atr)||ind.atr<=0||Math.abs(quote.price-ind.price)>3*ind.atr)return none;
  const support=ind.support.find(z=>z.high<quote.price),resistance=ind.resistance.find(z=>z.low>quote.price),buffer=ind.atr*Math.sqrt(Math.max(1,chain.sessions))*.25;
  const eligible=chain.contracts.filter(c=>Number.isFinite(c.strike)&&Number.isFinite(c.delta)&&Math.abs(c.delta)>=chain.minDelta&&Math.abs(c.delta)<=chain.maxDelta&&Number.isFinite(Date.parse(c.quoteAsOf))&&now-Date.parse(c.quoteAsOf)<=1200000&&Date.parse(c.quoteAsOf)<=now+60000);
@@ -163,6 +177,34 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
   Object.assign(s,{model:'stock-v1',put:raw.put,call:raw.call,quantitative:raw.quantitative,canEvaluate:!!raw.quantitative,reason:raw.reason,quality});return s;
  };
 
+})(globalThis.DPV9);
+
+/* Browser-only market-data sockets. Fixed TLS destinations, no key in URLs/storage/logs.
+   Web Locks prevents duplicate streams across same-origin tabs for the same credential ID.
+   Without locks or provider access, continue using authenticated REST polling. */
+(function(E){'use strict';
+ E.createStream=function({WS=globalThis.WebSocket,locks=globalThis.navigator?.locks,clock=Date.now}={}){
+  let ws=null,release=null,pending=false,epoch=0,cfg=null,keyId='',want=[],subscribed=[],authed=false,ready=false,retry=0,failures=0,deadline=null;const lastTrade=new Map();
+  const notify=v=>{if(ready!==v){ready=v;cfg?.state?.(v);}};
+  const clear=()=>{clearTimeout(deadline);deadline=null;};
+  const close=(failed=false)=>{++epoch;clear();const old=ws;ws=null;authed=false;subscribed=[];notify(false);if(old){old.onopen=old.onmessage=old.onerror=old.onclose=null;try{old.close()}catch{}}if(release){release();release=null;}pending=false;if(failed){failures=Math.min(6,failures+1);retry=clock()+Math.min(120000,2000*2**failures)+Math.random()*1000;}};
+  const send=(msg)=>{if(ws?.readyState!==1)return false;try{ws.send(JSON.stringify(msg));return true;}catch{close(true);return false;}};
+  function subscribe(){if(!authed||!ws)return;const remove=subscribed.filter(x=>!want.includes(x)),add=want.filter(x=>!subscribed.includes(x));if(remove.length&&!send({action:'unsubscribe',trades:remove}))return;if(add.length&&!send({action:'subscribe',trades:add}))return;subscribed=want.slice();if(add.length||remove.length){notify(false);clear();deadline=setTimeout(()=>{if(!ready)close(true)},12000);}}
+  function connect(e){if(e!==epoch||!cfg?.active()||!want.length)return false;const url=cfg.feed==='crypto'?'wss://stream.data.alpaca.markets/v1beta3/crypto/us':'wss://stream.data.alpaca.markets/v2/'+(cfg.feed==='sip'?'sip':'iex');let w;try{w=new WS(url);}catch{close(true);return false;}ws=w;clear();deadline=setTimeout(()=>{if(e===epoch&&!ready)close(true)},15000);
+   w.onopen=()=>{if(e!==epoch||!cfg.active()){close();return;}send({action:'auth',key:cfg.key,secret:cfg.secret});};
+   w.onmessage=evt=>{if(e!==epoch||!cfg.active())return;let rows;try{rows=JSON.parse(evt.data);}catch{return;}if(!Array.isArray(rows))return;for(const r of rows){if(e!==epoch||!r||typeof r!=='object')break;if(r.T==='error'){close(true);break;}if(r.T==='success'&&r.msg==='authenticated'){authed=true;subscribe();continue;}if(r.T==='subscription'){if(authed&&Array.isArray(r.trades)&&want.every(s=>r.trades.includes(s))){clear();failures=0;retry=0;notify(true);}continue;}if((r.T==='c'||r.T==='x')&&want.includes(r.S)&&lastTrade.get(r.S)?.id===(r.T==='c'?r.oi:r.i)){const old=lastTrade.get(r.S);lastTrade.delete(r.S);cfg.invalidate?.(r.S,old.time);continue;}if(r.T!=='t'||!ready||!want.includes(r.S)||!Number.isFinite(r.p)||r.p<=0)continue;
+    // Conservative regular-trade subset; odd lots, late reports and special conditions do not update current stock price.
+    if(cfg.feed!=='crypto'&&(!Array.isArray(r.c)||r.c.some(x=>x!=='@'&&x!==' ')))continue;
+    const t=Date.parse(r.t),age=clock()-t;if(!Number.isFinite(t)||age<0||age>120000)continue;
+    const prior=lastTrade.get(r.S);if(prior&&(t<prior.time||(t===prior.time&&typeof r.t==='string'&&typeof prior.stamp==='string'&&r.t<prior.stamp)))continue;lastTrade.set(r.S,{id:r.i,time:t,stamp:r.t});cfg.receive(r.S,{price:r.p,asOf:r.t,source:cfg.feed==='crypto'?'Alpaca US crypto · stream':'Alpaca '+cfg.feed.toUpperCase()+' · stream',previousClose:null});
+   }};w.onerror=w.onclose=()=>{if(e===epoch)close(true)};return true;
+  }
+  return {get ready(){return ready},stop(){close();lastTrade.clear();cfg=null;keyId='';want=[];retry=0;failures=0;},sync(next){const symbols=[...new Set(next.symbols||[])].filter(s=>next.feed==='crypto'?s==='BTC/USD':/^[A-Z][A-Z0-9.\-]{0,15}$/.test(s)).slice(0,30).sort();if(!next.active()||!symbols.length||!WS||!locks?.request){this.stop();return;}const id=next.uid+'|'+next.generation+'|'+next.feed;if(keyId!==id){this.stop();keyId=id;}cfg=next;want=symbols;if(ws){subscribe();return;}if(pending||clock()<retry)return;pending=true;const e=++epoch;
+   // Hash only the key ID (never secret) for the lock name, to coordinate same credentials across accounts/tabs.
+   const lockName=async()=>{if(!globalThis.crypto?.subtle)return 'dp101-stream:'+next.feed+':'+next.uid;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(next.key));return 'dp101-stream:'+next.feed+':'+Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');};
+   lockName().then(name=>{if(e!==epoch)return;return locks.request(name,{ifAvailable:true,mode:'exclusive'},lock=>{if(e!==epoch)return;if(!lock){pending=false;retry=clock()+15000;return;}return new Promise(resolve=>{release=resolve;pending=false;if(!connect(e)){release=null;resolve();}});});}).catch(()=>{if(e===epoch){pending=false;retry=clock()+30000;}});
+  }};
+ };
 })(globalThis.DPV9);
 
 /* V1.0.3: adaptive stock-only model. Existing v1 protocol stays available for rollback. */
@@ -301,7 +343,7 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
  const rules=Object.freeze({breakATR:.25,retestATR:.20,reactionATR:.5,gapATR:1,maxRetestBars:3,minTouchSeparation:3,lookback:180});
  E.structureRules=rules;
  function atrTimeline(bars){let sum=0,atr=null;return bars.map((b,i)=>{if(!i)return null;const prev=bars[i-1].close,tr=Math.max(b.high-b.low,Math.abs(b.high-prev),Math.abs(b.low-prev));if(i<=14){sum+=tr;if(i===14)atr=sum/14;}else atr=(atr*13+tr)/14;return atr;});}
- function reversalCandidates(bars, params){
+ function reversalCandidates(bars, params=E.levelParameters){
   const ruleKey=[params.breakMargin,params.retestWidth,params.reactionATR].join("/");
   if(!Array.isArray(bars)||bars.length<20)return [];
   const cached=structureCache.get(bars)||new Map();if(cached.has(ruleKey))return cached.get(ruleKey);
@@ -335,8 +377,8 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
   }
   cached.set(ruleKey,out);structureCache.set(bars,cached);return out;
  }
- E.reversalCandidates=(bars,params=activePolicy.params)=>reversalCandidates(bars,params);
- function gapCandidates(ind,bars,spot,side,limit,params){
+ E.reversalCandidates=reversalCandidates;
+ function gapCandidates(ind,bars,spot,side,limit,params=E.levelParameters){
   const n=bars.length,sup=side==='support',role=sup?'low':'high',out=[],tol=params.breakMargin*ind.atr;
   const dist=v=>sup?spot-v:v-spot,eligible=v=>num(v)&&v>0&&dist(v)>0&&dist(v)<limit;
   for(let i=Math.max(1,n-60);i<n-1;i++){
@@ -350,19 +392,12 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
   return out;
  }
  const policies=globalThis.DPLevelPolicies||(typeof require==='function'&&require('./calibration/collector/policies'));
- // Compatibility selection for the browser UI only. Analytical calls capture a
- // validated immutable policy at their boundary and pass it through explicitly.
- let activePolicy=policies.normalize('distance-v1');
- function checkedPolicy(value){const p=policies.normalize(value);if(!p)throw Error('Unsupported level policy');return p;}
- Object.defineProperties(E,{
-  levelPolicy:{enumerable:true,get:()=>activePolicy.id},
-  levelParameters:{enumerable:true,get:()=>activePolicy.params}
- });
  E.applyLevelPolicy=value=>{
   const policy=policies.normalize(value);
   if(!policy)return false;
-  activePolicy=policy;return true;
+  E.levelPolicy=policy.id;E.levelParameters=policy.params;return true;
  };
+ E.applyLevelPolicy('distance-v1');
  function selectImmediate(zones,atr,params){
   const first=zones[0];if(!first)return;
   if(params.retestPreference && first.kind!=='confirmed'){
@@ -373,18 +408,18 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
   const close=zones.filter(z=>z.levelType!=='dynamic-reference'&&z.distance<=first.distance+params.rankReach*atr);
   return close.sort((a,b)=>b.strength-a.strength||a.distance-b.distance)[0]||first;
  }
- function rankedLevels(ind,bars,spot,now,factor,study,policy){
-  const params=policy.params;
+ function rankedLevels(ind,bars,spot,now,factor=E.levelParameters.cluster,study=null){
+  const params=E.levelParameters;
   if(!ind?.quality?.ok||!num(spot)||spot<=0||!num(ind.atr)||ind.atr<=0||bars.length<60)return {};
-  const {zones}=evidence(ind,bars,now,factor),n=bars.length,tol=ind.atr*factor,rev=reversalCandidates(bars,params);
+  const {zones}=evidence(ind,bars,now,factor),n=bars.length,tol=ind.atr*factor,rev=reversalCandidates(bars);
   const pick=side=>{const sup=side==='support',dist=z=>sup?spot-z.high:z.low-spot;
    const traditional=zones.filter(z=>z.role===(sup?'low':'high')&&num(z.low)&&num(z.high)&&z.low>0&&z.high>=z.low&&dist(z)>0&&z.count>=1&&n-1-z.last<=180&&!(z.kind==='tentative'&&(n-1-z.last>60||bars.slice(z.last+1).some(b=>sup?b.close<z.low-tol:b.close>z.high+tol)))).map(z=>({...z,levelType:'traditional'}));
    const reversed=rev.filter(z=>z.role===(sup?'low':'high')&&dist(z)>0&&n-1-z.last<=180);
    const raw=[...traditional,...reversed];
    const nearest=Math.min(Infinity,...raw.map(dist)),gap=nearest>rules.gapATR*ind.atr;
-   if(gap){const search=gapCandidates(ind,bars,spot,side,nearest,params);raw.push(...search.filter(z=>z.kind!=='dynamic'));const ref=search.filter(z=>z.kind==='dynamic'&&raw.every(x=>Math.abs(x.value-z.value)>tol)).sort((a,b)=>dist(a)-dist(b))[0];if(ref)raw.push(ref);}
+   if(gap){const search=gapCandidates(ind,bars,spot,side,nearest);raw.push(...search.filter(z=>z.kind!=='dynamic'));const ref=search.filter(z=>z.kind==='dynamic'&&raw.every(x=>Math.abs(x.value-z.value)>tol)).sort((a,b)=>dist(a)-dist(b))[0];if(ref)raw.push(ref);}
    // Keep a separately labeled dynamic reference when structural intermediate evidence is sparse.
-   if(raw.filter(z=>z.kind!=='dynamic').length<4){const refs=gapCandidates(ind,bars,spot,side,Infinity,params).filter(z=>z.kind==='dynamic'&&/SMA 50|20-session/.test(z.source));const r=refs.sort((a,b)=>dist(a)-dist(b)).find(z=>raw.every(x=>Math.abs(x.value-z.value)>tol));if(r)raw.push(r);}
+   if(raw.filter(z=>z.kind!=='dynamic').length<4){const refs=gapCandidates(ind,bars,spot,side,Infinity).filter(z=>z.kind==='dynamic'&&/SMA 50|20-session/.test(z.source));const r=refs.sort((a,b)=>dist(a)-dist(b)).find(z=>raw.every(x=>Math.abs(x.value-z.value)>tol));if(r)raw.push(r);}
    const scored=raw.map(z=>{const touches=z.touchIndices||[],reactions=z.levelType==='role-reversal'?z.count:touches.filter(i=>bars.slice(i+1,i+4).some(b=>sup?b.close>=z.high+.5*ind.atr:b.close<=z.low-.5*ind.atr)).length,volumeTouches=touches.filter(i=>{const prev=bars.slice(Math.max(0,i-20),i),avg=mean(prev.map(b=>b.volume));return prev.length===20&&avg>0&&bars[i].volume>=params.volumeRatio*avg;}).length;return {...z,distance:dist(z),strength:2*Math.min(z.count,4)+2*Math.exp(-(n-1-z.last)/params.recency)+(z.kind==='confirmed'?2:0)+params.reactionWeight*Math.min(reactions,3)+params.volumeWeight*Math.min(volumeTouches,3)+(z.source?.includes("weekly")?params.weeklyBonus:0)-(z.kind==='dynamic'?2:0),reactions,volumeTouches};});
    const unique=[],priority=z=>z.kind==='confirmed'?4:z.kind==='retested'?3:z.kind==='tentative'?2:z.kind==='candidate'?1:0;
    // Exact/near-duplicate levels: retain stronger evidence, but don't merge distinct new level types across a wide gap.
@@ -404,7 +439,7 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
    return chosen.map(z=>({...z,gapSearch:gap,evidence:E.levelEvidence(z,bars)}));};
   return {support:pick('support'),resistance:pick('resistance')};
  }
- E.rankedTechnicalLevels=(ind,bars,spot,now,factor,study=null,value=activePolicy)=>{const policy=checkedPolicy(value);return rankedLevels(ind,bars,spot,now,factor===undefined?policy.params.cluster:factor,study,policy);};
+ E.rankedTechnicalLevels=rankedLevels;
  // References now appear in the same distance-ordered tiers (no duplicate reference row).
  function dynamicReferences(){return {};}
  function trendContext(ind,bars,spot){if(!num(spot)||!num(ind.atr)||bars.length<5)return null;const prev=bars.at(-1).close,delta=spot-bars.at(-4).close,live=spot-prev,threshold=.25*ind.atr;
@@ -412,10 +447,10 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
   if(ind.trend==='down')return delta>=threshold||live>=threshold?'Bearish recovery':'Bearish';
   return ind.trend==='flat'?'Neutral':null;}
  // Walk forward on completed bars; nonoverlapping within each horizon, never pool horizons.
- function historicalCheck(ind,bars,factor,policy){const key=policy.id+"/"+factor,existing=backtestCache.get(ind);if(existing?.has(key))return existing.get(key);
+ function historicalCheck(ind,bars,factor=E.levelParameters.cluster){const key=E.levelPolicy+"/"+factor,existing=backtestCache.get(ind);if(existing?.has(key))return existing.get(key);
   const results={};for(const h of [5,10,20]){const bucket=()=>({eligible:0,touch:0,hold:0,reject:0,break:0,reclaim:0,followup:0});const out={windows:0,support:bucket(),resistance:bucket(),coverage:{eligible:0,terminal:0,path:0},byType:{},byTouches:{}};
    for(let end=60;end+h<=bars.length;end+=h){const past=bars.slice(0,end),future=bars.slice(end,end+h),asof=Date.parse(future[0].date+'T00:00:00Z'),i=E.indicators(past,asof);if(!i.quality?.ok||!num(i.atr)||i.atr<=0)continue;
-    const levels=rankedLevels(i,past,past.at(-1).close,asof,factor,null,policy),vol=horizonVol(volProfile(past),h*7/5),spot=past.at(-1).close;out.windows++;
+    const levels=rankedLevels(i,past,past.at(-1).close,asof,factor),vol=horizonVol(volProfile(past),h*7/5),spot=past.at(-1).close;out.windows++;
     if(num(vol)&&vol>0){const move=spot*vol*Math.sqrt(h/252),lo=Math.max(0,spot-move),hi=spot+move;out.coverage.eligible++;const close=future.at(-1).close;if(close>=lo&&close<=hi)out.coverage.terminal++;if(future.every(b=>b.low>=lo&&b.high<=hi))out.coverage.path++;}
     for(const side of ['support','resistance']){const sup=side==='support';for(const [j,z] of (levels[side]||[]).entries()){
      const type=side+' / '+z.levelType+' / '+z.kind+' / '+z.tier,touchKey=side+' / '+(z.count>=4?'4+':String(z.count));const buckets=[out.byType[type]??=bucket(),out.byTouches[touchKey]??=bucket()];if(j===0)buckets.push(out[side]);
@@ -425,16 +460,15 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
   }const out={...results[10],horizons:results,historyBars:bars.length};const entries=existing||new Map();entries.set(key,out);backtestCache.set(ind,entries);return out;
  }
  // Offline research only: evaluate predeclared thresholds on supplied completed bars.
- E.validateStructuralHistory=function(bars,factor=.35,value=activePolicy){const policy=checkedPolicy(value);if(![.25,.35,.5,.75].includes(factor))throw Error('Unsupported research threshold');if(!Array.isArray(bars)||bars.length<65)throw Error('At least 65 completed bars required');const now=Date.parse(bars.at(-1).date+'T00:00:00Z')+86400000,ind=E.indicators(bars,now);if(!ind.quality?.ok)throw Error('Invalid history');return historicalCheck(ind,bars,factor,policy);};
- E.technicalSnapshot=function({ticker='',company='',bars=[],ind={},quote,historySource='',warnings=[],inputs={},fetchedAt=null,study=null}={},now=Date.now(),value=activePolicy){
-  const policy=checkedPolicy(value);
+ E.validateStructuralHistory=function(bars,factor=.35){if(![.25,.35,.5,.75].includes(factor))throw Error('Unsupported research threshold');if(!Array.isArray(bars)||bars.length<65)throw Error('At least 65 completed bars required');const now=Date.parse(bars.at(-1).date+'T00:00:00Z')+86400000,ind=E.indicators(bars,now);if(!ind.quality?.ok)throw Error('Invalid history');return historicalCheck(ind,bars,factor);};
+ E.technicalSnapshot=function({ticker='',company='',bars=[],ind={},quote,historySource='',warnings=[],inputs={},fetchedAt=null,study=null}={},now=Date.now()){
   const dte=Number.isInteger(inputs.dte)&&inputs.dte>=1&&inputs.dte<=90?inputs.dte:null;
   const quality=E.assessQuality({ticker,bars,ind,quote,historySource,warnings},now),tech=quality.technical;
   const feed=String(historySource).match(/Alpaca (IEX|SIP)\b/i)?.[1]?.toUpperCase(),age=now-Date.parse(quote?.asOf),live=!!ticker&&/^Finnhub stock (quote|trade)$/.test(quote?.source||'')&&num(quote?.price)&&quote.price>0&&num(age)&&age>=0&&age<=120000;
   const recent=bars.slice(-31),weekdays=recent.length?(()=>{let n=0;for(let t=Date.parse(recent[0].date),end=Date.parse(recent.at(-1).date);t<=end&&n<1000;t+=86400000)if(![0,6].includes(new Date(t).getUTCDay()))n++;return n;})():0;
   const historyOK=!!ticker&&!!feed&&ind.quality?.ok&&ind.quality.ageDays<=4&&recent.length===31&&weekdays>0&&recent.length/weekdays>=.85&&recent.every(b=>![0,6].includes(new Date(b.date+'T00:00:00Z').getUTCDay()))&&num(ind.price)&&ind.price>0&&num(ind.atr)&&ind.atr>0;
   const basisOK=live&&historyOK&&num(quote.previousClose)&&quote.previousClose>0&&Math.abs(quote.previousClose-ind.price)<=Math.max(.02,ind.price*.015)&&Math.abs(quote.price-ind.price)<=3*ind.atr;
-  const spot=historyOK?(basisOK?quote.price:ind.price):null,levels=historyOK?rankedLevels(ind,bars,spot,now,policy.params.cluster,study,policy):{},v=historyOK?volProfile(bars):null;
+  const spot=historyOK?(basisOK?quote.price:ind.price):null,levels=historyOK?rankedLevels(ind,bars,spot,now,E.levelParameters.cluster,study):{},v=historyOK?volProfile(bars):null;
   const status=!ticker?'Unavailable':!historyOK?'Poor':!basisOK||age>60000||feed==='IEX'||tech.status!=='Good'||!levels.support?.length||!levels.resistance?.length||v?.ratio>2?'Limited':'Good';
   const reason=!ticker?'Select a stock.':!historyOK?'Insufficient validated completed Alpaca history.':!basisOK?'Historical close basis only; fresh consistent Finnhub price not established.':`Finnhub price / Alpaca ${feed} completed history; prior-close consistency passed.`;
   let quantitative=null;const hv=dte&&v?horizonVol(v,dte):null;if(dte&&basisOK&&num(hv)&&hv>0){const sigma=hv*Math.sqrt(dte/365),move=spot*sigma,lower=Math.max(0,spot-move),upper=spot+move;if([sigma,lower,upper].every(num))quantitative={expectedMove:move,lower,upper,volatility:hv,volatilityMethod:'Horizon-weighted sample variance and EWMA; symmetric price band'};}
@@ -442,7 +476,7 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
   const diagnostics=historyOK?[`History: ${bars.length} completed sessions; ${recent.length}/${weekdays} recent weekday slots (holidays not independently verified).`,feed==='IEX'?'IEX volume and price extremes may differ from consolidated data; cross-feed OHLC accuracy unverified.':'SIP history; independent OHLC accuracy unverified.',basisOK?`Prior-close difference: ${(Math.abs(quote.previousClose-ind.price)/ind.price*100).toFixed(3)}%; quote age ${Math.round(age/1000)}s.`:'Live quote basis not verified.',v?.ratio>1.5?'Volatility windows disagree materially; range is regime-sensitive.':'Volatility estimates are historical, not forward-calibrated.',ind.weeklyTrend!=='unknown'&&ind.trend!==ind.weeklyTrend?'Daily and weekly trend measures disagree; directional evidence is mixed.':'Trend measures are descriptive, not forecasts.']:[];
   const horizonReason=!dte?'Expiration analysis disabled; enter 1–90 calendar days.':!quantitative?'Expiration analysis unavailable: fresh consistent price and valid volatility required.':'Historical-volatility estimate, not implied volatility or a probability guarantee.';
   const metrics={};for(const k of ['rsi','atr','macd','signal','sma20','sma50','sma200','ema20','vol','price'])metrics[k]=historyOK&&num(ind[k])?ind[k]:null;metrics.trend=historyOK?ind.trend:null;metrics.weeklyTrend=historyOK?ind.weeklyTrend:null;metrics.trendContext=historyOK?trendContext(ind,bars,spot):null;metrics.vol=v?.baseline??null;metrics.support=levels.support?.[0]?.value??null;metrics.resistance=levels.resistance?.[0]?.value??null;
-  return {matched:!!ticker,ticker,company,inputs:{dte},quote:basisOK?quote:null,spot,priceBasis:basisOK?'Live Finnhub price':'Completed daily close',reason,quantitative,relevance,canEvaluate:!!quantitative,quality:{status,technical:{status,reasons:[reason,...diagnostics,...tech.reasons]},options:{status:!dte?'Unavailable':quantitative?'Limited':'Poor',reasons:[horizonReason]}},technical:{metrics,historySource,structuralLevels:{support:levels.support?.[0],resistance:levels.resistance?.[0]},rankedLevels:levels,dynamicReferences:historyOK?dynamicReferences(ind,bars,spot,levels):{},volatility:v?.baseline??null,volatilityMethod:v?'Adaptive variance blend of available 10/20/30/60-session sample volatility and EWMA (lambda .94); sqrt(252) annualization':null,volatilityProfile:v,volatilityRatio:v?.ratio??null,relativeVolume:historyOK&&bars.slice(-21,-1).length===20?(()=>{const avg=mean(bars.slice(-21,-1).map(b=>b.volume));return avg>0&&num(bars.at(-1).volume)?bars.at(-1).volume/avg:null;})():null,backtest:historyOK?historicalCheck(ind,bars,policy.params.cluster,policy):null},fetchedAt};
+  return {matched:!!ticker,ticker,company,inputs:{dte},quote:basisOK?quote:null,spot,priceBasis:basisOK?'Live Finnhub price':'Completed daily close',reason,quantitative,relevance,canEvaluate:!!quantitative,quality:{status,technical:{status,reasons:[reason,...diagnostics,...tech.reasons]},options:{status:!dte?'Unavailable':quantitative?'Limited':'Poor',reasons:[horizonReason]}},technical:{metrics,historySource,structuralLevels:{support:levels.support?.[0],resistance:levels.resistance?.[0]},rankedLevels:levels,dynamicReferences:historyOK?dynamicReferences(ind,bars,spot,levels):{},volatility:v?.baseline??null,volatilityMethod:v?'Adaptive variance blend of available 10/20/30/60-session sample volatility and EWMA (lambda .94); sqrt(252) annualization':null,volatilityProfile:v,volatilityRatio:v?.ratio??null,relativeVolume:historyOK&&bars.slice(-21,-1).length===20?(()=>{const avg=mean(bars.slice(-21,-1).map(b=>b.volume));return avg>0&&num(bars.at(-1).volume)?bars.at(-1).volume/avg:null;})():null,backtest:historyOK?historicalCheck(ind,bars):null},fetchedAt};
  };
 
  E.rangeMarkers=function(r,side){if(!r||![r.low,r.high].every(num)||r.low<=0||r.high<r.low)return null;return{conservative:side==='put'?r.low:r.high,middle:(r.low+r.high)/2,aggressive:side==='put'?r.high:r.low};};
@@ -452,6 +486,20 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
 /* V1.0.4: actual listed strike metadata is availability evidence only. */
 (function(E){'use strict';
  E.matchListed=function(s,listing){const none={status:'unverified',put:[],call:[]};if(!s?.matched||!listing?.complete||listing.ticker!==s.ticker||listing.expiration!==s.inputs?.expiration||listing.dte!==s.inputs?.dte||!Array.isArray(listing.strikes?.put)||!Array.isArray(listing.strikes?.call))return none;const out={status:listing.strikes.put.length||listing.strikes.call.length?'verified':'no-expiration',put:[],call:[]};for(const side of ['put','call']){const r=s[side];if(!r||!s.quote?.fresh||!s.canEvaluate)continue;out[side]=[...new Set(listing.strikes[side].filter(k=>Number.isFinite(k)&&k>=r.low&&k<=r.high))].sort((a,b)=>a-b);}return out;};
+})(globalThis.DPV9);
+
+/* V1.0.6: bounded quote scheduling and connection health, separate from trade freshness. */
+(function(E){'use strict';
+ E.quotePlan=function(symbols,quotes,lastPoll,now,day,regular,remaining,force=false){
+  const missing=s=>!quotes[s]||!Number.isFinite(quotes[s].price),baseline=s=>quotes[s]?.baselineDay===day&&Number.isFinite(quotes[s]?.prevClose),age=s=>now-(quotes[s]?.updatedAt||0),wait=s=>now-(lastPoll.get(s)||0);
+  const due=s=>wait(s)>=(missing(s)?15000:!baseline(s)?30000:force?10000:age(s)<60000?120000:regular?30000:180000);
+  const priority=s=>missing(s)?0:!baseline(s)?1:age(s)>=60000?2:3;
+  return [...new Set(symbols)].filter(due).sort((a,b)=>priority(a)-priority(b)||(lastPoll.get(a)||0)-(lastPoll.get(b)||0)).slice(0,Math.max(0,Math.min(12,remaining)));
+ };
+ E.watchHealth=function({open,watched,quotes,now,regular,lastRest,retrying}){const fresh=watched.filter(t=>Number.isFinite(quotes[t]?.updatedAt)&&now-quotes[t].updatedAt>=-1000&&now-quotes[t].updatedAt<60000).length;const recent=watched.filter(t=>Number.isFinite(quotes[t]?.updatedAt)&&now-quotes[t].updatedAt>=-1000&&now-quotes[t].updatedAt<120000).length;const restOK=lastRest>0&&now-lastRest<120000;
+  const hasQuotes=watched.some(t=>Number.isFinite(quotes[t]?.price));const severe=watched.length>0&&(!hasQuotes||(regular&&recent<Math.ceil(watched.length/2)));
+  return {fresh,recent,severe,mode:open?(severe?'partial':'stream'):retrying?'reconnecting':restOK?'partial':'disconnected',label:open?(severe?'Delayed':'Live'):retrying?'Reconnecting':restOK?'Delayed':'Offline'};
+ };
 })(globalThis.DPV9);
 
 /* Validated user preferences. */

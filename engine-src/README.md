@@ -11,7 +11,7 @@ The eight source units are ordered in `build.cjs`. They preserve the existing II
 - `listed-strike-matching.js`: listed strike availability.
 - `option-preferences.js`: validated inputs.
 
-Edit the source unit, then run `node engine-src/build.cjs --write`; use `node engine-src/build.cjs --check` to verify exact byte parity. The checked-in `v9-engine.js` is the generated release artifact and must not be edited directly. The browser, worker and scheduled evaluator can consume it without additional runtime dependencies. The client-only vault and quote services are separate.
+Edit the source unit, then run `node engine-src/build.cjs --write`; use `node engine-src/build.cjs --check` to verify exact byte parity. The checked-in `v9-engine-refactor.js` is the generated browser release artifact and must not be edited directly. The browser and its worker consume the new artifact. The frozen evaluator retains `v9-engine.js` and `calibration/evaluator/replay.cjs` exactly as originally released. The separately versioned `replay-refactor.cjs` is for future validated use only. The client-only vault and quote services are separate.
 
 Changes to the calculation contract are not automatically deployable. An existing frozen study must continue with its originally pinned engine, policies, replay and validation bytes. Do not relabel its digest or rewrite its plan. New releases need a reviewed contract transition and mandatory parity tests.
 

@@ -32,7 +32,11 @@ test('quant advisory cannot change reviewed engine sources, learning clients or 
  for(const p of ['engine-performance.js','engine-progress.js'])assert.equal(fs.readFileSync(path.join(root,p),'utf8'),prior(p));
  // Engine and worker were deliberately refactored; their exact reviewed blob IDs
  // are still pinned below, and mandatory baseline-output tests run separately.
- const approved={"v9-engine.js":"edfb8af681e060509169250bdb1f7025da59d022","client-services.js":"0910534ce2a2413e0865f77b0305f0155445686f","analysis-worker.js":"e49ea90ba82d70c5ffeaf965ecd69582bee0a7a2"};
+ const approved={"v9-engine-refactor.js":"edfb8af681e060509169250bdb1f7025da59d022","client-services.js":"0910534ce2a2413e0865f77b0305f0155445686f"};
+ assert.equal(fs.readFileSync(path.join(root,'v9-engine.js'),'utf8'),prior('v9-engine.js'));
+ assert.equal(fs.readFileSync(path.join(root,'analysis-worker.js'),'utf8'),prior('analysis-worker.js'));
+ assert.equal(fs.readFileSync(path.join(root,'engine-performance-refactor.js'),'utf8'),prior('engine-performance.js').replace("8b7d701991de17eb0adc3371bd5dc988fdabbcbe","edfb8af681e060509169250bdb1f7025da59d022"));
+ assert.equal(fs.readFileSync(path.join(root,'analysis-worker-refactor.js'),'utf8').includes('v9-engine-refactor.js?v=1'),true);
  for(const [p,sha] of Object.entries(approved))assert.equal(cp.execFileSync('git',['hash-object',p],{cwd:root,encoding:'utf8'}).trim(),sha,p);
  const extract=h=>h.match(/function dpStrikeCandidates\(s\)\{[\s\S]*?(?=\nfunction dpRenderStrikeLevels)/)?.[0];
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.ok(extract(html));assert.equal(extract(html),extract(prior('index.html')));

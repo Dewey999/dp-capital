@@ -3,14 +3,18 @@
 const {normalize}=require('./policies');
 const {active,read,put,hash}=require('./registry');
 const ROOT='reports/performance-v1/';
+// Equivalent calculation family, separate immutable build IDs. Keep the existing
+// dedup key so upgraded and cached browsers cannot create a second daily sample.
 const ENGINE='8b7d701991de17eb0adc3371bd5dc988fdabbcbe';
+const REFACTORED_ENGINE='edfb8af681e060509169250bdb1f7025da59d022';
+const acceptedEngines=new Set([ENGINE,REFACTORED_ENGINE]);
 const tiers=new Set(['Immediate','Intermediate','Intermediate 2','Major structural']);
 const kinds=new Set(['confirmed','tentative','candidate','retested','dynamic']);
 const types=new Set(['traditional','role-reversal','dynamic-reference','nearby-swing']);
 const pos=x=>Number.isFinite(x)&&x>0&&x<1e9;
 function day(ms){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms));const v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`;}
 function validate(raw,now){
- if(!raw||typeof raw!=='object'||Array.isArray(raw)||JSON.stringify(raw).length>16000||raw.engine!==ENGINE||typeof raw.ticker!=='string'||! /^[A-Z][A-Z0-9.-]{0,14}$/.test(raw.ticker)||!['iex','sip'].includes(raw.feed)||!['live','close'].includes(raw.basis)||!pos(raw.spot)||!pos(raw.atr)||raw.atr>=raw.spot||!Number.isSafeInteger(raw.capturedAt)||raw.capturedAt>now+60000||raw.capturedAt<now-300000||day(raw.capturedAt)!==day(now)||!['Good','Limited'].includes(raw.quality))return null;
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||JSON.stringify(raw).length>16000||!acceptedEngines.has(raw.engine)||typeof raw.ticker!=='string'||! /^[A-Z][A-Z0-9.-]{0,14}$/.test(raw.ticker)||!['iex','sip'].includes(raw.feed)||!['live','close'].includes(raw.basis)||!pos(raw.spot)||!pos(raw.atr)||raw.atr>=raw.spot||!Number.isSafeInteger(raw.capturedAt)||raw.capturedAt>now+60000||raw.capturedAt<now-300000||day(raw.capturedAt)!==day(now)||!['Good','Limited'].includes(raw.quality))return null;
  const policy=normalize(raw.calculation);if(!policy)return null;
  if(!Array.isArray(raw.levels)||raw.levels.length<1||raw.levels.length>8)return null;
  const levels=[],seen=new Set();
@@ -19,7 +23,7 @@ function validate(raw,now){
   const k=[z.side,z.tier].join('|');if(seen.has(k))return null;seen.add(k);
   levels.push({side:z.side,tier:z.tier,low:z.low,high:z.high,kind:kinds.has(z.kind)?z.kind:'other',type:types.has(z.type)?z.type:'other',strength:Number.isFinite(z.strength)&&Math.abs(z.strength)<1000?z.strength:null});
  }
- return {schema:1,method:'daily-close-v1',engine:ENGINE,ticker:raw.ticker,feed:raw.feed,basis:raw.basis,spot:raw.spot,atr:raw.atr,capturedAt:raw.capturedAt,receivedAt:now,day:day(now),timeframe:'daily',quality:raw.quality,trend:['up','down','flat','unknown'].includes(raw.trend)?raw.trend:null,volatility:Number.isFinite(raw.volatility)&&raw.volatility>=0&&raw.volatility<100?raw.volatility:null,policy:policy.id,calculation:policy,levels};
+ return {schema:1,method:'daily-close-v1',engine:raw.engine,ticker:raw.ticker,feed:raw.feed,basis:raw.basis,spot:raw.spot,atr:raw.atr,capturedAt:raw.capturedAt,receivedAt:now,day:day(now),timeframe:'daily',quality:raw.quality,trend:['up','down','flat','unknown'].includes(raw.trend)?raw.trend:null,volatility:Number.isFinite(raw.volatility)&&raw.volatility>=0&&raw.volatility<100?raw.volatility:null,policy:policy.id,calculation:policy,levels};
 }
 async function routePerformance({bucket,owner,method,path,body},now=Date.now()){
  if(path==='/performance/record'&&method==='POST'){
@@ -28,7 +32,7 @@ async function routePerformance({bucket,owner,method,path,body},now=Date.now()){
   // Stale cached policies cannot masquerade as the active release.
   if(s.policy.id!==observation.policy)return {code:409};
   observation.revision=s.revision;
-  const key=ROOT+'observations/'+observation.day+'/'+hash([observation.ticker,observation.engine,observation.policy].join('|'))+'.json';
+  const key=ROOT+'observations/'+observation.day+'/'+hash([observation.ticker,ENGINE,observation.policy].join('|'))+'.json';
   try{await put(bucket,key,observation);}catch(e){if(Number(e.code)!==412)throw e;return {data:{recorded:false,duplicate:true}};}
   return {data:{recorded:true}};
  }
@@ -44,4 +48,4 @@ async function routePerformance({bucket,owner,method,path,body},now=Date.now()){
  }
  return {code:404};
 }
-module.exports={routePerformance,validate,day,ROOT,ENGINE};
+module.exports={routePerformance,validate,day,ROOT,ENGINE,REFACTORED_ENGINE};

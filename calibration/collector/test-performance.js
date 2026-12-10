@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {routePerformance,validate,ENGINE,ROOT}=require('./performance-service');
+const {routePerformance,validate,ENGINE,REFACTORED_ENGINE,ROOT}=require('./performance-service');
 const {normalize}=require('./policies');
 const {route}=require('./service');
 class Bucket{
@@ -16,3 +16,13 @@ test('capture validation rejects stale, malformed, unexpected policy and wrong e
 test('dedup across users and feeds; private fields stripped, only performance prefix written',async()=>{const b=new Bucket();assert.equal((await routePerformance(ctx(b),stamp)).data.recorded,true);assert.equal((await routePerformance(ctx(b,{...sample,feed:'sip'}),stamp)).data.duplicate,true);assert.equal(b.rows.size,1);const [path,r]=[...b.rows][0];assert.ok(path.startsWith(ROOT+'observations/'));const v=JSON.parse(r.data);assert.equal(v.revision,'legacy-distance-v1');assert.equal(v.receivedAt,stamp);assert.equal(v.private,undefined);assert.equal(v.feed,'iex');});
 test('wrong active policy cannot be recorded',async()=>{const b=new Bucket();assert.equal((await routePerformance(ctx(b,{...sample,calculation:normalize('confirmed-retest-v1')}),stamp)).code,409);assert.equal(b.rows.size,0);});
 test('owner empty state contains no fabricated statistics',async()=>{const b=new Bucket();const {data}=await route({bucket:b,owner:true,method:'GET',path:'/performance'});assert.equal(data.summary,null);assert.equal(data.comparison,null);assert.equal(data.allRecorded,0);});
+
+test('equivalent builds retain actual provenance and one daily observation across upgrade and rollback',async()=>{
+ for(const ids of [[ENGINE,REFACTORED_ENGINE],[REFACTORED_ENGINE,ENGINE]]){
+  const b=new Bucket();
+  assert.equal((await routePerformance(ctx(b,{...sample,engine:ids[0]}),stamp)).data.recorded,true);
+  assert.equal((await routePerformance(ctx(b,{...sample,engine:ids[1]}),stamp)).data.duplicate,true);
+  assert.equal(b.rows.size,1);assert.equal(JSON.parse([...b.rows.values()][0].data).engine,ids[0]);
+ }
+ assert.equal(validate({...sample,engine:'unknown'},stamp),null);
+});

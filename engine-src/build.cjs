@@ -13,7 +13,7 @@ const parts=[
   "option-preferences.js"
 ];
 const bundle=()=>Buffer.concat(parts.map(p=>fs.readFileSync(path.join(__dirname,p))));
-const target=path.resolve(__dirname,'../v9-engine.js');
+const target=path.resolve(__dirname,'../v9-engine-refactor.js');
 if(require.main===module){
  const args=process.argv.slice(2);
  if(args.length!==1||!['--check','--write'].includes(args[0]))throw Error('Use --check or --write');
