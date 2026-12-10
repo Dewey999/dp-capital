@@ -3822,9 +3822,9 @@ function dpRangeModel(s){
  const support=levels?.support?.find(z=>z.tier==='Immediate');
  const resistance=levels?.resistance?.find(z=>z.tier==='Immediate');
  const spot=s?.spot,low=support?.high,high=resistance?.low;
- if(!s?.matched||!support||!resistance||support.kind==='dynamic'||resistance.kind==='dynamic'||![spot,low,high].every(v=>Number.isFinite(v)&&v>0)||high<=low)return null;
+ if(!s?.matched||!support||!resistance||![spot,low,high].every(v=>Number.isFinite(v)&&v>0)||high<=low)return null;
  const position=(spot-low)/(high-low)*100;
- return {spot,low,high,position,below:(low/spot-1)*100,above:(high/spot-1)*100,provisional:support.kind!=='confirmed'||resistance.kind!=='confirmed',live:!!s.quote,label:position<0?'Below support':position>100?'Above resistance':position<=25?'Very close to support':position<40?'Near support':position<=60?'Middle of range':position<75?'Near resistance':'Very close to resistance'};
+ return {spot,low,high,position,below:(low/spot-1)*100,above:(high/spot-1)*100,dynamic:support.kind==='dynamic'||resistance.kind==='dynamic',supportDynamic:support.kind==='dynamic',resistanceDynamic:resistance.kind==='dynamic',provisional:[support,resistance].some(z=>z.kind!=='confirmed'&&z.kind!=='dynamic'),live:!!s.quote,label:position<0?'Below support':position>100?'Above resistance':position<=25?'Very close to support':position<40?'Near support':position<=60?'Middle of range':position<75?'Near resistance':'Very close to resistance'};
 }
 function dpStrengthLabel(z){
  if(!z||z.kind==='dynamic'||!Number.isFinite(z.strength)||!Number.isFinite(z.count))return '';
@@ -3841,10 +3841,11 @@ function dpRenderImmediateRange(s,pending=false){
  if(!m){txt('dpImmediateRangeEmpty',pending?'Calculating current levels…':'Insufficient immediate structural levels');return;}
  const signed=(n,d=2)=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d)+'%';
  txt('dpIRSpot',money(m.spot));txt('dpIRLow',money(m.low));txt('dpIRHigh',money(m.high));
+ $('dpIRLow').title=m.supportDynamic?'Unconfirmed dynamic support reference from engine':'Immediate support boundary from engine';$('dpIRHigh').title=m.resistanceDynamic?'Unconfirmed dynamic resistance reference from engine':'Immediate resistance boundary from engine';
  txt('dpIRSupportPct',signed(m.below));txt('dpIRResistancePct',signed(m.above));
  txt('dpIRSupportDollar',money(Math.abs(m.spot-m.low)));txt('dpIRResistanceDollar',money(Math.abs(m.high-m.spot)));
  txt('dpIRPosition',Math.round(m.position)+'%');txt('dpIRState',m.label);
- txt('dpIRBasis',(m.live?'Validated quote':'Completed daily close')+(m.provisional?' · provisional structural level':'')+' · position, not probability');
+ txt('dpIRBasis',(m.live?'Validated quote':'Completed daily close')+(m.dynamic?' · unconfirmed dynamic reference':'')+(m.provisional?' · provisional structural level':'')+' · position, not probability');
  const marker=$('dpIRMarker');marker.style.left=Math.max(0,Math.min(100,m.position))+'%';
  $('dpIRTrack').setAttribute('aria-label','Range position '+m.position.toFixed(1)+' percent; '+m.label+'; support '+money(m.low)+'; resistance '+money(m.high));
 }
