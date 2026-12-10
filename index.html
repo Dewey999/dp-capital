@@ -3740,7 +3740,7 @@ function dpRenderStrikeLevels(s){
  for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===(dte?String(dte):'')));
  const custom=$('dpSLCustom');custom.hidden=!dte||[4,7,14,30].includes(dte);custom.textContent=custom.hidden?'':dte+'D';
  $('dpSLBasis').textContent=data.reason;
- const summary=$('dpSLQuant');summary.hidden=!dte;summary.textContent=!dte?'':quant?'Historical model · ~68% terminal band '+money(quant.range.lower)+' – '+money(quant.range.upper)+' · vol '+(quant.volatility*100).toFixed(1)+'%':'Historical probability unavailable';
+ const summary=$('dpSLQuant');summary.hidden=!dte;summary.textContent=!dte?'':quant?'Historical model (uncalibrated) · ~68% terminal band '+money(quant.range.lower)+' – '+money(quant.range.upper)+' · vol '+(quant.volatility*100).toFixed(1)+'%':'Historical probability unavailable';
  summary.title='Uncalibrated lognormal model, zero expected price drift; not live IV, listed strikes, early assignment or guaranteed coverage.';
  for(const side of ['put','call'])for(let i=0;i<3;i++){
   const x=data[side][i],cell=$('dpSL-'+side+'-'+i);
