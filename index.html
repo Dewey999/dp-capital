@@ -3598,12 +3598,12 @@ function selectedQuality(t=val('paTarget').toUpperCase()){
 function dpIndicatorSummary(s){
  const m=s?.matched?s.technical?.metrics||{}:{},spot=s?.matched?s.spot:null;
  const finite=Number.isFinite,fmt=(v,n=1)=>finite(v)?v.toFixed(n):'—';
- const rsi=finite(m.rsi)?[fmt(m.rsi),m.rsi<=30?'Oversold':m.rsi>=70?'Overbought':'Neutral','']:['—','Unavailable',''];
+ const rsi=finite(m.rsi)?[fmt(m.rsi),m.rsi<=30?'Oversold':m.rsi>=70?'Overbought':'Neutral',m.rsi<=30||m.rsi>=70?'amber':'']:['—','Unavailable',''];
  const atr=finite(m.atr)&&m.atr>=0?[m.atr.toFixed(2),finite(m.price)&&m.price>0?(100*m.atr/m.price).toFixed(2)+'% of daily close':'Daily volatility','']:['—','Unavailable',''];
  const macd=finite(m.macd)?[fmt(m.macd,3),finite(m.signal)?m.macd>m.signal?'Above signal':m.macd<m.signal?'Below signal':'At signal':'Signal unavailable',finite(m.signal)?m.macd>m.signal?'up':m.macd<m.signal?'down':'':'']:['—','Unavailable',''];
  const sma=finite(m.sma20)&&finite(spot)&&spot>0?[spot>m.sma20?'Above SMA 20':spot<m.sma20?'Below SMA 20':'At SMA 20',m.sma20.toFixed(2),spot>m.sma20?'up':spot<m.sma20?'down':'']:['—','SMA 20 unavailable',''];
  const trend=m.trendContext||({up:'Bullish',down:'Bearish',flat:'Neutral'})[m.trend];
- return {RSI:rsi,ATR:atr,MACD:macd,SMA:sma,Trend:trend?[trend,'Daily structure',m.trend==='up'?'up':m.trend==='down'?'down':'']:['—','Unavailable','']};
+ return {RSI:rsi,ATR:atr,MACD:macd,SMA:sma,Trend:trend?[trend,'Daily structure',/^bullish\b/i.test(trend)?'up':/^bearish\b/i.test(trend)?'down':'']:['—','Unavailable','']};
 }
 function dpRenderIndicatorSummary(s){
  for(const [name,[value,note,tone]] of Object.entries(dpIndicatorSummary(s))){
@@ -3611,6 +3611,9 @@ function dpRenderIndicatorSummary(s){
   dpSetUI(el,'textContent',(name==='ATR'&&value!=='—'?'$':'')+value);
   dpSetUI(sub,'textContent',(name==='SMA'&&value!=='—'?'$':'')+note);
   if(el.dataset.tone!==tone)el.dataset.tone=tone;
+  const noteTone=name==='RSI'||name==='MACD'?tone:'';
+  if(sub.dataset.tone!==noteTone)sub.dataset.tone=noteTone;
+  const missing=value==='—';if(el.dataset.missing!==String(missing))el.dataset.missing=String(missing);
  }
 }
 function renderLocalAnalysis(s){
@@ -5038,6 +5041,10 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 #proApp #dpLocalAnalysis .dp-ti-value[data-tone=up]{color:var(--green)}
 #proApp #dpLocalAnalysis .dp-ti-value[data-tone=down]{color:var(--red)}
 #proApp #dpLocalAnalysis .dp-ti-note{font-size:10px;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+#proApp #dpLocalAnalysis .dp-ti-value[data-tone=amber],#proApp #dpLocalAnalysis .dp-ti-note[data-tone=amber]{color:var(--v103-amber)}
+#proApp #dpLocalAnalysis .dp-ti-note[data-tone=up]{color:var(--green)}
+#proApp #dpLocalAnalysis .dp-ti-note[data-tone=down]{color:var(--red)}
+#proApp #dpLocalAnalysis .dp-ti-value[data-missing=true]{color:var(--muted)}
 @container(max-width:680px){#proApp #dpLocalAnalysis .dp-ti-strip{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}#proApp #dpLocalAnalysis .dp-ti-cell:nth-child(4){border-left:0}}
 @container(max-width:420px){#proApp #dpLocalAnalysis .dp-ti-strip{grid-template-columns:repeat(2,minmax(0,1fr))}#proApp #dpLocalAnalysis .dp-ti-cell:nth-child(odd){border-left:0}#proApp #dpLocalAnalysis .dp-ti-cell:nth-child(even){border-left:1px solid var(--border)}}
 </style>
