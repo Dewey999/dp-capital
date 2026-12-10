@@ -5075,7 +5075,14 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 #proApp #dpStrikeLevels #dpSLCalendar[aria-pressed=true]{background:transparent;color:var(--text)}
 #proApp .v905-options #dpLocalAnalysis{border:1px solid var(--border);border-radius:9px;padding:10px 12px!important;margin:0}
 #proApp .v905-options #dpLocalAnalysis>summary{display:block;position:relative;padding:0!important;font-weight:500}
-#proApp .v905-options #dpLocalAnalysis>summary:hover{background:transparent}
+#proApp .v905-options #dpLocalAnalysis{transition:background-color .18s ease,border-color .18s ease}
+#proApp .v905-options #dpLocalAnalysis:not([open]){padding:0!important}
+#proApp .v905-options #dpLocalAnalysis:not([open])>summary{padding:10px 12px!important;border-radius:inherit;cursor:pointer}
+#proApp .v905-options #dpLocalAnalysis:not([open])>summary::after{top:16px;right:15px}
+#proApp .v905-options #dpLocalAnalysis:not([open]):hover{background:var(--dp-header-hover)!important;border-color:var(--border-hover)!important}
+#proApp .v905-options #dpLocalAnalysis:not([open])>summary:hover{background:transparent!important}
+#proApp .v905-options #dpLocalAnalysis[open]>summary:hover{background:var(--dp-header-hover)!important}
+@media(prefers-reduced-motion:reduce){#proApp .v905-options #dpLocalAnalysis,#proApp .v905-options #dpLocalAnalysis>summary{transition:none!important}}
 #proApp #dpLocalAnalysis>summary::after{position:absolute;top:6px;right:3px;margin:0}
 #proApp #dpLocalAnalysis .dp-ti-heading{display:block;font-size:13px;font-weight:650;padding:0 20px 8px 0}
 #proApp #dpLocalAnalysis .dp-ti-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid var(--border);padding-top:10px}
