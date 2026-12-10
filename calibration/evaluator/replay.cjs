@@ -15,9 +15,10 @@ for(const job of input.jobs){
   }
   const predictions={};
   for(const p of input.policies){
-    if(!engine.applyLevelPolicy(p))throw Error('Incompatible policy');
-    const levels=engine.rankedTechnicalLevels(ind,bars,spot,time);
-    predictions[engine.levelPolicy]=Object.fromEntries(['support','resistance'].map(side=>{
+    const policy=policies.normalize(p);
+    if(!policy)throw Error('Incompatible policy');
+    const levels=engine.rankedTechnicalLevels(ind,bars,spot,time,undefined,null,policy);
+    predictions[policy.id]=Object.fromEntries(['support','resistance'].map(side=>{
       const ranked=levels[side]||[];
       const zone=z=>z?{low:z.low,high:z.high,side,kind:z.kind,type:z.levelType}:null;
       return [side,{immediate:zone(ranked[0]),major:zone(ranked.find(z=>z.major))}];
