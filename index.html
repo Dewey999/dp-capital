@@ -5123,6 +5123,7 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 #proApp .v905-overview-head{justify-content:space-between!important}
 #proApp #dpConnectionMenu{position:relative;flex:none}
 #proApp #dpConnectionSummary{display:flex;align-items:center;list-style:none;cursor:pointer;padding:6px 3px;min-height:30px;font-weight:550}
+#proApp #dpConnectionSummary:is([data-state=on],[data-state=busy])::after{left:3px;top:calc(50% - var(--dp-status-size)/2);width:var(--dp-status-size);height:var(--dp-status-size);transform-origin:center}
 #proApp #dpConnectionSummary::-webkit-details-marker{display:none}
 #proApp #dpConnectionSummary:focus-visible{outline:2px solid var(--v904-focus);outline-offset:2px;border-radius:4px}
 #proApp #dpConnectionMenu .dp-connection-list{position:absolute;right:0;top:calc(100% + 5px);z-index:100;min-width:220px;max-width:min(320px,85vw);display:grid;gap:10px;padding:12px;background:var(--card);border:1px solid var(--border-hover);border-radius:8px;box-shadow:0 6px 20px #0003}
