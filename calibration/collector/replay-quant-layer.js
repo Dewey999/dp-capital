@@ -17,7 +17,9 @@ const html=fs.readFileSync(path.resolve(__dirname,'../../index.html'),'utf8');
 const candidates=new Function(html.match(/function dpStrikeCandidates\(s\)\{[\s\S]*?(?=\nfunction dpRenderStrikeLevels)/)[0]+';return dpStrikeCandidates')();
 const DAY=86400000,days=[4,7,14,30],data=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 assert.ok(Array.isArray(data)&&data.length&&data.length<=200);
-const names=new Set();
+const names=new Set(),records=[];
+// Retrospective date split; aggregate results were previously inspected, so this is not a blind holdout.
+const split=Date.parse('2026-01-01T00:00:00Z');
 const metric=()=>({n:0,brier:0,meanP:0,actual:0,bins:Array.from({length:10},()=>({n:0,sumP:0,sumY:0}))});
 const add=(m,p,y)=>{m.n++;m.brier+=(p-y)**2;m.meanP+=p;m.actual+=y;const b=m.bins[Math.min(9,Math.floor(p*10))];b.n++;b.sumP+=p;b.sumY+=y;};
 const report=Object.fromEntries(days.map(d=>[d,{windows:0,symbols:new Set(),historicalBand:0,garchBand:0,put:{historical:metric(),garch:metric()},call:{historical:metric(),garch:metric()}}]));
@@ -57,6 +59,7 @@ for(const item of data){
     if(!Number.isFinite(p)||!Number.isFinite(g))continue;
     const y=Number(side==='put'?end>price:end<price);
     add(row[side].historical,p,y);add(row[side].garch,g,y);
+    records.push({dte,side,tier:k,ticker,day:Date.parse(prior.at(-1).date),end:Date.parse(future.at(-1).date),p,g,y});
    }
   }
  }
@@ -69,4 +72,15 @@ for(const r of Object.values(report)){
  r.historicalBand=r.windows?r.historicalBand/r.windows:null;r.garchBand=r.windows?r.garchBand/r.windows:null;
  for(const s of ['put','call'])for(const m of ['historical','garch'])r[s][m]=finish(r[s][m]);
 }
-console.log(JSON.stringify({protocol:'quant-offline-development-v1',note:'Descriptive IEX daily-close development replay only; synthetic quote is a close-basis proxy. Supply adjusted, complete history; nominal 68% bands not calibrated. Multiple strikes and symbols are correlated; do not treat counts as independent or promote from this report.',horizons:report},null,2));
+const retrospective={};
+for(const dte of days){
+ retrospective[dte]={};
+ for(const side of ['put','call']){
+  const earlier=records.filter(r=>r.dte===dte&&r.side===side&&r.end<split),later=records.filter(r=>r.dte===dte&&r.side===side&&r.day>=split);
+  const rates=[0,1,2].map(k=>{const a=earlier.filter(r=>r.tier===k);return a.length?(1+a.reduce((s,r)=>s+r.y,0))/(2+a.length):null;});
+  const paired=later.filter(r=>rates[r.tier]!==null);
+  const mean=fn=>paired.length?paired.reduce((s,r)=>s+fn(r),0)/paired.length:null;
+  retrospective[dte][side]={development:earlier.length,evaluation:paired.length,baselineRates:rates,frequencyBrier:mean(r=>(rates[r.tier]-r.y)**2),historicalBrier:mean(r=>(r.p-r.y)**2),garchBrier:mean(r=>(r.g-r.y)**2),observed:mean(r=>r.y),historicalMean:mean(r=>r.p),garchMean:mean(r=>r.g)};
+ }
+}
+console.log(JSON.stringify({protocol:'quant-offline-development-v1',note:'Descriptive IEX daily-close development replay only; synthetic quote is a close-basis proxy. Supply adjusted, complete history; nominal 68% bands not calibrated. Multiple strikes and symbols are correlated; do not treat counts as independent or promote from this report.',horizons:report,retrospective:{split:'2026-01-01',note:'Earlier outcomes completed before split; later predictions issued on/after split. Frequency baseline per side/DTE/tier fit on earlier outcomes only. Retrospective, not a reserved independent trial; no significance or release authority.',results:retrospective}},null,2));
