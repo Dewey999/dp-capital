@@ -4572,7 +4572,7 @@ html body .top-actions .header-icon-group #appearanceMenu>#modeToggle,html body 
 #watchPanel #liveBadge.v908-fresh .dp-live-dot{background:var(--green);color:var(--green)}#watchPanel #liveBadge.v908-fresh .dp-live-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;transform-origin:center;pointer-events:none;z-index:-1;animation:dp-market-pulse 2.2s ease-out infinite}@media(prefers-reduced-motion:reduce){#watchPanel #liveBadge.v908-fresh .dp-live-dot::after{animation:none!important;display:none!important}}
 </style>
 <style id="v909-round8">
-:root[data-theme=mono][data-mode=dark]{--bg:#000;--card:#0b0b0b;--input:#050505;--border:#262626;--border-hover:#414141;--text:#f4f4f4;--muted:#aaa;--faint:#858585;--card-top:transparent;--bg-glow:transparent;--shadow:none;--row-hover:#141414;--row-alt:#0e0e0e;--v904-focus:#929292}
+:root[data-theme=mono][data-mode=dark]{--bg:#000;--card:#000;--input:#000;--border:#262626;--border-hover:#414141;--text:#f4f4f4;--muted:#aaa;--faint:#858585;--card-top:transparent;--bg-glow:transparent;--shadow:none;--row-hover:#141414;--row-alt:#000;--v904-focus:#929292}
 :root[data-theme=mono][data-mode=dark] body{background:#000!important}
 :root[data-theme=mono][data-mode=dark] :is(.card,.pro-card,.topbar,.controls,.hero){background:var(--card)!important;box-shadow:none!important}
 :root[data-theme=mono][data-mode=dark] :is(.journal-tabs button[aria-selected=true],.journal-tabs button.active){background:#202020!important}
@@ -5047,5 +5047,8 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 #proApp #dpLocalAnalysis .dp-ti-value[data-missing=true]{color:var(--muted)}
 @container(max-width:680px){#proApp #dpLocalAnalysis .dp-ti-strip{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}#proApp #dpLocalAnalysis .dp-ti-cell:nth-child(4){border-left:0}}
 @container(max-width:420px){#proApp #dpLocalAnalysis .dp-ti-strip{grid-template-columns:repeat(2,minmax(0,1fr))}#proApp #dpLocalAnalysis .dp-ti-cell:nth-child(odd){border-left:0}#proApp #dpLocalAnalysis .dp-ti-cell:nth-child(even){border-left:1px solid var(--border)}}
+</style>
+<style id="dp-oled-dark-surfaces">
+:root[data-theme=mono][data-mode=dark] #proApp #dpStrikeLevels .dp-sl-card{background:#000}
 </style>
 </html>
