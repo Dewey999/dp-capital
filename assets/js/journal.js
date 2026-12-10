@@ -265,19 +265,6 @@ function getClosePct(t) {
   return prem > 0 ? ((prem - getClosePremium(t)) / prem) * 100 : 0;
 }
 
-function periodPnL(days) {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  const cutoff = ymd(d);
-  return getTrades()
-    .filter(t => t.date && t.date >= cutoff)
-    .reduce((s, t) => s + calculatePnL(t), 0);
-}
-
-function ytdPnL() {
-  return getTradesForYear().reduce((s, t) => s + calculatePnL(t), 0);
-}
-
 /* ---------- accounts ---------- */
 
 function updateAccountSelect() {
@@ -472,15 +459,6 @@ const CHART_H = 180;
 // Use the same font family as the chart card, not a separate chart-only family.
 function chartFont(ctx, size = 11.5) {
   return `400 ${size}px ${getComputedStyle(ctx.canvas).fontFamily}`;
-}
-
-function cssVar(name, fallback) {
-  try {
-    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    return v || fallback;
-  } catch (e) {
-    return fallback;
-  }
 }
 
 let dpChartColorKey = '', dpChartColorCache = null;
@@ -1650,10 +1628,6 @@ function cleanSymbols(list) {
     if (/^[A-Z0-9.\-]{1,16}$/.test(s) && !out.includes(s)) out.push(s);
   });
   return out.slice(0, 25);
-}
-
-function parseSymbols(text) {
-  return cleanSymbols(String(text || "").split(/[\s,;]+/));
 }
 
 function tradeSymbols() {
