@@ -3,6 +3,13 @@
 const F=root.DPForecast,el=id=>document.getElementById(id),money=x=>Number.isFinite(x)?x.toLocaleString('en-US',{style:'currency',currency:'USD'}):'—';
 const set=(id,t)=>{const x=el(id);if(x&&x.textContent!==String(t))x.textContent=t;};
 let cal=null,loading=null,loadError=false,state=null,horizon=1,serial=0,bound=false,last=null,model=null,dbPromise=null,trackKey='',perfOwner=null,perfGuard=null,levels=null;
+const historyCache=new Map();let historyFlight=null;
+function cancelHistory(){if(historyFlight){historyFlight.controller.abort();historyFlight=null;}}
+function cacheHistory(key,entry){historyCache.set(key,entry);while(historyCache.size>12)historyCache.delete(historyCache.keys().next().value);}
+function historyKey(s,ctx){return [s.owner,s.generation,s.ticker,ctx.origin].join('|');}
+function requestIex(s,ctx){const key=historyKey(s,ctx);if(historyFlight?.key===key)return;cancelHistory();const controller=new AbortController(),flight={key,controller};historyFlight=flight;
+ Promise.resolve().then(()=>{if(!s.active()||controller.signal.aborted)throw Error('Selection changed');return s.fetchHistory(controller.signal);}).then(r=>{if(historyFlight!==flight||!s.active())return;if(r?.ticker!==s.ticker||F.historyFeed(r.historySource)!=='iex'||!Array.isArray(r.bars))throw Error('Unverified IEX response');cacheHistory(key,{rows:r.bars,source:r.historySource});}).catch(()=>{if(historyFlight===flight&&s.active()&&!controller.signal.aborted)cacheHistory(key,{error:true});}).finally(()=>{if(historyFlight!==flight)return;historyFlight=null;if(state?.active()&&state.owner===s.owner&&state.generation===s.generation&&state.ticker===s.ticker)render(state,true);});
+}
 function expand(c){
  const off=new Set(c.off),special=new Map(c.special.map(x=>[x.date,x]));const calendar=[];
  for(let t=Date.parse(c.calendarStart);t<=Date.parse(c.calendarEnd);t+=86400000){
@@ -69,11 +76,18 @@ function clear(reason){model=null;el('dpFcContent').hidden=true;el('dpFcCalendar
 function render(s,force=false){
  if(!s.active()||!s.ticker){clear('Select a supported symbol with completed history.');return;}
  if(!cal){clear(loadError?'Research calibration unavailable.':'Loading research calibration…');load();return;}
- const source=String(s.source||'');
- // Exact approved metadata may be supplied only after independently inspecting the deployed history provider.
- const feed=/\bAlpaca\b/i.test(source)&&/\bIEX\b/i.test(source)?'iex':/\bAlpaca\b/i.test(source)&&/\bSIP\b/i.test(source)?'sip':'';
- const adjustment=/\bsplit[- ]adjusted\b/i.test(source)||(cal.verifiedHistorySource&&source===cal.verifiedHistorySource)?'split':'';
  const ctx=F.context(cal,s.now);
+ if(!cal.symbols.includes(s.ticker)){clear('This symbol is outside the initial ten-stock research universe.');return;}
+ if(!ctx){clear('Exchange calendar does not cover this date and all forecast horizons.');return;}
+ let source=String(s.source||''),feed=F.historyFeed(source);
+ if(feed==='sip'){
+  const key=historyKey(s,ctx),cached=historyCache.get(key);
+  if(cached?.error){clear('Separate IEX history unavailable. Refresh the page to retry; the main SIP feed is unchanged.');return;}
+  if(!cached){clear('Loading separate IEX history for the forecast; your main SIP feed is unchanged…');if(typeof s.fetchHistory==='function')requestIex(s,ctx);return;}
+  s={...s,rows:cached.rows,source:cached.source};source=s.source;feed=F.historyFeed(source);
+ }
+ if(feed!=='iex'){clear('Preview requires verified Alpaca IEX split-adjusted daily history. Received: '+(source||'no source metadata')+'.');return;}
+ const adjustment='split';
  if(!force&&last?.rows===s.rows&&last.ticker===s.ticker&&last.source===source&&last.origin===ctx?.origin&&last.preOpen===ctx?.preOpen){if(model&&s.levels){const old=JSON.stringify(levels),next=JSON.stringify(s.levels);if(old!==next){levels=s.levels;draw(model,horizon);}}return;}
  last={rows:s.rows,ticker:s.ticker,source,origin:ctx?.origin,preOpen:ctx?.preOpen};levels=s.levels||levels||null;
  const p=F.prepare(cal,{ticker:s.ticker,rows:s.rows,feed,adjustment,now:s.now});if(p.reason){clear(p.reason);return;}model=p;paint(p);
@@ -88,7 +102,7 @@ function bind(){if(bound||!el('dpForecastPanel'))return;bound=true;
  el('dpFcLevels').addEventListener('change',()=>{if(model)draw(model,horizon);});
  el('dpFcPerfRefresh').addEventListener('click',()=>{if(perfOwner&&perfGuard?.())renderPerformance(perfOwner,perfGuard);});
 }
-function reset(){state=null;last=null;model=null;levels=null;horizon=1;trackKey='';perfOwner=null;perfGuard=null;serial++;if(el('dpForecastPanel')){el('dpForecastPanel').hidden=true;clear('Select a supported symbol.');if(el('dpFcDateDialog').open)el('dpFcDateDialog').close('cancel');}if(el('dpFcPerformance')){el('dpFcPerformance').hidden=true;el('dpFcPerfBody').replaceChildren();}}
-function sync(s){if(!F||!s.owner){reset();return;}bind();if(state?.owner!==s.owner||state?.ticker!==s.ticker){horizon=1;last=null;model=null;levels=null;trackKey='';if(el('dpFcDateDialog').open)el('dpFcDateDialog').close('cancel');}state=s;el('dpForecastPanel').hidden=false;render(s);}
+function reset(){cancelHistory();historyCache.clear();state=null;last=null;model=null;levels=null;horizon=1;trackKey='';perfOwner=null;perfGuard=null;serial++;if(el('dpForecastPanel')){el('dpForecastPanel').hidden=true;clear('Select a supported symbol.');if(el('dpFcDateDialog').open)el('dpFcDateDialog').close('cancel');}if(el('dpFcPerformance')){el('dpFcPerformance').hidden=true;el('dpFcPerfBody').replaceChildren();}}
+function sync(s){if(!F||!s.owner){reset();return;}bind();if(state?.owner!==s.owner||state?.generation!==s.generation||state?.ticker!==s.ticker){cancelHistory();if(state?.owner!==s.owner||state?.generation!==s.generation)historyCache.clear();horizon=1;last=null;model=null;levels=null;trackKey='';if(el('dpFcDateDialog').open)el('dpFcDateDialog').close('cancel');}state=s;el('dpForecastPanel').hidden=false;render(s);}
 root.DPForecastUI=Object.freeze({sync,reset,performance:(owner,guard)=>{if(F&&guard()){bind();renderPerformance(owner,guard);}}});
 })(globalThis);

@@ -23,3 +23,9 @@ test('score only complete outcomes, exclude changed origin',()=>{
  const scored=F.evaluate(r,[...rows,end],c);assert.ok(scored.covered);assert.ok(Number.isFinite(scored.pinball));
  const revised=rows.slice();revised[revised.length-1]={...revised.at(-1),close:p.spot*.9};assert.ok(F.evaluate(r,[...revised,end],c).excluded);
 });
+
+test('forecast history feed is accepted only for verified split-adjusted daily source labels',()=>{
+ assert.equal(F.historyFeed('Alpaca IEX · daily · split-adjusted'),'iex');
+ assert.equal(F.historyFeed('Alpaca SIP · daily · split-adjusted'),'sip');
+ for(const s of ['Alpaca IEX','Alpaca IEX · daily · raw','Alpaca IEX · 5Min · split-adjusted','unverified IEX split-adjusted','',null])assert.equal(F.historyFeed(s),null);
+});

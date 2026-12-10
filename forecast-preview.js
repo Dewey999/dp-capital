@@ -5,6 +5,7 @@ const H=Object.freeze([1,2,5,10,20]),VERSION='garch-empirical-preview-v1',positi
 const iso=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d;
 const ny=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function clock(now){const p=Object.fromEntries(ny.formatToParts(new Date(now)).map(x=>[x.type,x.value]));return {date:p.year+'-'+p.month+'-'+p.day,time:p.hour+':'+p.minute};}
+function historyFeed(source){const m=/^Alpaca (IEX|SIP) · daily · split-adjusted$/i.exec(String(source||''));return m?m[1].toLowerCase():null;}
 function ordered(q){return Array.isArray(q)&&q.length===3&&q.every(Number.isFinite)&&q[0]<q[1]&&q[1]<q[2];}
 function validate(c){
  if(c?.version!==VERSION||c.feed!=='iex'||c.adjustment!=='split'||c.cutoff!=='2025-10-20'||!Array.isArray(c.symbols)||!c.symbols.length||!Array.isArray(c.calendar)||!c.calendar.length||!iso(c.calendarStart)||!iso(c.calendarEnd))return false;
@@ -60,5 +61,5 @@ function evaluate(record,rows,c){
  const pin=(q)=>q.reduce((sum,x,i)=>{const e=y-Math.log(x/record.spot),a=[.1,.5,.9][i];return sum+Math.max(a*e,(a-1)*e);},0)/3;
  return {actual,covered:actual>=record.low&&actual<=record.high,baselineCovered:actual>=record.benchmark[0]&&actual<=record.benchmark[2],pinball:pin([record.low,record.median,record.high]),baselinePinball:pin(record.benchmark),qlike:Math.log(record.variance)+rv/record.variance,baselineQlike:Math.log(record.baselineVariance)+rv/record.baselineVariance};
 }
-return Object.freeze({H,VERSION,validate,context,prepare,evaluate,clock});
+return Object.freeze({H,VERSION,validate,context,prepare,evaluate,clock,historyFeed});
 });
