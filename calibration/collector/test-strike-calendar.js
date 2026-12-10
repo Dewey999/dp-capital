@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../../index.html'),'utf8');
+const html=require('./read-dashboard.cjs')();
 test('expiration calendar preserves original DTE contract and preset wiring',()=>{
  const match=html.match(/function dpSLDateDays\([^\n]+/);
  assert.ok(match);const ctx=vm.createContext({Date,Number});vm.runInContext(match[0],ctx);

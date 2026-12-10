@@ -39,13 +39,12 @@ test('quant advisory cannot change reviewed engine sources, learning clients or 
  assert.equal(cp.execFileSync('git',['hash-object','analysis-worker-refactor.js'],{cwd:root,encoding:'utf8'}).trim(),'d24e01773a11cc5c3a1043f35b4d5ce5ab98a2db');
  for(const [p,sha] of Object.entries(approved))assert.equal(cp.execFileSync('git',['hash-object',p],{cwd:root,encoding:'utf8'}).trim(),sha,p);
  const extract=h=>h.match(/function dpStrikeCandidates\(s\)\{[\s\S]*?(?=\nfunction dpRenderStrikeLevels)/)?.[0];
- const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.ok(extract(html));assert.equal(extract(html),extract(prior('index.html')));
+ const html=require('./read-dashboard.cjs')();assert.ok(extract(html));assert.equal(extract(html),extract(prior('index.html')));
  assert.equal((html.match(/class="dp-sl-otm"/g)||[]).length,6);
 });
 
 test('Strike Levels render is advisory and clears missing or pending data',()=>{
- const html=fs.readFileSync(pathJoin(),'utf8');
- function pathJoin(){return require('node:path').join(root,'index.html');}
+ const html=require('./read-dashboard.cjs')();
  const extract=(start,end)=>{const i=html.indexOf(start),j=html.indexOf(end,i);assert.ok(i>=0&&j>i);return html.slice(i,j);};
  const els=new Map();
  const el=()=>({hidden:false,textContent:'',title:'',dataset:{},setAttribute(){},getAttribute(){return null;},querySelectorAll(){return [];},querySelector(sel){this.children??=new Map();if(!this.children.has(sel))this.children.set(sel,el());return this.children.get(sel);}});

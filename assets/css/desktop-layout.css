@@ -1,0 +1,100 @@
+/* original style 87 */
+
+#proApp #arContent .arEvidence {padding:0 12px}
+#proApp #arContent .arEvidence summary {padding:9px 0}
+#proApp #arContent .arEvidence ul {display:grid;gap:8px;margin:8px 0 12px;padding-left:20px}
+#proApp #arContent .arEvidence li small {display:block}
+
+
+/* original style 88 */
+
+#proApp #earnPanel {position:fixed;z-index:35;inset:clamp(6px,calc(100dvh - 596px),88px) 18px auto auto;width:min(380px,calc(100vw - 28px));max-height:min(590px,calc(100dvh - 18px),var(--earn-dock-height,590px));display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--panel,var(--card,var(--input)));box-shadow:0 12px 36px #0004}
+#earnDrag {display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);cursor:grab;touch-action:none;user-select:none}
+#earnDrag:active {cursor:grabbing}
+#earnClose {margin-left:auto;min-width:30px;min-height:30px}
+#earnClose:hover {background:var(--row-hover)!important;border-color:var(--border-hover)!important;color:var(--text)}
+#earnBody {overflow:auto;padding:12px;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:transparent transparent;scrollbar-gutter:stable}
+#earnBody:is(:hover,:focus-within){scrollbar-color:var(--border-hover) transparent}
+#earnBody::-webkit-scrollbar{width:5px;height:5px}
+#earnBody::-webkit-scrollbar-thumb{background:transparent;border-radius:8px}
+#earnBody:is(:hover,:focus-within)::-webkit-scrollbar-thumb{background:var(--border-hover)}
+#earnBody h3 {font-size:13px;margin:13px 0 6px}
+#earnPanel small {color:var(--muted)}
+#earnPanel .earn-identity,#earnIdentity {display:flex;align-items:center;gap:8px;min-width:0}
+#earnIdentity {flex:1}
+#earnIdentity strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#earnQuarter {white-space:nowrap}
+#earnPanel .earn-dates {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#earnPanel .earn-dates>div {display:grid;gap:3px;align-content:start}
+#earnPreview {width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+#earnPreview :is(th,td) {text-align:right;padding:5px 0;border-bottom:1px solid var(--border)}
+#earnPreview :is(th,td):first-child {text-align:left}
+#earnPreview th {font-weight:500}
+#earnMetrics {display:flex;flex-wrap:wrap;gap:5px}
+#earnMetrics button {padding:4px 8px;font-size:11px}
+#earnMetrics [aria-pressed=true] {border-color:var(--muted);font-weight:650}
+#earnChart {width:100%;height:140px;display:block}
+#earnLegend {text-align:center;font-size:11px}
+#earnLegend span:first-child {color:#5688d5}
+#earnLegend span:last-child {color:#886020}
+html[data-mode=dark] #earnLegend span:last-child {color:#d9a962}
+@media(pointer:coarse){
+  #proApp #earnClose,#proApp #dpSettingsClose{min-width:44px!important;min-height:44px!important}
+  #earnMetrics button{min-height:36px}
+  .container :is(#paTarget,#epFilter,#arHistorySelect),#dpSettings :is(input:not([type=checkbox]),select),
+  #authGate :is(input[type=email],input[type=password],input[type=text]){font-size:16px!important}
+}
+#earnSources {margin-top:10px}
+#earnSources summary {cursor:pointer;font-size:12px}
+#earnSourceRows p {margin:5px 0}
+#earnSourceRows a {color:var(--text);text-decoration:underline}
+#earnLoadStatus {display:block;margin-top:5px}
+#proApp #earnOpen[hidden],#proApp #dpSearchClear[hidden]{display:none!important}
+@media(max-width:600px){
+  #proApp #earnPanel {inset:auto 8px max(8px,env(safe-area-inset-bottom)) 8px!important;width:auto;max-height:55dvh}
+  #earnDrag {cursor:default;touch-action:auto}
+}
+
+
+/* dp-compact-research-empty */
+
+#proApp .dp-research-column>.pro-card{min-height:0!important;height:auto!important}
+#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #v122Tech>.v902-range-results,
+#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #dpLocalAnalysis,
+#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #dpQualityQuick{display:none!important}
+#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #dpLevelBasis{display:none!important}
+#proApp #dpResearchEmpty{display:none}
+#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #v122Tech:not([hidden]) #dpResearchEmpty{display:flex;min-height:220px;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;color:var(--muted)}
+#dpResearchEmpty strong{color:var(--text);font-size:15px;font-weight:600}
+@media(max-width:700px){#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #v122Tech:not([hidden]) #dpResearchEmpty{min-height:150px}}
+
+
+/* dp-desktop-research-proportions */
+
+@media(min-width:1000px){
+#proApp #dpOverview .pro-stat{padding:18px 16px!important;min-height:112px!important;gap:6px!important}
+#proApp #dpOverview .pro-stat strong{font-size:clamp(20px,1.65vw,28px)!important}
+#proApp #dpOverview .pro-stat small{font-size:12px!important}
+#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #v122Tech:not([hidden]) #dpResearchEmpty{min-height:clamp(300px,48dvh,650px);gap:12px;font-size:14px}
+#proApp #dpResearchEmpty strong{font-size:17px}
+#proApp #dpResearchEmpty svg{width:36px;height:36px}
+html[data-watch=on] body #proApp .v909-research-grid{grid-template-columns:minmax(0,min(29%,340px)) minmax(0,1fr);gap:16px}
+html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{min-height:clamp(380px,53dvh,700px)!important}
+#proApp #v908MarketWatch #watchPanel .quote-row{min-height:48px!important;padding-block:8px!important}
+#proApp #v908MarketWatch #watchPanel :is(.q-price,.q-chg,.q-sym){font-size:12px!important}
+#proApp #v908MarketWatch #watchPanel .watch-head h2{font-size:14px!important}
+#proApp .v909-research-content .v902-search{min-height:44px}
+#proApp .v909-research-content .v902-search input,#proApp .v122-tabs button{font-size:14px!important}
+#proApp #v122Tech>.v902-range-results>div{padding:16px!important;gap:8px}
+#proApp #v122Tech>.v902-range-results>div>strong{font-size:21px!important}
+}
+
+
+/* dp-desktop-bottom-fit */
+
+@media(min-width:1000px){
+#proApp .v909-research-grid{min-height:var(--dp-grid-fit,calc(100dvh - 350px))}
+html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{height:var(--dp-grid-fit,calc(100dvh - 350px))!important;max-height:var(--dp-grid-fit,calc(100dvh - 350px))!important;min-height:0!important;overflow:hidden!important}
+#proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #v122Tech:not([hidden]) #dpResearchEmpty{min-height:max(100px,calc(var(--dp-grid-fit, 420px) - 130px));box-sizing:border-box}
+}
+

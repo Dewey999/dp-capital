@@ -7,7 +7,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'../..'),baseline='44e4482aa828556ba74af49625e0faf62a4bd625';
 const compile=html=>{const m=html.match(/function dpStrikeCandidates\(s\)\{[\s\S]*?(?=\nfunction dpRenderStrikeLevels)/);assert.ok(m,'Missing strike function');return new Function(m[0]+';return dpStrikeCandidates')();};
 const old=compile(cp.execFileSync('git',['show',baseline+':index.html'],{cwd:root,encoding:'utf8',maxBuffer:4e6}));
-const next=compile(fs.readFileSync(path.join(root,'index.html'),'utf8'));
+const next=compile(require('./read-dashboard.cjs')());
 const zone=(low,high,tier,kind='confirmed')=>({low,high,tier,kind,strength:5,evidence:{match:'matched'}});
 const sample={matched:true,spot:131.7,quote:{},quality:{status:'Good'},inputs:{dte:14},quantitative:{expectedMove:16},technical:{metrics:{atr:5},rankedLevels:{support:[zone(126.71,126.71,'Immediate','tentative'),zone(126.28,126.28,'Intermediate'),zone(120.39,120.39,'Intermediate 2','tentative'),zone(104.83,107.01,'Major structural')],resistance:[zone(134.50,134.50,'Immediate'),zone(138.17,138.17,'Intermediate'),zone(140.76,142.74,'Intermediate 2'),zone(142.87,142.87,'Major structural')]}}};
 function regression(){
