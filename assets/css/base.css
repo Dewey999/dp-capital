@@ -83,7 +83,7 @@ body.authenticated:not(.dashboard-ready) *,body.authenticated:not(.dashboard-rea
 .dp-panel-title .dp-trades-actions{margin-left:auto;flex-shrink:0}
 #tradesPanel:has(.dp-panel-body[hidden]) .dp-trades-actions{display:none}
 .dp-panel-body:not([hidden]){padding-top:16px;min-width:0;flex:1;overflow:visible}
-.dp-panel-body[hidden]{display:none!important}
+
 #tradesPanel .table-wrap{max-height:none!important;height:auto!important;overflow-x:auto!important}
 @container (max-width:679px){#closedTradesView,#openPositionsPanel,#expensesPanel .expense-grid{grid-template-columns:minmax(0,1fr)!important}}
 
@@ -263,7 +263,7 @@ html[data-mode=dark] .dp-header-brand img{filter:brightness(0) invert(1)}
 #authAlternatives{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:4px}#authMessage:empty{display:none}#authMessage{font-size:13px;line-height:1.4}
 #authGate button:focus-visible{outline:2px solid #777;outline-offset:2px}
 @media(min-width:601px){.topbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}.topbar .dp-market{justify-self:center;order:0}.topbar .dp-header-brand{justify-self:start}.topbar .top-actions{justify-self:end}}
-@media(max-width:600px){.topbar{grid-template-columns:minmax(0,1fr) auto!important;gap:8px}.topbar .dp-header-brand{grid-column:1;grid-row:1}.topbar .top-actions{grid-column:2;grid-row:1}.topbar .dp-market{grid-column:1/-1;grid-row:2;justify-self:center;order:0}.dp-header-brand img{max-width:50vw}#authGate #authForm{padding:20px}}
+@media(max-width:600px){.topbar{grid-template-columns:minmax(0,1fr) auto!important;gap:8px}.topbar .top-actions{grid-column:2;grid-row:1}.topbar .dp-market{grid-column:1/-1;grid-row:2;justify-self:center;order:0}.dp-header-brand img{max-width:50vw}#authGate #authForm{padding:20px}}
 
 
 /* dp-calendar-profile-pulse */
@@ -550,7 +550,7 @@ html[data-privacy=on] .dp-trades-actions{visibility:hidden!important}
 #proApp #dpClaudeTop[data-state=configured]{color:var(--muted)}#proApp #dpClaudeTop[data-state=configured]::before{background:transparent;border:1px solid currentColor;box-sizing:border-box}
 
 /* dp121-research-polish */
-#arContent .arIndependentGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#arContent .arIndependentCard{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}#arContent .arIndependentPrice{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#arContent .arDigest{max-width:none;width:100%;box-sizing:border-box}#arContent .arNews{grid-template-columns:20px minmax(0,1fr);align-items:start;gap:10px}#arContent .arNews>div{min-width:0}#arPanel .arMeta{flex-wrap:wrap;align-items:baseline}#arUsage{font-variant-numeric:tabular-nums}#arContent .arIndependentTable th:not(:first-child),#arContent .arIndependentTable td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}#arContent .arHeadline{line-height:1.35}#arContent .arSection{gap:10px}
+#arContent .arIndependentGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#arContent .arIndependentCard{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}#arContent .arIndependentPrice{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#arContent .arDigest{max-width:none;width:100%;box-sizing:border-box}#arContent .arNews{grid-template-columns:20px minmax(0,1fr);align-items:start;gap:10px}#arPanel .arMeta{flex-wrap:wrap;align-items:baseline}#arUsage{font-variant-numeric:tabular-nums}#arContent .arIndependentTable th:not(:first-child),#arContent .arIndependentTable td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}#arContent .arHeadline{line-height:1.35}#arContent .arSection{gap:10px}
 
 /* v121-intermediate-group */
 #proApp .v121-mid-row{margin:3px 0 0;padding:0;border:0;min-width:0}#proApp .v121-mid-row[hidden]{display:none!important}#proApp .v121-mid-row b{display:block}#arContent .arStackedLevel{display:block;line-height:1.55;font-size:inherit;text-decoration:none;color:inherit;font-variant-numeric:tabular-nums}#arContent .arStackedLevel:hover,#arContent .arStackedLevel:focus-visible{text-decoration:underline}#arContent .arIndependentTable td{vertical-align:top}#arContent .arIndependentTable td:not(:first-child){width:35%}
