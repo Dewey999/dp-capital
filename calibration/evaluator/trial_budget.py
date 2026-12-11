@@ -30,6 +30,8 @@ def slot(receipts, key):
 
 def next_trial_slot(bucket,backup,key):
     # List both copies so a lost primary cannot silently reuse a spent alpha slot.
+    # Deployment verifies the evaluator can list the private recovery bucket.
+    # If permission is later revoked, new trials fail closed; existing trials are unaffected.
     names={b.name for store in (bucket,backup) for b in store.list_blobs(prefix="cycles/") if PATTERN.fullmatch(b.name)}
     if len(names)>10000:raise RuntimeError("Trial ledger scan limit; manual review required")
     receipts={}
