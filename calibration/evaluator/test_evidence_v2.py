@@ -2,8 +2,8 @@
 import unittest
 from datetime import date, timedelta
 from test_continuous import Bucket
-from store import archive, write
-from trial_budget import slot, next_trial_slot
+from store import archive, write, load
+from trial_budget import slot, next_trial_slot, legacy_inventory, LEDGER, PROTOCOL, CLAIMS
 from evidence_v2 import maturity, same_basis, stamp, PANEL
 from continuous import reserve
 
@@ -18,9 +18,15 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):slot({a:{"number":7},b:{"number":7}},"new")
         live,backup=Bucket(),Bucket()
         archive(live,backup,a,{"number":7})
+        with self.assertRaises(RuntimeError):next_trial_slot(live,backup,b)
+        archive(live,backup,LEDGER,{"protocol":PROTOCOL,"slots":legacy_inventory(live,backup)})
         self.assertEqual(next_trial_slot(live,backup,b),1)
-        write(live,b,{"number":1})
-        with self.assertRaises(RuntimeError):next_trial_slot(live,backup,"new")
+        self.assertEqual(next_trial_slot(live,backup,b),1)
+        self.assertEqual(load(live,CLAIMS+"1.json"),{"trial":b,"number":1})
+        archive(live,backup,b,{"number":1,"numberProtocol":PROTOCOL})
+        self.assertEqual(next_trial_slot(live,backup,"new"),2)
+        write(live,"cycles/c/t-2027-06-01/frozen.json",{"number":8})
+        with self.assertRaises(RuntimeError):next_trial_slot(live,backup,"later")
 
     def test_split_basis_consistency(self):
         raw={"a":{"c":100},"b":{"c":101}}
