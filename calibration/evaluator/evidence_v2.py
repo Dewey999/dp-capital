@@ -102,22 +102,23 @@ def settle(api,receipt,windows_l,windows_s):
     day=receipt["day"];forecasts=receipt["forecasts"]
     symbols=[f["ticker"] for f in forecasts if not f.get("excluded")]
     end=max(d for w in (*windows_l.values(),*windows_s.values()) for d in w)
-    if not symbols:return {"levels":[],"strikes":[],"excluded":len(forecasts),"missingWindows":0}
+    if not symbols:return {"levels":[],"strikes":[],"excluded":len(forecasts),"missingWindows":{"level":{h:0 for h in windows_l},"strike":{h:0 for h in windows_s}}}
     raw=market(api,symbols,day,end,"raw")
     split=market(api,symbols,day,end,"split")
-    payload=[];missing=0
+    payload=[];missing={"level":{h:0 for h in windows_l},"strike":{h:0 for h in windows_s}}
     for f in forecasts:
         if f.get("excluded"):continue
         s=f["ticker"]
-        def rows(windows):
-            nonlocal missing
+        def rows(windows,kind):
             out={}
             for h,dates in windows.items():
                 if same_basis(raw[s],split[s],[day,*dates],f["spot"]):
                     out[h]=[bar(d,raw[s][d]) for d in dates]
-                else:missing+=1
+                else:
+                    missing[kind][h]+=1
+                    out[h]=[]
             return out
-        payload.append({"forecast":f,"levelRows":rows(windows_l),"strikeRows":rows(windows_s)})
+        payload.append({"forecast":f,"levelRows":rows(windows_l,"level"),"strikeRows":rows(windows_s,"strike")})
     result=invoke("scoreBatch",jobs=payload)
     return {**result,"excluded":len(forecasts)-len(symbols),"missingWindows":missing}
 
@@ -179,20 +180,24 @@ def run_evidence(bucket,backup,api,now,budget=360):
                 score_key=root+"scores/"+receipt["day"]+"/"+kind+"-"+h+".json"
                 archive(bucket,backup,score_key,{"day":receipt["day"],"horizon":int(h),"kind":kind,
                     "rows":[r for r in scored[field] if r["horizon"]==int(h)],
-                    "excludedAtIssue":scored["excluded"],"missingWindowsInBatch":scored["missingWindows"]})
+                    "excludedAtIssue":scored["excluded"],"missingWindows":scored["missingWindows"][kind][h],
+                    "planned":len(receipt["forecasts"])})
         settled_count+=1
     # Bounded version-specific report. It cannot affect promotion or the old UI.
-    scored={"levels":[],"strikes":[]};receipts=0
+    scored={"levels":[],"strikes":[]};receipts=0;coverage={}
     for blob in bucket.list_blobs(prefix=root+"scores/"):
         if monotonic()-started>budget:return
         record=load(bucket,blob.name)
         if record:
             scored["levels" if record["kind"]=="level" else "strikes"].extend(record["rows"])
             receipts+=1
+            key=record["kind"]+"/"+str(record["horizon"])
+            cell=coverage.setdefault(key,{"planned":0,"excludedAtIssue":0,"missingWindows":0})
+            for k in cell:cell[k]+=record[k]
     report=invoke("summarize",scored=scored)
     write(bucket,root+"latest.json",{**report,"asOf":now.isoformat(),"revision":revision,"panel":plan["panel"],
         "issued":len(issues),"scoreReceipts":receipts,"state":"Collecting" if not receipts else "Descriptive",
-        "maxIssues":MAX_ISSUES})
+        "maxIssues":MAX_ISSUES,"coverage":coverage})
     # Owner-only API reads a current-revision pointer, never raw issue receipts.
     if baseline(bucket)==(revision,policy):
         latest=load(bucket,root+"latest.json")
