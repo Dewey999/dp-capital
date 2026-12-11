@@ -106,6 +106,19 @@ function summarize(scored){
   }))
  }]));
  const s=Object.fromEntries(Object.entries(strikes).map(([k,rows])=>[k,{engine:evidence.describeStrikes(rows.map(r=>r.engine)),volatilityOnly:evidence.describeStrikes(rows.map(r=>r.baseline)),paired:evidence.pairedStrikes(rows)}]));
+ // Exploratory strength strata: selected levels only, not counterfactual
+ // re-ranking. No learned multiplier is fitted or used in production.
+ const strata={};
+ for(const r of scored.levels){
+  if(r.horizon!==5||r.tier!=='Immediate')continue;
+  const strength=Number.isFinite(r.strength)?(r.strength<5?'below 5':r.strength<9?'5–9':'9 or higher'):'unknown';
+  const key=[r.side,r.kind??'unknown',strength].join('/');
+  (strata[key]??=[]).push(r);
+ }
+ const strengthDiagnostics=Object.fromEntries(Object.entries(strata).map(([k,rows])=>{
+  const paired=rows.filter(r=>r.engine!=null&&r.placebo!=null);
+  return [k,{...evidence.pairedLevels(paired,'engine','placebo'),status:paired.length>=100&&new Set(paired.map(r=>r.ticker)).size>=20?'Exploratory only':'Insufficient'}];
+ }));
  return {protocol:'engine-evidence-v2',contract,releaseEligible:false,notes:[
   'Close-basis proxy using the exact active selector; no actual option contracts, premiums, early assignment, or profit estimates.',
   'Placebo preserves zone width and samples a predeclared 0.25 ATR distance bin. Exact-distance matching would reproduce the same zone.',
@@ -113,7 +126,7 @@ function summarize(scored){
   'Hold per opportunity includes untested and unresolved observations. Conditional hold is descriptive, not proof of edge.',
   'Overlapping outcomes and correlated tickers limit inference. Approximate clustered intervals are descriptive only.',
   'No automatic calibration or promotion. Performance weighting requires independently frozen development and untouched forward validation.'
- ],levels:l,strikes:s};
+ ],levels:l,strikes:s,strengthDiagnostics};
 }
 function main(){
  const input=JSON.parse(fs.readFileSync(0,'utf8'));
