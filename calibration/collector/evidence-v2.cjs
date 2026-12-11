@@ -36,6 +36,10 @@ function inspectHistory(bars,calendar,asof,{adjustmentVerified=false}={}){
   if(i&&Math.abs(Math.log(b.open/bars[i-1].close))>=Math.log(1.4))flags.push({date:b.date,kind:'large overnight move; verify corporate actions'});
  }
  if(bars.length<60)return {ok:false,reason:'insufficient history',flags};
+ // Never impute missing recent exchange sessions in the shadow protocol.
+ const first=bars.at(-31).date,last=bars.at(-1).date;
+ const recent=new Set(bars.slice(-31).map(b=>b.date));
+ if([...closes.keys()].some(d=>d>=first&&d<=last&&!recent.has(d)))return {ok:false,reason:'missing recent exchange session',flags};
  if(!adjustmentVerified)return {ok:false,reason:'split-adjustment basis unverified',flags};
  return {ok:true,flags};
 }
