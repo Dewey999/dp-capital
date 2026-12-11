@@ -60,7 +60,11 @@ function scoreForecast(f,levelRows,strikeRows){
   for(const [h,rows] of Object.entries(levelRows)){
    const r={ticker:f.ticker,day:f.asof,side,tier,horizon:Number(h),kind:z.engine.kind,type:z.engine.type,touches:z.engine.touches,strength:z.engine.strength,
     regime:f.regime,volatility:f.volatility};
-   for(const k of ['engine','placebo','rawPivot','sma'])r[k]=evidence.classify(z[k],f.atr,rows);
+   r.distances={};
+   for(const k of ['engine','placebo','rawPivot','sma']){
+    r[k]=evidence.classify(z[k],f.atr,rows);
+    const v=z[k];r.distances[k]=v?Math.abs(f.spot-(side==='support'?v.high:v.low))/f.atr:null;
+   }
    out.levels.push(r);
   }
  }
@@ -76,23 +80,20 @@ function scoreForecast(f,levelRows,strikeRows){
  }
  return out;
 }
-// Clustered descriptive interval: report conservative envelope of separate
-// symbol and non-overlapping calendar-block mean intervals. Not release evidence.
-function clustered(rows,key){
- const groups=(axis)=>{
+// Approximate separate symbol and calendar-block clustering of the pooled
+// paired mean; report the larger standard error. Not release evidence.
+function clustered(rows){
+ const n=rows.length,mu=n?rows.reduce((s,r)=>s+r.delta,0)/n:0;
+ const groups=axis=>{
   const m=new Map();
-  for(const r of rows){const k=axis(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r.delta);}
-  return [...m.values()].map(a=>a.reduce((s,x)=>s+x,0)/a.length);
+  for(const r of rows){const k=axis(r);m.set(k,(m.get(k)||0)+r.delta-mu);}
+  return [...m.values()];
  };
- const ci=a=>{
-  if(a.length<20)return null;
-  const m=a.reduce((s,x)=>s+x,0)/a.length,sd=Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1));
-  return [m-2.1*sd/Math.sqrt(a.length),m+2.1*sd/Math.sqrt(a.length)];
- };
+ const se=a=>a.length<20?null:Math.sqrt(a.length/(a.length-1)*a.reduce((s,x)=>s+x*x,0))/(n||1);
  const symbols=groups(r=>r.ticker),blocks=groups(r=>Math.floor(Date.parse(r.day)/(35*DAY)));
- const a=ci(symbols),b=ci(blocks);
- return {method:'descriptive equal-weight cluster means; separate symbol and 35-calendar-day axes; approximate interval, not formal two-way inference',
-  symbols:symbols.length,blocks:blocks.length,interval:a&&b?[Math.min(a[0],b[0]),Math.max(a[1],b[1])]:null};
+ const a=se(symbols),b=se(blocks),radius=a!=null&&b!=null?2.1*Math.max(a,b):null;
+ return {method:'approximate separate one-way cluster standard errors for pooled paired mean; larger SE, 2.1 multiplier; not formal two-way inference',
+  symbols:symbols.length,blocks:blocks.length,interval:radius==null?null:[Math.max(-1,mu-radius),Math.min(1,mu+radius)]};
 }
 function summarize(scored){
  const levels={},strikes={};
@@ -102,7 +103,7 @@ function summarize(scored){
   engine:evidence.describeLevels(rows.map(r=>r.engine)),
   benchmarks:Object.fromEntries(['placebo','rawPivot','sma'].map(b=>{
    const paired=rows.filter(r=>r.engine!=null&&r[b]!=null).map(r=>({...r,delta:Number(r.engine==='held')-Number(r[b]==='held')}));
-   return [b,{...evidence.pairedLevels(rows,'engine',b),uncertainty:clustered(paired,b)}];
+   return [b,{...evidence.pairedLevels(rows,'engine',b),uncertainty:clustered(paired)}];
   }))
  }]));
  const s=Object.fromEntries(Object.entries(strikes).map(([k,rows])=>[k,{engine:evidence.describeStrikes(rows.map(r=>r.engine)),volatilityOnly:evidence.describeStrikes(rows.map(r=>r.baseline)),paired:evidence.pairedStrikes(rows)}]));
