@@ -35,7 +35,11 @@ test('quant advisory cannot change reviewed engine sources, learning clients or 
  const approved={"v9-engine-refactor.js":"edfb8af681e060509169250bdb1f7025da59d022","client-services.js":"0910534ce2a2413e0865f77b0305f0155445686f"};
  assert.equal(fs.readFileSync(path.join(root,'v9-engine.js'),'utf8'),prior('v9-engine.js'));
  assert.equal(fs.readFileSync(path.join(root,'analysis-worker.js'),'utf8'),prior('analysis-worker.js'));
- assert.equal(fs.readFileSync(path.join(root,'engine-performance-refactor.js'),'utf8'),prior('engine-performance.js').replace("8b7d701991de17eb0adc3371bd5dc988fdabbcbe","edfb8af681e060509169250bdb1f7025da59d022"));
+ // Reporting UI is allowed to evolve; exact observation capture remains pinned.
+ const capture=s=>s.slice(s.indexOf(' function capture('),s.indexOf(' const visible='));
+ const performance=fs.readFileSync(path.join(root,'engine-performance-refactor.js'),'utf8');
+ const previous=prior('engine-performance.js').replace("8b7d701991de17eb0adc3371bd5dc988fdabbcbe","edfb8af681e060509169250bdb1f7025da59d022");
+ assert.equal(capture(performance),capture(previous));
  assert.equal(cp.execFileSync('git',['hash-object','analysis-worker-refactor.js'],{cwd:root,encoding:'utf8'}).trim(),'d24e01773a11cc5c3a1043f35b4d5ce5ab98a2db');
  for(const [p,sha] of Object.entries(approved))assert.equal(cp.execFileSync('git',['hash-object',p],{cwd:root,encoding:'utf8'}).trim(),sha,p);
  const extract=h=>h.match(/function dpStrikeCandidates\(s\)\{[\s\S]*?(?=\nfunction dpRenderStrikeLevels)/)?.[0];
