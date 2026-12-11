@@ -26,3 +26,17 @@ test('equivalent builds retain actual provenance and one daily observation acros
  }
  assert.equal(validate({...sample,engine:'unknown'},stamp),null);
 });
+
+test('independent evidence is owner-only, current revision, descriptive and never writable through API',async()=>{
+ const bucket=new Bucket(),key='reports/evidence-v2/latest.json';
+ const value={protocol:'engine-evidence-v2',releaseEligible:false,revision:'legacy-distance-v1',policy:'distance-v1',contract:'a'.repeat(64),scoreReceipts:2};
+ const save=v=>bucket.rows.set(key,{g:1,data:JSON.stringify(v)});
+ save(value);
+ assert.equal((await route({bucket,owner:false,method:'GET',path:'/performance'})).code,403);
+ assert.equal((await route({bucket,owner:true,method:'POST',path:'/performance'})).code,404);
+ assert.deepEqual((await route({bucket,owner:true,method:'GET',path:'/performance'})).data.evidence,value);
+ for(const bad of [{revision:'stale'},{policy:'confirmed-retest-v1'},{releaseEligible:true},{contract:'bad'}]){
+  save({...value,...bad});
+  assert.equal((await route({bucket,owner:true,method:'GET',path:'/performance'})).data.evidence,null);
+ }
+});
