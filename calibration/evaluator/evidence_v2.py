@@ -193,3 +193,7 @@ def run_evidence(bucket,backup,api,now,budget=360):
     write(bucket,root+"latest.json",{**report,"asOf":now.isoformat(),"revision":revision,"panel":plan["panel"],
         "issued":len(issues),"scoreReceipts":receipts,"state":"Collecting" if not receipts else "Descriptive",
         "maxIssues":MAX_ISSUES})
+    # Owner-only API reads a current-revision pointer, never raw issue receipts.
+    if baseline(bucket)==(revision,policy):
+        latest=load(bucket,root+"latest.json")
+        write(bucket,ROOT+"latest.json",{**latest,"policy":policy})
