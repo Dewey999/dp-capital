@@ -4,20 +4,54 @@
 // JSON: [{"ticker":"SYMBOL","bars":[{"date":"YYYY-MM-DD","open":100,"high":101,"low":99,"close":100,"volume":1000000},...]}]
 // Replay is descriptive underlying-price analysis, not option premium, assignment or profitability.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
-const root=path.resolve(__dirname,'../..'),baseline='44e4482aa828556ba74af49625e0faf62a4bd625';
+const root=path.resolve(__dirname,'../..'),baseline='7ff47de021f0db9700f0dbd3ab46e1b07622fa6f';
 const compile=html=>{const m=html.match(/function dpStrikeCandidates\(s\)\{[\s\S]*?(?=\nfunction dpRenderStrikeLevels)/);assert.ok(m,'Missing strike function');return new Function(m[0]+';return dpStrikeCandidates')();};
-const old=compile(cp.execFileSync('git',['show',baseline+':index.html'],{cwd:root,encoding:'utf8',maxBuffer:4e6}));
+const old=compile(cp.execFileSync('git',['show',baseline+':assets/js/market-intelligence.js'],{cwd:root,encoding:'utf8',maxBuffer:4e6}));
 const next=compile(require('./read-dashboard.cjs')());
 const zone=(low,high,tier,kind='confirmed')=>({low,high,tier,kind,strength:5,evidence:{match:'matched'}});
-const sample={matched:true,spot:131.7,quote:{},quality:{status:'Good'},inputs:{dte:14},quantitative:{expectedMove:16},technical:{metrics:{atr:5},rankedLevels:{support:[zone(126.71,126.71,'Immediate','tentative'),zone(126.28,126.28,'Intermediate'),zone(120.39,120.39,'Intermediate 2','tentative'),zone(104.83,107.01,'Major structural')],resistance:[zone(134.50,134.50,'Immediate'),zone(138.17,138.17,'Intermediate'),zone(140.76,142.74,'Intermediate 2'),zone(142.87,142.87,'Major structural')]}}};
+const fixture=(spot,atr,move,support,resistance)=>({matched:true,spot,quote:{},quality:{status:'Good'},inputs:{dte:7},quantitative:{expectedMove:move},technical:{metrics:{atr},rankedLevels:{support,resistance}}});
+const fixtures=[
+ ['SPCX',fixture(141.67,7.67,11.37,[zone(139.22,139.22,'Immediate'),zone(126.88,126.88,'Intermediate'),zone(126.71,126.71,'Intermediate 2'),zone(104.83,107.01,'Major structural')],[zone(141.87,141.87,'Immediate'),zone(143.21,143.21,'Intermediate'),zone(147.29,147.60,'Intermediate 2')])],
+ ['NVDA',fixture(128.01,10.48,18.46,[zone(124.5,126.54,'Immediate')],[zone(134.39,134.39,'Immediate'),zone(141.17,141.17,'Intermediate'),zone(141.18,141.18,'Intermediate 2'),zone(221.09,221.09,'Major structural')])],
+ ['TSLA',fixture(351.42,19.67,34.64,[zone(351.26,351.26,'Immediate'),zone(338.15,344.33,'Intermediate'),zone(329.57,329.57,'Intermediate 2')],[zone(354.05,354.05,'Immediate'),zone(364.02,364.02,'Intermediate'),zone(380.15,380.15,'Intermediate 2'),zone(430.5,433.60,'Major structural')])],
+ ['COIN',fixture(98.74,8.60,12.30,[zone(90.32,90.32,'Immediate')],[zone(100.59,100.59,'Immediate'),zone(111.72,111.72,'Intermediate'),zone(129.41,129.41,'Intermediate 2'),zone(213.47,216.05,'Major structural')])]
+];
+const prices=rows=>rows.map(x=>x?.price??null);
 function regression(){
- assert.deepEqual(old(sample).put.map(x=>x.price),[103.23,111.01,118.79]);
- const r=next(sample);assert.deepEqual(r.put.map(x=>x.price),[103.23,118.79,124.68]);assert.ok(r.put.every(x=>x.stage<=2));assert.ok(r.put[2].insideHalfMove);
- for(const dte of [null,4,7,13,31,90]){const s={...sample,inputs:{dte}};assert.deepEqual(next(s),old(s));}
- for(const s of [{...sample,matched:false},{...sample,quote:null},{...sample,quality:{status:'Poor'}},{...sample,quantitative:null}])assert.ok(next(s).put.every(x=>!x));
- const unmatched=JSON.parse(JSON.stringify(sample));unmatched.technical.rankedLevels.support.forEach(z=>z.evidence.match='dynamic');assert.ok(next(unmatched).put.every(x=>!x||x.stage===4));
- for(let n=1;n<=150;n++){const s=JSON.parse(JSON.stringify(sample));s.quantitative.expectedMove=1+n/3;s.inputs.dte=n%2?14:30;s.technical.rankedLevels.support=s.technical.rankedLevels.support.slice(n%4);const before=JSON.stringify(s),out=next(s);assert.equal(JSON.stringify(s),before);assert.deepEqual(out.call,old(s).call);let prior=-Infinity;for(const x of out.put.filter(Boolean)){assert.ok(x.price>prior&&x.price<s.spot);prior=x.price;}if(out.put[0])assert.ok(s.spot-out.put[0].price>=.5*s.quantitative.expectedMove-1e-8);}
- console.log('Passed screenshot-shaped regression, quality checks, unchanged other DTE/calls, and 150 varied scenarios.');
+ const expected=[
+  [[125.55,130.30,135.98],[158.73,153.04,148.76]],
+  [[100.32,109.55,118.78],[155.70,143.03,136.24]],
+  [[299.46,316.78,326.10],[403.38,383.62,367.49]],
+  [[80.29,89.03,92.59],[117.19,113.01,104.89]]
+ ];
+ for(const [n,[ticker,s]] of fixtures.entries()){
+  const out=next(s);assert.deepEqual([prices(out.put),prices(out.call)],expected[n],ticker);
+  if(n>0)assert.deepEqual(prices(out.put),prices(old(s).put),ticker+' sensible puts unchanged');
+  else assert.deepEqual(prices(out.call),prices(old(s).call),'SPCX sensible calls unchanged');
+  for(const bad of [{...s,matched:false},{...s,quote:null},{...s,quality:{status:'Poor'}},{...s,quantitative:null}])assert.ok([...next(bad).put,...next(bad).call].every(x=>!x));
+  const unmatched=JSON.parse(JSON.stringify(s));for(const side of ['support','resistance'])unmatched.technical.rankedLevels[side].forEach(z=>z.evidence.match='dynamic');
+  assert.ok([...next(unmatched).put,...next(unmatched).call].every(x=>!x||x.stage===4));
+  for(const dte of [null,1,4,7,14,30,90])for(let i=0;i<100;i++){
+   const t=JSON.parse(JSON.stringify(s));t.inputs.dte=dte;t.quantitative.expectedMove=s.quantitative.expectedMove*(.2+i/35);
+   if(i%3===0)t.technical.rankedLevels.support=t.technical.rankedLevels.support.slice(i%4);
+   if(i%5===0)t.technical.rankedLevels.resistance=t.technical.rankedLevels.resistance.slice(i%4);
+   const before=JSON.stringify(t),result=next(t);assert.equal(JSON.stringify(t),before);
+   if(!dte){assert.deepEqual(result,old(t));continue;}
+   const move=t.quantitative.expectedMove,gap=Math.max(.01,.1*t.technical.metrics.atr,.1*move),bands=[[1.15,2.1],[.75,1.35],[.35,.85]];
+   for(const side of ['put','call']){
+    let prior=Infinity;
+    result[side].forEach((x,j)=>{
+     if(!x)return;
+     const d=(side==='put'?-1:1)*(x.price-t.spot);
+     assert.ok(x.price>0&&d>0&&prior-d>=gap-1e-7);
+     assert.ok(d/move>=bands[j][0]-1e-8&&d/move<=bands[j][1]+.01/move+1e-8);prior=d;
+     if(x.stage<=2)assert.ok(t.technical.rankedLevels[side==='put'?'support':'resistance'].some(z=>z.evidence.match==='matched'&&(side==='put'?z.low:z.high)===x.edge));
+     else assert.equal(x.stage,4);
+    });
+   }
+  }
+ }
+ console.log('Passed four screenshot-shaped comparisons, quality/evidence checks, 400 unchanged blank-DTE scenarios and 2,400 varied selected-DTE scenarios.');
 }
 function replay(series){
  const engine=require(path.join(root,'v9-engine-refactor.js')),DAY=86400000;
