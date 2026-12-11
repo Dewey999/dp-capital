@@ -44,7 +44,15 @@ async function routePerformance({bucket,owner,method,path,body},now=Date.now()){
   const c=report?.comparison;
   const ready=report?.protocol==='paired-close-v1'&&report?.baseline===s.revision&&['Ready for Approval','Validation Failed'].includes(report.status)&&!!report.evidenceHash&&report.encounters>=200&&report.stocks>=30&&report.blocks>=12&&report.days>=126&&Number.isFinite(c?.baseline?.utility)&&Number.isFinite(c?.candidate?.utility);
   const comparison=ready?{active:s.policy.id,candidate:report.candidate?.id||null,baseline:c.baseline.utility,candidateUtility:c.candidate.utility,delta:c.candidate.utility-c.baseline.utility,encounters:report.encounters,stocks:report.stocks,days:report.days,status:report.status}:null;
-  return {data:{summary:summary?.byPolicy?.[s.policy.id]||null,allRecorded:summary?.recorded??0,asOf:summary?.asOf||null,scanComplete:summary?.scanComplete??false,comparison,active:s.policy.id}};
+  // Separate evidence report. A missing, stale or unavailable diagnostic
+  // must never break the existing performance view or change policy.
+  let evidence=null;
+  try{
+   const {value:v}=await read(bucket,'reports/evidence-v2/latest.json');
+   const id=typeof v?.policy==='string'?v.policy:v?.policy?.id;
+   if(v?.protocol==='engine-evidence-v2'&&v.releaseEligible===false&&v.revision===s.revision&&id===s.policy.id&&/^[0-9a-f]{64}$/.test(v.contract||'')&&JSON.stringify(v).length<=500000)evidence=v;
+  }catch{}
+  return {data:{summary:summary?.byPolicy?.[s.policy.id]||null,allRecorded:summary?.recorded??0,asOf:summary?.asOf||null,scanComplete:summary?.scanComplete??false,comparison,evidence,active:s.policy.id}};
  }
  return {code:404};
 }
