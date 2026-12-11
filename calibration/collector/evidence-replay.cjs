@@ -122,6 +122,12 @@ function main(){
   assert.ok(Array.isArray(input.jobs)&&input.jobs.length<=64);
   process.stdout.write(JSON.stringify({contract,forecasts:input.jobs.map(j=>forecast(j,input.policy))}));return;
  }
+ if(input.mode==='scoreBatch'){
+  assert.ok(Array.isArray(input.jobs)&&input.jobs.length<=64);
+  const out={levels:[],strikes:[]};
+  for(const j of input.jobs){const r=scoreForecast(j.forecast,j.levelRows||{},j.strikeRows||{});out.levels.push(...r.levels);out.strikes.push(...r.strikes);}
+  process.stdout.write(JSON.stringify(out));return;
+ }
  if(input.mode==='score'){
   process.stdout.write(JSON.stringify(scoreForecast(input.forecast,input.levelRows||{},input.strikeRows||{})));return;
  }
