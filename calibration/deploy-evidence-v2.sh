@@ -69,6 +69,8 @@ assert not any(x["name"]=="PERFORMANCE_LEARNING_MODE" and x.get("value")=="guide
 assert json.loads((p/"scheduler-before.json").read_text())["state"]=="ENABLED"
 PY
 gcloud storage cp "$(cat "$stage/api-source")" "$stage/api-before.zip" --quiet
+mkdir "$stage/api-rollback"
+unzip -q "$stage/api-before.zip" -d "$stage/api-rollback"
 # Refuse to overwrite any unpublished server changes.
 python - "$stage" "$base" <<'PY'
 import json,subprocess,sys,zipfile
@@ -82,7 +84,11 @@ with zipfile.ZipFile(p/"api-before.zip") as z:
         expected=subprocess.check_output(["git","show",base+":calibration/collector/"+name])
         assert z.read(name).replace(b"\r\n",b"\n")==expected.replace(b"\r\n",b"\n"),"Unpublished API source difference: "+name
 print("Deployed API source matches reviewed base.")
+# The old archive is retained locally as the exact rollback source.
 PY
+# Preserve existing deployed helper/config files, changing only the reviewed API module.
+cp -a "$stage/api-rollback/." "$stage/collector/"
+cp calibration/collector/performance-service.js "$stage/collector/performance-service.js"
 # Confirm the live market proxy's own history filtering, independently of the
 # browser gate. No market-proxy code is changed in this release.
 gcloud functions describe dpCapitalV1Api --gen2 --project="$project" --region="$region" --format=json > "$stage/market-before.json"
@@ -154,7 +160,7 @@ rollback(){
    elif [[ "$live" != "$old" && "$live" != "$previous" ]]; then echo "Job changed concurrently: $stage"; fi
   fi
   if ((api_attempted)); then
-   gcloud functions deploy engineProgress --gen2 --project="$project" --region="$region" --source="$(cat "$stage/api-source" | cut -d'#' -f1)" --quiet || echo "API rollback requires manual review: $stage"
+   gcloud functions deploy engineProgress --gen2 --project="$project" --region="$region" --source="$stage/api-rollback" --quiet || echo "API rollback requires manual review: $stage"
   fi
  fi
  if ((paused)); then
@@ -163,8 +169,8 @@ rollback(){
  exit "$result"
 }
 trap rollback EXIT
-gcloud scheduler jobs pause "$schedule" --project="$project" --location="$region" --quiet
 paused=1
+gcloud scheduler jobs pause "$schedule" --project="$project" --location="$region" --quiet
 gcloud run jobs executions list --job="$job" --project="$project" --region="$region" --format=json > "$stage/executions.json"
 python - "$stage" <<'PY'
 import json,sys
