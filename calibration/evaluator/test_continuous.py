@@ -143,6 +143,8 @@ class ContinuousTests(unittest.TestCase):
 
     def test_fixed_endpoint_retry_and_fresh_baselines(self):
         live,backup=Bucket(),Bucket()
+        from trial_budget import LEDGER, PROTOCOL
+        archive(live,backup,LEDGER,{"protocol":PROTOCOL,"slots":{}})
         origin=date(2027,1,4)
         days=[(origin+timedelta(days=i)).isoformat() for i in range(400) if (origin+timedelta(days=i)).weekday()<5]
         population={"development":["D"+str(i) for i in range(30)],"reserved":["R"+str(i) for i in range(30)]}
