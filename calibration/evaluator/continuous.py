@@ -11,6 +11,7 @@ from store import archive, generation, load, once, write
 from validation import HORIZON, TRIAL, digest, evaluate, scored, select, paired
 from performance_learning import ROOT as LEARNING_ROOT, advisory, focus_from_index
 from worker import fetch
+from trial_budget import next_trial_slot, PROTOCOL as ALPHA_PROTOCOL
 
 CAL="https://paper-api.alpaca.markets/v2/calendar"
 ASSETS="https://paper-api.alpaca.markets/v2/assets"
@@ -204,7 +205,8 @@ def run_cycle(bucket,backup,api,now,cutoff,clock=None):
             attempt_id="t-"+day
             trial={"id":attempt_id,"candidate":candidate,"start":day,"startIndex":index,
                    "trainingHash":digest(dev_rows),"protocol":"paired-close-v1","universe":plan["universe"]["reserved"],
-                   "number":1+max(0,(today-date(2026,12,5)).days)}
+                   "number":next_trial_slot(bucket,backup,root+attempt_id+"/frozen.json"),
+                   "numberProtocol":ALPHA_PROTOCOL}
             if guided and guided["candidate"]:
                 trial["performanceGuidance"]={"protocol":plan["performanceFocusProtocol"],"focus":guided["focus"],"metrics":guided["metrics"]}
             attempt=archive(bucket,backup,root+attempt_id+"/frozen.json",trial)
