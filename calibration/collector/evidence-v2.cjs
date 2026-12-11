@@ -132,7 +132,7 @@ function pairedLevels(rows,a,b){
  const d=pairs.map(r=>Number(r[a]==='held')-Number(r[b]==='held'));
  return {n:pairs.length,tickers:new Set(pairs.map(r=>r.ticker)).size,
   engine:describeLevels(pairs.map(r=>r[a])),baseline:describeLevels(pairs.map(r=>r[b])),
-  excessHoldPerOpportunity:mean(d)};
+  excessHoldPerOpportunity:mean(d),engineDistanceATR:mean(pairs.map(r=>r.distances?.[a]).filter(finite)),baselineDistanceATR:mean(pairs.map(r=>r.distances?.[b]).filter(finite))};
 }
 function pairedStrikes(rows){
  const pairs=rows.filter(r=>r.engine&&r.baseline);
