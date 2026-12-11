@@ -39,6 +39,14 @@ def main():
                 with alpaca() as api:run_performance(bucket,api,now)
             except Exception as error:
                 print("Independent performance evaluation deferred:",type(error).__name__,flush=True)
+        # Independent evidence v2 runs only with deadline headroom, after the
+        # original optimizer, research queue and performance responsibilities.
+        if monotonic()-started<2100:
+            try:
+                from evidence_v2 import run_evidence
+                with alpaca() as api:run_evidence(bucket,backup,api,now)
+            except Exception as error:
+                print("Independent evidence v2 deferred:",type(error).__name__,flush=True)
     finally:write(bucket,key,None,lease_gen)
 
 
