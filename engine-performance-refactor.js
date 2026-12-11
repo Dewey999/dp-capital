@@ -46,11 +46,11 @@
    section.append(node('p','Awaiting completed independent market windows. No performance advantage has been established.'));
    host.append(section);return;
   }
-  section.append(node('small',ev.issued+' issued dates · '+ev.scoreReceipts+' settled horizon receipts · '+ev.panel.length+' planned tickers · '+(ev.asOf?new Date(ev.asOf).toLocaleDateString():'—')));
+  section.append(node('small',ev.issued+' issued dates · '+ev.scoreReceipts+' settled horizon receipts · '+(Array.isArray(ev.panel)?ev.panel.length:0)+' planned tickers · '+(ev.asOf?new Date(ev.asOf).toLocaleDateString():'—')));
   const table=(headers,rows)=>{
    const t=node('table'),head=node('tr');for(const x of headers)head.append(node('th',x));t.append(head);
    for(const values of rows){const tr=node('tr');for(const x of values)tr.append(node('td',x));t.append(tr);}
-   return t;
+   const wrap=node('div');wrap.style.overflowX='auto';wrap.append(t);return wrap;
   };
   const benchmarkRows=[];
   for(const side of ['support','resistance'])for(const tier of ['Immediate','Intermediate','Major structural']){
@@ -58,13 +58,13 @@
    for(const [k,label] of [['placebo','Matched-distance reference'],['rawPivot','Raw swing pivot'],['sma','Moving average']]){
     const b=g.benchmarks?.[k];if(!b)continue;
     const ci=b.uncertainty?.interval;
-    benchmarkRows.push([side+' · '+tier,label,percent(b.engine?.holdPerOpportunity),percent(b.baseline?.holdPerOpportunity),difference(b.excessHoldPerOpportunity),String(b.n??0),ci?difference(ci[0])+' to '+difference(ci[1]):'Insufficient clusters']);
+    benchmarkRows.push([side+' · '+tier,label,percent(b.engine?.holdPerOpportunity),percent(b.baseline?.holdPerOpportunity),difference(b.excessHoldPerOpportunity),String(b.n??0),Number.isFinite(b.engineDistanceATR)&&Number.isFinite(b.baselineDistanceATR)?b.engineDistanceATR.toFixed(2)+' / '+b.baselineDistanceATR.toFixed(2):'—',ci?difference(ci[0])+' to '+difference(ci[1]):'Insufficient clusters']);
    }
   }
   const cov=ev.coverage?.['level/'+h];
   section.append(node('h4','Structure benchmark · '+h+' sessions'));
   if(cov)section.append(node('small',cov.planned+' symbol-windows planned · '+cov.excludedAtIssue+' excluded at issue · '+cov.missingWindows+' missing or split-invalid outcomes'));
-  if(benchmarkRows.length)section.append(table(['Level','Baseline','Engine held¹','Baseline held¹','Difference','Pairs','Approx. interval'],benchmarkRows));
+  if(benchmarkRows.length)section.append(table(['Level','Baseline','Engine held¹','Baseline held¹','Difference','Pairs','Distance ATR (E / B)','Approx. interval'],benchmarkRows));
   else section.append(node('p','No settled comparable levels for this horizon.'));
   section.append(node('small','¹ Held per valid opportunity, including untested and unresolved outcomes. Comparisons use identical paired windows. Approximate clustered intervals are descriptive, not release evidence.'));
   const title=node('h4','Strike Levels · probability calibration'),label=node('label','Expiration horizon '),sel=node('select');
