@@ -256,6 +256,7 @@ function dpStrikeCandidates(s){
     if(i===3){
      const filled=selected.filter(Boolean);
      const score=[filled.length,filled.filter(x=>x.stage<=2).length,filled.filter(x=>x.stage===1).length,
+      -filled.filter(x=>x.stage<=2&&x.insideHalfMove).length,
       -selected.reduce((n,x,j)=>n+(x?Math.abs(dist(x)/move-targets[j]):0),0),filled.reduce((n,x)=>n+(x.strength||0),0)];
      if(better(score,bestScore)){bestScore=score;best=selected.slice();}return;
     }
@@ -300,7 +301,7 @@ function dpRenderStrikeLevels(s){
   dpSetUI(cell.querySelector('strong'),'textContent',x?money(x.price):'—');
   dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent',x?(x.pct>0?'+':'')+x.pct.toFixed(2)+'%':'—');
   dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent',x?(x.stage===4?'Estimated · historical volatility':x.stage===3?'Estimated · structural midpoint':(side==='put'?'Below ':'Above ')+money(x.edge)+(x.kind==='tentative'||x.stage===2?' · provisional':'')+(x.insideHalfMove?' · inside ½ move':'')):'Insufficient level');
-  cell.title=x?(x.stage===4?'Historical volatility estimate: '+x.multiplier+'× expected move · not observed support/resistance, implied volatility or a verified option strike':x.stage===3?'Estimated midpoint between '+x.anchors.map(money).join(' and ')+' · not observed support/resistance or verified option strike':x.tier+' · '+(x.stage===2?'unretested role reversal · provisional':x.kind)+(x.insideHalfMove?' · within half the historical expected move; closer downside exposure':'')+' · structural target, not verified option strike'):'No distinct eligible level';
+  cell.title=x?(x.stage===4?'Historical volatility estimate: '+x.multiplier+'× expected move · not observed support/resistance, implied volatility or a verified option strike':x.stage===3?'Estimated midpoint between '+x.anchors.map(money).join(' and ')+' · not observed support/resistance or verified option strike':x.tier+' · '+(x.stage===2?'unretested role reversal · provisional':x.kind)+(x.insideHalfMove?' · within half the historical expected move; closer strike exposure':'')+' · structural target, not verified option strike'):'No distinct eligible level';
  }
 }
 // The same pinned intelligence engine runs off the UI thread. At most one job
