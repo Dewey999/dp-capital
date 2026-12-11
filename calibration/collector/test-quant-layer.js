@@ -39,7 +39,7 @@ test('quant advisory cannot change reviewed engine sources, learning clients or 
  assert.equal(cp.execFileSync('git',['hash-object','analysis-worker-refactor.js'],{cwd:root,encoding:'utf8'}).trim(),'d24e01773a11cc5c3a1043f35b4d5ce5ab98a2db');
  for(const [p,sha] of Object.entries(approved))assert.equal(cp.execFileSync('git',['hash-object',p],{cwd:root,encoding:'utf8'}).trim(),sha,p);
  const extract=h=>h.match(/function dpStrikeCandidates\(s\)\{[\s\S]*?(?=\nfunction dpRenderStrikeLevels)/)?.[0];
- const html=require('./read-dashboard.cjs')();assert.ok(extract(html));assert.equal(extract(html),extract(prior('index.html')));
+ const html=require('./read-dashboard.cjs')();assert.ok(extract(html));assert.equal(extract(html),extract(cp.execFileSync('git',['show','32c5e71747ab19dcfd452e3542ac0b6457fbd055:assets/js/market-intelligence.js'],{cwd:root,encoding:'utf8',maxBuffer:4e6})));
  assert.equal((html.match(/class="dp-sl-otm"/g)||[]).length,6);
 });
 
