@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 from datetime import date, datetime, timedelta
+from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 
@@ -129,7 +130,9 @@ def settle(api,receipt,windows_l,windows_s):
 def run_evidence(bucket,backup,api,now,budget=360):
     started=monotonic()
     revision,policy=baseline(bucket)
-    contract=invoke("contract")["contract"]
+    replay_contract=invoke("contract")["contract"]
+    # Version the Python collection/maturity protocol as well as the exact JS replay.
+    contract=sha256(replay_contract.encode()+Path(__file__).read_bytes()).hexdigest()
     root=RECEIPTS+contract+"/"+revision+"/"
     report_root=ROOT+contract+"/"+revision+"/"
     today=now.date().isoformat()
@@ -158,7 +161,7 @@ def run_evidence(bucket,backup,api,now,budget=360):
         if load(bucket,key) is None:
             f=issue_forecasts(api,day,stamp(day,last["close"]),rows,plan["panel"],policy)
             issued=datetime.now(NY)
-            if issued<deadline and f["contract"]==contract:
+            if issued<deadline and f["contract"]==replay_contract:
                 archive(bucket,backup,key,{"day":day,"index":index,"issued":issued.isoformat(),
                     "forecasts":f["forecasts"],"contract":contract})
     # Each immutable score covers only the newly matured horizons of a sealed issue.
@@ -199,7 +202,7 @@ def run_evidence(bucket,backup,api,now,budget=360):
             cell=coverage.setdefault(key,{"planned":0,"excludedAtIssue":0,"missingWindows":0})
             for k in cell:cell[k]+=record[k]
     report=invoke("summarize",scored=scored)
-    write(bucket,report_root+"latest.json",{**report,"asOf":now.isoformat(),"revision":revision,"panel":plan["panel"],
+    write(bucket,report_root+"latest.json",{**report,"contract":contract,"replayContract":replay_contract,"asOf":now.isoformat(),"revision":revision,"panel":plan["panel"],
         "issued":len(issues),"scoreReceipts":receipts,"state":"Collecting" if not receipts else "Descriptive",
         "maxIssues":MAX_ISSUES,"coverage":coverage})
     # Owner-only API reads a current-revision pointer, never raw issue receipts.
