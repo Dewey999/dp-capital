@@ -12,6 +12,9 @@ from store import archive, load, write
 from worker import fetch
 
 ROOT="reports/evidence-v2/"
+# Existing recovery IAM and recovery.py already cover scores/. Keep immutable
+# research receipts under that prefix; only descriptive summaries use reports/.
+RECEIPTS="scores/evidence-v2/"
 LEVEL_HORIZONS=(1,5,10,20)
 STRIKE_HORIZONS=(4,7,14,30)
 # Explicit liquid-option development panel; omit existing reserved symbols.
@@ -127,7 +130,8 @@ def run_evidence(bucket,backup,api,now,budget=360):
     started=monotonic()
     revision,policy=baseline(bucket)
     contract=invoke("contract")["contract"]
-    root=ROOT+contract+"/"+revision+"/"
+    root=RECEIPTS+contract+"/"+revision+"/"
+    report_root=ROOT+contract+"/"+revision+"/"
     today=now.date().isoformat()
     plan=load(bucket,root+"plan.json")
     start=(date.fromisoformat(plan["start"] if plan else today)-timedelta(days=1125)).isoformat()
@@ -195,10 +199,10 @@ def run_evidence(bucket,backup,api,now,budget=360):
             cell=coverage.setdefault(key,{"planned":0,"excludedAtIssue":0,"missingWindows":0})
             for k in cell:cell[k]+=record[k]
     report=invoke("summarize",scored=scored)
-    write(bucket,root+"latest.json",{**report,"asOf":now.isoformat(),"revision":revision,"panel":plan["panel"],
+    write(bucket,report_root+"latest.json",{**report,"asOf":now.isoformat(),"revision":revision,"panel":plan["panel"],
         "issued":len(issues),"scoreReceipts":receipts,"state":"Collecting" if not receipts else "Descriptive",
         "maxIssues":MAX_ISSUES,"coverage":coverage})
     # Owner-only API reads a current-revision pointer, never raw issue receipts.
     if baseline(bucket)==(revision,policy):
-        latest=load(bucket,root+"latest.json")
+        latest=load(bucket,report_root+"latest.json")
         write(bucket,ROOT+"latest.json",{**latest,"policy":policy})
