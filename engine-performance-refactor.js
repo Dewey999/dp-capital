@@ -61,7 +61,9 @@
     benchmarkRows.push([side+' · '+tier,label,percent(b.engine?.holdPerOpportunity),percent(b.baseline?.holdPerOpportunity),difference(b.excessHoldPerOpportunity),String(b.n??0),ci?difference(ci[0])+' to '+difference(ci[1]):'Insufficient clusters']);
    }
   }
+  const cov=ev.coverage?.['level/'+h];
   section.append(node('h4','Structure benchmark · '+h+' sessions'));
+  if(cov)section.append(node('small',cov.planned+' symbol-windows planned · '+cov.excludedAtIssue+' excluded at issue · '+cov.missingWindows+' missing or split-invalid outcomes'));
   if(benchmarkRows.length)section.append(table(['Level','Baseline','Engine held¹','Baseline held¹','Difference','Pairs','Approx. interval'],benchmarkRows));
   else section.append(node('p','No settled comparable levels for this horizon.'));
   section.append(node('small','¹ Held per valid opportunity, including untested and unresolved outcomes. Comparisons use identical paired windows. Approximate clustered intervals are descriptive, not release evidence.'));
@@ -69,6 +71,7 @@
   for(const d of ['4','7','14','30']){const option=node('option',d+' DTE');option.value=d;sel.append(option);}
   sel.value=evidenceDte;sel.addEventListener('change',()=>{evidenceDte=sel.value;render();});label.append(sel);
   section.append(title,label);
+  const sc=ev.coverage?.['strike/'+evidenceDte];if(sc)section.append(node('small',sc.planned+' symbol-windows planned · '+sc.excludedAtIssue+' excluded at issue · '+sc.missingWindows+' missing or split-invalid outcomes'));
   const strikeRows=[];
   for(const side of ['put','call'])for(const tier of ['Conservative','Balanced','Aggressive']){
    const g=ev.strikes?.[[evidenceDte,side,tier].join('/')];if(!g)continue;
