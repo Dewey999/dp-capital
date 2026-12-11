@@ -29,12 +29,59 @@
  const displayPolicy=id=>id==='distance-v1'?'Distance-V1':id;
  const detailState=new Map();
  const clear=()=>{epoch++;owner=null;view=null;detailState.clear();el('dpPerfActive').textContent='';el('dpPerfStatus').textContent='';el('dpPerfBody').replaceChildren();};
- const tone=rate=>rate==null?'dpPerfUnknown':rate>=.75?'dpPerfGood':rate>=.5?'dpPerfModerate':'dpPerfWeak';
+ const tone=()=>''; // Observed hold is not a benchmark or confidence rating.
  function detail(id,title,open=false){
   const d=node('details'),s=node('summary',title);d.className='dpPerfDetails';d.dataset.section=id;d.open=detailState.get(id)??open;d.append(s);
   d.addEventListener('toggle',()=>{detailState.set(id,d.open);});return d;
  }
  function remember(){for(const d of el('dpPerfBody').querySelectorAll('details[data-section]'))detailState.set(d.dataset.section,d.open);}
+ let evidenceDte='7';
+ const percent=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'—';
+ const difference=x=>Number.isFinite(x)?(x>=0?'+':'')+(100*x).toFixed(1)+' pp':'—';
+ function renderEvidence(host,h){
+  const ev=view?.evidence;
+  const section=detail('independent-evidence','Independent engine validation'+(ev?.scoreReceipts?'':' · Collecting'),true);
+  section.append(node('p','Prospective daily-close proxy · separate from browser snapshots and promotion. No option premiums, listed contracts or assignment forecasts.'));
+  if(!ev?.scoreReceipts){
+   section.append(node('p','Awaiting completed independent market windows. No performance advantage has been established.'));
+   host.append(section);return;
+  }
+  section.append(node('small',ev.issued+' issued dates · '+ev.scoreReceipts+' settled horizon receipts · '+ev.panel.length+' planned tickers · '+(ev.asOf?new Date(ev.asOf).toLocaleDateString():'—')));
+  const table=(headers,rows)=>{
+   const t=node('table'),head=node('tr');for(const x of headers)head.append(node('th',x));t.append(head);
+   for(const values of rows){const tr=node('tr');for(const x of values)tr.append(node('td',x));t.append(tr);}
+   return t;
+  };
+  const benchmarkRows=[];
+  for(const side of ['support','resistance'])for(const tier of ['Immediate','Intermediate','Major structural']){
+   const g=ev.levels?.[[h,side,tier].join('/')];if(!g)continue;
+   for(const [k,label] of [['placebo','Matched-distance reference'],['rawPivot','Raw swing pivot'],['sma','Moving average']]){
+    const b=g.benchmarks?.[k];if(!b)continue;
+    const ci=b.uncertainty?.interval;
+    benchmarkRows.push([side+' · '+tier,label,percent(b.engine?.holdPerOpportunity),percent(b.baseline?.holdPerOpportunity),difference(b.excessHoldPerOpportunity),String(b.n??0),ci?difference(ci[0])+' to '+difference(ci[1]):'Insufficient clusters']);
+   }
+  }
+  section.append(node('h4','Structure benchmark · '+h+' sessions'));
+  if(benchmarkRows.length)section.append(table(['Level','Baseline','Engine held¹','Baseline held¹','Difference','Pairs','Approx. interval'],benchmarkRows));
+  else section.append(node('p','No settled comparable levels for this horizon.'));
+  section.append(node('small','¹ Held per valid opportunity, including untested and unresolved outcomes. Comparisons use identical paired windows. Approximate clustered intervals are descriptive, not release evidence.'));
+  const title=node('h4','Strike Levels · probability calibration'),label=node('label','Expiration horizon '),sel=node('select');
+  for(const d of ['4','7','14','30']){const option=node('option',d+' DTE');option.value=d;sel.append(option);}
+  sel.value=evidenceDte;sel.addEventListener('change',()=>{evidenceDte=sel.value;render();});label.append(sel);
+  section.append(title,label);
+  const strikeRows=[];
+  for(const side of ['put','call'])for(const tier of ['Conservative','Balanced','Aggressive']){
+   const g=ev.strikes?.[[evidenceDte,side,tier].join('/')];if(!g)continue;
+   const e=g.engine||{},p=g.paired||{};
+   strikeRows.push([side+' · '+tier,String(e.n??0),percent(e.forecast),percent(e.observed),percent(e.touch),
+    Number.isFinite(e.brier)?e.brier.toFixed(3):'—',percent(p.baseline?.observed),difference(p.differenceOTM),difference(p.differenceDistance),String(p.n??0)]);
+  }
+  if(strikeRows.length)section.append(table(['Tier','N','Est. OTM','Observed OTM','Touched','Brier','Vol-only OTM²','OTM diff²','Distance diff²','Pairs'],strikeRows));
+  else section.append(node('p','Awaiting settled strike windows for this expiration.'));
+  section.append(node('small','² Same-horizon paired volatility-only reference. Higher OTM may simply reflect a farther strike; distance difference is shown to prevent interpreting it as profitability. Brier is mean squared probability error (lower is better).'));
+  section.append(node('p','No promotion or probability recalibration is authorized by this report. Results are descriptive and may be correlated.'));
+  host.append(section);
+ }
  function render(){
   remember();const host=el('dpPerfBody');host.replaceChildren();const summary=view?.summary,h=el('dpPerfHorizon').value,data=summary?.horizons?.[h];
   el('dpPerfActive').textContent=displayPolicy(view?.active)||'';
@@ -55,8 +102,9 @@
     const sides=['support','resistance'].map(s=>group[s]);
     for(const [i,x] of sides.entries()){
      const card=node('div');card.className='dpPerfKpi';const value=node('strong',pct(x.rate));value.className=tone(x.rate);
-     card.append(node('small',i===0?'Support hold rate':'Resistance hold rate'),value,node('small',x.tested+' tested'+(x.rate==null?' · Insufficient sample':'')));
+     card.append(node('small',i===0?'Support resolved hold rate':'Resistance resolved hold rate'),value,node('small',x.tested+' tested'+(x.rate==null?' · Insufficient sample':'')));
      if(x.eligible!=null){const coverage=node('small','Encounter coverage: '+pct(x.coverage)+(x.eligible?' · '+x.encountered+'/'+x.eligible+' levels':''));coverage.title='Approached or crossed levels divided by completed levels with valid market data; includes unresolved encounters.';card.append(coverage);}
+     if(Number.isFinite(x.encountered)&&x.encountered>0){card.append(node('small','Held per valid encounter: '+pct(x.held/x.encountered)+' · '+Math.max(0,x.encountered-x.tested)+' unresolved'));}
      kpis.append(card);
     }
     panel.append(kpis);
@@ -92,8 +140,8 @@
   }
   const c=view?.comparison,compare=detail('comparison','Production vs. Candidate'+(c?'':' · Insufficient data'));
   compare.append(node('p',c?`Existing reserved forward trial (${c.encounters} encounters, ${c.stocks} stocks, ${c.days} sessions): ${displayPolicy(c.active)} ${c.baseline.toFixed(3)} vs ${displayPolicy(c.candidate)||'candidate'} ${c.candidateUtility.toFixed(3)} paired utility; difference ${c.delta>=0?'+':''}${c.delta.toFixed(3)}. ${c.status}. This is the existing trial metric, not a live hold-rate comparison.`:'Awaiting sufficient comparable reserved-trial evidence. No candidate is generated or promoted by this tracker.'));host.append(compare);
-  if(data){const legend=node('div');legend.className='dpPerfLegend';for(const [t,cls] of [['● ≥75%','dpPerfGood'],['● 50–74.9%','dpPerfModerate'],['● Below 50%','dpPerfWeak'],['● Insufficient sample','dpPerfUnknown']]){const n=node('span',t);n.className=cls;legend.append(n);}host.append(legend);}
-  const notes=detail('notes','About these statistics');notes.classList.add('dpPerfNotes');notes.append(node('p','Rates are held ÷ (held + broken). Excluded outcomes are shown separately. Browser-reported outputs are not independently authenticated as exact calculations. Observations can be correlated; this is descriptive performance, not a probability or profitability forecast. Intermediate combines both intermediate levels. Each tier and side requires its own minimum sample for a hold rate. Encounter coverage includes approached or crossed levels (including unresolved valid touches), and excludes pending or invalid market windows. Chart green means Support and blue means Resistance; rate-card colors are display-only thresholds, not validated benchmarks or promotion criteria.'));host.append(notes);
+  renderEvidence(host,h);
+  const notes=detail('notes','About these statistics');notes.classList.add('dpPerfNotes');notes.append(node('p','Rates are held ÷ (held + broken). Excluded outcomes are shown separately. Browser-reported outputs are not independently authenticated as exact calculations. Observations can be correlated; this is descriptive performance, not a probability or profitability forecast. Intermediate combines both intermediate levels. Each tier and side requires its own minimum sample for a hold rate. Encounter coverage includes approached or crossed levels (including unresolved valid touches), and excludes pending or invalid market windows. Chart green means Support and blue means Resistance. Resolved hold rates have no validated success threshold; interpret alongside coverage, unresolved encounters and independent benchmarks.'));host.append(notes);
  }
  async function refresh(){
   if(!visible())return;const user=firebase.auth().currentUser;owner=user.uid;const g=++epoch;remember();view=null;el('dpPerfBody').replaceChildren();el('dpPerfStatus').textContent='Loading performance…';
