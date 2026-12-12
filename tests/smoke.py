@@ -1,0 +1,77 @@
+"""Isolated mock sign-in and page routing with Playwright. No provider traffic."""
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from urllib.parse import urlsplit
+import os
+ROOT=Path(__file__).resolve().parents[1]
+mock="""
+const testUser={uid:'mock',email:'demo@example.test'};
+const testAuth={currentUser:testUser,onAuthStateChanged(fn){setTimeout(()=>fn(testUser),80)}};
+const testRef={on(k,fn){setTimeout(()=>fn({val:()=>null}),20)},child(){return this},off(){},set(){return Promise.resolve()}};
+window.firebase={initializeApp(){},auth:()=>testAuth,database:()=>({ref(){return testRef},goOffline(){},goOnline(){}})};
+"""
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--no-sandbox'])
+ page=browser.new_page()
+ errors=[]
+ page.on('pageerror',lambda err:errors.append(str(err)))
+ def route(r):
+    url=urlsplit(r.request.url)
+    if url.hostname=='www.gstatic.com' and 'firebase' in url.path:
+        r.fulfill(content_type='text/javascript',body=mock if 'firebase-app-' in url.path else '')
+    elif url.hostname=='dewey999.github.io' and url.path.startswith('/dp-capital/'):
+        f=(ROOT/(url.path[len('/dp-capital/'):] or 'index.html')).resolve()
+        if ROOT in f.parents and f.is_file():r.fulfill(path=f)
+        else:r.abort()
+    else:
+        if 'engineProgress' in r.request.url:errors.append('study traffic')
+        r.abort()
+ page.route('**/*',route)
+ page.add_init_script('Date.now=()=>Date.parse("2026-12-10T15:00Z")')
+ page.goto('https://dewey999.github.io/dp-capital/')
+ page.wait_for_timeout(700)
+ assert not errors,errors
+ assert page.locator('body.dashboard-ready').count()
+ assert page.locator('#proNav button').count()==2
+ for tab,sel in [('journal','.container>.shell'),('market','#proApp')]:
+    page.locator('#proNav [data-pro='+tab+']').click(timeout=3000)
+    assert page.locator(sel).is_visible()
+ assert not errors,errors
+ page.evaluate("""()=>{
+  const data=dpExchange.expectedCompleted(Date.now(),210).map((date,i)=>{
+   const p=100+.03*i+5*Math.sin(i/5)+1.5*Math.sin(i*1.7);
+   return {date,open:p,high:p+1,low:p-1,close:p,volume:1e6};
+  });
+  const price=data.at(-1).close;
+  window.recorded=[];
+  const native=window.Worker;
+  window.Worker=class extends native {
+   constructor(...args){super(...args);this.addEventListener("message",e=>window.recorded.push(e.data.ok));}
+  };
+  dpHasFinn=()=>true;dpHasKeys=()=>true;
+  dpMarket=async function(name){
+   if(name==='market')return {bars:data,ticker:'TEST',historySource:'Alpaca SIP daily',fetchedAt:new Date(Date.now()).toISOString()};
+   if(name==='finn-quotes')return {quotes:{TEST:{source:'Finnhub stock quote',price,previousClose:price,asOf:new Date(Date.now()).toISOString()}}};
+   return {};
+  };
+  const input=document.querySelector('#paTarget');
+  input.value='TEST';input.dispatchEvent(new Event('input'));
+  document.querySelector('#paFetch').click();
+ }""")
+ page.wait_for_function('window.recorded.includes(true)',timeout=8000)
+ assert not errors,errors
+ page.evaluate("""()=>document.querySelector('[data-sl-dte="7"]').click()""")
+ page.wait_for_function("""document.querySelector('#dpSLQuant').textContent.includes('uncalibrated')""",timeout=6000)
+ assert not errors,errors
+ assert page.evaluate('window.recorded.includes(true)'),page.evaluate('window.recorded')
+ summary=page.locator('#dpSLQuant').text_content()
+ assert 'uncalibrated' in summary,summary
+ assert page.locator('.dp-sl-otm').count()==6
+ assert all('est. OTM' in x for x in page.locator('.dp-sl-otm').all_text_contents())
+ page.evaluate("""()=>document.querySelector('[data-sl-dte="30"]').click()""")
+ page.wait_for_function("""document.querySelector('#dpSLQuant').textContent.includes('session')""",timeout=6000)
+ assert 'session' in page.locator('#dpSLQuant').text_content()
+ assert all(not x for x in page.locator('.dp-sl-otm').all_text_contents())
+ assert not errors,errors
+ print('Dashboard, mock auth, navigation, worker, OTM and closed expiration passed')
+ browser.close()

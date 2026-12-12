@@ -1,18 +1,11 @@
-# Deterministic analytics source layout
+# Unified analytical runtime
 
-The eight source units are ordered in `build.cjs`. They preserve the existing IIFE scopes and public API; this is a source organization change, not a runtime loader or mathematical change. The adaptive structural unit retains its shared private helpers and caches to avoid accidentally altering behavior.
+Edit the source units listed in build.cjs. Generate the release with `node engine-src/build.cjs --write`. Run `node engine-src/build.cjs --check` before committing. The browser and worker load exchange-calendar.js, quant-layer.js and then the same generated v9-engine-refactor.js. Keep cache revisions synchronized. Client services stay out of the worker.
 
-- `indicators.js`: historical-bar checks and standard indicators.
-- `listed-contract-ranges.js`: verified option-chain ranges.
-- `data-quality.js`: freshness and quality gates.
-- `legacy-analysis-snapshot.js`: compatibility snapshot.
-- `stock-ranges.js`: stock-based model and delta math.
-- `adaptive-structure.js`: evidence, ranking, reversal, policy, volatility and walk-forward checks.
-- `listed-strike-matching.js`: listed strike availability.
-- `option-preferences.js`: validated inputs.
+- structural-policy.js contains the pinned distance-v1 configuration and the 11 values verified against the private checkpoint. There is no writable policy or remote lookup.
+- market-contract.js validates history and quotes, integrates variance, forms terminal intervals and defines first-contact outcomes. An explicit split certificate must agree with feed and series. The legacy market proxy requests split-adjusted data without a per-response certificate. These histories stay Limited and uncorroborated discontinuities are blocked.
+- adaptive-structure.js builds the DTE-independent map, calculates event-time evidence, ranks distinct levels and generates the historical summary. Immediate and intermediate brackets are descriptive. The Major slot can refer to another displayed level.
+- strike-selector.js consumes distinct eligible zones for DTE and preserves structure-only blank DTE. Targets are historical volatility heuristics. Listed strikes, early assignment, implied volatility and touch forecasts are not inferred.
+- indicators, listed-contract-ranges, data-quality, legacy-analysis-snapshot, stock-ranges, listed-strike-matching and option-preferences preserve public methods. The dashboard uses technicalSnapshot. The worker omits credentials and account data.
 
-Edit the source unit, then run `node engine-src/build.cjs --write`; use `node engine-src/build.cjs --check` to verify exact byte parity. The checked-in `v9-engine-refactor.js` is the generated browser release artifact and must not be edited directly. The browser and its worker consume the new artifact. The frozen evaluator retains `v9-engine.js` and `calibration/evaluator/replay.cjs` exactly as originally released. The separately versioned `replay-refactor.cjs` is for future validated use only. The client-only vault and quote services are separate.
-
-Changes to the calculation contract are not automatically deployable. An existing frozen study must continue with its originally pinned engine, policies, replay and validation bytes. Do not relabel its digest or rewrite its plan. New releases need a reviewed contract transition and mandatory parity tests.
-
-The independent quant advisory layer stays separate: its CDF has different zero/non-finite behavior and arithmetic ordering. Sharing it without proof of exact equivalence would be a mathematical change.
+Exchange coverage is 2023–2028 including the January 9, 2025 closure. Verify new exchange notices before extending the schedule. Unknown schedules, closed target dates and incomplete paths fail closed. A business day alone never validates a listed contract.

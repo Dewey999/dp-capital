@@ -24,7 +24,7 @@
  function snapshot(s,candidates){
   const d=s?.inputs?.dte,v=s?.quantitative?.volatility,spot=s?.spot;
   if(!s?.matched||!s.quote||!s.canEvaluate||!['Good','Limited'].includes(s.quality?.status)||!positive(spot)||!positive(v)||!Number.isInteger(d)||d<1||d>90)return null;
-  const variance=v*v*d/365,range=band(spot,variance);
+  const variance=s.quantitative.variance??v*v*d/365,range=band(spot,variance);
   if(!range)return null;
   return {method:'historical-lognormal-v1',volatility:v,range,put:[0,1,2].map(i=>terminalOTM(spot,candidates?.put?.[i]?.price,variance,'put')),call:[0,1,2].map(i=>terminalOTM(spot,candidates?.call?.[i]?.price,variance,'call'))};
  }
