@@ -598,13 +598,24 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
   return ind.trend==='flat'?'Neutral':null;}
  // Walk forward on completed bars; nonoverlapping within each horizon, never pool horizons.
  function historicalCheck(ind,bars,factor,policy){const key=policy.id+"/"+factor,existing=backtestCache.get(ind);if(existing?.has(key))return existing.get(key);
+  // The 5, 10 and 20 session windows share many identical issue dates.
+  // Retain only the inputs needed to score each prefix across those horizons.
+  const origins=new Map();
   const results={};for(const h of [5,10,20]){const bucket=()=>({eligible:0,gap:0,unresolved:0,touch:0,hold:0,reject:0,break:0,reclaim:0,followup:0});const out={windows:0,support:bucket(),resistance:bucket(),coverage:{eligible:0,terminal:0,path:0},byType:{},byTouches:{}};
-   for(let end=60;end+h<=bars.length;end+=h){const past=bars.slice(0,end),future=bars.slice(end,end+h),asof=Date.parse(future[0].date+'T00:00:00Z'),i=E.indicators(past,asof);if(!i.quality?.ok||!num(i.atr)||i.atr<=0)continue;
-    const levels=rankedLevels(i,past,past.at(-1).close,asof,factor,policy),spot=past.at(-1).close;
+   for(let end=60;end+h<=bars.length;end+=h){
+    const future=bars.slice(end,end+h);
+    if(!origins.has(end)){
+     const past=bars.slice(0,end),asof=Date.parse(future[0].date+'T00:00:00Z');
+     const indicators=E.indicators(past,asof),spot=past.at(-1).close;
+     if(!indicators.quality?.ok||!num(indicators.atr)||indicators.atr<=0)continue;
+     const levels=rankedLevels(indicators,past,spot,asof,factor,policy);
+     origins.set(end,{levels,spot,atr:indicators.atr,profile:volProfile(past)});
+    }
+    const {levels,spot,atr,profile}=origins.get(end);
     out.windows++;
     // This close-to-close check uses actual calendar distance for each session window.
-    const d=(Date.parse(future.at(-1).date)-Date.parse(past.at(-1).date))/86400000;
-    const band=E.distribution(spot,volProfile(past),d)?.terminalBand;
+    const d=(Date.parse(future.at(-1).date)-Date.parse(bars[end-1].date))/86400000;
+    const band=E.distribution(spot,profile,d)?.terminalBand;
     if(band){
      out.coverage.eligible++;
      const close=future.at(-1).close;
@@ -613,7 +624,7 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
     }
     for(const side of ['support','resistance']){const sup=side==='support';for(const [j,z] of (levels[side]||[]).entries()){
      const type=side+' / '+z.levelType+' / '+z.kind+' / '+z.tier,touchKey=side+' / '+(z.count>=4?'4+':String(z.count));const buckets=[out.byType[type]??=bucket(),out.byTouches[touchKey]??=bucket()];if(j===0)buckets.push(out[side]);
-     const result=E.outcome(z,side,future,i.atr);
+     const result=E.outcome(z,side,future,atr);
      for(const v of buckets){
       v.eligible++;
       if(!result||result.event==='untested')continue;

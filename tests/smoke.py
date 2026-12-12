@@ -27,6 +27,7 @@ with sync_playwright() as pw:
         if 'engineProgress' in r.request.url:errors.append('study traffic')
         r.abort()
  page.route('**/*',route)
+ page.add_init_script('Date.now=()=>Date.parse("2026-12-10T15:00Z")')
  page.goto('https://dewey999.github.io/dp-capital/')
  page.wait_for_timeout(700)
  assert not errors,errors
@@ -36,5 +37,41 @@ with sync_playwright() as pw:
     page.locator('#proNav [data-pro='+tab+']').click(timeout=3000)
     assert page.locator(sel).is_visible()
  assert not errors,errors
- print('Dashboard, mock auth, journal and market routing passed')
+ page.evaluate("""()=>{
+  const data=dpExchange.expectedCompleted(Date.now(),210).map((date,i)=>{
+   const p=100+.03*i+5*Math.sin(i/5)+1.5*Math.sin(i*1.7);
+   return {date,open:p,high:p+1,low:p-1,close:p,volume:1e6};
+  });
+  const price=data.at(-1).close;
+  window.recorded=[];
+  const native=window.Worker;
+  window.Worker=class extends native {
+   constructor(...args){super(...args);this.addEventListener("message",e=>window.recorded.push(e.data.ok));}
+  };
+  dpHasFinn=()=>true;dpHasKeys=()=>true;
+  dpMarket=async function(name){
+   if(name==='market')return {bars:data,ticker:'TEST',historySource:'Alpaca SIP daily',fetchedAt:new Date(Date.now()).toISOString()};
+   if(name==='finn-quotes')return {quotes:{TEST:{source:'Finnhub stock quote',price,previousClose:price,asOf:new Date(Date.now()).toISOString()}}};
+   return {};
+  };
+  const input=document.querySelector('#paTarget');
+  input.value='TEST';input.dispatchEvent(new Event('input'));
+  document.querySelector('#paFetch').click();
+ }""")
+ page.wait_for_function('window.recorded.includes(true)',timeout=8000)
+ assert not errors,errors
+ page.evaluate("""()=>document.querySelector('[data-sl-dte="7"]').click()""")
+ page.wait_for_function("""document.querySelector('#dpSLQuant').textContent.includes('uncalibrated')""",timeout=6000)
+ assert not errors,errors
+ assert page.evaluate('window.recorded.includes(true)'),page.evaluate('window.recorded')
+ summary=page.locator('#dpSLQuant').text_content()
+ assert 'uncalibrated' in summary,summary
+ assert page.locator('.dp-sl-otm').count()==6
+ assert all('est. OTM' in x for x in page.locator('.dp-sl-otm').all_text_contents())
+ page.evaluate("""()=>document.querySelector('[data-sl-dte="30"]').click()""")
+ page.wait_for_function("""document.querySelector('#dpSLQuant').textContent.includes('session')""",timeout=6000)
+ assert 'session' in page.locator('#dpSLQuant').text_content()
+ assert all(not x for x in page.locator('.dp-sl-otm').all_text_contents())
+ assert not errors,errors
+ print('Dashboard, mock auth, navigation, worker, OTM and closed expiration passed')
  browser.close()

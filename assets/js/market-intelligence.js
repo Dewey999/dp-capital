@@ -231,18 +231,18 @@ function dpRenderStrikeLevels(s){
  const host=$('dpStrikeLevels');if(!host)return;
  host.hidden=!s.matched;if(host.hidden){host._slKey='';return;}
  dpSLRenderDate(s.inputs.dte);
- const data=dpStrikeCandidates(s),dte=s.inputs.dte,quant=window.DPQuant?.snapshot(s,data)??null,key=JSON.stringify([s.ticker,dte,data,quant]);
+ const data=dpStrikeCandidates(s),dte=s.inputs.dte,quant=window.DPQuant?.snapshot(s,data)??null,key=JSON.stringify([s.ticker,dte,data,quant,s.quality?.options?.reasons]);
  if(host._slKey===key)return;host._slKey=key;
  for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===(dte?String(dte):'')));
  const summary=$('dpSLQuant');summary.parentElement.hidden=!dte;summary.hidden=!dte;summary.textContent=!dte?'':quant?'Historical model (uncalibrated) · ~68% terminal band '+money(quant.range.lower)+' – '+money(quant.range.upper)+' · vol '+(quant.volatility*100).toFixed(1)+'%':(s.quality?.options?.reasons?.[0]||'Historical probability unavailable');
  summary.title='Uncalibrated lognormal model, zero expected price drift; not live IV, listed strikes, early assignment or guaranteed coverage.';
  for(const side of ['put','call'])for(let i=0;i<3;i++){
   const x=data[side][i],cell=$('dpSL-'+side+'-'+i);
-  const prob=quant?.[side]?.[i],otm=cell.querySelector('.dp-sl-otm');otm.hidden=!dte||!x;otm.textContent=Number.isFinite(prob)?(prob<.01?'<1%':prob>.99?'>99%':Math.round(prob*100)+'%')+' est. OTM':'OTM unavailable';otm.title='Historical model estimate of terminal out-of-the-money outcome, not assignment probability or live implied volatility.';
+  const prob=quant?.[side]?.[i],otm=cell.querySelector('.dp-sl-otm');otm.hidden=!dte||!x;otm.textContent=otm.hidden?'':Number.isFinite(prob)?(prob<.01?'<1%':prob>.99?'>99%':Math.round(prob*100)+'%')+' est. OTM':'OTM unavailable';otm.title='Historical model estimate of terminal out-of-the-money outcome, not assignment probability or live implied volatility.';
   dpSetUI(cell.querySelector('strong'),'textContent',x?money(x.price):'—');
   dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent',x?(x.pct>0?'+':'')+x.pct.toFixed(2)+'%':'—');
   dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent',x?(x.stage===4?'Estimated · historical volatility':x.stage===3?'Estimated · structural midpoint':(side==='put'?'Below ':'Above ')+money(x.edge)+(x.kind==='tentative'||x.stage===2?' · provisional':'')+(x.insideHalfMove?' · inside ½ move':'')):'Insufficient level');
-  cell.title=x?(x.stage===4?'Historical volatility estimate: '+x.multiplier+'× expected move · not observed support/resistance, implied volatility or a verified option strike':x.stage===3?'Estimated midpoint between '+x.anchors.map(money).join(' and ')+' · not observed support/resistance or verified option strike':x.tier+' · '+(x.stage===2?'unretested role reversal · provisional':x.kind)+(x.insideHalfMove?' · within half the historical expected move; closer strike exposure':'')+' · structural target, not verified option strike'):'No distinct eligible level';
+  cell.title=x?(x.stage===4?'Historical volatility estimate: '+x.multiplier+'× expected move · not observed support/resistance, implied volatility or a verified option strike':x.stage===3?'Estimated midpoint between '+x.anchors.map(money).join(' and ')+' · not observed support/resistance or verified option strike':x.tier+' · '+(x.kind==='tentative'?'tentative structure · provisional':x.stage===2?'unretested role reversal · provisional':x.kind)+(x.insideHalfMove?' · within half the historical expected move; closer strike exposure':'')+' · structural target, not verified option strike'):'No distinct eligible level';
  }
 }
 // The same pinned intelligence engine runs off the UI thread. At most one job
