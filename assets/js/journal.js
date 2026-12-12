@@ -121,14 +121,14 @@ function loadFromCloud(snapshot) {
   revealDashboard();
 }
 
-function mutateAccount(name, fn) {
+function mutateAccount(name, fn, applyLocally = true) {
   setStatus("Saving...");
   return dataRef.child("accounts").child(name).transaction(cur => {
     const acct = normalizeAccount(cur);
     acct.created = (cur && cur.created) || Date.now();
     if (fn(acct) === false) return undefined;
     return acct;
-  }).then(result => {
+  }, undefined, applyLocally).then(result => {
     setStatus("Synced", true);
     return result.committed === true;
   }).catch(err => {
@@ -1243,6 +1243,7 @@ function toggleTradeType() {
 }
 async function addTrade() {
   const msg = document.getElementById("msg");
+  if (msg.dataset.saving === "true") return;
   msg.className = "msg";
   msg.textContent = "";
 
@@ -1254,7 +1255,9 @@ async function addTrade() {
       msg.className = "msg error"; msg.textContent = "Enter ticker and realized profit or loss"; return;
     }
     const trade = {id: newId(), date: document.getElementById("date").value || todayStr(), ticker, type: "Stock", stockPnL};
+    msg.dataset.saving = "true";
     mutateAccount(currentAccount, acct => { acct.trades.push(trade); }).then(committed => {
+      delete msg.dataset.saving;
       if (!committed) { msg.className = "msg error"; msg.textContent = "Could not save stock sale"; return; }
       document.getElementById("stockPnL").value = "";
       document.getElementById("ticker").value = "";
@@ -1291,7 +1294,9 @@ async function addTrade() {
     closePremium
   };
 
+  msg.dataset.saving = "true";
   const committed = await mutateAccount(currentAccount, acct => { acct.trades.push(trade); });
+  delete msg.dataset.saving;
   if (!committed) { msg.className = "msg error"; msg.textContent = "Could not save trade"; return; }
 
   document.getElementById("ticker").value = "";
@@ -1524,7 +1529,7 @@ function applyPositionClose(acct, id, closePremium, closeDate) {
   const pos = acct.openJournal.find(p => String(p.id) === id);
   const tradeId = "close-" + id;
   if (!pos || acct.trades.some(t => String(t.id) === tradeId)) return false;
-  const contracts = Number(pos.contracts) || 1;
+  const contracts = pos.contracts == null || pos.contracts === "" ? 1 : Number(pos.contracts);
   const effectivePrem = resolveOpenTotalPremium(pos) / (contracts * 100);
   if (!Number.isSafeInteger(contracts) || contracts < 1 || !Number.isFinite(effectivePrem) || effectivePrem < 0) return false;
   const realizedTrade = {
@@ -1553,7 +1558,7 @@ async function closeOpenPositionToTrades(form) {
   if (button?.disabled) return;
   if (button) button.disabled = true;
   try {
-    const committed = await mutateAccount(currentAccount, acct => applyPositionClose(acct, id, closePremium, closeDate));
+    const committed = await mutateAccount(currentAccount, acct => applyPositionClose(acct, id, closePremium, closeDate), false);
     if (!committed) toast("Close not saved. The position may already be closed or unavailable.");
   } finally {
     if (button) button.disabled = false;
