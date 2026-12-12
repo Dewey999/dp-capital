@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "source": "Pubmarks",
+  "primarySHA256": "0bd5c882f4ce45ebd1a4c32d98ced33b356b36d2c1dafde1aabb2ac02a22c6cb",
+  "secondarySHA256": "b95b291104007e71ef31b111198085e4fd8549b132a95fc56f0d2fa0c75e49c8",
+  "boundaries": {
+    "AAPL": {},
+    "ACN": {
+      "2026-04-09": "adjustment change",
+      "2026-04-21": "adjustment change",
+      "2026-07-09": "adjustment change",
+      "2026-10-02": "adjustment change",
+      "2026-10-13": "adjustment change"
+    },
+    "ADBE": {},
+    "CRM": {},
+    "DELL": {
+      "2023-01-24": "adjustment change",
+      "2023-04-24": "adjustment change",
+      "2023-07-24": "adjustment change",
+      "2023-10-23": "adjustment change",
+      "2025-04-22": "adjustment change"
+    },
+    "GOOG": {},
+    "INTU": {},
+    "LRCX": {},
+    "META": {},
+    "MSFT": {},
+    "NFLX": {},
+    "NVDA": {},
+    "ORCL": {},
+    "QCOM": {
+      "2023-03-01": "adjustment change",
+      "2023-05-31": "adjustment change",
+      "2023-08-30": "adjustment change",
+      "2023-11-29": "adjustment change",
+      "2024-02-28": "adjustment change",
+      "2024-09-05": "adjustment change",
+      "2024-12-05": "adjustment change",
+      "2025-03-06": "adjustment change",
+      "2025-06-05": "adjustment change",
+      "2025-09-04": "adjustment change",
+      "2025-12-04": "adjustment change",
+      "2026-03-05": "adjustment change",
+      "2026-08-24": "adjustment change",
+      "2026-09-03": "adjustment change",
+      "2026-12-03": "adjustment change"
+    },
+    "RMD": {},
+    "TSLA": {},
+    "UBER": {}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "support": {
+    "missing": 3,
+    "untested": 4887,
+    "gap": 1084,
+    "touch": 7857,
+    "held": 2369,
+    "reaction": 2191,
+    "unresolved": 507
+  },
+  "resistance": {
+    "missing": 5,
+    "untested": 4431,
+    "gap": 1003,
+    "touch": 8392,
+    "held": 2428,
+    "reaction": 2165,
+    "unresolved": 542
+  }
+}
