@@ -121,18 +121,21 @@ function loadFromCloud(snapshot) {
   revealDashboard();
 }
 
-function mutateAccount(name, fn) {
+function mutateAccount(name, fn, applyLocally = true) {
   setStatus("Saving...");
   return dataRef.child("accounts").child(name).transaction(cur => {
     const acct = normalizeAccount(cur);
     acct.created = (cur && cur.created) || Date.now();
-    fn(acct);
+    if (fn(acct) === false) return undefined;
     return acct;
-  }).then(() => setStatus("Synced", true))
-    .catch(err => {
-      setStatus("Error saving");
-      console.error(err);
-    });
+  }, undefined, applyLocally).then(result => {
+    setStatus("Synced", true);
+    return result.committed === true;
+  }).catch(err => {
+    setStatus("Error saving");
+    console.error(err);
+    return false;
+  });
 }
 
 function mutateYears(fn) {
@@ -1238,8 +1241,9 @@ function toggleTradeType() {
   document.getElementById("contractFields").hidden = stock;
   document.getElementById("stockFields").hidden = !stock;
 }
-function addTrade() {
+async function addTrade() {
   const msg = document.getElementById("msg");
+  if (msg.dataset.saving === "true") return;
   msg.className = "msg";
   msg.textContent = "";
 
@@ -1251,8 +1255,10 @@ function addTrade() {
       msg.className = "msg error"; msg.textContent = "Enter ticker and realized profit or loss"; return;
     }
     const trade = {id: newId(), date: document.getElementById("date").value || todayStr(), ticker, type: "Stock", stockPnL};
-    mutateAccount(currentAccount, acct => { acct.trades.push(trade); }).then(() => {
-      if (document.getElementById("status").textContent === "Error saving") { msg.className = "msg error"; msg.textContent = "Could not save stock sale"; return; }
+    msg.dataset.saving = "true";
+    mutateAccount(currentAccount, acct => { acct.trades.push(trade); }).then(committed => {
+      delete msg.dataset.saving;
+      if (!committed) { msg.className = "msg error"; msg.textContent = "Could not save stock sale"; return; }
       document.getElementById("stockPnL").value = "";
       document.getElementById("ticker").value = "";
 
@@ -1271,19 +1277,27 @@ function addTrade() {
     msg.className = "msg error"; msg.textContent = "Closed at ($) must be 0 or more"; return;
   }
 
+  const contractsRaw = document.getElementById("contracts").value.trim();
+  const contracts = contractsRaw === "" ? 1 : Number(contractsRaw);
+  if (document.getElementById("contracts").validity.badInput || !Number.isSafeInteger(contracts) || contracts < 1) {
+    msg.className = "msg error"; msg.textContent = "Contracts must be a positive whole number"; return;
+  }
   const trade = {
     id: newId(),
     date: document.getElementById("date").value || todayStr(),
     ticker,
     type: document.getElementById("type").value,
-    contracts: parseInt(document.getElementById("contracts").value) || 1,
+    contracts,
     strike: parseFloat(document.getElementById("strike").value) || null,
     expiration: document.getElementById("expiration").value || null,
     premium,
     closePremium
   };
 
-  mutateAccount(currentAccount, acct => { acct.trades.push(trade); });
+  msg.dataset.saving = "true";
+  const committed = await mutateAccount(currentAccount, acct => { acct.trades.push(trade); });
+  delete msg.dataset.saving;
+  if (!committed) { msg.className = "msg error"; msg.textContent = "Could not save trade"; return; }
 
   document.getElementById("ticker").value = "";
   document.getElementById("premium").value = "";
@@ -1325,6 +1339,7 @@ function editInterest(id) {
 }
 async function addInterest() {
   const msg = document.getElementById("interestMsg");
+  if (msg.dataset.saving === "true") return;
   msg.className = "msg";
   msg.textContent = "";
 
@@ -1342,11 +1357,15 @@ async function addInterest() {
     amount,
     notes: document.getElementById("interestNotes").value.trim()
   };
-  await mutateAccount(currentAccount, acct => {
-    if (editing) acct.interest = acct.interest.map(i => i.id === editing.id ? entry : i);
-    else acct.interest.push(entry);
+  msg.dataset.saving = "true";
+  const committed = await mutateAccount(currentAccount, acct => {
+    if (editing) {
+      if (!acct.interest.some(i => i.id === editing.id)) return false;
+      acct.interest = acct.interest.map(i => i.id === editing.id ? entry : i);
+    } else acct.interest.push(entry);
   });
-  if (document.getElementById("status").textContent === "Error saving") { msg.className = "msg error"; msg.textContent = "Could not save expense"; return; }
+  delete msg.dataset.saving;
+  if (!committed) { msg.className = "msg error"; msg.textContent = "Could not save expense"; return; }
   cancelInterestEdit();
 
   document.getElementById("interestAmount").value = "";
@@ -1405,6 +1424,7 @@ function resolveOpenTotalPremium(pos) {
 
 function addOpenPosition() {
   const msg = document.getElementById("ojMsg");
+  if (msg.dataset.saving === "true") return;
   msg.className = "msg";
   msg.textContent = "";
 
@@ -1429,10 +1449,10 @@ function addOpenPosition() {
     return;
   }
 
-  const contracts = contractsRaw !== "" ? parseInt(contractsRaw, 10) : 1;
-  if (!Number.isFinite(contracts) || contracts < 1) {
+  const contracts = contractsRaw !== "" ? Number(contractsRaw) : 1;
+  if (document.getElementById("ojContracts").validity.badInput || !Number.isSafeInteger(contracts) || contracts < 1) {
     msg.className = "msg error";
-    msg.textContent = "Contracts must be at least 1.";
+    msg.textContent = "Contracts must be a positive whole number.";
     return;
   }
 
@@ -1453,10 +1473,12 @@ function addOpenPosition() {
     totalPremium
   };
 
+  msg.dataset.saving = "true";
   mutateAccount(currentAccount, acct => {
     acct.openJournal.push(entry);
-  }).then(() => {
-    if (document.getElementById("status").textContent === "Error saving") {
+  }).then(committed => {
+    delete msg.dataset.saving;
+    if (!committed) {
       msg.className = "msg error";
       msg.textContent = "Could not save journal record.";
       return;
@@ -1510,17 +1532,16 @@ function togglePositionClose(button, show) {
   }
 }
 
-function closeOpenPositionToTrades(form) {
-  const id = form.closest('.position-card').dataset.positionId;
-  const pos = getOpenJournal().find(p => String(p.id) === id);
-  if (!pos || !form.reportValidity()) return;
-  const closePremium = Number(form.elements.closePremium.value);
-  const closeDate = form.elements.closeDate.value;
-  if (form.elements.closePremium.validity.badInput || !Number.isFinite(closePremium) || closePremium < 0 || !closeDate) return;
-  const contracts = Number(pos.contracts) || 1;
-  const effectivePrem = (resolveOpenTotalPremium(pos) / (contracts * 100));
+// A close is derived from the authoritative transaction state, not a stale tab.
+function applyPositionClose(acct, id, closePremium, closeDate) {
+  const pos = acct.openJournal.find(p => String(p.id) === id);
+  const tradeId = "close-" + id;
+  if (!pos || acct.trades.some(t => String(t.id) === tradeId)) return false;
+  const contracts = pos.contracts == null || pos.contracts === "" ? 1 : Number(pos.contracts);
+  const effectivePrem = resolveOpenTotalPremium(pos) / (contracts * 100);
+  if (!Number.isSafeInteger(contracts) || contracts < 1 || !Number.isFinite(effectivePrem) || effectivePrem < 0) return false;
   const realizedTrade = {
-    id: newId(),
+    id: tradeId,
     date: closeDate,
     ticker: pos.ticker,
     type: pos.type === "Put" ? "Put" : "Call",
@@ -1530,10 +1551,26 @@ function closeOpenPositionToTrades(form) {
     premium: Math.round(effectivePrem * 10000) / 10000,
     closePremium
   };
-  mutateAccount(currentAccount, acct => {
-    acct.openJournal = acct.openJournal.filter(p => String(p.id) !== id);
-    acct.trades.push(realizedTrade);
-  });
+  acct.openJournal = acct.openJournal.filter(p => String(p.id) !== id);
+  acct.trades.push(realizedTrade);
+  return true;
+}
+
+async function closeOpenPositionToTrades(form) {
+  const id = form.closest('.position-card').dataset.positionId;
+  if (!id || !form.reportValidity()) return;
+  const closePremium = Number(form.elements.closePremium.value);
+  const closeDate = form.elements.closeDate.value;
+  if (form.elements.closePremium.validity.badInput || !Number.isFinite(closePremium) || closePremium < 0 || !closeDate) return;
+  const button = form.querySelector('button[type="submit"]');
+  if (button?.disabled) return;
+  if (button) button.disabled = true;
+  try {
+    const committed = await mutateAccount(currentAccount, acct => applyPositionClose(acct, id, closePremium, closeDate), false);
+    if (!committed) toast("Close not saved. The position may already be closed or unavailable.");
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 
 function renderOpenPositions() {
@@ -1575,14 +1612,20 @@ async function deleteInterest(id) {
   });
 }
 
+// Neutralize spreadsheet formulas only in free-text columns; numeric losses stay numeric.
+function csvJournalText(value) {
+  const text = String(value ?? "");
+  return /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text) ? "'" + text : text;
+}
+
 function exportCSV() {
   const trades = getTrades();
   if (!trades.length) return toast("No trades to export");
   const headers = ["Date","Ticker","Type","Strike","Expiration","Contracts","PremiumIn","ClosePremium","ClosePct","EstPnL","Notes"];
   const rows = trades.map(t => [
-    t.date || "", t.ticker || "", t.type || "", t.strike ?? "", t.expiration || "",
+    csvJournalText(t.date), csvJournalText(t.ticker), csvJournalText(t.type), t.strike ?? "", csvJournalText(t.expiration),
     ...(t.type === "Stock" ? ["", "", "", ""] : [t.contracts || 1, t.premium || 0, getClosePremium(t).toFixed(4), getClosePct(t).toFixed(2)]),
-    calculatePnL(t).toFixed(2), t.notes || ""
+    calculatePnL(t).toFixed(2), csvJournalText(t.notes)
   ]);
   const csv = [headers, ...rows]
     .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
