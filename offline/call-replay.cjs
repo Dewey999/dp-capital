@@ -39,12 +39,12 @@ function run(panel,ref,emit){
     if(!hs[d])continue;
     const dist=E.distribution(spot,v,d);if(!dist)continue;
     const strikes=E.strikeCandidates({matched:true,spot,quote:{basis:'historical reference'},inputs:{dte:d},quality:{status:'Limited'},quantitative:{expectedMove:dist.expectedMove},technical:{rankedLevels:levels,metrics:{atr}}},pool);
-    const ds=C.distributions(c,hs[d].h,dist.variance);
+    const ds=C.distributions(c,hs[d].h,dist.variance),anchor=C.predictions(ds,spot,spot,'call').p;
     forecasts[d]=[];
     for(const side of ['put','call'])for(let tier=0;tier<3;tier++){
      const k=strikes[side][tier]?.price;if(!(k>0))continue;
      const pr=C.predictions(ds,spot,k,side);
-     forecasts[d].push({side,tier,k,p:pr.p,fallback:pr.fallback});
+     forecasts[d].push({side,tier,k,p:pr.p,anchor,fallback:pr.fallback});
     }
    }
    cv.accepted++;stats.accepted++;
@@ -62,7 +62,7 @@ function run(panel,ref,emit){
     for(const f of forecasts[d]||[]){
      for(const m of f.fallback)stats.fallback[m]=(stats.fallback[m]||0)+1;
      emit({ticker,date:origin,end:target.end,dte:d,side:f.side,tier:f.tier,k:f.k,
-       y:+(f.side==='put'?actual.b.close>f.k:actual.b.close<f.k),p:f.p,spot,terminal:actual.b.close,shocked:actual.shocked,trimmed:checked.trimmed});
+       y:+(f.side==='put'?actual.b.close>f.k:actual.b.close<f.k),p:f.p,anchor:f.anchor,spot,terminal:actual.b.close,shocked:actual.shocked,trimmed:checked.trimmed});
      stats.rows++;cv.rows++;
     }
    }
