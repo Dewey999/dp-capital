@@ -71,11 +71,11 @@ function rng(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;retur
 function seed(s){let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619);return x>>>0;}
 function normal(r){return Math.sqrt(-2*Math.log(r()))*Math.cos(2*Math.PI*r());}
 function student(r){ // standardized t(6); finite variance, no fitted shape
- let s=0;for(let i=0;i<6;i++)s+=normal(r)**2;return normal(r)*Math.sqrt(4/s);
+ const chi=-2*(Math.log(r())+Math.log(r())+Math.log(r()));return normal(r)*Math.sqrt(4/chi);
 }
 // Same simulated terminal distribution for every strike and side at a horizon.
 // FHS resamples centered unit-variance residuals; t(6) is a parametric challenger.
-// Zero log drift in simulation; optional mean-price normalization uses the sample exp mean.
+// Shared approximate log-location shift -V/2. No claim of finite price mean for t innovations.
 function paths(m,horizons,n,seedValue,mode='fhs'){
  if(!m)return null;
  const hs=[...new Set(horizons)].sort((a,b)=>a-b),out=Object.fromEntries(hs.map(h=>[h,[]]));
@@ -91,9 +91,8 @@ function paths(m,horizons,n,seedValue,mode='fhs'){
  }
  for(const h of hs){
   const a=out[h];if(!a.every(Number.isFinite))return null;
-  // Preserve finite-sample mean price (zero expected simple return convention).
-  // For t tails this is a sample normalization, not a population moment guarantee.
-  const max=Math.max(...a),shift=max+Math.log(mean(a.map(x=>Math.exp(x-max))));
+  // Match Gaussian model log-location convention, not an exact mean-price constraint.
+  const shift=integrated(m,h)/2;
   out[h]=a.map(x=>x-shift).sort((x,y)=>x-y);
  }
  return out;
