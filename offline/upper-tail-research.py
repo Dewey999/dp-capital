@@ -1,6 +1,6 @@
 """Upper-tail probability research, using saved call replays only.
 All evaluation dates/universes have been examined. This is development, not a promotion gate.
-All learned maps are continuous at spot, monotone in strike, and preserve the GARCH lower CDF.
+All learned maps join at spot, are monotone in strike, and preserve the GARCH lower CDF (up to numerical CDF precision).
 """
 import json, math, sys
 from collections import defaultdict
@@ -23,19 +23,19 @@ def survival(r,m):
 def hvar(a):
     # Under the archived normal log-return convention, F(0)=Phi(sqrt(V)/2).
     return max(1e-10,4*NORMAL.inv_cdf(min(.999999,max(.500001,a)))**2)
-def features(r,m):
+def features(r,m,training=True):
     a=anchor(r);g=hvar(a);v=hvar(r["anchor"]["har"])
     h=math.log(r["dte"]/7)
     h=max(-2.5,min(2.6,h))
     ratio=max(-2.,min(2.,.5*math.log(v/g)))
     vol=max(-2.,min(2.,.5*math.log(g*252/(max(1.,r["dte"]*252/365)))-math.log(.4)))
     if m=="direct_tail":
-        x=-math.log(max(1e-10,math.log(r["k"]/r["spot"])/math.sqrt(v)))
+        x=-math.log(math.log1p((r["k"]-r["spot"])/r["spot"])/math.sqrt(v))
     else:
         if m in ("base_cal","base_conditional"):s=survival(r,"splice_base")
         elif m=="har_cal":s=survival(r,"splice_har")
         else:s=.5*(survival(r,"splice_base")+survival(r,"splice_har"))
-        x=logit(s)
+        x=logit(s) if training else (math.inf if s>=1 else -math.inf if s<=0 else math.log(s)-math.log1p(-s))
     # Strike enters ONLY in first feature, with positive coefficient.
     # Other features are common to every strike of an origin/horizon.
     return (x,1.,h,ratio,vol)
@@ -68,7 +68,7 @@ def predict(r,m,w):
     # Preserve exact previously evaluated GARCH probability for every lower strike.
     if r["k"]<=r["spot"]:return r["p"]["garch"]
     a=anchor(r)
-    q=1-(1-a)*sigmoid(sum(x*b for x,b in zip(features(r,m),w)))
+    q=1-(1-a)*sigmoid(sum(x*b for x,b in zip(features(r,m,training=False),w)))
     return q if r["side"]=="call" else 1-q
 def read(path):
     with open(path) as f:
