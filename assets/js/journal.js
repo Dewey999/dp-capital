@@ -1339,6 +1339,7 @@ function editInterest(id) {
 }
 async function addInterest() {
   const msg = document.getElementById("interestMsg");
+  if (msg.dataset.saving === "true") return;
   msg.className = "msg";
   msg.textContent = "";
 
@@ -1356,11 +1357,15 @@ async function addInterest() {
     amount,
     notes: document.getElementById("interestNotes").value.trim()
   };
-  await mutateAccount(currentAccount, acct => {
-    if (editing) acct.interest = acct.interest.map(i => i.id === editing.id ? entry : i);
-    else acct.interest.push(entry);
+  msg.dataset.saving = "true";
+  const committed = await mutateAccount(currentAccount, acct => {
+    if (editing) {
+      if (!acct.interest.some(i => i.id === editing.id)) return false;
+      acct.interest = acct.interest.map(i => i.id === editing.id ? entry : i);
+    } else acct.interest.push(entry);
   });
-  if (document.getElementById("status").textContent === "Error saving") { msg.className = "msg error"; msg.textContent = "Could not save expense"; return; }
+  delete msg.dataset.saving;
+  if (!committed) { msg.className = "msg error"; msg.textContent = "Could not save expense"; return; }
   cancelInterestEdit();
 
   document.getElementById("interestAmount").value = "";
@@ -1419,6 +1424,7 @@ function resolveOpenTotalPremium(pos) {
 
 function addOpenPosition() {
   const msg = document.getElementById("ojMsg");
+  if (msg.dataset.saving === "true") return;
   msg.className = "msg";
   msg.textContent = "";
 
@@ -1467,9 +1473,11 @@ function addOpenPosition() {
     totalPremium
   };
 
+  msg.dataset.saving = "true";
   mutateAccount(currentAccount, acct => {
     acct.openJournal.push(entry);
   }).then(committed => {
+    delete msg.dataset.saving;
     if (!committed) {
       msg.className = "msg error";
       msg.textContent = "Could not save journal record.";
