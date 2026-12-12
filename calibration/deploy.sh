@@ -51,8 +51,9 @@ if ! gcloud storage buckets describe "gs://$recovery" >/dev/null 2>&1; then
   gcloud storage buckets create "gs://$recovery" --location="$region" --uniform-bucket-level-access --public-access-prevention
 fi
 python3 -m venv "$stage/python"
-"$stage/python/bin/pip" -q install 'google-cloud-storage>=2.18,<4' 'requests>=2.32,<3'
+"$stage/python/bin/pip" -q install -r evaluator/requirements.txt
 py="$stage/python/bin/python"
+bash stage-runtime.sh "$stage" "$py"
 "$py" - "$bucket" "$recovery" <<'PY'
 import subprocess,sys
 from google.cloud import storage
@@ -145,14 +146,6 @@ for name in sys.argv[1:]:
   b.add_lifecycle_delete_rule(days_since_noncurrent_time=30,is_live=False);b.patch(if_metageneration_match=b.metageneration)
 PY
 npm ci --prefix collector --omit=dev --no-audit --no-fund
-# Stage sources separately. Local dependencies and configuration are excluded from the upload.
-mkdir "$stage/collector" "$stage/evaluator"
-contract=$(cat ../v9-engine.js collector/policies.js evaluator/replay.cjs evaluator/validation.py | sha256sum | cut -d' ' -f1)
-test "$contract" = "$(node -p "require('./collector/contract.json').digest")"
-cp collector/contract.json "$stage/collector/contract.json"
-cp "$stage/collector/contract.json" "$stage/evaluator/contract.json"
-cp collector/{index,contributions,policies,registry,schema,service}.js collector/package*.json "$stage/collector/"
-cp evaluator/{worker,scoring,continuous,job,store,validation,research_queue}.py evaluator/replay.cjs evaluator/Dockerfile evaluator/requirements.txt ../v9-engine.js collector/policies.js "$stage/evaluator/"
 # Install the new collector before indexing so that rolling old-client writes are covered.
 for name in engineProgress collectAccountLevels collectOwnerLevels; do
   changed+=("$name")

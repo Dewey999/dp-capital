@@ -332,7 +332,8 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <script src="quant-layer.js?v=1"></script>
 <script src="v9-engine-refactor.js?v=1" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
 <script src="client-services.js?v=1" onerror="window.dpStartup.fail('Missing client services. Verify the matching client-services.js file was published.');"></script>
-<script src="assets/js/journal.js?v=3" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/exchange-calendar.js?v=1"></script>
+<script src="assets/js/journal.js?v=4" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 
 
 
@@ -500,7 +501,7 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 </script>
 
 
-<script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=3" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=4" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 <link rel="stylesheet" href="assets/css/workspace-initial.css?v=2"><script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/workspace.css?v=2"></body>
 <link rel="stylesheet" href="assets/css/desktop-layout.css?v=1">
 <script id="dp-desktop-fit-measure">

@@ -33,20 +33,36 @@ function challenger(snapshot,select){
   baselineBand:q.band(spot,baselineVariance),candidateBand:q.band(spot,variance),
   baselineStrikes,candidateStrikes,fixed,releaseEligible:false};
 }
-function pairedScore(result,spot,future){
+function pairedScore(receipt,settlement){
+ const future=settlement?.bars;
+ if(!require('./receipt-v3.cjs').valid(receipt,settlement))return null;
+ const {result,spot}=receipt;
  if(!result||!positive(spot)||!Array.isArray(future)||!future.length||future.some(b=>!b||![b.low,b.high,b.close].every(positive)||b.low>b.close||b.high<b.close))return null;
  const terminal=future.at(-1).close,low=Math.min(...future.map(b=>b.low)),high=Math.max(...future.map(b=>b.high));
  const inBand=b=>b?Number(terminal>=b.lower&&terminal<=b.upper):null;
  const coverage={baseline:inBand(result.baselineBand),candidate:inBand(result.candidateBand)};
- const outcome=(price,side)=>positive(price)&&(side==='put'?price<spot:price>spot)?{otm:Number(side==='put'?terminal>price:terminal<price),touch:Number(side==='put'?low<=price:high>=price),distance:Math.abs(price/spot-1)}:null;
+ const outcome=(price,side)=>positive(price)&&(side==='put'?price<spot:price>spot)?{otm:Number(side==='put'?terminal>price:terminal<price),touch:Number(side==='put'?low<=price:high>=price),penetration:Math.max(0,side==="put"?price-low:high-price),distance:Math.abs(price/spot-1)}:null;
  const rows=[];
  for(const side of ['put','call'])for(let i=0;i<3;i++){
   const pair=result.fixed[side][i],y=pair?outcome(pair.strike,side):null;
   const b=outcome(result.baselineStrikes[side][i]?.price,side),c=outcome(result.candidateStrikes[side][i]?.price,side);
+  for(const [model,out] of [['baseline',b],['candidate',c]])if(out){
+   const selection=result[model+'Strikes'][side][i];
+   out.structural=Number(selection.stage===1||selection.stage===2);
+   out.price=selection.price;
+  }
   rows.push({side,tier:i,
-   fixed:y&&Number.isFinite(pair.baseline)&&Number.isFinite(pair.candidate)?{strike:pair.strike,y:y.otm,baselineBrier:(pair.baseline-y.otm)**2,candidateBrier:(pair.candidate-y.otm)**2}:null,
+   fixed:y&&Number.isFinite(pair.baseline)&&Number.isFinite(pair.candidate)?{...pair,y:y.otm,baselineBrier:(pair.baseline-y.otm)**2,candidateBrier:(pair.candidate-y.otm)**2}:null,
    baseline:b,candidate:c});
  }
- return {coverage,rows,releaseEligible:false};
+ return {id:receipt.id,policyVersion:receipt.policyVersion,feed:receipt.feed,symbol:receipt.symbol,dte:receipt.dte,volatility:receipt.volatility,coverage,rows,
+  structures:receipt.zones.map(z=>structure(z,future,receipt.atr)),releaseEligible:false};
 }
-module.exports={integratedVariance,challenger,pairedScore};
+function structure(z,bars,atr){
+ const support=z.side==='support';
+ const touched=bars.filter(b=>support?b.low<=z.high:b.high>=z.low);
+ const penetration=Math.max(0,...touched.map(b=>support?z.low-b.low:b.high-z.high));
+ return {...z,touched:!!touched.length,held:touched.length?bars.every(b=>support?b.close>=z.low:b.close<=z.high):null,
+  penetration,penetrationATR:penetration/atr};
+}
+module.exports={integratedVariance,challenger,pairedScore,structure};
