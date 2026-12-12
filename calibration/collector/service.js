@@ -18,10 +18,17 @@ async function route({bucket,backup,owner,method,path,query={},body,contract}){
   if(method==='GET'&&path==='/summary'){
     const {value:s}=await active(bucket);
     const [cycle,research]=await Promise.all([read(bucket,'cycles/'+s.revision+'/status.json'),read(bucket,'owner/research.json')]);
-    return {data:{state:s,report:cycle.value,research:research.value}};
+    // Preserve the immutable v1 verdict and evidence; never expose it as eligible for a new release.
+    const report=cycle.value?.status==='Ready for Approval'?{...cycle.value,status:'Keep Collecting',
+      reason:'Publication paused pending an independently validated, order-invariant release protocol.',
+      checks:{...cycle.value.checks,releaseReview:{pass:false,label:'Order-invariant release validation required'}}}:cycle.value;
+    return {data:{state:s,report,research:research.value}};
   }
   if(method==='GET'&&path==='/versions')return {data:{versions:await options(bucket,(await active(bucket)).value)}};
-  if(method==='POST'&&['/publish','/rollback'].includes(path))return {data:{state:await change(bucket,backup,body,path.slice(1),contract)}};
+  // Fail closed on new publications until the versioned trial is independently validated.
+  // Rollback and the active calculation policy remain available.
+  if(method==='POST'&&path==='/publish')return {code:409,data:{error:'Publication paused pending order-invariant validation'}};
+  if(method==='POST'&&path==='/rollback')return {data:{state:await change(bucket,backup,body,'rollback',contract)}};
   return {code:404};
 }
 module.exports={route};
