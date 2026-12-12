@@ -8,7 +8,10 @@ const parts=[
   "data-quality.js",
   "legacy-analysis-snapshot.js",
   "stock-ranges.js",
+  "structural-policy.js",
+  "market-contract.js",
   "adaptive-structure.js",
+  "strike-selector.js",
   "listed-strike-matching.js",
   "option-preferences.js"
 ];

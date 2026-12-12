@@ -1,6 +1,0 @@
-{"rho": 0, "heavy": false, "seed": 468000, "n": 10000, "falsePositives": 2, "powerHits": 9532, "sizeUpper": 0.0009495541171784959, "powerLower": 0.9473481743969734, "passed": true, "releaseEligible": false}
-{"rho": 0.5, "heavy": false, "seed": 468001, "n": 10000, "falsePositives": 2, "powerHits": 9346, "sizeUpper": 0.0009495541171784959, "powerLower": 0.9278083538959885, "passed": true, "releaseEligible": false}
-{"rho": 0.8, "heavy": false, "seed": 468002, "n": 10000, "falsePositives": 81, "powerHits": 8523, "sizeUpper": 0.010772927891992665, "powerLower": 0.8427138922311976, "passed": true, "releaseEligible": false}
-{"rho": 0, "heavy": true, "seed": 468003, "n": 10000, "falsePositives": 3, "powerHits": 9469, "sizeUpper": 0.0011214158457625227, "powerLower": 0.9407082142020377, "passed": true, "releaseEligible": false}
-{"rho": 0.5, "heavy": true, "seed": 468004, "n": 10000, "falsePositives": 1, "powerHits": 9402, "sizeUpper": 0.0007634120595816633, "powerLower": 0.9336720940128655, "passed": true, "releaseEligible": false}
-{"rho": 0.8, "heavy": true, "seed": 468005, "n": 10000, "falsePositives": 92, "powerHits": 8506, "sizeUpper": 0.012025530551049043, "powerLower": 0.8409704501098761, "passed": true, "releaseEligible": false}

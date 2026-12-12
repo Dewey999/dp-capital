@@ -1,13 +1,12 @@
 /* V9.0.3: conservative, per-analysis data quality. A rating is not a trade signal.
-   Regular-session time is an indicative weekday clock, not a verified exchange holiday calendar. */
+   Session boundaries use the versioned exchange calendar. */
 (function(E){
  const rank={Good:0,Limited:1,Poor:2,Unavailable:3};
  const group=()=>({status:'Good',reasons:[]});
  function note(g,status,reason){if(rank[status]>rank[g.status])g.status=status;g.reasons.push(reason)}
  function stampAge(stamp,now){const t=Date.parse(stamp);return Number.isFinite(t)?(now-t)/60000:NaN}
- const sessionFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),weekdayFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
- function session(now){const parts=Object.fromEntries(sessionFmt.formatToParts(now).map(x=>[x.type,x.value]));const mins=Number(parts.hour)*60+Number(parts.minute);return !['Sat','Sun'].includes(parts.weekday)&&mins>=570&&mins<960}
- function previousWeekday(now){const p=Object.fromEntries(weekdayFmt.formatToParts(now).map(x=>[x.type,x.value])),d=new Date(Date.UTC(+p.year,+p.month-1,+p.day));do{d.setUTCDate(d.getUTCDate()-1)}while([0,6].includes(d.getUTCDay()));return d.toISOString().slice(0,10)}
+ const cal=globalThis.dpExchange||(typeof require==='function'&&require('./assets/js/exchange-calendar.js'));
+ const session=now=>cal?.state(now)?.market==='regular';
  E.assessQuality=function({ticker='',bars=[],ind,quote,chain,historySource='',warnings=[],optionError=''}={},now=Date.now()){
   const technical=group(),options=group();
   if(!ticker){note(technical,'Unavailable','Select a stock.');note(options,'Unavailable','Select a stock.');return{status:'Unavailable',technical,options}}
@@ -17,7 +16,7 @@
   else {
    if(!history.ok)note(technical,'Limited',history.reason+'; robust levels withheld.');
    else note(technical,'Good',`${bars.length} completed bars passed basic integrity and coverage checks.`);
-   if(history.ageDays>3||bars.at(-1).date<previousWeekday(now))note(technical,'Limited','History predates the previous weekday or is more than three calendar days old; holidays and session coverage are not independently verified.');
+   if(cal?.expectedCompleted(now,1)?.[0]!==bars.at(-1).date)note(technical,'Limited','The latest completed session is unverified.');
    if(!ind||['rsi','atr','vol','macd','signal','sma50'].some(k=>!Number.isFinite(ind[k])))note(technical,'Limited','Some technical indicators are not ready.');
    if(ind?.quality?.ok&&(!ind.support?.length||!ind.resistance?.length))note(technical,'Limited','One or both technical zones are not established.');
    if(!/Alpaca/i.test(historySource)||/user CSV|demo|fictional/i.test(historySource))note(technical,'Limited','History source is unverified or imported.');
@@ -26,7 +25,7 @@
   }
   const age=stampAge(quote?.asOf,now),quoteValid=Number.isFinite(quote?.price)&&quote.price>0&&Number.isFinite(age)&&age>=-1;
   if(!quoteValid)note(technical,quote?'Poor':'Limited',quote?'Invalid or future quote timestamp/price.':'No matching timestamped quote; historical analysis only.');
-  else if(age>20){note(technical,age>5760||session(now)?'Poor':'Limited',`Last reported quote is ${Math.floor(age)} minutes old; not a fresh quote. Weekday regular-session check is indicative, not a holiday calendar.`)}
+  else if(age>20){note(technical,age>5760||session(now)?'Poor':'Limited',`Last reported quote is ${Math.floor(age)} minutes old; not a fresh quote.`)}
   else note(technical,'Good','Matching quote timestamp is within 20 minutes.');
   if(quoteValid&&Number.isFinite(ind?.atr)&&ind.atr>0&&Number.isFinite(ind.price)&&Math.abs(quote.price-ind.price)>3*ind.atr)note(technical,'Poor','Quote deviates by more than three ATR from completed history; review adjustment and market moves.');
   for(const w of warnings)if(typeof w==='string'&&w)note(technical,'Limited',w.slice(0,300));

@@ -1,11 +1,15 @@
 (function(root){
 'use strict';
-// Isolated candidate; not used by production or the frozen evaluator.
-// Session list copied from the reviewed market clock, NYSE 2026–2028.
+// NYSE equity sessions. Includes the January 9, 2025 national day of mourning.
+// Session list copied from the reviewed market clock, NYSE 2023–2028.
 // Dates outside the published coverage fail closed; do not guess holidays.
 const DAY=86400000;
-const holidays=new Set(['2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25','2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24','2028-01-17','2028-02-21','2028-04-14','2028-05-29','2028-06-19','2028-07-04','2028-09-04','2028-11-23','2028-12-25']);
-const early=new Set(['2026-11-27','2026-12-24','2027-11-26','2028-07-03','2028-11-24']);
+const holidays=new Set([
+ '2023-01-02','2023-01-16','2023-02-20','2023-04-07','2023-05-29','2023-06-19','2023-07-04','2023-09-04','2023-11-23','2023-12-25',
+ '2024-01-01','2024-01-15','2024-02-19','2024-03-29','2024-05-27','2024-06-19','2024-07-04','2024-09-02','2024-11-28','2024-12-25',
+ '2025-01-01','2025-01-09','2025-01-20','2025-02-17','2025-04-18','2025-05-26','2025-06-19','2025-07-04','2025-09-01','2025-11-27','2025-12-25',
+ '2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25','2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24','2028-01-17','2028-02-21','2028-04-14','2028-05-29','2028-06-19','2028-07-04','2028-09-04','2028-11-23','2028-12-25']);
+const early=new Set(['2023-07-03','2023-11-24','2024-07-03','2024-11-29','2024-12-24','2025-07-03','2025-11-28','2025-12-24','2026-11-27','2026-12-24','2027-11-26','2028-07-03','2028-11-24']);
 const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 function parts(now){return Object.fromEntries(fmt.formatToParts(now).map(x=>[x.type,x.value]));}
 function key(t){return new Date(t).toISOString().slice(0,10);}
@@ -14,7 +18,7 @@ function dateMs(s){
  const t=Date.parse(s+'T00:00:00Z');return Number.isFinite(t)&&key(t)===s?t:NaN;
 }
 function session(day){
- const t=dateMs(day);if(!Number.isFinite(t)||day<'2026-01-01'||day>'2028-12-31')return null;
+ const t=dateMs(day);if(!Number.isFinite(t)||day<'2023-01-01'||day>'2028-12-31')return null;
  const weekday=new Date(t).getUTCDay();
  return weekday!==0&&weekday!==6&&!holidays.has(day);
 }
@@ -41,13 +45,13 @@ function horizon(issueTimestamp,dte){
  const {day,market}=state(issueTimestamp);
  if(market!=='regular'||!Number.isInteger(dte)||dte<1||dte>90)return null;
  const expectedSessions=[];
- // Only full daily candles strictly after issue. Roll closed expiry back.
+ // Only full daily candles strictly after issue. Never silently substitute a different expiration.
  for(let i=1;i<=dte;i++){
   const date=key(dateMs(day)+DAY*i);
   if(session(date)===null)return null;
   if(session(date))expectedSessions.push(date);
  }
- if(!expectedSessions.length)return null;
+ if(!expectedSessions.length||expectedSessions.at(-1)!==key(dateMs(day)+DAY*dte))return null;
  return {issueSession:day,expirationDate:key(dateMs(day)+DAY*dte),expectedSessions};
 }
 function expectedCompleted(now,count=61){

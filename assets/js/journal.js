@@ -1793,8 +1793,8 @@ function dpWatchCacheSave(){
 }
 function dpWatchCacheClear(){if(activeUid)try{sessionStorage.removeItem('dpWatchLast:v2:'+activeUid);}catch{}dpWatchCacheUid=null;dpWatchCache=Object.create(null);}
 function dpWatchCacheRemove(sym){const cache=dpWatchCacheRead();if(Object.prototype.hasOwnProperty.call(cache,sym)){delete cache[sym];dpWatchCacheWrite(cache);}}
-function dpSharedQuote(sym){const q=quotes[sym];return q?{price:q.price,asOf:q.asOf||new Date(q.updatedAt).toISOString(),previousClose:q.prevClose,source:q.source}:null;}
-function dpPublishQuotes(incoming,stream=false){const accepted={},symbols=new Set(dpPollingSymbols()),day=dpQuoteDay();for(const [sym,q] of Object.entries(incoming||{})){if(!symbols.has(sym)||!/^Finnhub stock (quote|trade)$/.test(q?.source||''))continue;const stamp=Date.parse(q?.asOf),prev=quotes[sym],invalid=dpInvalidTrades.get(sym);if(invalid!=null&&stamp<=invalid)continue;if(!Number.isFinite(stamp)||stamp>Date.now()+1000||!Number.isFinite(q.price)||q.price<=0)continue;if(invalid!=null&&stamp>invalid)dpInvalidTrades.delete(sym);const pc=Number.isFinite(q.previousClose)&&q.previousClose>0?q.previousClose:prev?.baselineDay===day?prev.prevClose:null;if(prev&&prev.updatedAt>stamp){if(!stream&&Number.isFinite(pc)&&pc!==prev.prevClose){prev.prevClose=pc;prev.baselineDay=day;prev.change=prev.price-pc;prev.pct=100*prev.change/pc;accepted[sym]=dpSharedQuote(sym);}continue;}if(prev&&prev.updatedAt===stamp&&prev.price===q.price&&prev.prevClose===pc)continue;const change=pc>0?q.price-pc:NaN;quotes[sym]={price:q.price,prevClose:pc,baselineDay:day,change,pct:Number.isFinite(change)?100*change/pc:NaN,updatedAt:stamp,asOf:q.asOf,source:q.source};if(prev&&stamp>prev.updatedAt&&Date.now()-stamp<60000&&fmtPrice(prev.price)!==fmtPrice(q.price))dpPriceFlash(sym,q.price>prev.price?'up':'dn');accepted[sym]=dpSharedQuote(sym);}
+function dpSharedQuote(sym){const q=quotes[sym];return q?{symbol:sym,price:q.price,asOf:q.asOf,previousClose:q.prevClose,source:q.source}:null;}
+function dpPublishQuotes(incoming,stream=false){const accepted={},symbols=new Set(dpPollingSymbols()),day=dpQuoteDay();for(const [sym,q] of Object.entries(incoming||{})){if((q?.symbol!=null&&q.symbol!==sym)||!symbols.has(sym)||!/^Finnhub stock (quote|trade)$/.test(q?.source||''))continue;const stamp=Date.parse(q?.asOf),prev=quotes[sym],invalid=dpInvalidTrades.get(sym);if(invalid!=null&&stamp<=invalid)continue;if(!Number.isFinite(stamp)||stamp>Date.now()+1000||!Number.isFinite(q.price)||q.price<=0)continue;if(invalid!=null&&stamp>invalid)dpInvalidTrades.delete(sym);const pc=Number.isFinite(q.previousClose)&&q.previousClose>0?q.previousClose:prev?.baselineDay===day?prev.prevClose:null;if(prev&&prev.updatedAt>stamp){if(!stream&&Number.isFinite(pc)&&pc!==prev.prevClose){prev.prevClose=pc;prev.baselineDay=day;prev.change=prev.price-pc;prev.pct=100*prev.change/pc;accepted[sym]=dpSharedQuote(sym);}continue;}if(prev&&prev.updatedAt===stamp&&prev.price===q.price&&prev.prevClose===pc)continue;const change=pc>0?q.price-pc:NaN;quotes[sym]={price:q.price,prevClose:pc,baselineDay:day,change,pct:Number.isFinite(change)?100*change/pc:NaN,updatedAt:stamp,asOf:q.asOf,source:q.source};if(prev&&stamp>prev.updatedAt&&Date.now()-stamp<60000&&fmtPrice(prev.price)!==fmtPrice(q.price))dpPriceFlash(sym,q.price>prev.price?'up':'dn');accepted[sym]=dpSharedQuote(sym);}
  if(Object.keys(accepted).length){document.dispatchEvent(new CustomEvent('dpMarketQuotes',{detail:accepted}));renderWatchlist();}}
 // Finnhub owns all visible prices. A connected socket is not a freshness guarantee.
 let dpStreamTimer=null,dpStreamFrame=null,dpStreamBatch={},finnSocket=null,finnSubs=new Set(),finnRetry=0,finnFailures=0,finnLastEvent=0,finnLastTrade=new Map(),finnSubscribedAt=new Map(),finnCryptoSymbol={},finnCryptoFlight={},finnCryptoAt={},finnPollAt=new Map(),finnBtcBaseline={},finnBtcBaselineAt={},finnEpoch=0,finnLastREST=0,finnSocketOpenedAt=0;let v106PollSpend=[],v106SevereSince=0;
@@ -2093,7 +2093,6 @@ function setLoginFieldActivity(active) {
   for(const id of ["authEmail","authPassword","fullName","confirmPassword","remember"]) document.getElementById(id).disabled=!active;
 }
 function lockDashboard() {
-  document.getElementById("epNav").hidden=true;document.getElementById("engineWorkspace").hidden=true;window.engineProgress.reset();
   if(authorized&&activeUid){try{sessionStorage.removeItem('dpWorkspace:'+activeUid)}catch{}}
   dpWatchCacheClear();
   authorized = false;
@@ -2153,8 +2152,6 @@ auth.onAuthStateChanged(user => {
   setLiveBadge("", "Key required");
   document.getElementById("signedInEmail").textContent = user.email || "Signed in";
   authorized = true;
-  document.getElementById("epNav").hidden=uid!==ownerUid;
-  window.engineProgress.loadPolicy(uid);window.dpDrainStudy?.(uid);
   setLoginFieldActivity(false);
   document.body.classList.add("authenticated", "auth-resolved");
   authPassword.value = "";

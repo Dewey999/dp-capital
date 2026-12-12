@@ -41,7 +41,7 @@ html[data-mode=dark] #earnLegend span:last-child {color:#d9a962}
 @media(pointer:coarse){
   #proApp #earnClose,#proApp #dpSettingsClose{min-width:44px!important;min-height:44px!important}
   #earnMetrics button{min-height:36px}
-  .container :is(#paTarget,#epFilter,#arHistorySelect),#dpSettings :is(input:not([type=checkbox]),select),
+  .container :is(#paTarget,#arHistorySelect),#dpSettings :is(input:not([type=checkbox]),select),
   #authGate :is(input[type=email],input[type=password],input[type=text]){font-size:16px!important}
 }
 #earnSources {margin-top:10px}
