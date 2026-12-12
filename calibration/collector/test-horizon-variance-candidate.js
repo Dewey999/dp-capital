@@ -17,18 +17,24 @@ test('integrated variance cannot shrink across 1–90 DTE even with sharp regime
 });
 test('real selector stays unchanged at short horizons; fixed-strike scoring uses identical outcomes',()=>{
  const now=Date.parse('2026-12-10T15:00Z');
- const bars=expectedCompleted(now,150).map((date,i)=>{
-  const c=100+.03*i+5*Math.sin(i/5)+1.5*Math.sin(i*1.7);
-  return {date,open:c,high:c+1,low:c-1,close:c,volume:1e6};
- });
- const ind=engine.indicators(bars,now),spot=ind.price;
- for(const dte of [4,7,14,30,90]){
-  const s=engine.technicalSnapshot({ticker:'TEST',bars,ind,historySource:'Alpaca SIP daily',quote:{source:'Finnhub stock quote',price:spot,previousClose:spot,asOf:new Date(now).toISOString()},inputs:{dte}},now);
+ const {fixture,settle}=require('./fixture-v3.cjs');
+ const {issue}=require('./receipt-v3.cjs');
+ for(let dte=1;dte<=90;dte++){
+  const s=engine.technicalSnapshot(fixture(now,dte),now),spot=s.spot;
   assert.ok(s.canEvaluate);const before=JSON.stringify(s),r=challenger(s,select);assert.ok(r);
   assert.equal(JSON.stringify(s),before);assert.equal(r.releaseEligible,false);
   if(dte<=10){assert.ok(Math.abs(r.variance-r.baselineVariance)<1e-12);assert.deepEqual(r.baselineStrikes,r.candidateStrikes);}
-  const future=[{low:spot*.98,high:spot*1.04,close:spot*1.01}];
-  const scored=pairedScore(r,spot,future);assert.equal(scored.rows.length,6);assert.equal(scored.releaseEligible,false);
+  for(const strikes of [r.baselineStrikes,r.candidateStrikes])for(const side of ['put','call']){
+   const prices=strikes[side].filter(Boolean).map(x=>x.price);
+   for(const [i,p] of prices.entries()){
+    assert.ok(Math.abs(p*100-Math.round(p*100))<1e-8);
+    assert.ok(side==='put'?p<spot:p>spot);
+    if(i)assert.ok(side==='put'?p>prices[i-1]:p<prices[i-1]);
+   }
+  }
+  const receipt=issue(s),settlement=settle(receipt),future=settlement.bars;
+  assert.equal(pairedScore(r,spot,[future[0]]),null);
+  const scored=pairedScore(receipt,settlement);assert.equal(scored.rows.length,6);assert.equal(scored.releaseEligible,false);
   assert.ok(scored.rows.some(x=>x.fixed));
   for(const row of scored.rows)if(row.fixed){
    assert.equal(row.fixed.y,Number(row.side==='put'?future[0].close>row.fixed.strike:future[0].close<row.fixed.strike));

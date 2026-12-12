@@ -39,12 +39,14 @@ test('missing position aborts; failed writes return false',async()=>{
 test('direct options reject invalid contract counts and preserve form on failed save',async()=>{
  const elements=new Map(Object.entries({ticker:'TEST',type:'Put',premium:'2',closePremium:'.5',strike:'125',expiration:'2026-12-18',date:'2026-12-11',contracts:'1'}).map(([k,value])=>[k,{value,validity:{badInput:false}}]));
  elements.set('msg',{textContent:'',className:'',dataset:{}});
- let saves=0,allow=false;
- const add=new Function('document','mutateAccount','currentAccount','newId','todayStr','setTimeout',extract('async function addTrade()','function openInterestManager()')+';return addTrade;')(
-  {getElementById:id=>elements.get(id)},async()=>{saves++;return allow;},'Main',()=> 'trade',()=> '2026-12-11',()=>{});
+ let saves=0,allow=false,edit=false;
+ const add=new Function('document','mutateAccount','currentAccount','newId','todayStr','setTimeout',extract('function journalDraft(','function openInterestManager()')+';return addTrade;')(
+  {getElementById:id=>elements.get(id)},async()=>{saves++;if(edit)elements.get('ticker').value='NEW';return allow;},'Main',()=> 'trade',()=> '2026-12-11',()=>{});
  for(const invalid of ['0','-1','1.5','NaN']){elements.get('contracts').value=invalid;await add();assert.equal(saves,0);}
  elements.get('contracts').value='1';await add();assert.equal(saves,1);assert.equal(elements.get('ticker').value,'TEST');assert.match(elements.get('msg').textContent,/Could not save/);
  allow=true;await add();assert.equal(saves,2);assert.equal(elements.get('ticker').value,'');assert.match(elements.get('msg').textContent,/Trade added/);
+ elements.get('ticker').value='TEST';elements.get('premium').value='1';edit=true;await add();
+ assert.equal(saves,3);assert.equal(elements.get('ticker').value,'NEW');
 });
 test('CSV text is neutralized without changing numeric P&L',()=>{
  const fn=new Function(extract('function csvJournalText(','function exportCSV()')+';return csvJournalText;')();

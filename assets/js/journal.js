@@ -1241,6 +1241,13 @@ function toggleTradeType() {
   document.getElementById("contractFields").hidden = stock;
   document.getElementById("stockFields").hidden = !stock;
 }
+// A pending write owns only the exact draft it submitted.
+function journalDraft(ids){
+  const account=currentAccount;
+  const read=()=>JSON.stringify(ids.map(id=>document.getElementById(id)?.value));
+  const submitted=read();
+  return ()=>account===currentAccount && submitted===read();
+}
 async function addTrade() {
   const msg = document.getElementById("msg");
   if (msg.dataset.saving === "true") return;
@@ -1255,10 +1262,12 @@ async function addTrade() {
       msg.className = "msg error"; msg.textContent = "Enter ticker and realized profit or loss"; return;
     }
     const trade = {id: newId(), date: document.getElementById("date").value || todayStr(), ticker, type: "Stock", stockPnL};
+    const draftUnchanged=journalDraft("type ticker date stockPnL".split(" "));
     msg.dataset.saving = "true";
     mutateAccount(currentAccount, acct => { acct.trades.push(trade); }).then(committed => {
       delete msg.dataset.saving;
       if (!committed) { msg.className = "msg error"; msg.textContent = "Could not save stock sale"; return; }
+      if (!draftUnchanged()) return;
       document.getElementById("stockPnL").value = "";
       document.getElementById("ticker").value = "";
 
@@ -1294,11 +1303,13 @@ async function addTrade() {
     closePremium
   };
 
+  const draftUnchanged=journalDraft("type ticker date contracts premium closePremium strike expiration".split(" "));
   msg.dataset.saving = "true";
   const committed = await mutateAccount(currentAccount, acct => { acct.trades.push(trade); });
   delete msg.dataset.saving;
   if (!committed) { msg.className = "msg error"; msg.textContent = "Could not save trade"; return; }
 
+  if (!draftUnchanged()) return;
   document.getElementById("ticker").value = "";
   document.getElementById("premium").value = "";
   document.getElementById("strike").value = "";
@@ -1357,6 +1368,7 @@ async function addInterest() {
     amount,
     notes: document.getElementById("interestNotes").value.trim()
   };
+  const draftUnchanged=journalDraft("interestMonth interestAmount interestNotes".split(" "));
   msg.dataset.saving = "true";
   const committed = await mutateAccount(currentAccount, acct => {
     if (editing) {
@@ -1366,6 +1378,7 @@ async function addInterest() {
   });
   delete msg.dataset.saving;
   if (!committed) { msg.className = "msg error"; msg.textContent = "Could not save expense"; return; }
+  if (!draftUnchanged() || interestEdit !== editing) return;
   cancelInterestEdit();
 
   document.getElementById("interestAmount").value = "";
@@ -1473,6 +1486,7 @@ function addOpenPosition() {
     totalPremium
   };
 
+  const draftUnchanged=journalDraft("ojTicker ojType ojOpenDate ojExpiration ojStrike ojContracts ojPremium ojTotalPremium".split(" "));
   msg.dataset.saving = "true";
   mutateAccount(currentAccount, acct => {
     acct.openJournal.push(entry);
@@ -1483,6 +1497,7 @@ function addOpenPosition() {
       msg.textContent = "Could not save journal record.";
       return;
     }
+    if (!draftUnchanged()) return;
     document.getElementById("ojTicker").value = "";
     document.getElementById("ojOpenDate").value = "";
     document.getElementById("ojExpiration").value = "";

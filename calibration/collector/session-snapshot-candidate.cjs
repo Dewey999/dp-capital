@@ -1,27 +1,51 @@
 'use strict';
-// Offline integration harness only. Keep the current browser artifact and
-// frozen evaluator intact until the new contract and provenance are reviewed.
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {createRequire}=require('node:module');
-const sessions=require('./session-quality-candidate.cjs');
-const file=path.resolve(__dirname,'../../v9-engine-refactor.js');
-let source=fs.readFileSync(file,'utf8');
-function replace(before,after){
- assert.equal(source.split(before).length,2,'Reviewed calculation source changed; revisit candidate integration');
- source=source.replace(before,after);
+// V3 shadow adapter. Never modify the frozen browser or evaluator exports.
+const engine=require('../../v9-engine-refactor');
+const calendar=require('./session-quality-candidate.cjs');
+const policies=require('./policies.js');
+const positive=x=>Number.isFinite(x)&&x>0;
+function checkPath(bars,previous,proof){
+ for(const b of bars){
+  if(!b||![b.open,b.low,b.high,b.close].every(positive)||b.low>Math.min(b.open,b.close)||b.high<Math.max(b.open,b.close))return false;
+  if(previous && [b.open,b.close].some(x=>Math.abs(Math.log(x/previous))>=Math.log(1.2))){
+   // Require an independent same-basis comparison across both sides.
+   const ref=proof?.[b.date];
+   if(!ref||ref.previousClose!==previous||ref.open!==b.open||ref.close!==b.close)return false;
+  }
+  previous=b.close;
+ }
+ return true;
 }
-replace("  const historyOK=!!ticker&&!!feed&&ind.quality?.ok&&ind.quality.ageDays<=4&&recent.length===31",
-`  const coverage=sessionCalendar.inspectRecent(bars,now);
-  const expectedLast=sessionCalendar.expectedCompleted(now,1)?.[0];
-  const last=bars.at(-1)?.date;
-  const completed=!!last&&(!expectedLast||(last<=expectedLast&&sessionCalendar.session(last)===true));
-  const historyOK=!!ticker&&!!feed&&ind.quality?.ok&&completed&&recent.length===31`);
-replace("const basisOK=live&&historyOK&&num(quote.previousClose)",
- "const basisOK=live&&historyOK&&coverage.ok&&num(quote.previousClose)");
-replace("'Historical close basis only; fresh consistent Finnhub price not established.'",
- "'Historical close basis only; '+(!coverage.ok?coverage.reason:'fresh consistent Finnhub price not established.')");
-replace("`History: ${bars.length} completed sessions; ${recent.length}/${weekdays} recent weekday slots (holidays not independently verified).`",
- "`History: ${bars.length} daily bars; ${coverage.reason}.`");
-const env={console,TextEncoder,TextDecoder,module:{exports:{}},require:createRequire(file),sessionCalendar:sessions};
-vm.runInNewContext(source,env,{filename:file});
-module.exports=env.module.exports;
+function integrity({bars,ticker,historySource,provenance:p},now){
+ const feed=/^Alpaca (SIP|IEX)\b/.exec(historySource)?.[1];
+ if(!feed||typeof ticker!=='string'||!/^[A-Z][A-Z0-9.-]{0,14}$/.test(ticker)||p?.symbol!==ticker||p.feed!==feed||p.adjustmentBasis!=='split'||typeof p.basisId!=='string'||!p.basisId.trim()||p.verified!==true)return 'Unverified adjustment basis';
+ if(!Array.isArray(bars)||bars.length<200)return 'Need 200 sessions including structural initialization';
+ const coverage=calendar.inspectRecent(bars,now,bars.length);
+ if(!coverage.ok)return coverage.reason;
+ if(p.lastSession!==coverage.expectedLast||p.lastClose!==bars.at(-1).close||!engine.quality(bars,now).ok||
+    bars.some(b=>b.basisId!==p.basisId)||!checkPath(bars,null,p.corroboration))return 'Unresolved history or price basis';
+ return null;
+}
+function technicalSnapshot(args={},now=Date.now(),policy){
+ const problem=integrity(args,now),{market,day}=calendar.state(now);
+ if(problem){
+  const rejected=engine.technicalSnapshot({ticker:args.ticker,inputs:args.inputs},now,policy);
+  rejected.reason=problem;
+  rejected.quality.technical.reasons.unshift(problem);
+  return {...rejected,market};
+ }
+ const {ticker,bars,quote,provenance}=args;
+ const at=Date.parse(quote?.asOf);
+ const regular=market==='regular'&&quote?.symbol===ticker&&at>=calendar.hours(day).open&&at<=now&&now-at<=120000;
+ const ind=engine.indicators(bars,now);
+ // The legacy four-day gate assumes no holidays. Exact coverage already
+ // established zero missed sessions. Keep elapsed age separately for audit.
+ const elapsedDays=ind.quality.ageDays;
+ const validated={...ind,quality:{...ind.quality,ageDays:0}};
+ const s=engine.technicalSnapshot({...args,ind:validated,quote:regular?quote:null},now,policy);
+ s.quality.technical.reasons[1]='Exact completed exchange sessions verified: '+bars.length;
+ if(s.technical.backtest)s.technical.backtest={...s.technical.backtest,exploratory:true};
+ return {...s,market,elapsedDays,issueTimestamp:now,feed:provenance.feed,basisId:provenance.basisId,
+  adjustmentBasis:provenance.adjustmentBasis,policyVersion:JSON.stringify(policies.normalize(policy??{schema:1,id:engine.levelPolicy,params:engine.levelParameters})),historyLength:bars.length};
+}
+module.exports={...engine,technicalSnapshot,integrity,checkPath};
