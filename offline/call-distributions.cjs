@@ -18,15 +18,27 @@ function empirical(samples,v,m){
  if(!samples?.length||!positive(v)||!Number.isFinite(m))return null;
  const mu=mean(samples),sd=Math.sqrt(mean(samples.map(x=>(x-mu)**2)));
  if(!positive(sd))return null;
- const a=samples.map(x=>m+(x-mu)*Math.sqrt(v)/sd);
- // Continuous piecewise-linear empirical CDF, interpolation at plotting positions.
- // Constant outside empirical range; fixed probability floor applied only for scoring.
+ const sorted=samples.map(x=>m+(x-mu)*Math.sqrt(v)/sd).sort((a,b)=>a-b);
+ const a=[],q=[];
+ for(let i=0;i<sorted.length;){
+  let j=i+1;while(j<sorted.length&&sorted[j]===sorted[i])j++;
+  a.push(sorted[i]);q.push((i+j)/(2*sorted.length));i=j;
+ }
+ if(a.length<2)return null;
+ q[0]=0;q[q.length-1]=1;
+ // Continuous interpolation with a fixed 10% Gaussian tail component.
+ // Prevents claiming impossible outcomes solely because a finite sample missed them.
+ const smooth=normal(v,m);
  return x=>{
-  if(x<a[0])return 0;if(x>=a.at(-1))return 1;
-  let lo=0,hi=a.length-1;
-  while(hi-lo>1){const k=(lo+hi)>>1;if(a[k]<=x)lo=k;else hi=k;}
-  const f=(x-a[lo])/(a[hi]-a[lo]);
-  return (lo+.5+f)/a.length;
+  let p;
+  if(x<=a[0])p=0;
+  else if(x>=a.at(-1))p=1;
+  else{
+   let lo=0,hi=a.length-1;
+   while(hi-lo>1){const k=(lo+hi)>>1;if(a[k]<=x)lo=k;else hi=k;}
+   p=q[lo]+(q[hi]-q[lo])*(x-a[lo])/(a[hi]-a[lo]);
+  }
+  return .9*p+.1*smooth(x);
  };
 }
 function prepare(past,hs,key,n=1024){
