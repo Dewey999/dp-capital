@@ -79,12 +79,15 @@ test('owner lifecycle uses two independently scored verdicts, stale/retry guards
   const [a,b]=await Promise.all([change(bucket,backup,one,'publish'),change(bucket,backup,one,'publish')]);
   assert.deepEqual(a,b);assert.equal(a.publications,2);
   const two=await trial(a,2);
-  const next=(await route({...ctx,method:'POST',path:'/publish',body:two})).data.state;
+  // The frozen v1 registry is still exercised offline, but its public route is held.
+  assert.equal((await route({...ctx,method:'POST',path:'/publish',body:two})).code,409);
+  assert.equal((await active(bucket)).value.revision,a.revision);
+  const next=await change(bucket,backup,two,'publish');
   assert.equal(next.publications,3);assert.equal(next.policy.params.cluster,a.policy.params.cluster);
   assert.deepEqual((await route({...ctx,owner:false,method:'GET',path:'/policy'})).data.calculation,next.policy);
   await assert.rejects(change(bucket,backup,one,'publish'),/Baseline changed/);
   await assert.rejects(change(bucket,backup,{revision:next.revision,target:'bogus'},'rollback'),/Unapproved/);
-  const rolled=await change(bucket,backup,{revision:next.revision,target:a.revision},'rollback');
+  const rolled=(await route({...ctx,method:'POST',path:'/rollback',body:{revision:next.revision,target:a.revision}})).data.state;
   assert.deepEqual(rolled.policy,a.policy);assert.equal(rolled.publications,3);
   assert.deepEqual(rolled,(await read(backup,'committed/state.json')).value);
   assert.ok((await options(bucket,rolled)).some(row=>row.policy===next.policy.id));
