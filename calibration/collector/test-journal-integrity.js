@@ -38,7 +38,7 @@ test('missing position aborts; failed writes return false',async()=>{
 });
 test('direct options reject invalid contract counts and preserve form on failed save',async()=>{
  const elements=new Map(Object.entries({ticker:'TEST',type:'Put',premium:'2',closePremium:'.5',strike:'125',expiration:'2026-12-18',date:'2026-12-11',contracts:'1'}).map(([k,value])=>[k,{value,validity:{badInput:false}}]));
- elements.set('msg',{textContent:'',className:''});
+ elements.set('msg',{textContent:'',className:'',dataset:{}});
  let saves=0,allow=false;
  const add=new Function('document','mutateAccount','currentAccount','newId','todayStr','setTimeout',extract('async function addTrade()','function openInterestManager()')+';return addTrade;')(
   {getElementById:id=>elements.get(id)},async()=>{saves++;return allow;},'Main',()=> 'trade',()=> '2026-12-11',()=>{});
