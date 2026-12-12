@@ -50,7 +50,7 @@ def evaluate(metrics,panel,replay):
         assert t in expected and "2024-01-01"<=d<=r["end"]<="2026-12-10" and r["side"]=="put"
         key=(t,d,h,r["tier"]);assert key not in seen;seen.add(key);symbols.add(t);n+=1
         assert r["k"]<=r["spot"] and h in S.DTE
-        ps={m:S.predict(r,m) for m in MODELS}
+        ps={m:r["p"][m] if m in ("baseline","garch") else 1-S.lower(r,m) for m in MODELS}
         assert all(math.isfinite(p) and 0<=p<=1 for p in ps.values())
         v={m:S.loss(p,r["y"]) for m,p in ps.items()}
         groups["dte/"+str(h)].append(v)
