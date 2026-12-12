@@ -1,5 +1,71 @@
 
 (()=>{'use strict';const $=id=>document.getElementById(id), app=$('proApp'), nav=$('proNav'), shell=document.querySelector('.container>.shell');const val=id=>$(id).value.trim(), num=id=>val(id)===''?NaN:Number(val(id)), currencyFormat=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}), money=n=>Number.isFinite(n)?currencyFormat.format(n):'—', pct=n=>Number.isFinite(n)?(n*100).toFixed(2)+'%':'—', txt=(id,s)=>{const el=$(id);if(el.textContent!==String(s))el.textContent=s;}, validTicker=s=>/^[A-Z0-9.\-]{1,16}$/.test(s), symbol=id=>val(id).toUpperCase();let bars=[],dataLabel='',historyTicker='',quoteSeq=0;
+// Owner production rollout, frozen completed-session inference. ?dpLegacy=1 rolls back the visible strike panel.
+const dpShadowEnabled=new URLSearchParams(location.search).get('dpLegacy')!=='1';
+let dpShadowTrackedScope=null,dpShadowClient=null,dpShadowLast={state:'idle'};
+function dpShadowContext(){
+ if(!dpShadowEnabled||activeUid!==ownerUid||!sameUser(activeUid)||researchUid!==activeUid||!dpHasKeys())return null;
+ const {feed,environment}=dpCredentials();
+ const scope=JSON.stringify([activeUid,dpCredentialGeneration,dpAlpacaGeneration,feed,environment]);
+ if(marketBusy||!marketContext||historyTicker!==marketContext.ticker||val('paTarget').toUpperCase()!==marketContext.ticker)return {scope};
+ const dte=optionInputs().dte;if(!Number.isInteger(dte)||dte<1||dte>90)return {scope};
+ const expiry=new Date(Date.parse(v909NYDay()+'T00:00:00Z')+dte*86400000).toISOString().slice(0,10);
+ return {scope,symbol:marketContext.ticker,expiry,feed};
+}
+function dpShadowObserve(){
+ if(!dpShadowEnabled)return;
+ try{
+  if(!dpShadowClient){
+   dpShadowClient=DPShadowClient.create({load:(symbol,signal)=>dpMarket('market',{target:symbol,historyOnly:true,shadowHistory:true},signal),makeWorker:()=>new Worker('dp-research-shadow/research-worker.js?v=direct1'),calendar:dpExchange,current:dpShadowContext,report:s=>{
+    dpShadowLast=s;
+    // Only repaint the strike panel, never S/R or the production snapshot.
+    const p=dpLastPainted;
+    if(p?.uid===activeUid&&sameUser(activeUid)&&p.s.ticker===val('paTarget').toUpperCase()&&p.s.inputs.dte===optionInputs().dte)dpRenderStrikeLevels(p.s);
+   }});
+  }
+  const ctx=dpShadowContext();dpShadowTrackedScope=ctx?.scope;dpShadowClient.observe(ctx);
+ }catch{/* Fail independently of the existing calculation path. */}
+}
+function dpDirectResult(s){
+ const c=dpShadowContext(),r=dpShadowLast;
+ if(!c?.symbol||!s?.matched||!s.inputs.dte||s.ticker!==c.symbol||s.inputs.expiration!==c.expiry||r.state!=='passed'||r.scope!==c.scope||r.symbol!==c.symbol||r.expiry!==c.expiry||r.origin!==dpExchange.expectedCompleted(Date.now(),1)?.[0])return null;
+ return r.result;
+}
+function dpRenderStrikeLevels(s){
+ const r=dpDirectResult(s),host=$('dpStrikeLevels');
+ if(!host)return;
+ if(!r){
+  dpRenderLegacyStrikeLevels(s);
+  if(dpShadowEnabled&&activeUid===ownerUid&&sameUser(activeUid)&&s?.matched&&s.inputs.dte){
+   const el=$('dpSLQuant');
+   if(!el.textContent.startsWith('Previous model · ')){el.textContent='Previous model · '+el.textContent;el.title='Previous engine fallback; the new completed-session model is unavailable or calculating. '+el.title;}
+  }
+  return;
+ }
+ const key='direct:'+JSON.stringify([r.symbol,r.origin,r.expiry,r.spot,r.side]);
+ if(host._slKey===key&&!host.hidden)return;
+ host.hidden=false;host._slKey=key;dpSLRenderDate(s.inputs.dte);
+ for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===String(s.inputs.dte)));
+ const summary=$('dpSLQuant');summary.parentElement.hidden=false;summary.hidden=false;
+ summary.textContent='Direct quantitative model · '+r.origin+' close '+money(r.spot)+' · '+r.dte+'D to '+r.expiry;
+ summary.title='Frozen QCB calls and HAR-Range/GARCH Wide 5% mixture puts. Completed-session reference, not intraday IV, listed strikes or assignment probability. Targets are theoretical terminal OTM estimates.';
+ for(const side of ['put','call'])for(const [i,target] of [.75,.70,.65].entries()){
+  const x=r.side[side].find(z=>z.target===target),cell=$('dpSL-'+side+'-'+i),otm=cell.querySelector('.dp-sl-otm');
+  const valid=x?.status==='ok'&&Number.isFinite(x.strike)&&x.strike>0&&(side==='call'?x.strike>r.spot:x.strike<r.spot)&&Number.isFinite(x.probability)&&Math.abs(x.probability-target)<=1e-7;
+  const pct=valid?(x.strike/r.spot-1)*100:null;
+  dpSetUI(cell.querySelector('strong'),'textContent',valid?money(x.strike):'—');
+  dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent',valid?(pct>0?'+':'')+pct.toFixed(2)+'%':'—');
+  dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent',valid?'Direct · completed close':'Target unavailable');
+  otm.hidden=!valid;otm.textContent=valid?Math.round(target*100)+'% est. OTM':'';
+  otm.title='Target terminal OTM probability at the unrounded theoretical strike, conditional on the completed-session history; not assignment probability.';
+  cell.title=valid?'Theoretical strike '+x.strike.toFixed(6)+'; reference '+r.origin+' close '+money(r.spot)+'; not a verified listed contract.':'The frozen inverse-CDF solver did not return a valid target.';
+ }
+}
+if(dpShadowEnabled){
+ window.dpShadowStatus=()=>activeUid===ownerUid&&sameUser(activeUid)?(({result,scope,...status})=>status)(dpShadowLast):({state:'idle'});
+ setInterval(()=>{try{const ctx=dpShadowContext();if(dpShadowClient&&ctx?.scope!==dpShadowTrackedScope){dpShadowTrackedScope=ctx?.scope;dpShadowClient.observe(ctx?{scope:ctx.scope}:null);}}catch{}},1000);
+}
+
 function page(p,remember=true){p=p==='journal'&&shell?'journal':'market';if(remember&&authorized&&activeUid){try{sessionStorage.setItem('dpWorkspace:'+activeUid,p)}catch{}}const watch=$('watchPanel');if(watch&&shell){const dest=p==='journal'?shell:$('v908MarketWatch');if(watch.parentElement!==dest)dest.append(watch);const open=p==='journal'?(typeof prefs.watchOpen==='boolean'?prefs.watchOpen:true):prefs.marketWatchOpen===true;document.documentElement.dataset.watch=open?'on':'off';syncEyes();}nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pro===p)));if(shell)shell.hidden=p!=='journal';app.hidden=p!=='market';app.querySelector('[data-page="market"]').hidden=p!=='market';syncWatchlistStream();renderWatchlist();if(p==='journal'){
   paintVisibleJournalLists();
   requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
@@ -227,7 +293,7 @@ $('dpAutoEvents').addEventListener('change',()=>{clearTimeout(autoEventTimer);qu
 $('dpEventDate').addEventListener('input',()=>renderCatalyst(analysisSnapshot()));
 $('dpCheckEvents').onclick=async()=>{const s=analysisSnapshot();if(!s.matched)return;const key=catalystKey,seq=++catalystSeq,day=v909NYDay(),end=s.inputs.expiration||new Date(Date.parse(day+'T00:00:00Z')+30*86400000).toISOString().slice(0,10);catalystResult='Checking provider earnings calendar…';txt('dpEventResult',catalystResult);try{const r=await dpMarket('finn-earnings',{target:s.ticker,from:day,to:end});if(seq!==catalystSeq||key!==catalystKey)return;if(r.ticker!==s.ticker||r.from!==day||r.to!==end||!Array.isArray(r.events))throw Error('Mismatched calendar');catalystResult=r.events.length?`Finnhub earnings dates (${day}–${end}): `+r.events.map(e=>e.date+(e.hour?' ('+e.hour+')':'')).join(', ')+'. Dates may change; verify with issuer.':`No earnings returned for ${day}–${end}; coverage is not guaranteed.`;}catch{if(seq!==catalystSeq||key!==catalystKey)return;catalystResult='Calendar unavailable — verify manually.';}txt('dpEventResult',catalystResult);};
 function dpStrikeCandidates(s){return s.strikes??DPV9.strikeCandidates(s);}
-function dpRenderStrikeLevels(s){
+function dpRenderLegacyStrikeLevels(s){
  const host=$('dpStrikeLevels');if(!host)return;
  host.hidden=!s.matched;if(host.hidden){host._slKey='';return;}
  dpSLRenderDate(s.inputs.dte);
@@ -316,6 +382,7 @@ function dpPaintSynchronous(input,now){
  dpPaintOptions(dpFinishSnapshot(result));
 }
 function renderOptions(){
+ dpShadowObserve();
  const input=dpAnalysisInput(),now=Date.now();
  if(!input.ticker||!input.bars.length||!sameUser(activeUid)||typeof Worker!=='function'||dpAnalysisWorkerDisabled){
   dpAnalysisStop();dpPaintSynchronous(input,now);return;

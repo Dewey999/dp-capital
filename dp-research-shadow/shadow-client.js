@@ -1,0 +1,62 @@
+/* Frozen completed-session inference client. No outcomes or model fitting. */
+(function(root){'use strict';
+function create({load, makeWorker, calendar, current, clock=Date.now, report=()=>{}}){
+ let scope=null, epoch=0, worker=null, timer=null, job=null, serial=0, controller=null, cache=new Map(), completed=new Map(), failed=new Map(), busy=false, latest=null, attempts=0;
+ const abort=()=>{epoch++;controller?.abort();controller=null;clearTimeout(timer);timer=null;worker?.terminate();worker=null;job=null;busy=false;latest=null;cache.clear();completed.clear();failed.clear();attempts=0;};
+ function reset(){abort();scope=null;report({state:'idle'});}
+ function valid(s){return s&&typeof s.scope==='string'&&s.scope&&/^[A-Z0-9.\-]{1,16}$/.test(s.symbol)&&typeof s.expiry==='string'&&/^\d{4}-\d\d-\d\d$/.test(s.expiry);}
+ const origin=()=>calendar.expectedCompleted(clock(),1)?.[0];
+ function observe(s){
+  if(!s||typeof s.scope!=='string'||!s.scope){if(scope!==null)reset();return;}
+  const o=origin();if(!o){if(scope!==null)reset();return;}
+  const k=s.scope+'|'+o;
+  if(k!==scope){abort();scope=k;}
+  if(!valid(s)){latest=null;report({state:'idle'});return;}
+  const d=(Date.parse(s.expiry)-Date.parse(o))/86400000;
+  // Permit prospective inference without reading reserved outcomes.
+  if(!Number.isInteger(d)||d<1||d>90||calendar.session(s.expiry)!==true){latest=null;report({state:'ineligible',symbol:s.symbol});return;}
+  const key=JSON.stringify([s.symbol,s.expiry]); latest={...s,origin:o,dte:d,key};
+  if(completed.has(key)){report(completed.get(key));return;}
+  if(busy||((failed.get(key)||0)>clock()))return;
+  void run(latest);
+ }
+ function still(s,e){const c=current();return e===epoch&&valid(c)&&c.scope===s.scope&&c.symbol===s.symbol&&c.expiry===s.expiry&&origin()===s.origin&&latest?.key===s.key;}
+ async function series(symbol,s,e,signal){
+  if(cache.has(symbol))return cache.get(symbol);
+  // Do not repeatedly fetch unbounded histories in a single session.
+  if(cache.size>=12||attempts>=16)throw Error('Shadow session history cap reached');
+  attempts++;const response=await load(symbol,signal);
+  const receivedAt=new Date(clock()).toISOString();
+  if(e!==epoch||signal.aborted||current()?.scope!==s.scope||origin()!==s.origin)throw Error('Shadow context changed');
+  if(response?.mode!=='shadow-history-v2'||response.ticker!==symbol||!Array.isArray(response.bars)||response.bars.length<200||response.bars.at(-1)?.date!==s.origin||response.shadowProvenance?.verified!==true||response.shadowProvenance?.feed!==s.feed)throw Error('Shadow history unavailable or unverified');
+  const p=response.shadowProvenance;
+  const value={bars:response.bars,provenance:p,fetchedAt:response.historyRetrievedAt,receivedAt};
+  cache.set(symbol,value);return value;
+ }
+ async function run(s){
+  const e=epoch;busy=true;controller=new AbortController();const signal=controller.signal;
+  const fail=()=>{if(e!==epoch)return;failed.set(s.key,clock()+60000);if(still(s,e))report({state:'unavailable',symbol:s.symbol,expiry:s.expiry});finish(e,s);};
+  try{
+   report({state:'checking',symbol:s.symbol,expiry:s.expiry});
+   // Sequential loads, shared SPY; never send credentials to worker.
+   const benchmark=await series('SPY',s,e,signal);
+   if(!still(s,e)){finish(e,s);return;}
+   const stock=await series(s.symbol,s,e,signal);
+   if(!still(s,e)){finish(e,s);return;}
+   worker=makeWorker();const id=++serial;job={id};
+   worker.onmessage=event=>{
+    if(e!==epoch||job?.id!==id||event.data?.id!==id)return;
+    const m=event.data;
+    if(!m.ok||m.result?.symbol!==s.symbol||m.result?.origin!==s.origin||m.result?.expiry!==s.expiry||m.result?.theoretical!==true){fail();return;}
+    if(still(s,e)){const status={state:'passed',symbol:s.symbol,origin:s.origin,expiry:s.expiry,dte:s.dte,model:m.result.model,scope:s.scope,result:m.result};completed.set(s.key,status);report(status);}
+    finish(e,s);
+   };
+   worker.onerror=fail;worker.onmessageerror=fail;timer=setTimeout(fail,25000);
+   worker.postMessage({id,type:'evaluate',input:{symbol:s.symbol,origin:s.origin,dte:s.dte,expiry:s.expiry,asof:new Date(clock()).toISOString(),stock,benchmark}});
+  }catch{fail();}
+ }
+ function finish(e,s){if(e!==epoch)return;clearTimeout(timer);timer=null;worker?.terminate();worker=null;job=null;controller=null;busy=false;const next=latest;if(next&&next.key!==s.key)observe(next);}
+ return Object.freeze({observe,reset});
+}
+const api=Object.freeze({create});if(typeof module==='object'&&module.exports)module.exports=api;else root.DPShadowClient=api;
+})(globalThis);
