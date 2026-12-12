@@ -13,7 +13,7 @@ const env={TextEncoder,TextDecoder,console,module:{exports:{}},require:createReq
 vm.runInNewContext(source.replace(needle,'backtest:null'),env,{filename:enginePath});
 const engine=env.module.exports;
 let verified=false;
-const html=fs.readFileSync(path.resolve(__dirname,'../../index.html'),'utf8');
+const html=require('./read-dashboard.cjs')();
 const candidates=new Function(html.match(/function dpStrikeCandidates\(s\)\{[\s\S]*?(?=\nfunction dpRenderStrikeLevels)/)[0]+';return dpStrikeCandidates')();
 const DAY=86400000,days=[4,7,14,30],data=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 assert.ok(Array.isArray(data)&&data.length&&data.length<=200);
