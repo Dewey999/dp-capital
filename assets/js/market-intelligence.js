@@ -16,7 +16,7 @@ function dpShadowObserve(){
  if(!dpShadowEnabled)return;
  try{
   if(!dpShadowClient){
-   dpShadowClient=DPShadowClient.create({load:(symbol,signal)=>dpMarket('market',{target:symbol,historyOnly:true,shadowHistory:true},signal),makeWorker:()=>new Worker('dp-research-shadow/research-worker.js?v=direct1'),calendar:dpExchange,current:dpShadowContext,report:s=>{
+   dpShadowClient=DPShadowClient.create({load:(symbol,signal)=>dpMarket('market',{target:symbol,historyOnly:true,shadowHistory:true},signal),makeWorker:()=>new Worker('dp-research-shadow/research-worker.js?v=v41-tpc1'),calendar:dpExchange,current:dpShadowContext,report:s=>{
     dpShadowLast=s;
     // Only repaint the strike panel, never S/R or the production snapshot.
     const p=dpLastPainted;

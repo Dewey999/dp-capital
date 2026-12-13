@@ -1,6 +1,6 @@
 /* Frozen completed-session inference. No outcome evaluation, storage or provider calls. */
 'use strict';
-importScripts('assets/js/exchange-calendar.js','quant-layer.js','v9-engine-refactor.js','research-variance.js','browser-math.js');
+importScripts('assets/js/exchange-calendar.js','quant-layer.js','v9-engine-refactor.js','research-variance.js','browser-math.js?v=v41-tpc1');
 const C=dpExchange,E=DPV9,Q=DPQuant,V=DPResearchVariance,M=DPResearchMath;
 const check=(p,m)=>{if(!p)throw Error(m);};
 function stamp(s){check(typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(s),'UTC timestamp required');const t=Date.parse(s);check(Number.isFinite(t),'Invalid timestamp');return t;}
@@ -35,6 +35,6 @@ function evaluate(s){
  const f={sd:Math.sqrt(dist.variance),h,anchor:{garch:Q.cdf((0+g/2)/Math.sqrt(g)),har:Q.cdf((0+har/2)/Math.sqrt(har))}};
  const features=M.features({dte:d,bars:b,benchmark:m},f);
  const side={call:M.solve(features,'call',spot),put:M.solve(features,'put',spot)};
- return {mode:'production-completed-session',symbol:s.symbol,origin,expiry,dte:d,spot,side,features,anchor:f.anchor,asof:s.asof,theoretical:true,provenance:'caller-supplied; not independently certified',model:'public-QCB+Mix50-v3-v4'};
+ return {mode:'production-completed-session',symbol:s.symbol,origin,expiry,dte:d,spot,side,features,anchor:f.anchor,asof:s.asof,theoretical:true,provenance:'caller-supplied; not independently certified',model:d===4||d===7?'public-QCB+Mix50-TPC1.25-v4.1':'public-QCB+Mix50-v3-v4'};
 }
 self.onmessage=e=>{const msg=e.data;try{check(msg&&Number.isSafeInteger(msg.id)&&msg.type==='evaluate','Invalid request');self.postMessage({id:msg.id,ok:true,result:evaluate(msg.input)});}catch(err){self.postMessage({id:msg?.id,ok:false,reason:String(err.message).slice(0,160)});}};
