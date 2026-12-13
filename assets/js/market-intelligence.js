@@ -889,7 +889,7 @@ document.addEventListener('dpDashboardVisibility',()=>{
 // Optional owner-only preview. Does not depend on the options DTE.
 try{
  dpForecastSync=window.DPForecastPanel?.install({
-  anchor:$('dpLocalAnalysis'),money,calendar:window.dpExchange,client:window.DPShadowClient,
+  anchor:$('dpImmediateRange'),money,calendar:window.dpExchange,client:window.DPShadowClient,
   load:(symbol,signal)=>dpMarket('market',{target:symbol,historyOnly:true,shadowHistory:true},signal),
   read(){
    if(activeUid!==ownerUid||!sameUser(activeUid)||researchUid!==activeUid||!dpHasKeys())return null;

@@ -67,6 +67,11 @@ test('panel opt-in, rendering, stale ticker rejection and logout',()=>{
  assert.equal(body.hidden,false);assert.equal(cases.children.length,3);
  const total=cases.children.reduce((n,row)=>n+Number(row.children[0].textContent.split(' ')[1].slice(0,-1)),0);
  assert.ok(Math.abs(total-100)<1e-8);
+ const date=root.querySelector('input'),dateNote=root.querySelector('.pi-date-note');
+ date.value='2026-12-15';date.onchange();assert.match(dateNote.textContent,/not calibrated/);assert.equal(options.current().expiry,result.expiry);
+ date.value='2026-12-16';date.onchange();assert.equal(options.current().expiry,'2026-12-16');assert.equal(body.hidden,true);
+ root.querySelector('[data-h="5"]').onclick();assert.equal(options.current().expiry,result.expiry);
+ options.report(report);assert.equal(body.hidden,false);
  selected={...state,symbol:'OTHER'};sync();options.report(report);assert.equal(body.hidden,true);
  selected=null;sync();assert.equal(root.hidden,true);assert.equal(cases.children.length,0);
 });
