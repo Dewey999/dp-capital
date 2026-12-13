@@ -2,16 +2,16 @@
 'use strict';
 function install({anchor,read,load,money,calendar,client}){
  if(!anchor||!client||!calendar||new URLSearchParams(location.search).get('dpForecast')==='0')return;
- const el=document.createElement('details');
- el.id='dpPrediction';el.hidden=true;
- el.innerHTML=`<summary><span>Prediction Intelligence</span><small>Experimental</small><span class="pi-closed">Open to view the forecast</span></summary>
+ const el=document.createElement('section');
+ el.id='dpPrediction';el.hidden=true;el.setAttribute('aria-labelledby','dpPredictionTitle');
+ el.innerHTML=`<header class="pi-heading"><h3 id="dpPredictionTitle">Prediction Intelligence</h3><small>Experimental</small></header>
   <div class="pi-controls"><div class="pi-horizons"><span>Trading sessions</span><div class="pi-segments" role="group" aria-label="Forecast trading sessions">
   <button type="button" data-h="1">1D</button><button type="button" data-h="3">3D</button><button type="button" data-h="5">5D</button><button type="button" data-h="7">7D</button><button type="button" data-h="10">10D</button><button type="button" data-h="20">20D</button></div>
   <select hidden aria-label="Forecast trading sessions"><option>1</option><option>3</option><option selected>5</option><option>7</option><option>10</option><option>20</option></select></div>
   <label class="pi-date">Custom date <input type="date" aria-label="Forecast target date" title="Available for calibrated 1, 3, 5, 7, 10 and 20 trading-session horizons only"></label></div>
   <div class="pi-date-note" role="status"></div><div class="pi-asof"></div>
   <div class="pi-status" role="status"></div><div class="pi-body" hidden>
-  <div class="pi-chart"><svg viewBox="0 0 400 170" role="img" aria-label="Illustrative paths from the completed close to three conditional medians"></svg></div>
+  <div class="pi-chart"><svg viewBox="0 0 500 150" role="img" aria-label="Illustrative paths from the completed close to three conditional medians"></svg></div>
   <div class="pi-results"><div class="pi-label">Scenario probability · Ending price</div><div class="pi-cases"></div>
   <div class="pi-stats"><span>Median forecast <b></b></span><span>80% prediction interval <b></b></span></div></div>
   <div class="pi-note">Illustrative paths from completed close · Directional accuracy unproven</div></div>
@@ -33,7 +33,7 @@ function install({anchor,read,load,money,calendar,client}){
  }
  function current(){
   const c=read();
-  if(!c||!el.open||!c.symbol)return null;
+  if(!c||!c.symbol)return null;
   const origin=calendar.expectedCompleted(Date.now(),1)?.[0],expiry=targetDate(origin,Number(select.value));
   return expiry?{...c,origin,expiry}:null;
  }
@@ -62,7 +62,7 @@ function install({anchor,read,load,money,calendar,client}){
   };
   const finals=r.paths.map(x=>x.at(-1));
   const values=[r.spot,...finals],min=Math.min(...values),max=Math.max(...values),pad=Math.max((max-min)*.12,r.spot*.0001);
-  const low=min-pad,high=max+pad,x0=76,x1=390,y0=12,y1=138;
+  const low=min-pad,high=max+pad,x0=76,x1=490,y0=10,y1=118;
   const y=v=>y1-(y1-y0)*(v-low)/(high-low);
   for(let i=0;i<=4;i++){
    const v=low+(high-low)*i/4,cy=y(v);
@@ -72,7 +72,7 @@ function install({anchor,read,load,money,calendar,client}){
   draw('line',{x1:x0,y1:y(r.spot),x2:x1,y2:y(r.spot),stroke:'var(--muted)','stroke-opacity':.75,'stroke-dasharray':'4 4'});
   for(const j of [...new Set([0,Math.round(r.h/2),r.h])]){
    const x=x0+(x1-x0)*j/r.h;
-   draw('text',{x,y:158,'text-anchor':j===0?'start':j===r.h?'end':'middle',fill:'var(--muted)','font-size':10},j===0?'Close':'D+'+j);
+   draw('text',{x,y:138,'text-anchor':j===0?'start':j===r.h?'end':'middle',fill:'var(--muted)','font-size':10},j===0?'Close':'D+'+j);
   }
   const pct=r.probabilities.map(p=>p*1000),rounded=pct.map(Math.floor);
   const order=[0,1,2].sort((i,j)=>(pct[j]-rounded[j])-(pct[i]-rounded[i]));
@@ -104,15 +104,15 @@ function install({anchor,read,load,money,calendar,client}){
    const c=read();
    el.hidden=!c;
    if(!c||c.scope!==lastScope){
-    if(lastScope){el.open=false;select.value='5';bridge.reset();clear();dateNote.textContent='';}
+    if(lastScope){select.value='5';bridge.reset();clear();dateNote.textContent='';}
     lastScope=c?.scope||'';key='';
    }
    if(!c)return;
-   const ctx=current(),next=JSON.stringify([el.open,ctx,c.symbol]);
+   const ctx=current(),next=JSON.stringify([ctx,c.symbol]);
    if(key===next)return;
    key=next;
    controls(ctx);
-   clear(!el.open?'':!c.symbol?'Waiting for completed stock history…':!ctx?'Exchange calendar unavailable.':'Checking completed sessions…');
+   clear(!c.symbol?'Waiting for completed stock history…':!ctx?'Exchange calendar unavailable.':'Checking completed sessions…');
    bridge.observe(ctx||{scope:c.scope});
   }catch{el.hidden=true;key='';}
  }
@@ -125,7 +125,6 @@ function install({anchor,read,load,money,calendar,client}){
   if(!h){controls(ctx);dateNote.textContent='Choose a date matching 1, 3, 5, 7, 10 or 20 trading sessions. Other horizons are not calibrated.';return;}
   select.value=String(h);dateNote.textContent='';sync();
  };
- el.ontoggle=sync;
  document.addEventListener('visibilitychange',sync);
  root.setInterval(sync,2000);
  sync();

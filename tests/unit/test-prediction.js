@@ -47,9 +47,9 @@ test('invalid, short, unverified and stale inputs fail closed',()=>{
  }
  assert.throws(()=>w.evaluate(fixture(2)));
 });
-test('panel opt-in, rendering, stale ticker rejection and logout',()=>{
+test('panel auto-load, rendering, stale ticker rejection and logout',()=>{
  const state={scope:'owner',symbol:'TEST',feed:'SIP'};
- let options,root,calls=0,selected=state;
+ let options,root,calls=0,selected={...state,symbol:''};
  function element(){
   const children=[],ids=new Map();
   return {children,value:'5',append(...items){children.push(...items);},replaceChildren(){children.length=0;},
@@ -61,7 +61,7 @@ test('panel opt-in, rendering, stale ticker rejection and logout',()=>{
  const cal={...C,expectedCompleted:()=>['2026-12-11']};
  const sync=ui.DPForecastPanel.install({anchor:{before(node){root=node;}},calendar:cal,read:()=>selected,money:String,
  client:{create(o){options=o;return {observe(c){if(c?.symbol)calls++;},reset(){}};}}});
- assert.equal(calls,0);root.open=true;sync();assert.equal(calls,1);
+ assert.equal(calls,0);selected=state;sync();assert.equal(calls,1);sync();assert.equal(calls,1);
  const result=w.evaluate(fixture(5)),report={...options.current(),state:'passed',result};
  options.report(report);const body=root.querySelector('.pi-body'),cases=root.querySelector('.pi-cases');
  assert.equal(body.hidden,false);assert.equal(cases.children.length,3);
@@ -72,6 +72,6 @@ test('panel opt-in, rendering, stale ticker rejection and logout',()=>{
  date.value='2026-12-16';date.onchange();assert.equal(options.current().expiry,'2026-12-16');assert.equal(body.hidden,true);
  root.querySelector('[data-h="5"]').onclick();assert.equal(options.current().expiry,result.expiry);
  options.report(report);assert.equal(body.hidden,false);
- selected={...state,symbol:'OTHER'};sync();options.report(report);assert.equal(body.hidden,true);
+ selected={...state,symbol:'OTHER'};const previousCalls=calls;sync();assert.equal(calls,previousCalls+1);options.report(report);assert.equal(body.hidden,true);
  selected=null;sync();assert.equal(root.hidden,true);assert.equal(cases.children.length,0);
 });
