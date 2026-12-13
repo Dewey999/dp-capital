@@ -1,0 +1,16 @@
+#proApp #dpPrediction{margin:8px 0;padding:0 6px;border-block:1px solid var(--border);color:var(--text);font-size:12px;font-variant-numeric:tabular-nums}
+#dpPrediction[hidden],#dpPrediction [hidden]{display:none!important}
+#dpPrediction summary{padding:10px 0;cursor:pointer;font-size:13px;font-weight:650}
+#dpPrediction summary small{float:right;color:var(--muted);font-size:11px;font-weight:500}
+#dpPrediction .pi-controls,#dpPrediction .pi-stats{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:5px 0}
+#dpPrediction select,#dpPrediction button{font:inherit;color:inherit;min-height:30px;width:auto;border:1px solid var(--border);border-radius:7px;padding:4px 8px;background:var(--card);cursor:pointer}
+#dpPrediction button{margin:0 0 10px}
+#dpPrediction .pi-stats,#dpPrediction .pi-note,#dpPrediction .pi-status,#dpPrediction .pi-asof{color:var(--muted);font-size:11px;line-height:1.5}
+#dpPrediction .pi-stats b{color:var(--text);font-size:13px}
+#dpPrediction svg{display:block;width:100%;height:auto;max-height:155px;margin:5px auto}
+#dpPrediction .pi-cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center}
+#dpPrediction .pi-cases div{font-size:11px;line-height:1.6;padding:4px 0;background:var(--row-hover);border-radius:7px}
+#dpPrediction .pi-cases b{display:block;font-size:14px}
+#dpPrediction .bull{color:var(--green)}
+#dpPrediction .bear{color:var(--red)}
+#dpPrediction .pi-note,#dpPrediction .pi-status:not(:empty){padding:7px 0}

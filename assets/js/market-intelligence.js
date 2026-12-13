@@ -381,8 +381,10 @@ function dpPaintSynchronous(input,now){
  }
  dpPaintOptions(dpFinishSnapshot(result));
 }
+var dpForecastSync;
 function renderOptions(){
  dpShadowObserve();
+ dpForecastSync?.();
  const input=dpAnalysisInput(),now=Date.now();
  if(!input.ticker||!input.bars.length||!sameUser(activeUid)||typeof Worker!=='function'||dpAnalysisWorkerDisabled){
   dpAnalysisStop();dpPaintSynchronous(input,now);return;
@@ -883,6 +885,21 @@ document.addEventListener('dpDashboardVisibility',()=>{
   $('earnOpen').hidden=true;
   $('earnOpen').setAttribute('aria-expanded','false');
 });
+
+// Optional owner-only preview. Does not depend on the options DTE.
+try{
+ dpForecastSync=window.DPForecastPanel?.install({
+  anchor:$('dpLocalAnalysis'),money,calendar:window.dpExchange,client:window.DPShadowClient,
+  load:(symbol,signal)=>dpMarket('market',{target:symbol,historyOnly:true,shadowHistory:true},signal),
+  read(){
+   if(activeUid!==ownerUid||!sameUser(activeUid)||researchUid!==activeUid||!dpHasKeys())return null;
+   const {feed,environment}=dpCredentials(),ticker=marketContext?.ticker;
+   const scope=JSON.stringify([activeUid,dpCredentialGeneration,dpAlpacaGeneration,feed,environment]);
+   const symbol=!marketBusy&&ticker&&historyTicker===ticker&&val('paTarget').toUpperCase()===ticker?ticker:'';
+   return {scope,symbol,feed};
+  }
+ });
+}catch{/* Prediction preview is optional. */}
 
 window.DPProTest={parseCSV,indicators:DPV9.indicators};})();
 
