@@ -34,10 +34,12 @@
    const unique=[...new Set(g.map(x=>x.p))],low=Math.min(...unique),high=Math.max(...unique);
    // After a material close through a zone, require fresh role-specific touches to reconfirm it.
    // A broken level can still be a tentative reference, but cannot silently become a hard constraint.
-   for(const role of ['low','high']){let broken=-1;for(let i=0;i<n;i++){
-    const margin=factor===null?tol:factor*timeline[i-1];
-    if(margin>0&&(role==='low'?bars[i].close<low-margin:bars[i].close>high+margin))broken=i;
-   }
+   for(const role of ['low','high']){
+    if(!g.some(p=>p.role===role))continue;
+    let broken=-1;for(let i=n-1;i>=0;i--){
+     const margin=factor===null?tol:factor*timeline[i-1];
+     if(margin>0&&(role==='low'?bars[i].close<low-margin:bars[i].close>high+margin)){broken=i;break;}
+    }
     const rolePoints=g.filter(x=>x.role===role&&x.i>broken);
     const distinct=[...new Set(rolePoints.map(x=>x.i))].sort((a,b)=>a-b),separated=[];
     for(const i of distinct){
@@ -151,7 +153,9 @@
  // V1.0.15: price structure independent of the optional horizon.
  const backtestCache=new WeakMap();
  function volProfile(bars){
-  const r=bars.slice(1).map((b,i)=>Math.log(b.close/bars[i].close));
+  // All consumers use at most 60 returns. Retain the preceding close.
+  const tailBars=bars.slice(-61);
+  const r=tailBars.slice(1).map((b,i)=>Math.log(b.close/tailBars[i].close));
   const windows=Object.fromEntries([10,20,30,60].map(n=>[n,r.length>=n?Math.sqrt(252*sampleVar(r.slice(-n))):null]));
   const tail=r.slice(-60);let ew=null;if(tail.length>=30){let variance=sampleVar(tail.slice(0,20));for(const x of tail.slice(20))variance=.94*variance+.06*x*x;ew=Math.sqrt(252*variance);}
   const mix=(weights)=>{const pairs=weights.map(([k,w])=>[k==='ewma'?ew:windows[k],w]).filter(([v])=>num(v));const total=pairs.reduce((a,[,w])=>a+w,0);return total?Math.sqrt(pairs.reduce((a,[v,w])=>a+w*v*v,0)/total):null;};

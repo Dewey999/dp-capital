@@ -106,22 +106,55 @@ function dpVerifiedHistoryResponse(response,ticker,requestedFeed,now){
    provenance:{...p,feed},fetchedAt:response.historyRetrievedAt,warnings:[]};
  return dpHistoryValidation(hist,ticker,now)?null:hist;
 }
-async function dpResolveStructuralHistory(ticker,signal,active,load,initial,requestedFeed,clock=Date.now){
+async function dpResolveStructuralHistory(ticker,signal,active,load,initial,requestedFeed,clock=Date.now,report=()=>{}){
  let hist=initial,originalError=null;
  if(!hist){try{hist=await load(false);}catch(e){originalError=e;}}
  if(!active())throw Error('Selection changed.');
  const problem=dpHistoryValidation(hist,ticker,clock());
- if(!problem)return hist;
+ if(!problem){report({ordinary:'passed',retry:'not needed'});return hist;}
+ let audit={ordinary:problem,retry:'unavailable'};
  try{
   const response=await load(true);
   if(!active())throw Error('Selection changed.');
-  const recovered=dpVerifiedHistoryResponse(response,ticker,requestedFeed,clock());
-  if(recovered)return recovered;
+  const now=clock(),recovered=dpVerifiedHistoryResponse(response,ticker,requestedFeed,now);
+  if(recovered){report({ordinary:problem,retry:'passed'});return recovered;}
+  const p=response?.shadowProvenance,rows=response?.bars,last=dpExchange.expectedCompleted(now,1)?.[0],stamp=Date.parse(response?.historyRetrievedAt);
+  let strictProblem='Not checked';
+  if(Array.isArray(rows)&&p){try{strictProblem=DPV9.historyProblem(rows,now,ticker,p.feed,p)||'passed';}catch{strictProblem='Invalid history response';}}
+  audit={...audit,retry:'rejected',modeMatches:response?.mode==='shadow-history-v2',tickerMatches:response?.ticker===ticker,
+   rows:Array.isArray(rows)?rows.length:0,proofVerified:p?.verified===true,feedMatches:String(p?.feed||'').toUpperCase()===String(requestedFeed).toUpperCase(),
+   timestampValid:!!last&&Number.isFinite(stamp)&&stamp>=dpExchange.closeTime(last)&&stamp<=now,strictProblem};
  }catch(e){if(!active())throw e;}
+ report(audit);
  if(hist?.ticker===ticker&&Array.isArray(hist.bars))return hist;
  throw originalError||Error(problem);
 }
 // END structural history recovery
+
+// Owner-only, read-only diagnostic. Never returns credentials, account IDs,
+// tokens, raw provider responses, or full historical price arrays.
+window.dpEngineHealth=function(){
+ if(!authorized||activeUid!==ownerUid||!sameUser(activeUid)||researchUid!==activeUid)return {status:'unavailable'};
+ const t=val('paTarget').toUpperCase(),ctx=marketContext;
+ if(!t||ctx?.ticker!==t)return {status:'select a stock'};
+ const rows=historyTicker===t?dpHistoryWindow(bars):[],p=ctx.provenance,now=Date.now();
+ const feed=String(dataLabel).match(/Alpaca (IEX|SIP)\b/i)?.[1]?.toUpperCase();
+ const events=[];
+ for(let i=1;i<rows.length;i++){
+  const b=rows[i],prev=rows[i-1].close;
+  if(!(prev>0)||![b.open,b.close].some(x=>x>0&&Math.abs(Math.log(x/prev))>=Math.log(1.2)-1e-12))continue;
+  const r=p?.corroboration?.[b.date];
+  events.push({date:b.date,previousClose:prev,open:b.open,close:b.close,
+   openPct:100*(b.open/prev-1),closePct:100*(b.close/prev-1),corroborated:!!r&&r.previousClose===prev&&r.open===b.open&&r.close===b.close});
+ }
+ const s=dpLastPainted?.uid===activeUid&&dpLastPainted.s?.ticker===t?dpLastPainted.s:null;
+ return {version:'v41-health1',ticker:t,feed:feed||null,rows:rows.length,firstSession:rows[0]?.date??null,
+  lastSession:rows.at(-1)?.date??null,expectedLast:dpExchange.expectedCompleted(now,1)?.[0]??null,
+  lastClose:rows.at(-1)?.close??null,quotePreviousClose:ctx.quote?.previousClose??null,proofVerified:p?.verified===true,
+  strictProblem:DPV9.historyProblem(rows,now,t,feed,p??null),historyAudit:ctx.historyAudit??null,
+  events:events.slice(-20),eventCount:events.length,structuralStatus:s?.quality?.status??null,structuralReason:s?.reason??null,
+  fallback:s?.historyFallback??null,directStrikeState:dpShadowLast.symbol===t?dpShadowLast.state:'not selected'};
+};
 async function retrieveMarket(target,signal){
  if(marketBusy)throw Error('A market request is already running.');marketBusy=true;$('paFetch').disabled=true;const uid=researchUid,seq=++quoteSeq,gen=dpCredentialGeneration,alpacaGen=dpAlpacaGeneration;
  const active=()=>uid===researchUid&&uid===activeUid&&seq===quoteSeq&&gen===dpCredentialGeneration&&alpacaGen===dpAlpacaGeneration&&!signal?.aborted;
@@ -134,7 +167,7 @@ async function retrieveMarket(target,signal){
  marketContext={ticker:t,company,quote:dpSharedQuote(t),warnings:[],historySource:null,fetchedAt:null};syncWatchlistStream();renderWorkspace();
  let q=dpSharedQuote(t);if((!q||!q.previousClose)&&quoteRefresh){await quoteRefresh;if(!active())throw Error('Selection changed.');q=dpSharedQuote(t);}if(!q||Date.now()-Date.parse(q.asOf)>60000||!q.previousClose){try{const r=await dpMarket('finn-quotes',{symbols:[t]},signal);if(!active())throw Error('Selection changed.');dpPublishQuotes(r.quotes);q=dpSharedQuote(t)||(r.quotes?.[t]?{symbol:t,...r.quotes[t]}:null);}catch(e){if(!active())throw e;}}
  if(!active())throw Error('Selection changed.');marketContext={...marketContext,quote:dpSharedQuote(t)||q};renderWorkspace();
- if(dpHasKeys()){try{const initial=old&&historyTicker===t&&Date.now()-Date.parse(old.fetchedAt)<120000?{...old,bars,historySource:old.historySource}:null;const hist=await dpResolveStructuralHistory(t,signal,active,shadow=>dpMarket('market',{target:t,historyOnly:true,...(shadow?{shadowHistory:true}:{})},signal),initial,dpCredentials().feed);if(!active())throw Error('Selection changed.');if(hist.ticker!==t)throw Error('Historical ticker mismatch.');bars=Array.isArray(hist.bars)?hist.bars:[];historyTicker=bars.length?t:'';dataLabel=bars.length?t+' · '+hist.historySource:'';marketContext={...marketContext,company:company||null,quote:dpSharedQuote(t)||marketContext.quote,historySource:hist.historySource,provenance:hist.provenance??null,fetchedAt:hist.fetchedAt,warnings:hist.warnings||[]};setAlpaca(bars.length?'on':'error',bars.length?'Historical research data loaded':'No validated historical data');}catch(e){if(!active())throw e;bars=[];historyTicker='';dataLabel='';marketContext.warnings=['Historical research unavailable.'];setAlpaca('error','Historical research unavailable');}}else{bars=[];historyTicker='';dataLabel='';marketContext.warnings=['Connect Alpaca for historical research.'];}
+ if(dpHasKeys()){try{const initial=old&&historyTicker===t&&Date.now()-Date.parse(old.fetchedAt)<120000?{...old,bars,historySource:old.historySource}:null;let historyAudit=null;const hist=await dpResolveStructuralHistory(t,signal,active,shadow=>dpMarket('market',{target:t,historyOnly:true,...(shadow?{shadowHistory:true}:{})},signal),initial,dpCredentials().feed,Date.now,a=>{historyAudit=a;});if(!active())throw Error('Selection changed.');if(hist.ticker!==t)throw Error('Historical ticker mismatch.');bars=Array.isArray(hist.bars)?hist.bars:[];historyTicker=bars.length?t:'';dataLabel=bars.length?t+' · '+hist.historySource:'';marketContext={...marketContext,company:company||null,quote:dpSharedQuote(t)||marketContext.quote,historySource:hist.historySource,provenance:hist.provenance??null,fetchedAt:hist.fetchedAt,warnings:hist.warnings||[],historyAudit};setAlpaca(bars.length?'on':'error',bars.length?'Historical research data loaded':'No validated historical data');}catch(e){if(!active())throw e;bars=[];historyTicker='';dataLabel='';marketContext.warnings=['Historical research unavailable.'];setAlpaca('error','Historical research unavailable');}}else{bars=[];historyTicker='';dataLabel='';marketContext.warnings=['Connect Alpaca for historical research.'];}
  txt('paMarketStatus',marketContext.warnings.join(' · '));return marketContext;
  }finally{marketBusy=false;$('paFetch').disabled=false;renderWorkspace();}
 }
@@ -388,7 +421,7 @@ function dpAnalysisSubmit(job){
  if(w&&(w.uid!==job.uid||w.gen!==job.gen||w.alpacaGen!==job.alpacaGen||w.ticker!==job.input.ticker||w.history!==job.input.bars)){dpAnalysisStop();w=null;}
  if(!w){
   try{
-   const worker=new Worker('analysis-worker-refactor.js?v=v41-history3');
+   const worker=new Worker('analysis-worker-refactor.js?v=v41-health1');
    w={worker,uid:job.uid,gen:job.gen,alpacaGen:job.alpacaGen,ticker:job.input.ticker,history:job.input.bars,seq:0};dpAnalysisWorkerState=w;
    worker.onmessage=e=>{
     if(dpAnalysisWorkerState!==w)return;
