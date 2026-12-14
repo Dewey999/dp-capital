@@ -17,12 +17,12 @@ test('date math and valid exchange session targets',()=>{
  assert.equal(ctx.dpSLDefaultDte('2026-12-16','2026-12-15'),5);
  assert.equal(ctx.dpSLDefaultDte('2029-01-01',null),null);
 });
-test('preset wiring, no None button, default 4D, closed-date guard and explicit owner baseline rendering',()=>{
+test('preset wiring, no None button, default 4D, closed-date guard and shared structural strike rendering',()=>{
  assert.match(html,/id="dpDte" type="hidden"[^>]*value="4"/);assert.match(html,/id="dpSLDateDialog"/);
  for(const d of [1,4,7,14,30])assert.ok(html.includes('data-sl-dte="'+d+'"'));
  assert.ok(!html.includes('data-sl-dte=""'));
  assert.match(html,/b.disabled\|\|!dpSLValidDte/);
  assert.match(html,/dpSLSelectedDate=null;const input=\$\('dpDte'\);input.value=b.dataset.slDte/);
- assert.match(html,/Historical baseline \(uncalibrated\)/);
+ assert.match(html,/Structural strike references/); assert.doesNotMatch(html,/shadow-client\.js|strike-baseline\.js/);
  assert.match(html,/optionInputs\(\).expiration===job.input.inputs.expiration/);
 });

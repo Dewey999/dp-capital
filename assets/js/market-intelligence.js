@@ -1,88 +1,8 @@
 
 (()=>{'use strict';const $=id=>document.getElementById(id), app=$('proApp'), nav=$('proNav'), shell=document.querySelector('.container>.shell');const val=id=>$(id).value.trim(), num=id=>val(id)===''?NaN:Number(val(id)), currencyFormat=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}), money=n=>Number.isFinite(n)?currencyFormat.format(n):'—', pct=n=>Number.isFinite(n)?(n*100).toFixed(2)+'%':'—', txt=(id,s)=>{const el=$(id);if(el.textContent!==String(s))el.textContent=s;}, validTicker=s=>/^[A-Z0-9.\-]{1,16}$/.test(s), symbol=id=>val(id).toUpperCase();let bars=[],dataLabel='',historyTicker='',quoteSeq=0;
-// Owner production rollout, frozen completed-session inference. ?dpLegacy=1 rolls back the visible strike panel.
-const dpShadowEnabled=new URLSearchParams(location.search).get('dpLegacy')!=='1';
-let dpShadowTrackedScope=null,dpShadowClient=null,dpShadowLast={state:'idle'};
-function dpShadowContext(){
- if(!dpShadowEnabled||activeUid!==ownerUid||!sameUser(activeUid)||researchUid!==activeUid||!dpHasKeys())return null;
- const {feed,environment}=dpCredentials();
- const scope=JSON.stringify([activeUid,dpCredentialGeneration,dpAlpacaGeneration,feed,environment]);
- if(marketBusy||!marketContext||historyTicker!==marketContext.ticker||val('paTarget').toUpperCase()!==marketContext.ticker)return {scope};
- const {dte,expiration:expiry}=optionInputs();if(!dte||!expiry)return {scope};
- return {scope,symbol:marketContext.ticker,expiry,feed};
-}
-function dpShadowObserve(){
- if(!dpShadowEnabled)return;
- try{
-  if(!dpShadowClient){
-   dpShadowClient=DPShadowClient.create({load:(symbol,signal)=>{const ctx=marketContext,r=ctx?.shadowHistoryResponse;return !signal.aborted&&ctx?.ticker===symbol&&r&&dpVerifiedHistoryResponse(r,symbol,dpCredentials().feed,Date.now())?Promise.resolve(r):dpMarket('market',{target:symbol,historyOnly:true,shadowHistory:true},signal);},makeWorker:()=>new Worker('dp-research-shadow/research-worker.js?v=v41-audit1'),calendar:dpExchange,current:dpShadowContext,report:s=>{
-    dpShadowLast=s;
-    // Only repaint the strike panel, never S/R or the production snapshot.
-    const p=dpLastPainted;
-    if(p?.uid===activeUid&&sameUser(activeUid)&&p.s.ticker===val('paTarget').toUpperCase()&&p.s.inputs.expiration===optionInputs().expiration)dpRenderStrikeLevels(p.s);
-   }});
-  }
-  const ctx=dpShadowContext();dpShadowTrackedScope=ctx?.scope;dpShadowClient.observe(ctx);
- }catch{/* Fail independently of the existing calculation path. */}
-}
-function dpDirectResult(s){
- const c=dpShadowContext(),r=dpShadowLast;
- if(!c?.symbol||!s?.matched||!s.inputs.dte||s.ticker!==c.symbol||s.inputs.expiration!==c.expiry||r.state!=='passed'||r.scope!==c.scope||r.symbol!==c.symbol||r.expiry!==c.expiry||r.origin!==dpExchange.expectedCompleted(Date.now(),1)?.[0])return null;
- return r.result;
-}
-function dpRenderUnavailableStrikes(s,message){
- const host=$('dpStrikeLevels'),key='unavailable:'+JSON.stringify([s.ticker,s.inputs.expiration,message]);
- if(!host.hidden&&host._slKey===key)return;
- host.hidden=false;host._slKey=key;dpSLRenderDate(s.inputs.dte);
- for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===String(s.inputs.dte)));
- const summary=$('dpSLQuant');summary.parentElement.hidden=false;summary.hidden=false;summary.textContent=message;summary.title='No structural-only or alternative probability estimate substituted.';
- for(const side of ['put','call'])for(let i=0;i<3;i++){const cell=$('dpSL-'+side+'-'+i),otm=cell.querySelector('.dp-sl-otm');dpSetUI(cell.querySelector('strong'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent',message.startsWith('Calculating')||message.startsWith('Waiting')?'Calculating…':'Unavailable');otm.hidden=true;otm.textContent='';cell.title=message;}
-}
-function dpBaselineResult(s){
- const c=dpShadowContext(),ctx=marketContext;
- if(!c?.symbol||!s?.matched||s.ticker!==c.symbol||s.inputs.expiration!==c.expiry||ctx?.ticker!==c.symbol||historyTicker!==c.symbol||s.historyFallback)return null;
- const feed=String(dataLabel).match(/Alpaca (IEX|SIP)\b/i)?.[1]?.toUpperCase();
- return window.DPStrikeBaseline?.calculate({ticker:c.symbol,bars:dpHistoryWindow(bars),feed,provenance:ctx.provenance??null,expiry:c.expiry,now:Date.now()})??null;
-}
+// V5 research: one structural snapshot supplies the date-specific strike panel.
 function dpRenderStrikeLevels(s){
- const direct=dpDirectResult(s),r=direct||dpBaselineResult(s),host=$('dpStrikeLevels');
- if(!host)return;
- if(!s?.matched){host.hidden=true;host._slKey='';return;}
- if(!s.inputs.dte||!s.inputs.expiration){dpRenderUnavailableStrikes(s,'Choose a valid expiration date.');return;}
- if(!r){
-  if(dpShadowEnabled&&activeUid===ownerUid&&sameUser(activeUid)){
-   const c=dpShadowContext(),state=dpShadowLast;
-   const matching=state.symbol===c?.symbol&&state.expiry===c?.expiry;
-   dpRenderUnavailableStrikes(s,!c?.symbol?'Waiting for matching history and credentials.':matching&&state.state==='unavailable'?(state.reason||'Direct model unavailable for this history or expiration.'):matching&&state.state==='ineligible'?'Expiration outside the validated model horizon.':'Calculating direct quantitative strikes…');
-  }else dpRenderLegacyStrikeLevels(s);
-  return;
- }
- const baseline=r.mode==='historical-baseline',state=dpShadowLast;
- const directUnavailable=state.symbol===r.symbol&&state.expiry===r.expiry&&state.state==='unavailable';
- const label=baseline?(directUnavailable?'Direct unavailable — historical baseline (uncalibrated)':'Historical baseline (uncalibrated) — direct pending'):'Direct quantitative model';
- const key=JSON.stringify([label,r.symbol,r.origin,r.expiry,s.inputs.dte,r.spot,r.side]);
- if(host._slKey===key&&!host.hidden)return;
- host.hidden=false;host._slKey=key;dpSLRenderDate(s.inputs.dte);
- for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===String(s.inputs.dte)));
- const summary=$('dpSLQuant');summary.parentElement.hidden=false;summary.hidden=false;
- summary.textContent=label+' · '+r.origin+' close '+money(r.spot)+' · model '+r.dte+'D from close · '+s.inputs.dte+'D from today';
- if(baseline&&directUnavailable&&state.reason)summary.textContent+=' · '+state.reason;
- summary.title=baseline?'Uncalibrated historical lognormal fallback using strictly screened completed stock history. Not equivalent to V4.1 calibration; no implied volatility, verified listed contracts or assignment probability.':'Frozen QCB calls and HAR-Range/GARCH Wide 5% mixture puts. Completed-session reference; model DTE is measured from the last completed close, not today. Not intraday IV, listed strikes or assignment probability. Targets are theoretical terminal OTM estimates.';
- for(const side of ['put','call'])for(const [i,target] of [.75,.70,.65].entries()){
-  const x=r.side[side].find(z=>z.target===target),cell=$('dpSL-'+side+'-'+i),otm=cell.querySelector('.dp-sl-otm');
-  const valid=x?.status==='ok'&&Number.isFinite(x.strike)&&x.strike>0&&(side==='call'?x.strike>r.spot:x.strike<r.spot)&&Number.isFinite(x.probability)&&Math.abs(x.probability-target)<=1e-7;
-  const pct=valid?(x.strike/r.spot-1)*100:null;
-  dpSetUI(cell.querySelector('strong'),'textContent',valid?money(x.strike):'—');
-  dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent',valid?(pct>0?'+':'')+pct.toFixed(2)+'%':'—');
-  dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent',valid?(baseline?'Baseline · completed close':'Direct · completed close'):'Target unavailable');
-  otm.hidden=!valid;otm.textContent=valid?Math.round(target*100)+(baseline?'% model OTM':'% est. OTM'):'';
-  otm.title=(baseline?'Uncalibrated baseline model target. ':'')+'Target terminal OTM probability at the unrounded theoretical strike, conditional on the completed-session history; not assignment probability.';
-  cell.title=valid?'Theoretical strike '+x.strike.toFixed(6)+'; reference '+r.origin+' close '+money(r.spot)+'; not a verified listed contract.':'The selected model did not return a valid out-of-the-money target.';
- }
-}
-if(dpShadowEnabled){
- window.dpShadowStatus=()=>activeUid===ownerUid&&sameUser(activeUid)?(({result,scope,...status})=>status)(dpShadowLast):({state:'idle'});
- setInterval(()=>{try{const ctx=dpShadowContext();if(dpShadowClient&&ctx?.scope!==dpShadowTrackedScope){dpShadowTrackedScope=ctx?.scope;dpShadowClient.observe(ctx?{scope:ctx.scope}:null);}}catch{}},1000);
+ dpRenderLegacyStrikeLevels(s);
 }
 
 function page(p,remember=true){p=p==='journal'&&shell?'journal':'market';if(remember&&authorized&&activeUid){try{sessionStorage.setItem('dpWorkspace:'+activeUid,p)}catch{}}const watch=$('watchPanel');if(watch&&shell){const dest=p==='journal'?shell:$('v908MarketWatch');if(watch.parentElement!==dest)dest.append(watch);const open=p==='journal'?(typeof prefs.watchOpen==='boolean'?prefs.watchOpen:true):prefs.marketWatchOpen===true;document.documentElement.dataset.watch=open?'on':'off';syncEyes();}nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pro===p)));if(shell)shell.hidden=p!=='journal';app.hidden=p!=='market';app.querySelector('[data-page="market"]').hidden=p!=='market';syncWatchlistStream();renderWatchlist();if(p==='journal'){
@@ -167,12 +87,12 @@ window.dpEngineHealth=function(){
    openPct:100*(b.open/prev-1),closePct:100*(b.close/prev-1),corroborated:!!r&&r.previousClose===prev&&r.open===b.open&&r.close===b.close});
  }
  const s=dpLastPainted?.uid===activeUid&&dpLastPainted.s?.ticker===t?dpLastPainted.s:null;
- return {version:'v41-baseline1',ticker:t,feed:feed||null,rows:rows.length,firstSession:rows[0]?.date??null,
+ return {version:'v5-structural-preview1',ticker:t,feed:feed||null,rows:rows.length,firstSession:rows[0]?.date??null,
   lastSession:rows.at(-1)?.date??null,expectedLast:dpExchange.expectedCompleted(now,1)?.[0]??null,
   lastClose:rows.at(-1)?.close??null,quotePreviousClose:ctx.quote?.previousClose??null,proofVerified:p?.verified===true,
   strictProblem:DPV9.historyProblem(rows,now,t,feed,p??null),historyAudit:ctx.historyAudit??null,
   events:events.slice(-20),eventCount:events.length,structuralStatus:s?.quality?.status??null,structuralReason:s?.reason??null,
-  fallback:s?.historyFallback??null,directStrikeState:dpShadowLast.symbol===t?dpShadowLast.state:'not selected',directStrikeReason:dpShadowLast.symbol===t?dpShadowLast.reason??null:null,strikeModel:s?dpDirectResult(s)?.model??dpBaselineResult(s)?.model??null:null};
+  fallback:s?.historyFallback??null,strikeModel:s?.canEvaluate?'structural-historical-v1':null};
 };
 async function retrieveMarket(target,signal){
  if(marketBusy)throw Error('A market request is already running.');marketBusy=true;$('paFetch').disabled=true;const uid=researchUid,seq=++quoteSeq,gen=dpCredentialGeneration,alpacaGen=dpAlpacaGeneration;
@@ -395,14 +315,14 @@ function dpRenderLegacyStrikeLevels(s){
  const host=$('dpStrikeLevels');if(!host)return;
  host.hidden=!s.matched;if(host.hidden){host._slKey='';return;}
  dpSLRenderDate(s.inputs.dte);
- const data=dpStrikeCandidates(s),dte=s.inputs.dte,quant=window.DPQuant?.snapshot(s,data)??null,key=JSON.stringify([s.ticker,dte,data,quant,s.quality?.options?.reasons]);
+ const data=dpStrikeCandidates(s),dte=s.inputs.dte,key=JSON.stringify([s.ticker,dte,s.inputs.expiration,data,s.quality?.options?.reasons]);
  if(host._slKey===key)return;host._slKey=key;
  for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===(dte?String(dte):'')));
- const summary=$('dpSLQuant');summary.parentElement.hidden=!dte;summary.hidden=!dte;summary.textContent=!dte?'':quant?'Historical model (uncalibrated) · ~68% terminal band '+money(quant.range.lower)+' – '+money(quant.range.upper)+' · vol '+(quant.volatility*100).toFixed(1)+'%':(s.quality?.options?.reasons?.[0]||'Historical probability unavailable');
- summary.title='Uncalibrated lognormal model, zero expected price drift; not live IV, listed strikes, early assignment or guaranteed coverage.';
+ const summary=$('dpSLQuant');summary.parentElement.hidden=!dte;summary.hidden=!dte;summary.textContent=!dte?'':s.canEvaluate?'Structural strike references · '+dte+'D · historical volatility · not calibrated probabilities':(s.quality?.options?.reasons?.[0]||'Historical strike references unavailable');
+ summary.title='Shared support/resistance zones and ATR buffer, with expiration-adjusted historical expected move. Estimated levels are labeled separately. Not listed strikes or OTM probabilities.';
  for(const side of ['put','call'])for(let i=0;i<3;i++){
   const x=data[side][i],cell=$('dpSL-'+side+'-'+i);
-  const prob=quant?.[side]?.[i],otm=cell.querySelector('.dp-sl-otm');otm.hidden=!dte||!x;otm.textContent=otm.hidden?'':Number.isFinite(prob)?(prob<.01?'<1%':prob>.99?'>99%':Math.round(prob*100)+'%')+' est. OTM':'OTM unavailable';otm.title='Historical model estimate of terminal out-of-the-money outcome, not assignment probability or live implied volatility.';
+  const otm=cell.querySelector('.dp-sl-otm');otm.hidden=true;otm.textContent='';otm.title='';
   dpSetUI(cell.querySelector('strong'),'textContent',x?money(x.price):'—');
   dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent',x?(x.pct>0?'+':'')+x.pct.toFixed(2)+'%':'—');
   dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent',x?(x.stage===4?'Estimated · historical volatility':x.stage===3?'Estimated · structural midpoint':(side==='put'?'Below ':'Above ')+money(x.edge)+(x.kind==='tentative'||x.stage===2?' · provisional':'')+(x.insideHalfMove?' · inside ½ move':'')):'Insufficient level');
@@ -480,7 +400,7 @@ function dpPaintSynchronous(input,now){
  dpPaintOptions(dpFinishSnapshot(result,input.inputs));
 }
 function renderOptions(){
- dpShadowObserve();
+
  const input=dpAnalysisInput(),now=Date.now();
  if(!input.ticker||!input.bars.length||!sameUser(activeUid)||typeof Worker!=='function'||dpAnalysisWorkerDisabled){
   dpAnalysisStop();dpPaintSynchronous(input,now);return;
