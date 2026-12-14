@@ -12,3 +12,87 @@
 @container(max-width:420px){#proApp #dpSearchShortcut{display:none}#proApp #v122Tech .dp-ir-level strong{font-size:19px}}
 @media(pointer:coarse){#proApp #dpSearchShortcut{display:none}}
 
+
+/* Watchlist: compact card treatment; existing quote DOM and edit mode unchanged. */
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-columns {
+  border-bottom:0;
+  background:var(--card);
+  padding-inline:12px;
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-list {
+  gap:3px;
+  padding:2px 3px 4px;
+  background:var(--card);
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .quote-row {
+  box-sizing:border-box;
+  position:relative;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--card);
+  background:color-mix(in srgb,var(--text) 3%,var(--card));
+  padding:5px 8px;
+  transition:none;
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .quote-row:hover {
+  background:color-mix(in srgb,var(--text) 6%,var(--card));
+  border-color:var(--border-hover);
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .quote-row[data-selected=true] {
+  border-color:color-mix(in srgb,var(--green) 45%,var(--border));
+  border-radius:8px;
+  background:color-mix(in srgb,var(--green) 7%,var(--card))!important;
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .quote-row[data-selected=true]::before {
+  content:"";
+  position:absolute;
+  inset-block:8px;
+  inset-inline-start:0;
+  width:2px;
+  border-radius:2px;
+  background:var(--green);
+  pointer-events:none;
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .quote-row:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:-2px;
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-sym,
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-price {
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-right {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:1px;
+  line-height:1.2;
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-chg {
+  display:inline-block;
+  max-width:100%;
+  padding:1px 3px;
+  border-radius:5px;
+  white-space:nowrap;
+  font-weight:600;
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-chg.positive {
+  color:var(--green-text,var(--green));
+  background:var(--green-soft);
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-chg.negative {
+  color:var(--red-text,var(--red));
+  background:var(--red-soft);
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-sub {
+  color:var(--muted);
+  font-size:10px;
+  font-weight:400;
+}
+@media(min-width:1000px) {
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .quote-row {
+    min-height:45px!important;
+    padding-block:5px!important;
+  }
+}
