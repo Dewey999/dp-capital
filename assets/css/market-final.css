@@ -17,12 +17,15 @@
 #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-columns {
   border-bottom:0;
   background:var(--card);
-  padding-inline:12px;
+  padding-inline:14px 16px!important;
 }
 #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-list {
   gap:3px;
-  padding:2px 3px 4px;
+  padding:2px 5px 4px 2px!important;
   background:var(--card);
+  scrollbar-gutter:stable;
+  scrollbar-width:thin;
+  scrollbar-color:var(--border-hover) transparent;
 }
 #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .quote-row {
   box-sizing:border-box;
@@ -31,7 +34,8 @@
   border-radius:8px;
   background:var(--card);
   background:color-mix(in srgb,var(--text) 3%,var(--card));
-  padding:5px 8px;
+  padding:5px 10px;
+  padding-inline:11px 9px!important;
   transition:none;
 }
 #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .quote-row:hover {
@@ -47,7 +51,7 @@
   content:"";
   position:absolute;
   inset-block:8px;
-  inset-inline-start:0;
+  inset-inline-start:3px;
   width:2px;
   border-radius:2px;
   background:var(--green);
@@ -94,5 +98,36 @@
   #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .quote-row {
     min-height:45px!important;
     padding-block:5px!important;
+  }
+}
+
+/* Keep the native scroll interaction, with a slim rail separated from the cards. */
+@supports selector(::-webkit-scrollbar) {
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-list,
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-columns {
+    scrollbar-width:auto;
+    scrollbar-color:auto;
+  }
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-list::-webkit-scrollbar,
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-columns::-webkit-scrollbar {
+    width:5px;
+    height:5px;
+  }
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-list::-webkit-scrollbar-track {
+    background:transparent;
+    margin-block:4px;
+  }
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-list::-webkit-scrollbar-thumb {
+    background:var(--border-hover);
+    border-radius:8px;
+  }
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-list::-webkit-scrollbar-thumb:hover {
+    background:var(--muted);
+  }
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-list::-webkit-scrollbar-button,
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-columns::-webkit-scrollbar-button {
+    display:none;
+    width:0;
+    height:0;
   }
 }
