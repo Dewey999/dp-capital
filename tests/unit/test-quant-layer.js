@@ -34,7 +34,7 @@ test('Strike Levels render is advisory and clears missing or pending data',()=>{
  const $=id=>{if(!els.has(id))els.set(id,el());return els.get(id);};
  const money=x=>'$'+Number(x).toFixed(2),set=(e,k,v)=>{e[k]=v;};
  const render=new Function('DPV9','$','window','money','dpSetUI','txt',extract('function dpRenderStrikeLevels(s){','function page(')+extract('function dpIndicatorSummary(s){','function renderLocalAnalysis(s){')+extract('function dpRangeModel(s){','function dpPaintOptions(s){')+extract('function dpSLMarketDate(','function dpSLSyncCalendar(')+extract('function dpStrikeCandidates(s){','// The same pinned intelligence engine')+extract('function dpStrikePending(dte){','function dpAnalysisFallback(')+';return {render:dpRenderStrikeLevels,pending:dpStrikePending};') (require('../../v9-engine-refactor'),$,{DPQuant:q},money,set,(id,v)=>set($(id),'textContent',v));
- const sample={...s,ticker:'TEST',quantitative:{volatility:.4,expectedMove:5},technical:{metrics:{atr:2},rankedLevels:{support:[],resistance:[]}}};
+ const sample={...s,ticker:'TEST',inputs:{dte:7,expiration:'2026-12-21'},quantitative:{volatility:.4,expectedMove:5},technical:{metrics:{atr:2},rankedLevels:{support:[],resistance:[]}}};
  render.render(sample);
  assert.match($('dpSLQuant').textContent,/Structural strike references/);
  assert.match($('dpSLCalendarLabel').textContent,/\(7D\)$/);
@@ -44,5 +44,6 @@ test('Strike Levels render is advisory and clears missing or pending data',()=>{
  assert.equal($('dpSLQuant').parentElement.hidden,true);assert.match($('dpSLCalendarLabel').textContent,/\(14D\)$/);
  assert.equal($('dpTIRSI').textContent,'—');assert.match($('dpImmediateRangeEmpty').textContent,/Calculating/);
  render.render({...sample,quote:null,canEvaluate:false});assert.equal(otm.hidden,true);assert.match($('dpSLQuant').textContent,/unavailable/);
+ render.render({...sample,inputs:{dte:7,expiration:null}});assert.equal($('dpSL-put-0').querySelector('strong').textContent,'—');
  render.render({...sample,inputs:{dte:null}});assert.equal($('dpSLQuant').hidden,true);assert.equal(otm.hidden,true);assert.equal($('dpSLCalendarLabel').textContent,'Choose date');
 });

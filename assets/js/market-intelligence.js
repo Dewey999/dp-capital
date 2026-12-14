@@ -315,10 +315,11 @@ function dpRenderLegacyStrikeLevels(s){
  const host=$('dpStrikeLevels');if(!host)return;
  host.hidden=!s.matched;if(host.hidden){host._slKey='';return;}
  dpSLRenderDate(s.inputs.dte);
- const data=dpStrikeCandidates(s),dte=s.inputs.dte,key=JSON.stringify([s.ticker,dte,s.inputs.expiration,data,s.quality?.options?.reasons]);
+ const dte=s.inputs.dte,eligible=Number.isInteger(dte)&&dte>=1&&dte<=90&&!!s.inputs.expiration&&s.canEvaluate===true;
+ const data=eligible?dpStrikeCandidates(s):{put:[null,null,null],call:[null,null,null]},key=JSON.stringify([s.ticker,dte,s.inputs.expiration,eligible,data,s.quality?.options?.reasons]);
  if(host._slKey===key)return;host._slKey=key;
  for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===(dte?String(dte):'')));
- const summary=$('dpSLQuant');summary.parentElement.hidden=!dte;summary.hidden=!dte;summary.textContent=!dte?'':s.canEvaluate?'Structural strike references · '+dte+'D · historical volatility · not calibrated probabilities':(s.quality?.options?.reasons?.[0]||'Historical strike references unavailable');
+ const summary=$('dpSLQuant');summary.parentElement.hidden=!dte;summary.hidden=!dte;summary.textContent=!dte?'':eligible?'Structural strike references · '+dte+'D · historical volatility · not calibrated probabilities':(s.quality?.options?.reasons?.[0]||'Historical strike references unavailable');
  summary.title='Shared support/resistance zones and ATR buffer, with expiration-adjusted historical expected move. Estimated levels are labeled separately. Not listed strikes or OTM probabilities.';
  for(const side of ['put','call'])for(let i=0;i<3;i++){
   const x=data[side][i],cell=$('dpSL-'+side+'-'+i);
