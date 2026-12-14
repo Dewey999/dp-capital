@@ -36,7 +36,7 @@ function dpRenderUnavailableStrikes(s,message){
  host.hidden=false;host._slKey=key;dpSLRenderDate(s.inputs.dte);
  for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===String(s.inputs.dte)));
  const summary=$('dpSLQuant');summary.parentElement.hidden=false;summary.hidden=false;summary.textContent=message;summary.title='No structural-only or alternative probability estimate substituted.';
- for(const side of ['put','call'])for(let i=0;i<3;i++){const cell=$('dpSL-'+side+'-'+i),otm=cell.querySelector('.dp-sl-otm');dpSetUI(cell.querySelector('strong'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent','Unavailable');otm.hidden=true;otm.textContent='';cell.title=message;}
+ for(const side of ['put','call'])for(let i=0;i<3;i++){const cell=$('dpSL-'+side+'-'+i),otm=cell.querySelector('.dp-sl-otm');dpSetUI(cell.querySelector('strong'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent',message.startsWith('Calculating')||message.startsWith('Waiting')?'Calculating…':'Unavailable');otm.hidden=true;otm.textContent='';cell.title=message;}
 }
 function dpRenderStrikeLevels(s){
  const r=dpDirectResult(s),host=$('dpStrikeLevels');

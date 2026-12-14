@@ -1,6 +1,6 @@
 /* Frozen completed-session inference client. No outcomes or model fitting. */
 (function(root){'use strict';
-function create({load, makeWorker, calendar, current, clock=Date.now, report=()=>{}}){
+function create({load, makeWorker, calendar, current, clock=Date.now, report=()=>{}, historyTimeout=15000}){
  let scope=null, epoch=0, worker=null, timer=null, job=null, serial=0, controller=null, cache=new Map(), completed=new Map(), failed=new Map(), busy=false, latest=null, attempts=[];
  const abort=()=>{epoch++;controller?.abort();controller=null;clearTimeout(timer);timer=null;worker?.terminate();worker=null;job=null;busy=false;latest=null;cache.clear();completed.clear();failed.clear();attempts=[];};
  function reset(){abort();scope=null;report({state:'idle'});}
@@ -20,19 +20,26 @@ function create({load, makeWorker, calendar, current, clock=Date.now, report=()=
   if(!Number.isInteger(d)||d<1||d>90||calendar.session(s.expiry)!==true){latest=null;report({state:'ineligible',symbol:s.symbol});return;}
   const key=JSON.stringify([s.symbol,s.expiry]); latest={...s,origin:o,dte:d,key};
   if(completed.has(key)){report(recall(completed,key,96));return;}
-  if(busy||((failed.get(key)||0)>clock()))return;
+  const previous=failed.get(key);if(previous?.until>clock()){report(previous.status);return;}
+  if(busy)return;
   void run(latest);
  }
  function still(s,e){const c=current();return e===epoch&&valid(c)&&c.scope===s.scope&&c.symbol===s.symbol&&c.expiry===s.expiry&&origin()===s.origin&&latest?.key===s.key;}
  async function series(symbol,s,e,signal){
-  if(cache.has(symbol))return recall(cache,symbol,12);
+  const minimum=symbol===s.symbol?200:61;
+  if(cache.has(symbol)&&cache.get(symbol).bars.length>=minimum)return recall(cache,symbol,12);
   // At most 16 uncached loads in any five-minute window.
   const at=clock();attempts=attempts.filter(t=>at-t<300000);
   if(attempts.length>=16)throw Error('History request rate limit');
-  attempts.push(at);const response=await load(symbol,signal);
+  attempts.push(at);
+  let deadline;let response;
+  try{response=await Promise.race([Promise.resolve().then(()=>load(symbol,signal)),new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('History request timed out')),historyTimeout);})]);}
+  finally{clearTimeout(deadline);}
   const receivedAt=new Date(clock()).toISOString();
   if(e!==epoch||signal.aborted||current()?.scope!==s.scope||origin()!==s.origin)throw Error('Shadow context changed');
-  if(response?.mode!=='shadow-history-v2'||response.ticker!==symbol||!Array.isArray(response.bars)||response.bars.length<200||response.bars.at(-1)?.date!==s.origin||response.shadowProvenance?.verified!==true||response.shadowProvenance?.feed!==s.feed)throw Error('Shadow history unavailable or unverified');
+  if(response?.mode!=='shadow-history-v2'||response.ticker!==symbol||!Array.isArray(response.bars)||response.shadowProvenance?.verified!==true||response.shadowProvenance?.feed!==s.feed)throw Error('Shadow history unavailable or unverified');
+  if(response.bars.length<minimum)throw Error(symbol===s.symbol?'Stock history below minimum':'Benchmark history below minimum');
+  if(response.bars.at(-1)?.date!==s.origin)throw Error('Shadow history unavailable or unverified');
   const p=response.shadowProvenance;
   const value={bars:response.bars,provenance:p,fetchedAt:response.historyRetrievedAt,receivedAt};
   remember(cache,symbol,value,12);return value;
@@ -43,8 +50,9 @@ function create({load, makeWorker, calendar, current, clock=Date.now, report=()=
   const fail=(reason='Calculation or history unavailable',discard=false)=>{
    if(e!==epoch)return;
    if(discard){cache.delete(s.symbol);cache.delete('SPY');}
-   remember(failed,s.key,clock()+60000,96);
-   if(still(s,e))report({state:'unavailable',symbol:s.symbol,expiry:s.expiry,reason});
+   const status={state:'unavailable',symbol:s.symbol,expiry:s.expiry,reason};
+   remember(failed,s.key,{until:clock()+60000,status},96);
+   if(still(s,e))report(status);
    finish(e,s);
   };
   try{
@@ -71,9 +79,12 @@ function create({load, makeWorker, calendar, current, clock=Date.now, report=()=
    };
    worker.onerror=()=>fail('Calculation worker failed.');worker.onmessageerror=()=>fail('Calculation worker failed.');timer=setTimeout(()=>fail('Calculation timed out.'),25000);
    worker.postMessage({id,type:'evaluate',input:{symbol:s.symbol,origin:s.origin,dte:s.dte,expiry:s.expiry,asof:new Date(clock()).toISOString(),stock,benchmark}});
-  }catch(err){fail(err?.message==='History request rate limit'?'History request budget temporarily reached.':'Historical data retrieval unavailable.');}
+  }catch(err){
+   const messages={'History request rate limit':'History request budget temporarily reached.','History request timed out':'Historical data request timed out.','Stock history below minimum':'Direct model requires at least 200 completed stock sessions.','Benchmark history below minimum':'Direct model requires at least 61 completed benchmark sessions.'};
+   fail(messages[err?.message]||'Historical data retrieval unavailable.');
+  }
  }
- function finish(e,s){if(e!==epoch)return;clearTimeout(timer);timer=null;worker?.terminate();worker=null;job=null;controller=null;busy=false;const next=latest;if(next&&next.key!==s.key)observe(next);}
+ function finish(e,s){if(e!==epoch)return;clearTimeout(timer);timer=null;worker?.terminate();worker=null;job=null;controller?.abort();controller=null;busy=false;const next=latest;if(next&&next.key!==s.key)observe(next);}
  return Object.freeze({observe,reset});
 }
 const api=Object.freeze({create});if(typeof module==='object'&&module.exports)module.exports=api;else root.DPShadowClient=api;
