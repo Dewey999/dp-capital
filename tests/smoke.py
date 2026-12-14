@@ -68,10 +68,12 @@ with sync_playwright() as pw:
  assert 'uncalibrated' in summary,summary
  assert page.locator('.dp-sl-otm').count()==6
  assert all('est. OTM' in x for x in page.locator('.dp-sl-otm').all_text_contents())
- page.evaluate("""()=>document.querySelector('[data-sl-dte="30"]').click()""")
- page.wait_for_function("""document.querySelector('#dpSLQuant').textContent.includes('session')""",timeout=6000)
- assert 'session' in page.locator('#dpSLQuant').text_content()
- assert all(not x for x in page.locator('.dp-sl-otm').all_text_contents())
+ assert page.locator('[data-sl-dte="30"]').is_disabled()
+ assert not page.locator('[data-sl-dte="1"]').is_disabled()
+ assert page.locator('[data-sl-dte="7"]').get_attribute('aria-pressed')=='true'
+ assert not page.locator('[data-sl-dte=""]').count()
+ page.evaluate("""()=>document.querySelector('[data-sl-dte="1"]').click()""")
+ page.wait_for_function("""document.querySelector('[data-sl-dte="1"]').getAttribute('aria-pressed')==='true'""",timeout=6000)
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, OTM and closed expiration passed')
  browser.close()

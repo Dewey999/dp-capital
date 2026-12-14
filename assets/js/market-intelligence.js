@@ -8,8 +8,7 @@ function dpShadowContext(){
  const {feed,environment}=dpCredentials();
  const scope=JSON.stringify([activeUid,dpCredentialGeneration,dpAlpacaGeneration,feed,environment]);
  if(marketBusy||!marketContext||historyTicker!==marketContext.ticker||val('paTarget').toUpperCase()!==marketContext.ticker)return {scope};
- const dte=optionInputs().dte;if(!Number.isInteger(dte)||dte<1||dte>90)return {scope};
- const expiry=new Date(Date.parse(v909NYDay()+'T00:00:00Z')+dte*86400000).toISOString().slice(0,10);
+ const {dte,expiration:expiry}=optionInputs();if(!dte||!expiry)return {scope};
  return {scope,symbol:marketContext.ticker,expiry,feed};
 }
 function dpShadowObserve(){
@@ -20,7 +19,7 @@ function dpShadowObserve(){
     dpShadowLast=s;
     // Only repaint the strike panel, never S/R or the production snapshot.
     const p=dpLastPainted;
-    if(p?.uid===activeUid&&sameUser(activeUid)&&p.s.ticker===val('paTarget').toUpperCase()&&p.s.inputs.dte===optionInputs().dte)dpRenderStrikeLevels(p.s);
+    if(p?.uid===activeUid&&sameUser(activeUid)&&p.s.ticker===val('paTarget').toUpperCase()&&p.s.inputs.expiration===optionInputs().expiration)dpRenderStrikeLevels(p.s);
    }});
   }
   const ctx=dpShadowContext();dpShadowTrackedScope=ctx?.scope;dpShadowClient.observe(ctx);
@@ -31,24 +30,32 @@ function dpDirectResult(s){
  if(!c?.symbol||!s?.matched||!s.inputs.dte||s.ticker!==c.symbol||s.inputs.expiration!==c.expiry||r.state!=='passed'||r.scope!==c.scope||r.symbol!==c.symbol||r.expiry!==c.expiry||r.origin!==dpExchange.expectedCompleted(Date.now(),1)?.[0])return null;
  return r.result;
 }
+function dpRenderUnavailableStrikes(s,message){
+ const host=$('dpStrikeLevels');host.hidden=false;host._slKey='unavailable:'+JSON.stringify([s.ticker,s.inputs.expiration,message]);dpSLRenderDate(s.inputs.dte);
+ for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===String(s.inputs.dte)));
+ const summary=$('dpSLQuant');summary.parentElement.hidden=false;summary.hidden=false;summary.textContent=message;summary.title='No structural-only or alternative probability estimate substituted.';
+ for(const side of ['put','call'])for(let i=0;i<3;i++){const cell=$('dpSL-'+side+'-'+i),otm=cell.querySelector('.dp-sl-otm');dpSetUI(cell.querySelector('strong'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent','Unavailable');otm.hidden=true;otm.textContent='';cell.title=message;}
+}
 function dpRenderStrikeLevels(s){
  const r=dpDirectResult(s),host=$('dpStrikeLevels');
  if(!host)return;
+ if(!s?.matched){host.hidden=true;host._slKey='';return;}
+ if(!s.inputs.dte||!s.inputs.expiration){dpRenderUnavailableStrikes(s,'Choose a valid expiration date.');return;}
  if(!r){
-  dpRenderLegacyStrikeLevels(s);
-  if(dpShadowEnabled&&activeUid===ownerUid&&sameUser(activeUid)&&s?.matched&&s.inputs.dte){
-   const el=$('dpSLQuant');
-   if(!el.textContent.startsWith('Previous model · ')){el.textContent='Previous model · '+el.textContent;el.title='Previous engine fallback; the new completed-session model is unavailable or calculating. '+el.title;}
-  }
+  if(dpShadowEnabled&&activeUid===ownerUid&&sameUser(activeUid)){
+   const c=dpShadowContext(),state=dpShadowLast;
+   const matching=state.symbol===c?.symbol&&state.expiry===c?.expiry;
+   dpRenderUnavailableStrikes(s,!c?.symbol?'Waiting for matching history and credentials.':matching&&state.state==='unavailable'?'Direct model unavailable for this history or expiration.':matching&&state.state==='ineligible'?'Expiration outside the validated model horizon.':'Calculating direct quantitative strikes…');
+  }else dpRenderLegacyStrikeLevels(s);
   return;
  }
- const key='direct:'+JSON.stringify([r.symbol,r.origin,r.expiry,r.spot,r.side]);
+ const key='direct:'+JSON.stringify([r.symbol,r.origin,r.expiry,s.inputs.dte,r.spot,r.side]);
  if(host._slKey===key&&!host.hidden)return;
  host.hidden=false;host._slKey=key;dpSLRenderDate(s.inputs.dte);
  for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===String(s.inputs.dte)));
  const summary=$('dpSLQuant');summary.parentElement.hidden=false;summary.hidden=false;
- summary.textContent='Direct quantitative model · '+r.origin+' close '+money(r.spot)+' · '+r.dte+'D to '+r.expiry;
- summary.title='Frozen QCB calls and HAR-Range/GARCH Wide 5% mixture puts. Completed-session reference, not intraday IV, listed strikes or assignment probability. Targets are theoretical terminal OTM estimates.';
+ summary.textContent='Direct quantitative model · '+r.origin+' close '+money(r.spot)+' · model '+r.dte+'D from close · '+s.inputs.dte+'D from today';
+ summary.title='Frozen QCB calls and HAR-Range/GARCH Wide 5% mixture puts. Completed-session reference; model DTE is measured from the last completed close, not today. Not intraday IV, listed strikes or assignment probability. Targets are theoretical terminal OTM estimates.';
  for(const side of ['put','call'])for(const [i,target] of [.75,.70,.65].entries()){
   const x=r.side[side].find(z=>z.target===target),cell=$('dpSL-'+side+'-'+i),otm=cell.querySelector('.dp-sl-otm');
   const valid=x?.status==='ok'&&Number.isFinite(x.strike)&&x.strike>0&&(side==='call'?x.strike>r.spot:x.strike<r.spot)&&Number.isFinite(x.probability)&&Math.abs(x.probability-target)<=1e-7;
@@ -287,7 +294,15 @@ $('dpAlpacaTest').onclick=async()=>{const uid=activeUid,gen=dpAlpacaGeneration;s
 /* v902 local vault below */
 // Options, autocomplete, connection indicators, and account-scoped automatic local vault.
 var v109PrefsUid;
-function optionInputs(){const uid=sameUser(activeUid)?activeUid:null;if(uid!==v109PrefsUid){v109PrefsUid=uid;$('dpDte').value='';dpSLSelectedDate=null;dpSLSyncCalendar();if(uid)try{localStorage.removeItem('dp-options-prefs:v1:'+uid);}catch{}}if(dpSLSelectedDate){const remaining=dpSLDateDays(dpSLSelectedDate);$('dpDte').value=remaining===null?'':String(remaining);dpSLSyncCalendar();}const d=num('dpDte');return{dte:Number.isInteger(d)&&d>=1&&d<=90?d:null};}
+function optionInputs(){
+ const uid=sameUser(activeUid)?activeUid:null,input=$('dpDte'),base=dpSLToday(),origin=dpSLModelOrigin();
+ if(uid!==v109PrefsUid){v109PrefsUid=uid;input.value='4';dpSLSelectedDate=null;if(uid)try{localStorage.removeItem('dp-options-prefs:v1:'+uid);}catch{}}
+ let d=dpSLSelectedDate?dpSLDateDays(dpSLSelectedDate,base):Number(input.value);
+ if(!dpSLValidDte(d,base,origin)){dpSLSelectedDate=null;d=dpSLDefaultDte(base,origin);}
+ const value=d===null?'':String(d);if(input.value!==value)input.value=value;
+ dpSLSyncCalendar();
+ return {dte:d,expiration:d===null?null:dpSLDateOffset(base,d)};
+}
 function resetOptions(){++optionSeq;clearTimeout(optionTimer);optionContext=null;optionKey='';optionError='';optionFlight=null;optionAt=0;}
 // The watchlist can display extended-hours prints. Analysis requires
 // a quote from this regular session and the latest completed daily close.
@@ -317,8 +332,8 @@ function dpAnalysisInput(t=val('paTarget').toUpperCase(),inputs=optionInputs()){
 
  return {ticker:matched?t:'',company:current?.company,quote:matched?dpRegularQuote(current.quote,now):null,provenance:matched?current.provenance:null,inputs,historySource:matched&&historyTicker===t?dataLabel:'',warnings:matched?current.warnings||[]:[],bars:rows,fetchedAt:matched?current.fetchedAt:null};
 }
-function dpFinishSnapshot(snap){const d=snap.inputs.dte;snap.inputs.expiration=d?new Date(Date.parse(v909NYDay()+'T00:00:00Z')+d*86400000).toISOString().slice(0,10):null;return snap;}
-function analysisSnapshot(t=val('paTarget').toUpperCase(),now=Date.now(),inputs=optionInputs()){return dpFinishSnapshot(DPV9.technicalSnapshot(dpAnalysisInput(t,inputs),now));}
+function dpFinishSnapshot(snap,inputs){const d=snap.inputs.dte;snap.inputs.expiration=d?inputs.expiration:null;return snap;}
+function analysisSnapshot(t=val('paTarget').toUpperCase(),now=Date.now(),inputs=optionInputs()){return dpFinishSnapshot(DPV9.technicalSnapshot(dpAnalysisInput(t,inputs),now),inputs);}
 function dpIndicatorSummary(s){
  const m=s?.matched?s.technical?.metrics||{}:{},spot=s?.matched?s.spot:null;
  const finite=Number.isFinite,fmt=(v,n=1)=>finite(v)?v.toFixed(n):'—';
@@ -398,11 +413,11 @@ function dpWorkerQuoteCurrent(snapshot,submitted,current,now){
 function dpAnalysisJobCurrent(job){
  return sameUser(job.uid)&&job.uid===researchUid&&job.gen===dpCredentialGeneration&&job.alpacaGen===dpAlpacaGeneration&&
   marketContext?.ticker===job.input.ticker&&val('paTarget').toUpperCase()===job.input.ticker&&historyTicker===job.input.ticker&&
-  dpHistoryWindow(bars)===job.input.bars&&optionInputs().dte===job.input.inputs.dte&&
+  dpHistoryWindow(bars)===job.input.bars&&optionInputs().expiration===job.input.inputs.expiration&&
   JSON.stringify([DPV9.levelPolicy,DPV9.levelParameters])===job.policyKey;
 }
-function dpStrikePending(dte){
- dpRenderIndicatorSummary(null);dpSLRenderDate(dte);dpRenderImmediateRange(null,true);
+function dpStrikePending(dte,resetTechnical=true){
+ if(resetTechnical){dpRenderIndicatorSummary(null);dpRenderImmediateRange(null,true);}dpSLRenderDate(dte);
  const host=$('dpStrikeLevels');host.hidden=false;host._slKey='';
  for(const button of host.querySelectorAll('[data-sl-dte]')){const pressed=String(button.dataset.slDte===(dte?String(dte):''));if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);}
  $('dpSLQuant').parentElement.hidden=true;$('dpSLQuant').hidden=true;$('dpSLQuant').textContent='';
@@ -431,7 +446,7 @@ function dpAnalysisSubmit(job){
     if(w.latest===j&&dpAnalysisJobCurrent(j)){
      // A formerly valid quote must not survive invalidation or age expiry.
      if(dpWorkerQuoteCurrent(m.snapshot,j.input,marketContext?.quote,Date.now())){
-      dpPaintOptions(dpFinishSnapshot(m.snapshot));
+      dpPaintOptions(dpFinishSnapshot(m.snapshot,j.input.inputs));
      }else{renderOptions();return;}
     }
     if(w.queued)dpAnalysisSend(w,w.queued);
@@ -450,7 +465,7 @@ function dpPaintSynchronous(input,now){
   setTimeout(renderOptions,0);
   return;
  }
- dpPaintOptions(dpFinishSnapshot(result));
+ dpPaintOptions(dpFinishSnapshot(result,input.inputs));
 }
 function renderOptions(){
  dpShadowObserve();
@@ -459,7 +474,7 @@ function renderOptions(){
   dpAnalysisStop();dpPaintSynchronous(input,now);return;
  }
  const previous=dpLastPainted;
- if(!previous||previous.uid!==activeUid||previous.s.ticker!==input.ticker||previous.s.inputs.dte!==input.inputs.dte||!Number.isFinite(previous.s.spot)||(!input.quote&&previous.s.quote)||((now-Date.parse(input.quote?.asOf)>120000)&&previous.s.quote))dpStrikePending(input.inputs.dte);
+ if(!previous||previous.uid!==activeUid||previous.s.ticker!==input.ticker||previous.s.inputs.expiration!==input.inputs.expiration||!Number.isFinite(previous.s.spot)||(!input.quote&&previous.s.quote)||((now-Date.parse(input.quote?.asOf)>120000)&&previous.s.quote))dpStrikePending(input.inputs.dte,!previous||previous.uid!==activeUid||previous.s.ticker!==input.ticker||!Number.isFinite(previous.s.spot)||(!input.quote&&previous.s.quote));
  const policy={schema:1,id:DPV9.levelPolicy,params:DPV9.levelParameters};
  dpAnalysisSubmit({input,now,uid:activeUid,gen:dpCredentialGeneration,alpacaGen:dpAlpacaGeneration,policy,policyKey:JSON.stringify([policy.id,policy.params])});
 }
@@ -500,26 +515,46 @@ function dpPaintOptions(s){
 setInterval(()=>{if(authorized&&!app.hidden&&!document.hidden&&marketContext?.ticker===val('paTarget').toUpperCase()&&!marketBusy)renderWorkspace();},15000);
 $('dpLocalAnalysis').addEventListener('toggle',()=>{if(!$('dpLocalAnalysis').open)return;const p=dpLastPainted;if(p?.uid===activeUid&&p.s.ticker===val('paTarget').toUpperCase()&&p.s.inputs.dte===optionInputs().dte)renderLocalAnalysis(p.s);else renderOptions();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authorized&&!app.hidden)renderWorkspace();});
-// Calendar is presentation-only: existing numeric DTE and render path are unchanged.
+// Calendar targets are session-validated. No date-free strike calculation is rendered.
 var dpSLSelectedDate=null;
-function dpSLMarketDate(now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(p=>p.type!=='literal').reduce((a,p)=>(a[p.type]=p.value,a),{});}
+function dpSLMarketDate(now=new Date(Date.now())){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(p=>p.type!=='literal').reduce((a,p)=>(a[p.type]=p.value,a),{});}
 function dpSLToday(){const p=dpSLMarketDate();return p.year+'-'+p.month+'-'+p.day;}
 function dpSLDateOffset(base,n){return new Date(Date.parse(base+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);}
 function dpSLDateDays(value,base=dpSLToday()){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;const t=Date.parse(value+'T00:00:00Z');if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==value)return null;const n=(t-Date.parse(base+'T00:00:00Z'))/86400000;return Number.isInteger(n)&&n>=1&&n<=90?n:null;}
+function dpSLModelOrigin(){return dpExchange.expectedCompleted(Date.now(),1)?.[0]??null;}
+function dpSLValidDte(d,base=dpSLToday(),origin=dpSLModelOrigin()){
+ if(!Number.isInteger(d)||d<1||d>90)return false;
+ const target=dpSLDateOffset(base,d);
+ return dpExchange.session(target)===true&&(!origin||dpSLDateDays(target,origin)!==null);
+}
+function dpSLDefaultDte(base=dpSLToday(),origin=dpSLModelOrigin()){
+ for(let d=4;d<=90;d++)if(dpSLValidDte(d,base,origin))return d;
+ for(let d=1;d<4;d++)if(dpSLValidDte(d,base,origin))return d;
+ return null;
+}
 function dpSLRenderDate(dte){
  const b=$('dpSLCalendar'),label=$('dpSLCalendarLabel');if(!b||!label)return;
- const n=Number(dte),valid=Number.isInteger(n)&&n>=1&&n<=90,date=valid?dpSLDateOffset(dpSLToday(),n):null;
+ const n=Number(dte),base=dpSLToday(),valid=dpSLValidDte(n,base),date=valid?dpSLDateOffset(base,n):null;
  const display=date?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z')):null;
  dpSetUI(label,'textContent',display?'Expiration: '+display+' ('+n+'D)':'Choose date');
- b.title=display?'Target date '+date+' · calendar days, not a verified listed expiration':'Choose expiration date (optional)';
+ b.title=display?'Target date '+date+' · calendar days, not a verified listed expiration':'Choose a valid expiration date';
 }
-function dpSLSyncCalendar(){const b=$('dpSLCalendar'),label=$('dpSLCalendarLabel'),input=$('dpDte');if(!b||!label)return;if(dpSLSelectedDate&&String(dpSLDateDays(dpSLSelectedDate))!==input.value)dpSLSelectedDate=null;b.setAttribute('aria-pressed',String(!!dpSLSelectedDate));label.hidden=false;dpSLRenderDate(input.value);}
-function dpSLDatePreview(){const n=dpSLDateDays($('dpSLDate').value);$('dpSLDateHint').textContent=n===null?'Choose a date 1–90 calendar days away.':n+' calendar day'+(n===1?'':'s')+' to expiration';$('dpSLDateApply').disabled=n===null;}
+function dpSLSyncCalendar(){
+ const b=$('dpSLCalendar'),label=$('dpSLCalendarLabel'),input=$('dpDte');if(!b||!label)return;
+ const base=dpSLToday(),origin=dpSLModelOrigin();
+ for(const preset of $('dpStrikeLevels').querySelectorAll('[data-sl-dte]')){
+  const enabled=dpSLValidDte(Number(preset.dataset.slDte),base,origin);if(preset.disabled===enabled)preset.disabled=!enabled;
+  const title=enabled?'Target '+dpSLDateOffset(base,Number(preset.dataset.slDte)):'Unavailable: closed market or outside model horizon';if(preset.title!==title)preset.title=title;
+ }
+ const custom=!!dpSLSelectedDate||!['1','4','7','14','30'].includes(input.value);
+ if(b.getAttribute('aria-pressed')!==String(custom))b.setAttribute('aria-pressed',String(custom));label.hidden=false;dpSLRenderDate(input.value);
+}
+function dpSLDatePreview(){const n=dpSLDateDays($('dpSLDate').value),valid=dpSLValidDte(n);$('dpSLDateHint').textContent=n===null?'Choose a future date within 90 calendar days.':!valid?'Choose an open exchange session within the model horizon.':n+' calendar day'+(n===1?'':'s')+' to target expiration';$('dpSLDateApply').disabled=!valid;}
 $('dpSLCalendar').addEventListener('click',()=>{const today=dpSLToday(),date=$('dpSLDate');date.min=dpSLDateOffset(today,1);date.max=dpSLDateOffset(today,90);date.value=dpSLSelectedDate&&dpSLDateDays(dpSLSelectedDate)!==null?dpSLSelectedDate:'';dpSLDatePreview();$('dpSLDateDialog').returnValue='cancel';$('dpSLDateDialog').showModal();});
 $('dpSLDate').addEventListener('input',dpSLDatePreview);
-$('dpSLDateDialog').addEventListener('close',()=>{const dialog=$('dpSLDateDialog');if(dialog.returnValue!=='apply')return;const date=$('dpSLDate').value,n=dpSLDateDays(date);if(n===null)return;dpSLSelectedDate=date;$('dpDte').value=String(n);$('dpDte').dispatchEvent(new Event('input',{bubbles:true}));});
+$('dpSLDateDialog').addEventListener('close',()=>{const dialog=$('dpSLDateDialog');if(dialog.returnValue!=='apply')return;const date=$('dpSLDate').value,n=dpSLDateDays(date);if(!dpSLValidDte(n))return;dpSLSelectedDate=date;$('dpDte').value=String(n);$('dpDte').dispatchEvent(new Event('input',{bubbles:true}));});
 $('dpDte').addEventListener('input',()=>{dpSLSyncCalendar();renderOptions();});
-$('dpStrikeLevels').addEventListener('click',e=>{const b=e.target.closest('button[data-sl-dte]');if(!b)return;dpSLSelectedDate=null;const input=$('dpDte');input.value=b.dataset.slDte;input.dispatchEvent(new Event('input',{bubbles:true}));});
+$('dpStrikeLevels').addEventListener('click',e=>{const b=e.target.closest('button[data-sl-dte]');if(!b||b.disabled||!dpSLValidDte(Number(b.dataset.slDte)))return;dpSLSelectedDate=null;const input=$('dpDte');input.value=b.dataset.slDte;input.dispatchEvent(new Event('input',{bubbles:true}));});
 // Search requests are debounced and isolated from stale results.
 let suggestSeq=0,suggestTimer=0,suggestAbort=null,suggestRows=[],suggestIndex=-1;
 function closeSuggestions(){++suggestSeq;clearTimeout(suggestTimer);suggestAbort?.abort();suggestRows=[];suggestIndex=-1;$('paCandidates').replaceChildren();$('paTarget').setAttribute('aria-expanded','false');$('paTarget').removeAttribute('aria-activedescendant')}
@@ -599,7 +634,7 @@ const arLink=(url,label)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.
 function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){arOwner=uid;let model='claude-haiku-5-5';try{const saved=localStorage.getItem('dp-research-model:'+uid);if(uid&&Object.hasOwn(arModels,saved))model=saved;}catch{}$('v122Model').value=model;arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
 window.dpResearchReset=arSyncOwner;
 function arKeyStatus(){const verified=!!arKey&&arVerifiedKey===arKey&&arVerifiedModel===arModel();const message=arChecking?'Checking Claude model access…':verified?'Connected · '+arModelName(arModel())+' verified.':arKey?'Key configured · connect to verify model access.':'Not configured.';txt('dpClaudeStatus',message);const top=$('dpClaudeTop');top.dataset.state=arChecking?'busy':verified?'on':arKey?'configured':'off';$('dpClaudeConnect').disabled=arChecking;$('v122Model').disabled=arBusy;top.title='Claude: '+message;top.setAttribute('aria-label',top.title);}
-function arContext(){const ticker=val('paTarget').trim().toUpperCase(), raw=val('dpDte'), d=Number(raw);return {ticker,dte:raw&&Number.isInteger(d)&&d>=1&&d<=90?d:null};}
+function arContext(){const ticker=val('paTarget').trim().toUpperCase(),{dte,expiration}=optionInputs();return {ticker,dte,expiration};}
 function arRange(z){return z?money(z.low)+(z.low===z.high?'':' – '+money(z.high)):'—';}
 function arNewsTime(value,asOf){if(!value)return 'Publication time unavailable';if(!/T.*(?:Z|[+-]\d{2}:?\d{2})$/.test(value))return 'Published '+value;const delta=Date.parse(asOf)-Date.parse(value);if(!Number.isFinite(delta)||delta<0)return 'Published '+value;const minutes=Math.floor(delta/60000);return (minutes<60?minutes+' min ago':minutes<1440?Math.floor(minutes/60)+' hr ago':Math.floor(minutes/1440)+' days ago')+' at research time · '+new Date(value).toLocaleString();}
 function arDraw(){const host=$('arContent');host.replaceChildren();const p=arReport;if(!p)return;const {snapshot:s,result}=p,r=result.report;const estimate=arEstimate(result);txt('arUsage',[Number.isFinite(p.durationMs)?(p.durationMs/1000).toFixed(1)+' s':'',estimate!==null?'Est. $'+estimate.toFixed(4):'Cost unavailable'].filter(Boolean).join(' · '));const modelDisplay=Array.isArray(r.displayLevels);const levels=modelDisplay?r.displayLevels.filter(z=>z&&typeof z==='object'&&Number.isFinite(z.low)&&Number.isFinite(z.high)&&0<z.low&&z.low<=z.high&&z.high<1e9&&['support','resistance'].includes(z.side)&&['Immediate','Intermediate','Intermediate 2','Major structural'].includes(z.tier)):Array.isArray(r.levels)?r.levels:[];const modelLabel=z=>'Claude estimate · '+(z.sourceLinked===true?'Source linked':'No verified source');const levelLink=(z,label)=>{if(!modelDisplay)return arLink(z.url,label);if(z.sourceLinked===true){const a=arLink(z.url,label);if(a.tagName==='A')return a;}return arE('span',label);};const status=arE('div',null,'arStatusLine');status.append(arE('strong',r.outlook,/Bullish/.test(r.outlook)?'arGood':/Bearish/.test(r.outlook)?'arBad':''),arE('span',' · Risk: '+r.risk,'pro-note'));host.append(status);
@@ -644,7 +679,7 @@ function arWarningOff(uid){try{return !!uid&&localStorage.getItem('dp-research-w
 function arWarningSet(uid,off){if(!uid||!sameUser(uid))return;try{localStorage.setItem('dp-research-warning-off:'+uid,off?'1':'0')}catch{}}
 let arConfirmPending=false;
 async function arConfirmPaid(uid,context){if(arWarningOff(uid))return true;if(arConfirmPending)return false;const d=$('arConfirmDialog');arConfirmPending=true;const key=arKey,model=arModel();try{txt('arConfirmTitle','Research '+context.ticker);$('arConfirmSkip').checked=false;d.returnValue='cancel';const accepted=await new Promise(resolve=>{d.addEventListener('close',()=>resolve(d.returnValue==='confirm'),{once:true});d.showModal()});if(!accepted||!sameUser(uid)||arBusy||arChecking||arKey!==key||arModel()!==model||JSON.stringify(arContext())!==JSON.stringify(context))return false;if($('arConfirmSkip').checked)arWarningSet(uid,true);return true}finally{arConfirmPending=false}}
-$('arRun').onclick=async()=>{const uid=arSyncOwner();if(!sameUser(uid)||arBusy||arChecking)return;if(!arKey||arVerifiedKey!==arKey||arVerifiedModel!==arModel()){v105SelectTab('Claude');if(!$('dpSettings').open)$('dpSettings').showModal();return;}const context=arContext();if(!/^[A-Z][A-Z0-9.\-]{0,14}$/.test(context.ticker)){toast('Select or enter a valid ticker.');return;}if(!await arConfirmPaid(uid,context)||!sameUser(uid)||arBusy||arChecking)return;const snapshot={...context,expiration:context.dte?new Date(Date.parse(v909NYDay()+'T00:00:00Z')+context.dte*86400000).toISOString().slice(0,10):null},generation=++arGeneration,requestKey=arKey,requestModel=arModel(),started=performance.now();arBusy=true;arRequest=snapshot;arRenderedTicker=snapshot.ticker;v122Tab('research');$('v122Empty').hidden=true;$('v122ArHead').hidden=false;$('v122ArHead').append($('arRun'));$('v122Model').disabled=true;if(!arReport){$('arContent').replaceChildren();txt('arStamp','');txt('arUsage','');}txt('arFresh','');txt('arMessage','Researching news and market evidence · one request…');$('arRun').disabled=true;$('arRun').setAttribute('aria-busy','true');
+$('arRun').onclick=async()=>{const uid=arSyncOwner();if(!sameUser(uid)||arBusy||arChecking)return;if(!arKey||arVerifiedKey!==arKey||arVerifiedModel!==arModel()){v105SelectTab('Claude');if(!$('dpSettings').open)$('dpSettings').showModal();return;}const context=arContext();if(!/^[A-Z][A-Z0-9.\-]{0,14}$/.test(context.ticker)){toast('Select or enter a valid ticker.');return;}if(!await arConfirmPaid(uid,context)||!sameUser(uid)||arBusy||arChecking)return;const snapshot={...context},generation=++arGeneration,requestKey=arKey,requestModel=arModel(),started=performance.now();arBusy=true;arRequest=snapshot;arRenderedTicker=snapshot.ticker;v122Tab('research');$('v122Empty').hidden=true;$('v122ArHead').hidden=false;$('v122ArHead').append($('arRun'));$('v122Model').disabled=true;if(!arReport){$('arContent').replaceChildren();txt('arStamp','');txt('arUsage','');}txt('arFresh','');txt('arMessage','Researching news and market evidence · one request…');$('arRun').disabled=true;$('arRun').setAttribute('aria-busy','true');
 try{const response=await dpApi('advanced-research',{method:'POST',body:JSON.stringify({claudeKey:arKey,model:requestModel,explicitResearch:true,context})});const result=await response.json().catch(()=>null);if(!response.ok||!result?.report||result.model!==requestModel)throw Error(result?.error||'Research backend unavailable. Deploy matching backend.');if(!sameUser(uid)||generation!==arGeneration)return;if(arKey===requestKey&&arModel()===requestModel){arVerifiedKey=requestKey;arVerifiedModel=requestModel;arKeyStatus();}const p={snapshot,result,durationMs:performance.now()-started};const saved=await arStore(uid,p);if(!sameUser(uid)||generation!==arGeneration)return;if(arContext().ticker===snapshot.ticker){arReport=p;arDraw();txt('arMessage',(saved?'':'Report not saved to history. ')+(result.report.partial?'Partial report — sources preserved. No automatic retry.':''));}}catch(e){if(sameUser(uid)&&generation===arGeneration){if(arContext().ticker===snapshot.ticker)txt('arMessage',String(e.message||'Research unavailable').slice(0,240));}}finally{if(sameUser(uid)&&generation===arGeneration){arBusy=false;arRequest=null;$('v122Model').disabled=false;$('arRun').removeAttribute('aria-busy');arRefresh();}}};
 async function arConnect(restored=false){const uid=arSyncOwner();if(!sameUser(uid)||arChecking)return;const k=$('paClaudeKey').value.trim();if(!/^[!-~]{12,512}$/.test(k)){txt('dpClaudeStatus','Enter a valid Claude API key.');return;}let arConnectError='';const epoch=++arCheckEpoch,model=arModel();arChecking=true;arKey=k;arVerifiedKey='';arKeyStatus();try{const res=await dpApi('claude-connect',{method:'POST',body:JSON.stringify({claudeKey:k,model})});const result=await res.json().catch(()=>null);if(!res.ok||!result?.connected||result.model!==model)throw Error(result?.error||'Claude connection unavailable. Deploy matching backend.');if(!sameUser(uid)||epoch!==arCheckEpoch||arKey!==k)return;arVerifiedKey=k;arVerifiedModel=model;arChecking=false;arKeyStatus();if(!restored)await saveDevice('Claude');}catch(e){if(sameUser(uid)&&epoch===arCheckEpoch){arChecking=false;arVerifiedKey='';arKeyStatus();arConnectError=String(e.message||'Connection unavailable').slice(0,240);txt('dpClaudeStatus',arConnectError);}}finally{if(sameUser(uid)&&epoch===arCheckEpoch){arChecking=false;arKeyStatus();if(!arVerifiedKey)txt('dpClaudeStatus',arConnectError||'Connection not verified. Check API key, model access and backend.');}arRefresh();}}
 $('dpClaudeConnect').onclick=()=>arConnect(false);
