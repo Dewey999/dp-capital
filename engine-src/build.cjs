@@ -4,16 +4,11 @@
 const fs=require('node:fs'),path=require('node:path');
 const parts=[
   "indicators.js",
-  "listed-contract-ranges.js",
   "data-quality.js",
-  "legacy-analysis-snapshot.js",
-  "stock-ranges.js",
   "structural-policy.js",
   "market-contract.js",
   "adaptive-structure.js",
-  "strike-selector.js",
-  "listed-strike-matching.js",
-  "option-preferences.js"
+  "strike-selector.js"
 ];
 const bundle=()=>Buffer.concat(parts.map(p=>fs.readFileSync(path.join(__dirname,p))));
 const target=path.resolve(__dirname,'../v9-engine-refactor.js');

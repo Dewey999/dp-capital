@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),cp=require('node:child_process');
-const engine=require('../../v9-engine-refactor'),cal=require('../../assets/js/exchange-calendar'),q=require('../../quant-layer');
+const engine=require('../../v9-engine-refactor'),cal=require('../../assets/js/exchange-calendar');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const now=Date.parse('2026-12-10T15:00Z');
 function sample(time=now,n=210){
@@ -54,14 +54,13 @@ test('structural invariance, quote basis, closed dates and ordered strike tiers 
   const date=new Date(now+dte*864e5).toISOString().slice(0,10);
   assert.equal(s.canEvaluate,cal.session(date));
   if(!s.canEvaluate){assert(s.strikes.call.concat(s.strikes.put).every(z=>!z));continue;}
-  const probs=q.snapshot(s,s.strikes);assert.deepEqual(s.quantitative.terminalBand,probs.range);
+  const variance=s.quantitative.variance,sd=Math.sqrt(variance);assert.deepEqual(s.quantitative.terminalBand,{lower:s.spot*Math.exp(-variance/2-sd),upper:s.spot*Math.exp(-variance/2+sd)});
   for(const side of ['put','call']){
    let prev=Infinity;
    for(const [i,z] of s.strikes[side].entries()){
     if(!z)continue;
     const d=(z.price-s.spot)*(side==='put'?-1:1);
     assert(d>0&&prev>d);prev=d;
-    assert(Math.abs(probs[side][i]-q.terminalOTM(s.spot,z.price,s.quantitative.variance,side))<1e-13);
    }
   }
  }
@@ -121,19 +120,6 @@ test('dashboard entrypoints have no observation, publication or learning depende
  const scope={};vm.runInNewContext(old,scope);
  assert.deepEqual(engine.structuralPolicy,structuredClone(scope.DPLevelPolicies.normalize('distance-v1')));
 });
-test('walk-forward replay pairs fixed strikes and never scores across a missing session',()=>{
- const {replay}=require('../../offline/replay.cjs');
- const {ticker,bars}=sample(now,240),rows=[];
- const result=replay([{ticker,bars}],x=>rows.push(x));
- assert(result.stats.paired>0);assert(rows.some(r=>r.levels?.length&&r.sessions===5));
- const first=rows.find(r=>r.rows);assert.equal(first.rows.length,6);
- assert.equal(first.rows[0].previous.models.current.brier,first.rows[0].previous.models.prior.brier);
- const end=bars[205].date;bars.splice(205,1);
- const partial=[];
- assert(replay([{ticker,bars}],x=>partial.push(x)).stats.missing>0);
- assert(!partial.some(r=>r.date<end&&r.end>=end));
-});
-
 test('structural-only suffix recovery is explicit, retains strict strike contract and rejects unsafe histories',()=>{
  const x=sample(now,350),cut=100;
  x.bars.slice(0,cut).forEach(b=>{for(const k of ['open','low','high','close'])b[k]*=2;});

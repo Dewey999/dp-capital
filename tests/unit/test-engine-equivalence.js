@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),cp=require('node:child_process');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
-function context(bundle){const x={};vm.createContext(x);for(const code of [read('assets/js/exchange-calendar.js'),read('quant-layer.js'),bundle])vm.runInContext(code,x);return x;}
-const old=context(cp.execFileSync('git',['show','3b7068b151754e8da493bc9d7b59679d17c8bfc9:v9-engine-refactor.js'],{cwd:root,encoding:'utf8'})),next=context(read('v9-engine-refactor.js'));
+function context(bundle){const x={};vm.createContext(x);for(const code of [read('assets/js/exchange-calendar.js'),bundle])vm.runInContext(code,x);return x;}
+const old=context(cp.execFileSync('git',['show','7dbc88e1102e7dbedb2558d341ec74c053c9ff12:v9-engine-refactor.js'],{cwd:root,encoding:'utf8'})),next=context(read('v9-engine-refactor.js'));
 const now=Date.parse('2026-12-14T15:40:00Z');
 function fixture(n,seed,kind){let s=seed>>>0,p=100;const rand=()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296};return next.dpExchange.expectedCompleted(now,n).map(date=>{let open=p*Math.exp((rand()-.5)*.018),close=open*Math.exp((rand()-.5)*(kind===1?.085:.035)+(kind===2?.0015:kind===3?-.0015:0));const high=Math.max(open,close)*(1+.018*rand()),low=Math.min(open,close)*(1-.018*rand());p=close;return {date,open,high,low,close,volume:1e6*(.5+rand())}})}
 test('optimized engine preserves complete snapshots and volatility profiles in 20 synthetic cases',()=>{
