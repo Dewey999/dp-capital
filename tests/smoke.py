@@ -27,7 +27,7 @@ with sync_playwright() as pw:
         if 'engineProgress' in r.request.url:errors.append('study traffic')
         r.abort()
  page.route('**/*',route)
- page.add_init_script('Date.now=()=>Date.parse("2026-12-10T15:00Z")')
+ page.add_init_script('Date.now=()=>Date.parse("2026-12-14T15:00Z")')
  page.goto('https://dewey999.github.io/dp-capital/')
  page.wait_for_timeout(700)
  assert not errors,errors
@@ -68,12 +68,15 @@ with sync_playwright() as pw:
  assert 'Structural strike references' in summary,summary
  assert page.locator('.dp-sl-otm').count()==6
  assert all(not x for x in page.locator('.dp-sl-otm').all_text_contents())
- assert page.locator('[data-sl-dte="30"]').is_disabled()
+ assert not page.locator('[data-sl-dte="30"]').is_disabled()
  assert not page.locator('[data-sl-dte="1"]').is_disabled()
  assert page.locator('[data-sl-dte="7"]').get_attribute('aria-pressed')=='true'
  assert not page.locator('[data-sl-dte=""]').count()
- page.evaluate("""()=>document.querySelector('[data-sl-dte="1"]').click()""")
- page.wait_for_function("""document.querySelector('[data-sl-dte="1"]').getAttribute('aria-pressed')==='true'""",timeout=6000)
+ for d in (1,4,7,14,30):
+    page.locator(f'[data-sl-dte="{d}"]').click()
+    page.wait_for_function(f"document.querySelector('#dpSLQuant').textContent.includes(' · {d}D · ')",timeout=8000)
+    assert page.locator(f'[data-sl-dte="{d}"]').get_attribute('aria-pressed')=='true'
+    assert all(x!='—' for x in page.locator('.dp-sl-choice strong').all_text_contents())
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed')
  browser.close()
