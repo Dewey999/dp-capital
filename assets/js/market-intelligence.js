@@ -87,7 +87,7 @@ window.dpEngineHealth=function(){
    openPct:100*(b.open/prev-1),closePct:100*(b.close/prev-1),corroborated:!!r&&r.previousClose===prev&&r.open===b.open&&r.close===b.close});
  }
  const s=dpLastPainted?.uid===activeUid&&dpLastPainted.s?.ticker===t?dpLastPainted.s:null;
- return {version:'v5-structural-preview1',ticker:t,feed:feed||null,rows:rows.length,firstSession:rows[0]?.date??null,
+ return {version:'v5-structural-preview2',ticker:t,feed:feed||null,rows:rows.length,firstSession:rows[0]?.date??null,
   lastSession:rows.at(-1)?.date??null,expectedLast:dpExchange.expectedCompleted(now,1)?.[0]??null,
   lastClose:rows.at(-1)?.close??null,quotePreviousClose:ctx.quote?.previousClose??null,proofVerified:p?.verified===true,
   strictProblem:DPV9.historyProblem(rows,now,t,feed,p??null),historyAudit:ctx.historyAudit??null,
@@ -316,10 +316,10 @@ function dpRenderLegacyStrikeLevels(s){
  host.hidden=!s.matched;if(host.hidden){host._slKey='';return;}
  dpSLRenderDate(s.inputs.dte);
  const dte=s.inputs.dte,eligible=Number.isInteger(dte)&&dte>=1&&dte<=90&&!!s.inputs.expiration&&s.canEvaluate===true;
- const data=eligible?dpStrikeCandidates(s):{put:[null,null,null],call:[null,null,null]},key=JSON.stringify([s.ticker,dte,s.inputs.expiration,eligible,data,s.quality?.options?.reasons]);
+ const data=eligible?dpStrikeCandidates(s):{put:[null,null,null],call:[null,null,null]},key=JSON.stringify([s.ticker,dte,s.inputs.expiration,eligible,s.strikeBasis,s.horizon?.issueSession,s.horizon?.modelDays,s.spot,data,s.quality?.options?.reasons]);
  if(host._slKey===key)return;host._slKey=key;
  for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===(dte?String(dte):'')));
- const summary=$('dpSLQuant');summary.parentElement.hidden=!dte;summary.hidden=!dte;summary.textContent=!dte?'':eligible?'Structural strike references · '+dte+'D · historical volatility · not calibrated probabilities':(s.quality?.options?.reasons?.[0]||'Historical strike references unavailable');
+ const summary=$('dpSLQuant');summary.parentElement.hidden=!dte;summary.hidden=!dte;summary.textContent=!dte?'':eligible?'Structural strike references · '+dte+'D · '+(s.strikeBasis==='completed-close'?'completed '+s.horizon.issueSession+' close '+money(s.spot)+' · '+s.horizon.modelDays+'D from close · ':'live reference '+money(s.spot)+' · ')+'historical volatility · not calibrated probabilities':(s.quality?.options?.reasons?.[0]||'Historical strike references unavailable');
  summary.title='Shared support/resistance zones and ATR buffer, with expiration-adjusted historical expected move. Estimated levels are labeled separately. Not listed strikes or OTM probabilities.';
  for(const side of ['put','call'])for(let i=0;i<3;i++){
   const x=data[side][i],cell=$('dpSL-'+side+'-'+i);
@@ -337,7 +337,11 @@ function dpAnalysisStop(){const w=dpAnalysisWorkerState;if(!w)return;clearTimeou
 function dpWorkerQuoteCurrent(snapshot,submitted,current,now){
  if(snapshot.ticker!==submitted.ticker||submitted.bars.at(-1)?.date!==globalThis.dpExchange?.expectedCompleted(now,1)?.[0])return false;
  const used=snapshot.quote;
- if(!used)return !snapshot.canEvaluate;
+ if(!used){
+  if(!snapshot.canEvaluate)return true;
+  const origin=submitted.bars.at(-1),h=DPV9.completedStrikeHorizon(now,submitted.inputs.dte,origin?.date);
+  return snapshot.strikeBasis==='completed-close'&&snapshot.spot===origin?.close&&!!h&&h.expirationDate===submitted.inputs.expiration&&h.expirationDate===snapshot.horizon?.expirationDate&&h.modelDays===snapshot.horizon.modelDays;
+ }
  if(used.symbol!==submitted.ticker||!dpRegularQuote(used,now))return false;
  const age=now-Date.parse(used.asOf);
  return age>=0&&age<=120000&&snapshot.spot===used.price&&
@@ -369,7 +373,7 @@ function dpAnalysisSubmit(job){
  if(w&&(w.uid!==job.uid||w.gen!==job.gen||w.alpacaGen!==job.alpacaGen||w.ticker!==job.input.ticker||w.history!==job.input.bars)){dpAnalysisStop();w=null;}
  if(!w){
   try{
-   const worker=new Worker('analysis-worker-refactor.js?v=v41-health1');
+   const worker=new Worker('analysis-worker-refactor.js?v=v5-structural-preview2');
    w={worker,uid:job.uid,gen:job.gen,alpacaGen:job.alpacaGen,ticker:job.input.ticker,history:job.input.bars,seq:0};dpAnalysisWorkerState=w;
    worker.onmessage=e=>{
     if(dpAnalysisWorkerState!==w)return;
@@ -393,7 +397,7 @@ function dpAnalysisSubmit(job){
 }
 function dpPaintSynchronous(input,now){
  const result=DPV9.technicalSnapshot(input,now);
- if(result.quote&&!dpWorkerQuoteCurrent(result,input,marketContext?.quote,Date.now())){
+ if((result.quote||result.strikeBasis==='completed-close')&&!dpWorkerQuoteCurrent(result,input,marketContext?.quote,Date.now())){
   dpStrikePending(input.inputs.dte);
   setTimeout(renderOptions,0);
   return;
@@ -407,7 +411,7 @@ function renderOptions(){
   dpAnalysisStop();dpPaintSynchronous(input,now);return;
  }
  const previous=dpLastPainted;
- if(!previous||previous.uid!==activeUid||previous.s.ticker!==input.ticker||previous.s.inputs.expiration!==input.inputs.expiration||!Number.isFinite(previous.s.spot)||(!input.quote&&previous.s.quote)||((now-Date.parse(input.quote?.asOf)>120000)&&previous.s.quote))dpStrikePending(input.inputs.dte,!previous||previous.uid!==activeUid||previous.s.ticker!==input.ticker||!Number.isFinite(previous.s.spot)||(!input.quote&&previous.s.quote));
+ if(!previous||previous.uid!==activeUid||previous.s.ticker!==input.ticker||previous.s.inputs.expiration!==input.inputs.expiration||!Number.isFinite(previous.s.spot)||(!input.quote&&previous.s.quote)||(previous.s.strikeBasis==='completed-close'&&dpExchange.state(now).market==='regular')||((now-Date.parse(input.quote?.asOf)>120000)&&previous.s.quote))dpStrikePending(input.inputs.dte,!previous||previous.uid!==activeUid||previous.s.ticker!==input.ticker||!Number.isFinite(previous.s.spot)||(!input.quote&&previous.s.quote));
  const policy={schema:1,id:DPV9.levelPolicy,params:DPV9.levelParameters};
  dpAnalysisSubmit({input,now,uid:activeUid,gen:dpCredentialGeneration,alpacaGen:dpAlpacaGeneration,policy,policyKey:JSON.stringify([policy.id,policy.params])});
 }

@@ -6,7 +6,8 @@ function dpStrikeCandidates(s,poolBySide=null){
  const spot=s?.spot,atr=s?.technical?.metrics?.atr,dte=s?.inputs?.dte;
  if(!s?.matched||!valid(spot)||!valid(atr)||!['Good','Limited'].includes(s.quality?.status))return empty('Insufficient validated price or historical data.');
  const move=s.quantitative?.expectedMove;
- if(dte&&(!s.quote||!valid(move)))return empty('Expiration estimates unavailable; clear DTE for structural levels.');
+ const completed=s.strikeBasis==='completed-close'&&s.canEvaluate===true&&Number.isInteger(s.horizon?.modelDays)&&s.horizon.modelDays>=1&&s.horizon.modelDays<=90;
+ if(dte&&((!s.quote&&!completed)||!valid(move)))return empty('Expiration estimates unavailable; clear DTE for structural levels.');
  const buffer=Math.max(.15*atr,dte?.10*move:0);
  const ranked=Number.isInteger(dte)&&dte>=1&&dte<=90;
  const get=side=>{

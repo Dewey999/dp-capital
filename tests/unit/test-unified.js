@@ -180,3 +180,24 @@ test('ordinary large moves retain provisional technical analysis without enablin
  for(const b of wrong.bars.slice(i))for(const k of ['open','high','low','close'])b[k]*=1.27;
  wrong.bars[205].symbol='OTHER';assert(!engine.technicalSnapshot(wrong,now).spot);
 });
+
+test('completed-close structural strikes outside regular session preserve origin, expiry and fail-closed data checks',()=>{
+ for(const [stamp,dte,origin,days,expiry] of [
+ ['2026-12-11T22:00Z',7,'2026-12-11',7,'2026-12-18'],
+ ['2026-12-12T15:00Z',6,'2026-12-11',7,'2026-12-18'],
+ ['2026-12-14T13:00Z',4,'2026-12-11',7,'2026-12-18'],
+ ['2026-12-14T22:00Z',4,'2026-12-14',4,'2026-12-18']]){
+  const t=Date.parse(stamp),x=sample(t,75);x.inputs={dte};x.quote=null;
+  const s=engine.technicalSnapshot(x,t);
+  assert.equal(s.strikeBasis,'completed-close');assert.equal(s.quote,null);assert.equal(s.spot,x.bars.at(-1).close);
+  assert.equal(s.horizon.issueSession,origin);assert.equal(s.horizon.expirationDate,expiry);assert.equal(s.horizon.modelDays,days);
+  assert.deepEqual(s.quantitative,engine.distribution(s.spot,engine.volatilityProfile(x.bars),days));
+  assert(s.strikes.put.some(Boolean)&&s.strikes.call.some(Boolean));
+  for(const side of ['put','call']){let prev=Infinity;for(const z of s.strikes[side]){if(!z)continue;const d=(side==='put'?-1:1)*(z.price-s.spot);assert(d>0&&d<prev);prev=d;}}
+  const missing=sample(t,75);missing.inputs={dte};missing.bars.pop();assert(!engine.technicalSnapshot(missing,t).canEvaluate);
+  const proof=sample(t,75);proof.inputs={dte};proof.provenance={verified:false};assert(!engine.technicalSnapshot(proof,t).canEvaluate);
+ }
+ const t=Date.parse('2026-12-14T16:00Z'),x=sample(t,75);x.quote=null;x.inputs={dte:4};assert(!engine.technicalSnapshot(x,t).canEvaluate);
+ const closed=Date.parse('2026-12-12T15:00Z'),y=sample(closed,75);y.inputs={dte:1};assert(!engine.technicalSnapshot(y,closed).canEvaluate);
+ assert.equal(engine.completedStrikeHorizon(closed,90,'2026-12-11'),null);
+});

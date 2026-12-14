@@ -276,6 +276,19 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
    penetrationATR:Math.max(0,...after.map(b=>support?zone.low-b.low:b.high-zone.high))/atr};
  }
  Object.assign(E,{historyProblem,regularQuote,integratedVariance,distribution,bracket,outcome});
+ // Completed-close references outside regular trading; no fabricated live quote.
+ E.completedStrikeHorizon=(now,dte,origin)=>{
+  if(!calendar||!Number.isInteger(dte)||dte<1||dte>90)return null;
+  const {day,market}=calendar.state(now);
+  if(!['premarket','afterhours','closed'].includes(market)||!day||origin!==calendar.expectedCompleted(now,1)?.[0])return null;
+  const modelDays=(Date.parse(day)-Date.parse(origin))/86400000+dte;
+  if(!Number.isInteger(modelDays)||modelDays<1||modelDays>90)return null;
+  const close=calendar.closeTime(origin);
+  if(!Number.isFinite(close))return null;
+  const dates=calendar.horizon(close-1,modelDays);
+  const expiry=new Date(Date.parse(day)+dte*86400000).toISOString().slice(0,10);
+  return dates?.expirationDate===expiry?{...dates,modelDays}:null;
+ };
  E.expiryHorizon=(now,dte)=>{
   const dates=calendar.horizon(now,dte);
   return dates&&dates.expectedSessions.at(-1)===dates.expirationDate?dates:null;
@@ -717,15 +730,18 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
   const v=historyOK?volProfile(bars):null;
   const status=!ticker?'Unavailable':!historyOK?'Poor':!!fallback||!basisOK||!provenance||age>60000||feed==='IEX'||tech.status!=='Good'||!levels.support?.length||!levels.resistance?.length||v?.ratio>2?'Limited':'Good';
   const reason=!ticker?'Select a stock.':!historyOK?(review?.events.length?'History withheld: possible split or exceptional gap '+eventDescription(review.events.filter(e=>e.suspect).at(-1)||review.events.at(-1))+'; fewer than 60 usable sessions or basis unresolved.':problem||'Insufficient validated completed Alpaca history.'):fallback?(fallback.retained.length?`Provisional technical data: ${fallback.retained.length} large move(s) not independently verified; ${bars.length} sessions used. Latest: ${eventDescription(fallback.retained.at(-1))}.${fallback.excluded?' '+fallback.excluded+' earlier rows excluded.':''}`:`Limited history: ${bars.length} completed sessions since ${fallback.firstSession}; ${fallback.excluded} earlier rows excluded after an unverified price discontinuity.`):!basisOK?'Historical close basis only; fresh consistent Finnhub price not established.':`Finnhub price / Alpaca ${feed} completed history; prior-close consistency passed.`;
-  const horizon=dte&&basisOK&&!fallback?E.expiryHorizon(now,dte):null;
-  const quantitative=horizon?E.distribution(spot,v,dte):null;
+  const liveHorizon=dte&&basisOK&&!fallback?E.expiryHorizon(now,dte):null;
+  const closeHorizon=dte&&!basisOK&&historyOK&&!problem&&!fallback?E.completedStrikeHorizon(now,dte,bars.at(-1)?.date):null;
+  const horizon=liveHorizon||closeHorizon;
+  const quantitative=horizon?E.distribution(spot,v,closeHorizon?.modelDays??dte):null;
+  const strikeBasis=quantitative?(closeHorizon?'completed-close':'live'):null;
   const relevance=quantitative?Object.fromEntries(['support','resistance'].map(side=>[side,(levels[side]||[]).map(z=>({tier:z.tier,distance:z.distance,expectedMoveRatio:z.distance/quantitative.expectedMove,withinBoundary:side==='support'?z.high>=quantitative.lower:z.low<=quantitative.upper,score:z.strength+3*Math.exp(-(bars.length-1-z.last)/Math.max(10,Math.min(90,dte*2)))-5*z.distance/quantitative.expectedMove})).sort((a,b)=>b.score-a.score).map((z,i)=>({...z,rank:i+1}))])):null;
   const diagnostics=historyOK?[`History: ${bars.length} completed sessions; ${fallback?.retained.length?'large moves provisional':'basic integrity checks passed'}.`,
    fallback?(fallback.retained.length?'Large market moves retained for descriptive technical analysis only; split adjustment not independently certified.':'Recent segment passed the strict history contract; earlier price basis remains unverified.'):provenance?'Split basis matched.':'Price basis screened for discontinuities. No independent split certificate.',
    feed==='IEX'?'IEX volume and price extremes may differ from consolidated data; cross-feed OHLC accuracy unverified.':'SIP history; independent OHLC accuracy unverified.',basisOK?`Prior-close difference: ${(Math.abs(quote.previousClose-ind.price)/ind.price*100).toFixed(3)}%; quote age ${Math.round(age/1000)}s.`:'Live quote basis not verified.',v?.ratio>1.5?'Volatility windows disagree materially; range is regime-sensitive.':'Volatility estimates are historical, not forward-calibrated.',ind.weeklyTrend!=='unknown'&&ind.trend!==ind.weeklyTrend?'Daily and weekly trend measures disagree; directional evidence is mixed.':'Trend measures are descriptive, not forecasts.']:[];
-  const horizonReason=!dte?'Expiration analysis disabled; enter 1–90 calendar days.':fallback?'Legacy expiration estimates withheld on limited or provisional history; the independent direct strike model is unaffected.':basisOK&&!horizon?'No verified exchange session on the selected date.':!quantitative?'Expiration analysis unavailable: fresh consistent price and valid volatility required.':'Historical-volatility estimate, not implied volatility or a probability guarantee.';
+  const horizonReason=!dte?'Expiration analysis disabled; enter 1–90 calendar days.':fallback?'Expiration estimates withheld on limited or provisional history.':basisOK&&!horizon?'No verified exchange session on the selected date.':!quantitative?'Expiration analysis unavailable: valid expiration, volatility and fresh consistent regular-session price or latest completed close required.':strikeBasis==='completed-close'?'Historical-volatility reference from the latest completed close; not a live price or probability guarantee.':'Historical-volatility estimate, not implied volatility or a probability guarantee.';
   const metrics={};for(const k of ['rsi','atr','macd','signal','sma20','sma50','sma200','ema20','vol','price'])metrics[k]=historyOK&&num(ind[k])?ind[k]:null;metrics.trend=historyOK?ind.trend:null;metrics.weeklyTrend=historyOK?ind.weeklyTrend:null;metrics.trendContext=historyOK?trendContext(ind,bars,spot):null;metrics.vol=v?.baseline??null;metrics.support=levels.support?.[0]?.value??null;metrics.resistance=levels.resistance?.[0]?.value??null;
-  const snapshot={matched:!!ticker,ticker,company,inputs:{dte},horizon,
+  const snapshot={matched:!!ticker,ticker,company,inputs:{dte},horizon,strikeBasis,
    ranges:{immediate:E.bracket(levels,spot,'Immediate'),intermediate:E.bracket(levels,spot,'Intermediate')},
    quote:basisOK?quote:null,spot,priceBasis:basisOK?'Live Finnhub price':'Completed daily close',reason,quantitative,relevance,canEvaluate:!!quantitative,historyFallback:fallback?{sessions:bars.length,excluded:fallback.excluded,firstSession:fallback.firstSession}:null,historyReview:review?.events??null,quality:{status,technical:{status,reasons:[reason,...diagnostics,...tech.reasons]},options:{status:!dte?'Unavailable':quantitative?'Limited':'Poor',reasons:[horizonReason]}},technical:{metrics,historySource,structuralLevels:{support:levels.support?.[0],resistance:levels.resistance?.[0]},rankedLevels:levels,dynamicReferences:historyOK?dynamicReferences(ind,bars,spot,levels):{},volatility:v?.baseline??null,volatilityMethod:v?'Adaptive variance blend of available 10/20/30/60-session sample volatility and EWMA (lambda .94); sqrt(252) annualization':null,volatilityProfile:v,volatilityRatio:v?.ratio??null,relativeVolume:historyOK&&bars.slice(-21,-1).length===20?(()=>{const avg=mean(bars.slice(-21,-1).map(b=>b.volume));return avg>0&&num(bars.at(-1).volume)?bars.at(-1).volume/avg:null;})():null,backtest:historyOK&&!fallback?.retained.length?historicalCheck(ind,bars,policy.params.cluster,policy):null},fetchedAt};
   // Only compact, selected strike rows cross the worker boundary.
@@ -745,7 +761,8 @@ function dpStrikeCandidates(s,poolBySide=null){
  const spot=s?.spot,atr=s?.technical?.metrics?.atr,dte=s?.inputs?.dte;
  if(!s?.matched||!valid(spot)||!valid(atr)||!['Good','Limited'].includes(s.quality?.status))return empty('Insufficient validated price or historical data.');
  const move=s.quantitative?.expectedMove;
- if(dte&&(!s.quote||!valid(move)))return empty('Expiration estimates unavailable; clear DTE for structural levels.');
+ const completed=s.strikeBasis==='completed-close'&&s.canEvaluate===true&&Number.isInteger(s.horizon?.modelDays)&&s.horizon.modelDays>=1&&s.horizon.modelDays<=90;
+ if(dte&&((!s.quote&&!completed)||!valid(move)))return empty('Expiration estimates unavailable; clear DTE for structural levels.');
  const buffer=Math.max(.15*atr,dte?.10*move:0);
  const ranked=Number.isInteger(dte)&&dte>=1&&dte<=90;
  const get=side=>{

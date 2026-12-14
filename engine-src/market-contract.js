@@ -88,6 +88,19 @@
    penetrationATR:Math.max(0,...after.map(b=>support?zone.low-b.low:b.high-zone.high))/atr};
  }
  Object.assign(E,{historyProblem,regularQuote,integratedVariance,distribution,bracket,outcome});
+ // Completed-close references outside regular trading; no fabricated live quote.
+ E.completedStrikeHorizon=(now,dte,origin)=>{
+  if(!calendar||!Number.isInteger(dte)||dte<1||dte>90)return null;
+  const {day,market}=calendar.state(now);
+  if(!['premarket','afterhours','closed'].includes(market)||!day||origin!==calendar.expectedCompleted(now,1)?.[0])return null;
+  const modelDays=(Date.parse(day)-Date.parse(origin))/86400000+dte;
+  if(!Number.isInteger(modelDays)||modelDays<1||modelDays>90)return null;
+  const close=calendar.closeTime(origin);
+  if(!Number.isFinite(close))return null;
+  const dates=calendar.horizon(close-1,modelDays);
+  const expiry=new Date(Date.parse(day)+dte*86400000).toISOString().slice(0,10);
+  return dates?.expirationDate===expiry?{...dates,modelDays}:null;
+ };
  E.expiryHorizon=(now,dte)=>{
   const dates=calendar.horizon(now,dte);
   return dates&&dates.expectedSessions.at(-1)===dates.expirationDate?dates:null;
