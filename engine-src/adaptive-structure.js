@@ -216,10 +216,15 @@
     unique.push(z);
    }
    unique.sort((a,b)=>a.distance-b.distance);const first=selectImmediate(unique,ind.atr,params);
-   const major=[...unique].filter(z=>z.kind==='confirmed').sort((a,b)=>b.strength-a.strength||a.distance-b.distance)[0];
-   const chosen=[];if(first)chosen.push({...first,tier:'Immediate',major:first===major});
    const mid=unique.filter(z=>z!==first).slice(0,2);
-   mid.forEach((z,i)=>chosen.push({...z,tier:i?'Intermediate 2':'Intermediate',major:z===major}));if(major&&major!==first&&!mid.includes(major))chosen.push({...major,tier:'Major structural',major:true});
+   const near=first?[first,...mid]:mid;
+   // Major must be a distinct confirmed zone beyond the outer edge of every nearer tier.
+   const boundary=near.length?(sup?Math.min(...near.map(z=>z.low)):Math.max(...near.map(z=>z.high))):null;
+   const major=boundary===null?null:unique.filter(z=>z.kind==='confirmed'&&!near.includes(z)&&(sup?z.high<boundary:z.low>boundary))
+    .sort((a,b)=>b.strength-a.strength||a.distance-b.distance)[0];
+   const chosen=[];if(first)chosen.push({...first,tier:'Immediate',major:false});
+   mid.forEach((z,i)=>chosen.push({...z,tier:i?'Intermediate 2':'Intermediate',major:false}));
+   if(major)chosen.push({...major,tier:'Major structural',major:true});
    const describe=z=>({...z,gapSearch:gap,evidence:E.levelEvidence(z,bars)});
    const displayed=chosen.map(describe);
    if(pool){

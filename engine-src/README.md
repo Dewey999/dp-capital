@@ -1,3 +1,5 @@
 # V5 structural engine
 
 The build concatenates six reviewed source modules. No retired forecasting, delta-model, option-chain range or separate probability code is included. Daily history is validated and used to derive weekly evidence locally. Bounded calendar memoization, immutable-history volatility caching and on-demand descriptive historical validation avoid redundant work. No changes to structural ranking or dated strike selection formulas. All previous code remains accessible from the archived V4.1 commit. The existing independently corroborated historical-data recovery endpoint remains in use only when needed to verify price history.
+
+Major structure: the strongest confirmed zone must be strictly beyond every selected Immediate/Intermediate outer boundary. If absent, display insufficient distinct confirmed structure; never reuse a nearer zone. The dated strike pool retains all the same non-dynamic candidates and scoring; only tier metadata changes. Historical major diagnostic buckets reflect the new definition.
