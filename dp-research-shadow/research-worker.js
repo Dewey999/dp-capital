@@ -26,6 +26,7 @@ function evaluate(s){
  check(s.stock.provenance.feed===s.benchmark.provenance.feed,'Feed mismatch');
  check(b.slice(-61).every((x,i)=>x.date===m.slice(-61)[i].date),'SPY alignment');
  let h=0;for(let i=1;i<=d;i++){const day=new Date(Date.parse(origin)+i*86400000).toISOString().slice(0,10);const session=C.session(day);check(session!==null,'Calendar coverage');h+=Number(session);}
+ check(b.length>=151+h,'Insufficient history for selected HAR horizon');
  const spot=b.at(-1).close,dist=E.distribution(spot,E.volatilityProfile(b),d);
  check(dist&&Number.isFinite(dist.variance)&&dist.variance>0,'Invalid production variance');
  const ret=b.slice(1).map((x,i)=>Math.log(x.close/b[i].close)),g=V.integrated(V.fit(ret),h),har=V.har(V.range(b),ret,h);

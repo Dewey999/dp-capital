@@ -15,7 +15,7 @@ function dpShadowObserve(){
  if(!dpShadowEnabled)return;
  try{
   if(!dpShadowClient){
-   dpShadowClient=DPShadowClient.create({load:(symbol,signal)=>{const ctx=marketContext,r=ctx?.shadowHistoryResponse;return !signal.aborted&&ctx?.ticker===symbol&&r&&dpVerifiedHistoryResponse(r,symbol,dpCredentials().feed,Date.now())?Promise.resolve(r):dpMarket('market',{target:symbol,historyOnly:true,shadowHistory:true},signal);},makeWorker:()=>new Worker('dp-research-shadow/research-worker.js?v=v41-tpc1'),calendar:dpExchange,current:dpShadowContext,report:s=>{
+   dpShadowClient=DPShadowClient.create({load:(symbol,signal)=>{const ctx=marketContext,r=ctx?.shadowHistoryResponse;return !signal.aborted&&ctx?.ticker===symbol&&r&&dpVerifiedHistoryResponse(r,symbol,dpCredentials().feed,Date.now())?Promise.resolve(r):dpMarket('market',{target:symbol,historyOnly:true,shadowHistory:true},signal);},makeWorker:()=>new Worker('dp-research-shadow/research-worker.js?v=v41-audit1'),calendar:dpExchange,current:dpShadowContext,report:s=>{
     dpShadowLast=s;
     // Only repaint the strike panel, never S/R or the production snapshot.
     const p=dpLastPainted;
@@ -31,7 +31,9 @@ function dpDirectResult(s){
  return r.result;
 }
 function dpRenderUnavailableStrikes(s,message){
- const host=$('dpStrikeLevels');host.hidden=false;host._slKey='unavailable:'+JSON.stringify([s.ticker,s.inputs.expiration,message]);dpSLRenderDate(s.inputs.dte);
+ const host=$('dpStrikeLevels'),key='unavailable:'+JSON.stringify([s.ticker,s.inputs.expiration,message]);
+ if(!host.hidden&&host._slKey===key)return;
+ host.hidden=false;host._slKey=key;dpSLRenderDate(s.inputs.dte);
  for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===String(s.inputs.dte)));
  const summary=$('dpSLQuant');summary.parentElement.hidden=false;summary.hidden=false;summary.textContent=message;summary.title='No structural-only or alternative probability estimate substituted.';
  for(const side of ['put','call'])for(let i=0;i<3;i++){const cell=$('dpSL-'+side+'-'+i),otm=cell.querySelector('.dp-sl-otm');dpSetUI(cell.querySelector('strong'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent','Unavailable');otm.hidden=true;otm.textContent='';cell.title=message;}
@@ -45,7 +47,7 @@ function dpRenderStrikeLevels(s){
   if(dpShadowEnabled&&activeUid===ownerUid&&sameUser(activeUid)){
    const c=dpShadowContext(),state=dpShadowLast;
    const matching=state.symbol===c?.symbol&&state.expiry===c?.expiry;
-   dpRenderUnavailableStrikes(s,!c?.symbol?'Waiting for matching history and credentials.':matching&&state.state==='unavailable'?'Direct model unavailable for this history or expiration.':matching&&state.state==='ineligible'?'Expiration outside the validated model horizon.':'Calculating direct quantitative strikes…');
+   dpRenderUnavailableStrikes(s,!c?.symbol?'Waiting for matching history and credentials.':matching&&state.state==='unavailable'?(state.reason||'Direct model unavailable for this history or expiration.'):matching&&state.state==='ineligible'?'Expiration outside the validated model horizon.':'Calculating direct quantitative strikes…');
   }else dpRenderLegacyStrikeLevels(s);
   return;
  }
@@ -160,7 +162,7 @@ window.dpEngineHealth=function(){
   lastClose:rows.at(-1)?.close??null,quotePreviousClose:ctx.quote?.previousClose??null,proofVerified:p?.verified===true,
   strictProblem:DPV9.historyProblem(rows,now,t,feed,p??null),historyAudit:ctx.historyAudit??null,
   events:events.slice(-20),eventCount:events.length,structuralStatus:s?.quality?.status??null,structuralReason:s?.reason??null,
-  fallback:s?.historyFallback??null,directStrikeState:dpShadowLast.symbol===t?dpShadowLast.state:'not selected'};
+  fallback:s?.historyFallback??null,directStrikeState:dpShadowLast.symbol===t?dpShadowLast.state:'not selected',directStrikeReason:dpShadowLast.symbol===t?dpShadowLast.reason??null:null};
 };
 async function retrieveMarket(target,signal){
  if(marketBusy)throw Error('A market request is already running.');marketBusy=true;$('paFetch').disabled=true;const uid=researchUid,seq=++quoteSeq,gen=dpCredentialGeneration,alpacaGen=dpAlpacaGeneration;

@@ -39,7 +39,14 @@ function create({load, makeWorker, calendar, current, clock=Date.now, report=()=
  }
  async function run(s){
   const e=epoch;busy=true;controller=new AbortController();const signal=controller.signal;
-  const fail=()=>{if(e!==epoch)return;remember(failed,s.key,clock()+60000,96);if(still(s,e))report({state:'unavailable',symbol:s.symbol,expiry:s.expiry});finish(e,s);};
+  // Only display fixed diagnostic categories, never arbitrary provider errors.
+  const fail=(reason='Calculation or history unavailable',discard=false)=>{
+   if(e!==epoch)return;
+   if(discard){cache.delete(s.symbol);cache.delete('SPY');}
+   remember(failed,s.key,clock()+60000,96);
+   if(still(s,e))report({state:'unavailable',symbol:s.symbol,expiry:s.expiry,reason});
+   finish(e,s);
+  };
   try{
    report({state:'checking',symbol:s.symbol,expiry:s.expiry});
    // Sequential loads, shared SPY; never send credentials to worker.
@@ -51,13 +58,20 @@ function create({load, makeWorker, calendar, current, clock=Date.now, report=()=
    worker.onmessage=event=>{
     if(e!==epoch||job?.id!==id||event.data?.id!==id)return;
     const m=event.data;
-    if(!m.ok||m.result?.symbol!==s.symbol||m.result?.origin!==s.origin||m.result?.expiry!==s.expiry||m.result?.theoretical!==true){fail();return;}
+    if(!m.ok){
+     const reason=String(m.reason||'');
+     const horizon=reason==='Insufficient history for selected HAR horizon';
+     const data=/^(Invalid retrieval time|Insufficient or excessive history|Mismatched origin|Missing split-basis provenance|Insufficient matching Alpaca history|Latest completed exchange session unavailable|Session calendar coverage unavailable|No completed daily bars|Invalid, duplicate, unordered or future bar|Unverified price basis or mismatched history|Inconsistent symbol, feed or price basis|Large price discontinuity requires independent adjustment verification|Feed mismatch|SPY alignment)/.test(reason)||/session|bar|history|basis/i.test(reason)&&!horizon;
+     fail(horizon?'More historical sessions required for this expiration.':data?'Historical input failed strict validation.':'Quantitative distribution unavailable.',data);
+     return;
+    }
+    if(m.result?.symbol!==s.symbol||m.result?.origin!==s.origin||m.result?.expiry!==s.expiry||m.result?.theoretical!==true){fail('Mismatched worker result.',true);return;}
     if(still(s,e)){const status={state:'passed',symbol:s.symbol,origin:s.origin,expiry:s.expiry,dte:s.dte,model:m.result.model,scope:s.scope,result:m.result};remember(completed,s.key,status,96);report(status);}
     finish(e,s);
    };
-   worker.onerror=fail;worker.onmessageerror=fail;timer=setTimeout(fail,25000);
+   worker.onerror=()=>fail('Calculation worker failed.');worker.onmessageerror=()=>fail('Calculation worker failed.');timer=setTimeout(()=>fail('Calculation timed out.'),25000);
    worker.postMessage({id,type:'evaluate',input:{symbol:s.symbol,origin:s.origin,dte:s.dte,expiry:s.expiry,asof:new Date(clock()).toISOString(),stock,benchmark}});
-  }catch{fail();}
+  }catch(err){fail(err?.message==='History request rate limit'?'History request budget temporarily reached.':'Historical data retrieval unavailable.');}
  }
  function finish(e,s){if(e!==epoch)return;clearTimeout(timer);timer=null;worker?.terminate();worker=null;job=null;controller=null;busy=false;const next=latest;if(next&&next.key!==s.key)observe(next);}
  return Object.freeze({observe,reset});

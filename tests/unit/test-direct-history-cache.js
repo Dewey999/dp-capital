@@ -15,3 +15,16 @@ test('bounded direct history cache can browse more than 12 symbols and recovers 
  assert.equal((await pick('T0')).state,'passed');assert.equal(loads,17);
  engine.reset();
 });
+
+test('invalid cached history is replaced on retry; horizon insufficiency keeps valid cache',async()=>{
+ let now=Date.parse('2026-12-14T15:00:00Z'),current={scope:'test',symbol:'TEST',expiry:'2026-12-18',feed:'sip'},loads=0,mode='bad';
+ const reports=[],origin=cal.expectedCompleted(now,1).at(-1),bars=cal.expectedCompleted(now,210).map(date=>({date}));
+ const engine=client.create({calendar:cal,clock:()=>now,current:()=>current,report:s=>reports.push(s),
+  load:async symbol=>{loads++;return {ticker:symbol,mode:'shadow-history-v2',bars,shadowProvenance:{verified:true,feed:'sip'},historyRetrievedAt:new Date(now).toISOString()};},
+  makeWorker:()=>({terminate(){},postMessage(m){Promise.resolve().then(()=>this.onmessage({data:mode==='bad'?{id:m.id,ok:false,reason:'Large price discontinuity requires independent adjustment verification.'}:mode==='short'?{id:m.id,ok:false,reason:'Insufficient history for selected HAR horizon'}:{id:m.id,ok:true,result:{symbol:m.input.symbol,origin,expiry:m.input.expiry,theoretical:true}}}));}})});
+ async function pick(){engine.observe(current);for(let i=0;i<12;i++)await Promise.resolve();return reports.at(-1);}
+ assert.equal((await pick()).reason,'Historical input failed strict validation.');assert.equal(loads,2);
+ now+=61000;mode='short';assert.equal((await pick()).reason,'More historical sessions required for this expiration.');assert.equal(loads,4);
+ now+=61000;mode='ok';assert.equal((await pick()).state,'passed');assert.equal(loads,4);
+ engine.reset();
+});
