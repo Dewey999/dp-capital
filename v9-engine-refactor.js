@@ -641,13 +641,42 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
  }
  // Offline research only: evaluate predeclared thresholds on supplied completed bars.
  E.validateStructuralHistory=function(bars,factor=.35,value=activePolicy){const policy=checkedPolicy(value);if(![.25,.35,.5,.75].includes(factor))throw Error('Unsupported research threshold');if(!Array.isArray(bars)||bars.length<65)throw Error('At least 65 completed bars required');const now=Date.parse(bars.at(-1).date+'T00:00:00Z')+86400000,ind=E.indicators(bars,now);if(!ind.quality?.ok)throw Error('Invalid history');return historicalCheck(ind,bars,factor,policy);};
+ // The strict history contract remains unchanged (including the direct strike worker).
+ // Structural-only recovery never bridges an uncorroborated price discontinuity.
  const verifiedIndicators=new WeakMap();
+ const recentHistoryCache=new WeakMap();
+ function recentStructuralHistory(bars,now,ticker,feed,provenance,problem){
+  if(problem!=='Large price discontinuity requires independent adjustment verification.')return null;
+  const last=bars.at(-1)?.date,immutable=Object.isFrozen(bars)&&bars.every(Object.isFrozen);
+  const memo=recentHistoryCache.get(bars);
+  if(immutable&&memo?.last===last&&memo.ticker===ticker&&memo.feed===feed&&memo.provenance===provenance)return memo.result;
+  let cut=0;
+  const basis=bars[0].basisId??provenance?.basisId;
+  for(let i=0;i<bars.length;i++){
+   const b=bars[i],prev=bars[i-1]?.close;
+   if((b.symbol!=null&&b.symbol!==ticker)||(b.feed!=null&&b.feed!==feed)||
+      (b.basisId??provenance?.basisId)!==basis||(provenance&&basis!==provenance.basisId))return null;
+   if(i&&[b.open,b.close].some(x=>Math.abs(Math.log(x/prev))>=Math.log(1.2)-1e-12)){
+    const ref=provenance?.corroboration?.[b.date];
+    // Exclude the suspect session itself as well as all earlier rows.
+    if(!ref||ref.previousClose!==prev||ref.open!==b.open||ref.close!==b.close)cut=i+1;
+   }
+  }
+  if(!cut||bars.length-cut<60)return null;
+  const suffix=bars.slice(cut);
+  if(E.historyProblem(suffix,now,ticker,feed,provenance))return null;
+  const result={bars:immutable?Object.freeze(suffix):suffix,excluded:cut,firstSession:suffix[0].date};
+  if(immutable&&!provenance)recentHistoryCache.set(bars,{last,ticker,feed,provenance,result});
+  return result;
+ }
  E.technicalSnapshot=function({ticker='',company='',bars=[],quote,historySource='',warnings=[],inputs={},fetchedAt=null,provenance=null}={},now=Date.now(),value=activePolicy){
   const policy=checkedPolicy(value);
   const dte=Number.isInteger(inputs.dte)&&inputs.dte>=1&&inputs.dte<=90?inputs.dte:null;
   const feed=String(historySource).match(/Alpaca (IEX|SIP)\b/i)?.[1]?.toUpperCase();
   const problem=E.historyProblem(bars,now,ticker,feed,provenance);
-  if(problem)bars=[];
+  const fallback=recentStructuralHistory(bars,now,ticker,feed,provenance,problem);
+  if(fallback)bars=fallback.bars;
+  else if(problem)bars=[];
   // Derive indicators from the validated rows in this execution context.
   // Never trust a caller-supplied indicator object from another symbol or basis.
   const immutable=Object.isFrozen(bars)&&bars.every(Object.isFrozen);
@@ -656,24 +685,24 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
   quote=E.regularQuote(quote,ticker,now);
   const quality=E.assessQuality({ticker,bars,ind,quote,historySource,warnings},now),tech=quality.technical;
   const age=now-Date.parse(quote?.asOf),live=!!quote;
-  const historyOK=!problem&&ind.quality?.ok&&num(ind.price)&&ind.price>0&&num(ind.atr)&&ind.atr>0;
+  const historyOK=(!problem||!!fallback)&&ind.quality?.ok&&num(ind.price)&&ind.price>0&&num(ind.atr)&&ind.atr>0;
   const basisOK=live&&historyOK&&num(quote.previousClose)&&quote.previousClose>0&&Math.abs(quote.previousClose-ind.price)<=Math.max(.02,ind.price*.015)&&Math.abs(quote.price-ind.price)<=3*ind.atr;
   const spot=historyOK?(basisOK?quote.price:ind.price):null;
   const {levels,pool:zonePool}=historyOK?E.structuralMap(ind,bars,spot,now):{levels:{},pool:{}};
   const v=historyOK?volProfile(bars):null;
-  const status=!ticker?'Unavailable':!historyOK?'Poor':!basisOK||!provenance||age>60000||feed==='IEX'||tech.status!=='Good'||!levels.support?.length||!levels.resistance?.length||v?.ratio>2?'Limited':'Good';
-  const reason=!ticker?'Select a stock.':!historyOK?(problem||'Insufficient validated completed Alpaca history.'):!basisOK?'Historical close basis only; fresh consistent Finnhub price not established.':`Finnhub price / Alpaca ${feed} completed history; prior-close consistency passed.`;
-  const horizon=dte&&basisOK?E.expiryHorizon(now,dte):null;
+  const status=!ticker?'Unavailable':!historyOK?'Poor':!!fallback||!basisOK||!provenance||age>60000||feed==='IEX'||tech.status!=='Good'||!levels.support?.length||!levels.resistance?.length||v?.ratio>2?'Limited':'Good';
+  const reason=!ticker?'Select a stock.':!historyOK?(problem||'Insufficient validated completed Alpaca history.'):fallback?`Limited history: ${bars.length} completed sessions since ${fallback.firstSession}; ${fallback.excluded} earlier rows excluded after an unverified price discontinuity.`:!basisOK?'Historical close basis only; fresh consistent Finnhub price not established.':`Finnhub price / Alpaca ${feed} completed history; prior-close consistency passed.`;
+  const horizon=dte&&basisOK&&!fallback?E.expiryHorizon(now,dte):null;
   const quantitative=horizon?E.distribution(spot,v,dte):null;
   const relevance=quantitative?Object.fromEntries(['support','resistance'].map(side=>[side,(levels[side]||[]).map(z=>({tier:z.tier,distance:z.distance,expectedMoveRatio:z.distance/quantitative.expectedMove,withinBoundary:side==='support'?z.high>=quantitative.lower:z.low<=quantitative.upper,score:z.strength+3*Math.exp(-(bars.length-1-z.last)/Math.max(10,Math.min(90,dte*2)))-5*z.distance/quantitative.expectedMove})).sort((a,b)=>b.score-a.score).map((z,i)=>({...z,rank:i+1}))])):null;
   const diagnostics=historyOK?[`History: ${bars.length} verified completed sessions.`,
-   provenance?'Split basis matched.':'Price basis screened for discontinuities. No independent split certificate.',
+   fallback?'Recent segment passed the strict history contract; earlier price basis remains unverified.':provenance?'Split basis matched.':'Price basis screened for discontinuities. No independent split certificate.',
    feed==='IEX'?'IEX volume and price extremes may differ from consolidated data; cross-feed OHLC accuracy unverified.':'SIP history; independent OHLC accuracy unverified.',basisOK?`Prior-close difference: ${(Math.abs(quote.previousClose-ind.price)/ind.price*100).toFixed(3)}%; quote age ${Math.round(age/1000)}s.`:'Live quote basis not verified.',v?.ratio>1.5?'Volatility windows disagree materially; range is regime-sensitive.':'Volatility estimates are historical, not forward-calibrated.',ind.weeklyTrend!=='unknown'&&ind.trend!==ind.weeklyTrend?'Daily and weekly trend measures disagree; directional evidence is mixed.':'Trend measures are descriptive, not forecasts.']:[];
-  const horizonReason=!dte?'Expiration analysis disabled; enter 1–90 calendar days.':basisOK&&!horizon?'No verified exchange session on the selected date.':!quantitative?'Expiration analysis unavailable: fresh consistent price and valid volatility required.':'Historical-volatility estimate, not implied volatility or a probability guarantee.';
+  const horizonReason=!dte?'Expiration analysis disabled; enter 1–90 calendar days.':fallback?'Legacy expiration estimates withheld on shortened history; the independent direct strike model is unaffected.':basisOK&&!horizon?'No verified exchange session on the selected date.':!quantitative?'Expiration analysis unavailable: fresh consistent price and valid volatility required.':'Historical-volatility estimate, not implied volatility or a probability guarantee.';
   const metrics={};for(const k of ['rsi','atr','macd','signal','sma20','sma50','sma200','ema20','vol','price'])metrics[k]=historyOK&&num(ind[k])?ind[k]:null;metrics.trend=historyOK?ind.trend:null;metrics.weeklyTrend=historyOK?ind.weeklyTrend:null;metrics.trendContext=historyOK?trendContext(ind,bars,spot):null;metrics.vol=v?.baseline??null;metrics.support=levels.support?.[0]?.value??null;metrics.resistance=levels.resistance?.[0]?.value??null;
   const snapshot={matched:!!ticker,ticker,company,inputs:{dte},horizon,
    ranges:{immediate:E.bracket(levels,spot,'Immediate'),intermediate:E.bracket(levels,spot,'Intermediate')},
-   quote:basisOK?quote:null,spot,priceBasis:basisOK?'Live Finnhub price':'Completed daily close',reason,quantitative,relevance,canEvaluate:!!quantitative,quality:{status,technical:{status,reasons:[reason,...diagnostics,...tech.reasons]},options:{status:!dte?'Unavailable':quantitative?'Limited':'Poor',reasons:[horizonReason]}},technical:{metrics,historySource,structuralLevels:{support:levels.support?.[0],resistance:levels.resistance?.[0]},rankedLevels:levels,dynamicReferences:historyOK?dynamicReferences(ind,bars,spot,levels):{},volatility:v?.baseline??null,volatilityMethod:v?'Adaptive variance blend of available 10/20/30/60-session sample volatility and EWMA (lambda .94); sqrt(252) annualization':null,volatilityProfile:v,volatilityRatio:v?.ratio??null,relativeVolume:historyOK&&bars.slice(-21,-1).length===20?(()=>{const avg=mean(bars.slice(-21,-1).map(b=>b.volume));return avg>0&&num(bars.at(-1).volume)?bars.at(-1).volume/avg:null;})():null,backtest:historyOK?historicalCheck(ind,bars,policy.params.cluster,policy):null},fetchedAt};
+   quote:basisOK?quote:null,spot,priceBasis:basisOK?'Live Finnhub price':'Completed daily close',reason,quantitative,relevance,canEvaluate:!!quantitative,historyFallback:fallback?{sessions:bars.length,excluded:fallback.excluded,firstSession:fallback.firstSession}:null,quality:{status,technical:{status,reasons:[reason,...diagnostics,...tech.reasons]},options:{status:!dte?'Unavailable':quantitative?'Limited':'Poor',reasons:[horizonReason]}},technical:{metrics,historySource,structuralLevels:{support:levels.support?.[0],resistance:levels.resistance?.[0]},rankedLevels:levels,dynamicReferences:historyOK?dynamicReferences(ind,bars,spot,levels):{},volatility:v?.baseline??null,volatilityMethod:v?'Adaptive variance blend of available 10/20/30/60-session sample volatility and EWMA (lambda .94); sqrt(252) annualization':null,volatilityProfile:v,volatilityRatio:v?.ratio??null,relativeVolume:historyOK&&bars.slice(-21,-1).length===20?(()=>{const avg=mean(bars.slice(-21,-1).map(b=>b.volume));return avg>0&&num(bars.at(-1).volume)?bars.at(-1).volume/avg:null;})():null,backtest:historyOK?historicalCheck(ind,bars,policy.params.cluster,policy):null},fetchedAt};
   // Only compact, selected strike rows cross the worker boundary.
   snapshot.strikes=E.strikeCandidates(snapshot,dte?zonePool:null);
   return snapshot;

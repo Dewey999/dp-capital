@@ -9,3 +9,5 @@ Edit the source units listed in build.cjs. Generate the release with `node engin
 - indicators, listed-contract-ranges, data-quality, legacy-analysis-snapshot, stock-ranges, listed-strike-matching and option-preferences preserve public methods. The dashboard uses technicalSnapshot. The worker omits credentials and account data.
 
 Exchange coverage is 2023–2028 including the January 9, 2025 closure. Verify new exchange notices before extending the schedule. Unknown schedules, closed target dates and incomplete paths fail closed. A business day alone never validates a listed contract.
+
+Structural-only recovery: when the strict contract rejects an uncorroborated discontinuity, the snapshot may use a contiguous, strictly revalidated suffix of at least 60 completed sessions after the last suspect session. Mark it Limited and disclose the retained/excluded history. Legacy expiration estimates stay withheld on a shortened segment; direct V4.1 strike inference and its separate strict input contract are unchanged.

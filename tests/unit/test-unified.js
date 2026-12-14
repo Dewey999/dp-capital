@@ -133,3 +133,28 @@ test('walk-forward replay pairs fixed strikes and never scores across a missing 
  assert(replay([{ticker,bars}],x=>partial.push(x)).stats.missing>0);
  assert(!partial.some(r=>r.date<end&&r.end>=end));
 });
+
+test('structural-only suffix recovery is explicit, retains strict strike contract and rejects unsafe histories',()=>{
+ const x=sample(now,350),cut=100;
+ x.bars.slice(0,cut).forEach(b=>{for(const k of ['open','low','high','close'])b[k]*=2;});
+ assert.match(engine.historyProblem(x.bars,now,x.ticker,'SIP',null),/discontinuity/);
+ const s=engine.technicalSnapshot(x,now),clean=engine.technicalSnapshot({...x,bars:x.bars.slice(cut+1)},now);
+ assert.deepEqual(s.historyFallback,{sessions:249,excluded:101,firstSession:x.bars[101].date});
+ assert.equal(s.quality.status,'Limited');assert(s.spot>0&&!s.canEvaluate);
+ assert(s.strikes.call.concat(s.strikes.put).every(z=>!z));
+ assert.deepEqual(s.technical.metrics,clean.technical.metrics);
+ assert.deepEqual(s.technical.rankedLevels,clean.technical.rankedLevels);
+ assert.deepEqual(s.ranges,clean.ranges);
+ assert.match(s.reason,/earlier rows excluded/);
+ const multiple=sample(now,350);
+ multiple.bars.slice(0,100).forEach(b=>{for(const k of ['open','low','high','close'])b[k]*=2;});
+ multiple.bars.slice(0,175).forEach(b=>{for(const k of ['open','low','high','close'])b[k]*=2;});
+ assert.equal(engine.technicalSnapshot(multiple,now).historyFallback.excluded,176);
+ const normal=engine.technicalSnapshot(sample(),now);assert.equal(normal.historyFallback,null);
+ for(const mutate of [a=>a.bars[200].basisId='bad',a=>a.bars[200].symbol='OTHER',a=>a.bars[200].volume=-1,a=>a.bars.splice(200,1),a=>a.provenance={verified:false}]){
+  const y=sample(now,350);y.bars.slice(0,100).forEach(b=>{for(const k of ['open','low','high','close'])b[k]*=2;});mutate(y);
+  const bad=engine.technicalSnapshot(y,now);assert(!bad.spot&&!bad.historyFallback);
+ }
+ const tooRecent=sample(now,350);tooRecent.bars.slice(0,-40).forEach(b=>{for(const k of ['open','low','high','close'])b[k]*=2;});
+ const bad=engine.technicalSnapshot(tooRecent,now);assert(!bad.spot&&!bad.historyFallback);
+});
