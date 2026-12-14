@@ -503,6 +503,7 @@ function shelf(E,b,ind){
    const points=z.evidencePoints||[], native=side==='support'?'low':'high';
    const valid=points.length>0&&points.every(p=>Number.isInteger(p.index)&&p.index>=0&&p.index<bars.length&&['low','high'].includes(p.field)&&Number.isFinite(p.price)&&p.price>=z.low&&p.price<=z.high&&bars[p.index][p.field]===p.price);
    const traditional=points.some(p=>p.field===native), reversed=points.some(p=>p.field!==native);
+   z.major=z.tier==='Major structural';
    z.presentation={anchorMatch:valid,origin:traditional&&reversed?'Mixed-origin':reversed?'Opposite-role':'Same-role',provisionalPivot:points.some(p=>p.index===bars.length-1),confirmationVerified:false};
    // Geometry verification is independent of the frozen ranking heuristic.
    if(!valid)z.evidence.match='unverified';
