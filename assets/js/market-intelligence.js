@@ -38,8 +38,14 @@ function dpRenderUnavailableStrikes(s,message){
  const summary=$('dpSLQuant');summary.parentElement.hidden=false;summary.hidden=false;summary.textContent=message;summary.title='No structural-only or alternative probability estimate substituted.';
  for(const side of ['put','call'])for(let i=0;i<3;i++){const cell=$('dpSL-'+side+'-'+i),otm=cell.querySelector('.dp-sl-otm');dpSetUI(cell.querySelector('strong'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent','—');dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent',message.startsWith('Calculating')||message.startsWith('Waiting')?'Calculating…':'Unavailable');otm.hidden=true;otm.textContent='';cell.title=message;}
 }
+function dpBaselineResult(s){
+ const c=dpShadowContext(),ctx=marketContext;
+ if(!c?.symbol||!s?.matched||s.ticker!==c.symbol||s.inputs.expiration!==c.expiry||ctx?.ticker!==c.symbol||historyTicker!==c.symbol||s.historyFallback)return null;
+ const feed=String(dataLabel).match(/Alpaca (IEX|SIP)\b/i)?.[1]?.toUpperCase();
+ return window.DPStrikeBaseline?.calculate({ticker:c.symbol,bars:dpHistoryWindow(bars),feed,provenance:ctx.provenance??null,expiry:c.expiry,now:Date.now()})??null;
+}
 function dpRenderStrikeLevels(s){
- const r=dpDirectResult(s),host=$('dpStrikeLevels');
+ const direct=dpDirectResult(s),r=direct||dpBaselineResult(s),host=$('dpStrikeLevels');
  if(!host)return;
  if(!s?.matched){host.hidden=true;host._slKey='';return;}
  if(!s.inputs.dte||!s.inputs.expiration){dpRenderUnavailableStrikes(s,'Choose a valid expiration date.');return;}
@@ -51,23 +57,27 @@ function dpRenderStrikeLevels(s){
   }else dpRenderLegacyStrikeLevels(s);
   return;
  }
- const key='direct:'+JSON.stringify([r.symbol,r.origin,r.expiry,s.inputs.dte,r.spot,r.side]);
+ const baseline=r.mode==='historical-baseline',state=dpShadowLast;
+ const directUnavailable=state.symbol===r.symbol&&state.expiry===r.expiry&&state.state==='unavailable';
+ const label=baseline?(directUnavailable?'Direct unavailable — historical baseline (uncalibrated)':'Historical baseline (uncalibrated) — direct pending'):'Direct quantitative model';
+ const key=JSON.stringify([label,r.symbol,r.origin,r.expiry,s.inputs.dte,r.spot,r.side]);
  if(host._slKey===key&&!host.hidden)return;
  host.hidden=false;host._slKey=key;dpSLRenderDate(s.inputs.dte);
  for(const button of host.querySelectorAll('[data-sl-dte]'))button.setAttribute('aria-pressed',String(button.dataset.slDte===String(s.inputs.dte)));
  const summary=$('dpSLQuant');summary.parentElement.hidden=false;summary.hidden=false;
- summary.textContent='Direct quantitative model · '+r.origin+' close '+money(r.spot)+' · model '+r.dte+'D from close · '+s.inputs.dte+'D from today';
- summary.title='Frozen QCB calls and HAR-Range/GARCH Wide 5% mixture puts. Completed-session reference; model DTE is measured from the last completed close, not today. Not intraday IV, listed strikes or assignment probability. Targets are theoretical terminal OTM estimates.';
+ summary.textContent=label+' · '+r.origin+' close '+money(r.spot)+' · model '+r.dte+'D from close · '+s.inputs.dte+'D from today';
+ if(baseline&&directUnavailable&&state.reason)summary.textContent+=' · '+state.reason;
+ summary.title=baseline?'Uncalibrated historical lognormal fallback using strictly screened completed stock history. Not equivalent to V4.1 calibration; no implied volatility, verified listed contracts or assignment probability.':'Frozen QCB calls and HAR-Range/GARCH Wide 5% mixture puts. Completed-session reference; model DTE is measured from the last completed close, not today. Not intraday IV, listed strikes or assignment probability. Targets are theoretical terminal OTM estimates.';
  for(const side of ['put','call'])for(const [i,target] of [.75,.70,.65].entries()){
   const x=r.side[side].find(z=>z.target===target),cell=$('dpSL-'+side+'-'+i),otm=cell.querySelector('.dp-sl-otm');
   const valid=x?.status==='ok'&&Number.isFinite(x.strike)&&x.strike>0&&(side==='call'?x.strike>r.spot:x.strike<r.spot)&&Number.isFinite(x.probability)&&Math.abs(x.probability-target)<=1e-7;
   const pct=valid?(x.strike/r.spot-1)*100:null;
   dpSetUI(cell.querySelector('strong'),'textContent',valid?money(x.strike):'—');
   dpSetUI(cell.querySelector('.dp-sl-pct'),'textContent',valid?(pct>0?'+':'')+pct.toFixed(2)+'%':'—');
-  dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent',valid?'Direct · completed close':'Target unavailable');
-  otm.hidden=!valid;otm.textContent=valid?Math.round(target*100)+'% est. OTM':'';
-  otm.title='Target terminal OTM probability at the unrounded theoretical strike, conditional on the completed-session history; not assignment probability.';
-  cell.title=valid?'Theoretical strike '+x.strike.toFixed(6)+'; reference '+r.origin+' close '+money(r.spot)+'; not a verified listed contract.':'The frozen inverse-CDF solver did not return a valid target.';
+  dpSetUI(cell.querySelector('.dp-sl-ref'),'textContent',valid?(baseline?'Baseline · completed close':'Direct · completed close'):'Target unavailable');
+  otm.hidden=!valid;otm.textContent=valid?Math.round(target*100)+(baseline?'% model OTM':'% est. OTM'):'';
+  otm.title=(baseline?'Uncalibrated baseline model target. ':'')+'Target terminal OTM probability at the unrounded theoretical strike, conditional on the completed-session history; not assignment probability.';
+  cell.title=valid?'Theoretical strike '+x.strike.toFixed(6)+'; reference '+r.origin+' close '+money(r.spot)+'; not a verified listed contract.':'The selected model did not return a valid out-of-the-money target.';
  }
 }
 if(dpShadowEnabled){
@@ -157,12 +167,12 @@ window.dpEngineHealth=function(){
    openPct:100*(b.open/prev-1),closePct:100*(b.close/prev-1),corroborated:!!r&&r.previousClose===prev&&r.open===b.open&&r.close===b.close});
  }
  const s=dpLastPainted?.uid===activeUid&&dpLastPainted.s?.ticker===t?dpLastPainted.s:null;
- return {version:'v41-health1',ticker:t,feed:feed||null,rows:rows.length,firstSession:rows[0]?.date??null,
+ return {version:'v41-baseline1',ticker:t,feed:feed||null,rows:rows.length,firstSession:rows[0]?.date??null,
   lastSession:rows.at(-1)?.date??null,expectedLast:dpExchange.expectedCompleted(now,1)?.[0]??null,
   lastClose:rows.at(-1)?.close??null,quotePreviousClose:ctx.quote?.previousClose??null,proofVerified:p?.verified===true,
   strictProblem:DPV9.historyProblem(rows,now,t,feed,p??null),historyAudit:ctx.historyAudit??null,
   events:events.slice(-20),eventCount:events.length,structuralStatus:s?.quality?.status??null,structuralReason:s?.reason??null,
-  fallback:s?.historyFallback??null,directStrikeState:dpShadowLast.symbol===t?dpShadowLast.state:'not selected',directStrikeReason:dpShadowLast.symbol===t?dpShadowLast.reason??null:null};
+  fallback:s?.historyFallback??null,directStrikeState:dpShadowLast.symbol===t?dpShadowLast.state:'not selected',directStrikeReason:dpShadowLast.symbol===t?dpShadowLast.reason??null:null,strikeModel:s?dpDirectResult(s)?.model??dpBaselineResult(s)?.model??null:null};
 };
 async function retrieveMarket(target,signal){
  if(marketBusy)throw Error('A market request is already running.');marketBusy=true;$('paFetch').disabled=true;const uid=researchUid,seq=++quoteSeq,gen=dpCredentialGeneration,alpacaGen=dpAlpacaGeneration;
