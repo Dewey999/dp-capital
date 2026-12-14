@@ -87,7 +87,7 @@ window.dpEngineHealth=function(){
    openPct:100*(b.open/prev-1),closePct:100*(b.close/prev-1),corroborated:!!r&&r.previousClose===prev&&r.open===b.open&&r.close===b.close});
  }
  const s=dpLastPainted?.uid===activeUid&&dpLastPainted.s?.ticker===t?dpLastPainted.s:null;
- return {version:'v5-structural-preview2',ticker:t,feed:feed||null,rows:rows.length,firstSession:rows[0]?.date??null,
+ return {version:'v5-baseline1',ticker:t,feed:feed||null,rows:rows.length,firstSession:rows[0]?.date??null,
   lastSession:rows.at(-1)?.date??null,expectedLast:dpExchange.expectedCompleted(now,1)?.[0]??null,
   lastClose:rows.at(-1)?.close??null,quotePreviousClose:ctx.quote?.previousClose??null,proofVerified:p?.verified===true,
   strictProblem:DPV9.historyProblem(rows,now,t,feed,p??null),historyAudit:ctx.historyAudit??null,
@@ -342,7 +342,7 @@ function dpWorkerQuoteCurrent(snapshot,submitted,current,now){
   const origin=submitted.bars.at(-1),h=DPV9.completedStrikeHorizon(now,submitted.inputs.dte,origin?.date);
   return snapshot.strikeBasis==='completed-close'&&snapshot.spot===origin?.close&&!!h&&h.expirationDate===submitted.inputs.expiration&&h.expirationDate===snapshot.horizon?.expirationDate&&h.modelDays===snapshot.horizon.modelDays;
  }
- if(used.symbol!==submitted.ticker||!dpRegularQuote(used,now))return false;
+ if(used.symbol!==submitted.ticker||!dpRegularQuote(used,now)||(snapshot.canEvaluate&&snapshot.horizon?.expirationDate!==submitted.inputs.expiration))return false;
  const age=now-Date.parse(used.asOf);
  return age>=0&&age<=120000&&snapshot.spot===used.price&&
   ['symbol','asOf','price','previousClose','source'].every(k=>used[k]===submitted.quote?.[k]&&used[k]===current?.[k]);
@@ -373,7 +373,7 @@ function dpAnalysisSubmit(job){
  if(w&&(w.uid!==job.uid||w.gen!==job.gen||w.alpacaGen!==job.alpacaGen||w.ticker!==job.input.ticker||w.history!==job.input.bars)){dpAnalysisStop();w=null;}
  if(!w){
   try{
-   const worker=new Worker('analysis-worker-refactor.js?v=v5-structural-preview2');
+   const worker=new Worker('analysis-worker-refactor.js?v=v5-baseline1');
    w={worker,uid:job.uid,gen:job.gen,alpacaGen:job.alpacaGen,ticker:job.input.ticker,history:job.input.bars,seq:0};dpAnalysisWorkerState=w;
    worker.onmessage=e=>{
     if(dpAnalysisWorkerState!==w)return;

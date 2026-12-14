@@ -190,7 +190,6 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
 (function(E){
  'use strict';
  const calendar=globalThis.dpExchange||(typeof require==='function'&&require('./assets/js/exchange-calendar.js'));
- const quant=globalThis.DPQuant||(typeof require==='function'&&require('./quant-layer.js'));
  const positive=x=>Number.isFinite(x)&&x>0;
  const cache=new WeakMap();
 
@@ -244,7 +243,9 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
  function distribution(spot,profile,d){
   const variance=integratedVariance(profile,d);
   if(!variance||!positive(spot))return null;
-  const band=quant.band(spot,variance),expectedMove=spot*Math.sqrt(variance);
+  // Identical historical band; no separate quantitative runtime.
+  const sigma=Math.sqrt(variance),lower=spot*Math.exp(-variance/2-sigma),upper=spot*Math.exp(-variance/2+sigma);
+  const band=positive(lower)&&positive(upper)?{lower,upper}:null,expectedMove=spot*sigma;
   if(!band||!positive(expectedMove)||!positive(spot+expectedMove))return null;
   return {variance,expectedMove,volatility:Math.sqrt(variance*365/d),
    lower:Math.max(0,spot-expectedMove),upper:spot+expectedMove,terminalBand:band,
@@ -732,7 +733,8 @@ root.DPV9={quality,indicators,ranges};if(typeof module!=='undefined')module.expo
   const reason=!ticker?'Select a stock.':!historyOK?(review?.events.length?'History withheld: possible split or exceptional gap '+eventDescription(review.events.filter(e=>e.suspect).at(-1)||review.events.at(-1))+'; fewer than 60 usable sessions or basis unresolved.':problem||'Insufficient validated completed Alpaca history.'):fallback?(fallback.retained.length?`Provisional technical data: ${fallback.retained.length} large move(s) not independently verified; ${bars.length} sessions used. Latest: ${eventDescription(fallback.retained.at(-1))}.${fallback.excluded?' '+fallback.excluded+' earlier rows excluded.':''}`:`Limited history: ${bars.length} completed sessions since ${fallback.firstSession}; ${fallback.excluded} earlier rows excluded after an unverified price discontinuity.`):!basisOK?'Historical close basis only; fresh consistent Finnhub price not established.':`Finnhub price / Alpaca ${feed} completed history; prior-close consistency passed.`;
   const liveHorizon=dte&&basisOK&&!fallback?E.expiryHorizon(now,dte):null;
   const closeHorizon=dte&&!basisOK&&historyOK&&!problem&&!fallback?E.completedStrikeHorizon(now,dte,bars.at(-1)?.date):null;
-  const horizon=liveHorizon||closeHorizon;
+  const candidateHorizon=liveHorizon||closeHorizon;
+  const horizon=candidateHorizon&&(inputs.expiration===undefined||inputs.expiration===candidateHorizon.expirationDate)?candidateHorizon:null;
   const quantitative=horizon?E.distribution(spot,v,closeHorizon?.modelDays??dte):null;
   const strikeBasis=quantitative?(closeHorizon?'completed-close':'live'):null;
   const relevance=quantitative?Object.fromEntries(['support','resistance'].map(side=>[side,(levels[side]||[]).map(z=>({tier:z.tier,distance:z.distance,expectedMoveRatio:z.distance/quantitative.expectedMove,withinBoundary:side==='support'?z.high>=quantitative.lower:z.low<=quantitative.upper,score:z.strength+3*Math.exp(-(bars.length-1-z.last)/Math.max(10,Math.min(90,dte*2)))-5*z.distance/quantitative.expectedMove})).sort((a,b)=>b.score-a.score).map((z,i)=>({...z,rank:i+1}))])):null;

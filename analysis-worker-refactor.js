@@ -1,6 +1,6 @@
 /* Worker and synchronous paths use the same immutable history contract. */
 'use strict';
-importScripts('assets/js/exchange-calendar.js?v=2','quant-layer.js?v=unified1','v9-engine-refactor.js?v=v5-structural-preview2');
+importScripts('assets/js/exchange-calendar.js?v=2','v9-engine-refactor.js?v=v5-baseline1');
 let dataset=null;
 self.onmessage=e=>{
  const m=e.data;

@@ -201,3 +201,16 @@ test('completed-close structural strikes outside regular session preserve origin
  const closed=Date.parse('2026-12-12T15:00Z'),y=sample(closed,75);y.inputs={dte:1};assert(!engine.technicalSnapshot(y,closed).canEvaluate);
  assert.equal(engine.completedStrikeHorizon(closed,90,'2026-12-11'),null);
 });
+
+test('explicit expiration mismatch withholds dated strikes, not structural levels',()=>{
+ const x=seal(sample()),valid=engine.technicalSnapshot({...x,inputs:{dte:4,expiration:'2026-12-14'}},now);
+ assert(valid.canEvaluate);
+ for(const expiry of ['2026-12-15',null,'invalid']){
+  const s=engine.technicalSnapshot({...x,inputs:{dte:4,expiration:expiry}},now);
+  assert(!s.canEvaluate);assert(s.strikes.put.concat(s.strikes.call).every(z=>!z));
+  assert.deepEqual(s.technical.rankedLevels,valid.technical.rankedLevels);
+ }
+ const closed=Date.parse('2026-12-14T13:00Z'),y=sample(closed,75);y.quote=null;
+ assert(engine.technicalSnapshot({...y,inputs:{dte:4,expiration:'2026-12-18'}},closed).canEvaluate);
+ assert(!engine.technicalSnapshot({...y,inputs:{dte:4,expiration:'2026-12-21'}},closed).canEvaluate);
+});

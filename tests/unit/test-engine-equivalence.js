@@ -8,7 +8,9 @@ function fixture(n,seed,kind){let s=seed>>>0,p=100;const rand=()=>{s=(Math.imul(
 test('optimized engine preserves complete snapshots and volatility profiles in 20 synthetic cases',()=>{
  for(const n of [60,120,250,500,750])for(const kind of [0,1,2,3]){
   const bars=fixture(n,1234+n+kind,kind),input={ticker:'TEST',bars,historySource:'Alpaca SIP daily',inputs:{dte:4},quote:{symbol:'TEST',price:bars.at(-1).close,previousClose:bars.at(-1).close,source:'Finnhub stock quote',asOf:new Date(now).toISOString()}};
-  assert.equal(JSON.stringify(old.DPV9.technicalSnapshot(input,now)),JSON.stringify(next.DPV9.technicalSnapshot(input,now)));
+  // V5 adds explicit reference-basis metadata; compare original numerical and structural outputs.
+  const a=old.DPV9.technicalSnapshot(input,now),b=next.DPV9.technicalSnapshot(input,now);
+  for(const key of ['technical','ranges','spot','quote','strikes','quantitative','relevance','horizon','canEvaluate','priceBasis'])assert.equal(JSON.stringify(a[key]),JSON.stringify(b[key]),key);
   assert.equal(JSON.stringify(old.DPV9.volatilityProfile(bars)),JSON.stringify(next.DPV9.volatilityProfile(bars)));
  }
 });

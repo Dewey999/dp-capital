@@ -2,7 +2,6 @@
 (function(E){
  'use strict';
  const calendar=globalThis.dpExchange||(typeof require==='function'&&require('./assets/js/exchange-calendar.js'));
- const quant=globalThis.DPQuant||(typeof require==='function'&&require('./quant-layer.js'));
  const positive=x=>Number.isFinite(x)&&x>0;
  const cache=new WeakMap();
 
@@ -56,7 +55,9 @@
  function distribution(spot,profile,d){
   const variance=integratedVariance(profile,d);
   if(!variance||!positive(spot))return null;
-  const band=quant.band(spot,variance),expectedMove=spot*Math.sqrt(variance);
+  // Identical historical band; no separate quantitative runtime.
+  const sigma=Math.sqrt(variance),lower=spot*Math.exp(-variance/2-sigma),upper=spot*Math.exp(-variance/2+sigma);
+  const band=positive(lower)&&positive(upper)?{lower,upper}:null,expectedMove=spot*sigma;
   if(!band||!positive(expectedMove)||!positive(spot+expectedMove))return null;
   return {variance,expectedMove,volatility:Math.sqrt(variance*365/d),
    lower:Math.max(0,spot-expectedMove),upper:spot+expectedMove,terminalBand:band,
