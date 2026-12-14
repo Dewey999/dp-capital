@@ -158,3 +158,25 @@ test('structural-only suffix recovery is explicit, retains strict strike contrac
  const tooRecent=sample(now,350);tooRecent.bars.slice(0,-40).forEach(b=>{for(const k of ['open','low','high','close'])b[k]*=2;});
  const bad=engine.technicalSnapshot(tooRecent,now);assert(!bad.spot&&!bad.historyFallback);
 });
+
+test('ordinary large moves retain provisional technical analysis without enabling legacy expiry',()=>{
+ const x=sample(now,210),i=190;
+ // Model a 23% intraday move, preserving valid OHLC and the subsequent price regime.
+ for(const b of x.bars.slice(i+1))for(const k of ['open','high','low','close'])b[k]*=1.23;
+ const b=x.bars[i];b.close*=1.23;b.high=b.close+1;
+ assert.match(engine.historyProblem(x.bars,now,x.ticker,'SIP',null),/discontinuity/);
+ const s=engine.technicalSnapshot(x,now);
+ assert(s.spot>0&&Number.isFinite(s.technical.metrics.rsi)&&Number.isFinite(s.technical.metrics.atr)&&Number.isFinite(s.technical.metrics.macd));
+ assert.equal(s.quality.status,'Limited');assert.equal(s.historyFallback.excluded,0);
+ assert(s.historyReview.some(e=>!e.suspect));assert.match(s.reason,/Provisional/);
+ assert(!s.canEvaluate&&!s.technical.backtest);assert(s.strikes.call.concat(s.strikes.put).every(z=>!z));
+ const overnight=sample(now,210);
+ for(const b of overnight.bars.slice(i))for(const k of ['open','high','low','close'])b[k]*=1.27;
+ const t=engine.technicalSnapshot(overnight,now);assert(t.spot>0&&!t.canEvaluate);
+ const recentSplit=sample(now,210);
+ for(const b of recentSplit.bars.slice(i))for(const k of ['open','high','low','close'])b[k]*=2;
+ const blocked=engine.technicalSnapshot(recentSplit,now);assert(!blocked.spot);assert.match(blocked.reason,/possible split/);
+ const wrong=sample(now,210);
+ for(const b of wrong.bars.slice(i))for(const k of ['open','high','low','close'])b[k]*=1.27;
+ wrong.bars[205].symbol='OTHER';assert(!engine.technicalSnapshot(wrong,now).spot);
+});
