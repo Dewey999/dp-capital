@@ -84,9 +84,47 @@ let optionContext=null,optionKey='',optionTimer=0,optionSeq=0,optionError='',opt
 
 const dpStockStamp=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}),dpStockTime=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
 function quoteText(q){if(!q)return'No timestamped trade available';const age=Date.parse(q.asOf);const minutes=Number.isFinite(age)?Math.floor((Date.now()-age)/60000):NaN;return `${q.source} · ${(Number.isFinite(Date.parse(q.asOf))?dpStockStamp.format(new Date(q.asOf)):'Invalid Date')}${Number.isFinite(minutes)?' · '+Math.max(0,minutes)+' min old':''} · last reported trade/quote; may be delayed or closed market`}
+// BEGIN structural history recovery
+// Reuse the provider's existing split-basis history endpoint independently of DTE.
+// Its caller-supplied provenance is checked by the same strict contract as the direct model.
+function dpHistoryValidation(hist,ticker,now){
+ if(hist?.ticker!==ticker||!Array.isArray(hist.bars))return 'Historical ticker or rows unavailable.';
+ const feed=String(hist.historySource).match(/Alpaca (IEX|SIP)\b/i)?.[1]?.toUpperCase();
+ return DPV9.historyProblem(dpHistoryWindow(hist.bars),now,ticker,feed,hist.provenance??null);
+}
+function dpVerifiedHistoryResponse(response,ticker,requestedFeed,now){
+ const p=response?.shadowProvenance,rows=response?.bars,feed=String(p?.feed||'').toUpperCase();
+ const last=dpExchange.expectedCompleted(now,1)?.[0],fetched=Date.parse(response?.historyRetrievedAt);
+ if(response?.mode!=='shadow-history-v2'||response.ticker!==ticker||
+    !['IEX','SIP'].includes(feed)||feed!==String(requestedFeed).toUpperCase()||
+    !p||p.verified!==true||p.adjustmentBasis!=='split'||!Array.isArray(rows)||
+    !last||!Number.isFinite(fetched)||fetched<dpExchange.closeTime(last)||fetched>now)return null;
+ // Check the untouched response first. Only normalize casing after it passes.
+ if(DPV9.historyProblem(rows,now,ticker,p.feed,p))return null;
+ const bars=rows.map(b=>b.feed==null?{...b}:{...b,feed});
+ const hist={ticker,bars,historySource:'Alpaca '+feed+' daily (split-basis history)',
+   provenance:{...p,feed},fetchedAt:response.historyRetrievedAt,warnings:[]};
+ return dpHistoryValidation(hist,ticker,now)?null:hist;
+}
+async function dpResolveStructuralHistory(ticker,signal,active,load,initial,requestedFeed,clock=Date.now){
+ let hist=initial,originalError=null;
+ if(!hist){try{hist=await load(false);}catch(e){originalError=e;}}
+ if(!active())throw Error('Selection changed.');
+ const problem=dpHistoryValidation(hist,ticker,clock());
+ if(!problem)return hist;
+ try{
+  const response=await load(true);
+  if(!active())throw Error('Selection changed.');
+  const recovered=dpVerifiedHistoryResponse(response,ticker,requestedFeed,clock());
+  if(recovered)return recovered;
+ }catch(e){if(!active())throw e;}
+ if(hist?.ticker===ticker&&Array.isArray(hist.bars))return hist;
+ throw originalError||Error(problem);
+}
+// END structural history recovery
 async function retrieveMarket(target,signal){
- if(marketBusy)throw Error('A market request is already running.');marketBusy=true;$('paFetch').disabled=true;const uid=researchUid,seq=++quoteSeq,gen=dpCredentialGeneration;
- const active=()=>uid===researchUid&&uid===activeUid&&seq===quoteSeq&&gen===dpCredentialGeneration&&!signal?.aborted;
+ if(marketBusy)throw Error('A market request is already running.');marketBusy=true;$('paFetch').disabled=true;const uid=researchUid,seq=++quoteSeq,gen=dpCredentialGeneration,alpacaGen=dpAlpacaGeneration;
+ const active=()=>uid===researchUid&&uid===activeUid&&seq===quoteSeq&&gen===dpCredentialGeneration&&alpacaGen===dpAlpacaGeneration&&!signal?.aborted;
  txt('paMarketStatus','Loading stock and research data…');$('paCandidates').replaceChildren();
  try{if(!dpHasFinn()){throw Error('Connect Finnhub for live prices using API settings.');}
  let t=String(target).trim().toUpperCase(),company=marketContext?.ticker===t?marketContext.company:null;
@@ -96,7 +134,7 @@ async function retrieveMarket(target,signal){
  marketContext={ticker:t,company,quote:dpSharedQuote(t),warnings:[],historySource:null,fetchedAt:null};syncWatchlistStream();renderWorkspace();
  let q=dpSharedQuote(t);if((!q||!q.previousClose)&&quoteRefresh){await quoteRefresh;if(!active())throw Error('Selection changed.');q=dpSharedQuote(t);}if(!q||Date.now()-Date.parse(q.asOf)>60000||!q.previousClose){try{const r=await dpMarket('finn-quotes',{symbols:[t]},signal);if(!active())throw Error('Selection changed.');dpPublishQuotes(r.quotes);q=dpSharedQuote(t)||(r.quotes?.[t]?{symbol:t,...r.quotes[t]}:null);}catch(e){if(!active())throw e;}}
  if(!active())throw Error('Selection changed.');marketContext={...marketContext,quote:dpSharedQuote(t)||q};renderWorkspace();
- if(dpHasKeys()){try{let hist=old&&historyTicker===t&&Date.now()-Date.parse(old.fetchedAt)<120000?{...old,bars,historySource:old.historySource}:await dpMarket('market',{target:t,historyOnly:true},signal);if(!active())throw Error('Selection changed.');if(hist.ticker!==t)throw Error('Historical ticker mismatch.');bars=Array.isArray(hist.bars)?hist.bars:[];historyTicker=bars.length?t:'';dataLabel=bars.length?t+' · '+hist.historySource:'';marketContext={...marketContext,company:company||null,quote:dpSharedQuote(t)||marketContext.quote,historySource:hist.historySource,provenance:hist.provenance??null,fetchedAt:hist.fetchedAt,warnings:hist.warnings||[]};setAlpaca(bars.length?'on':'error',bars.length?'Historical research data loaded':'No validated historical data');}catch(e){if(!active())throw e;bars=[];historyTicker='';dataLabel='';marketContext.warnings=['Historical research unavailable.'];setAlpaca('error','Historical research unavailable');}}else{bars=[];historyTicker='';dataLabel='';marketContext.warnings=['Connect Alpaca for historical research.'];}
+ if(dpHasKeys()){try{const initial=old&&historyTicker===t&&Date.now()-Date.parse(old.fetchedAt)<120000?{...old,bars,historySource:old.historySource}:null;const hist=await dpResolveStructuralHistory(t,signal,active,shadow=>dpMarket('market',{target:t,historyOnly:true,...(shadow?{shadowHistory:true}:{})},signal),initial,dpCredentials().feed);if(!active())throw Error('Selection changed.');if(hist.ticker!==t)throw Error('Historical ticker mismatch.');bars=Array.isArray(hist.bars)?hist.bars:[];historyTicker=bars.length?t:'';dataLabel=bars.length?t+' · '+hist.historySource:'';marketContext={...marketContext,company:company||null,quote:dpSharedQuote(t)||marketContext.quote,historySource:hist.historySource,provenance:hist.provenance??null,fetchedAt:hist.fetchedAt,warnings:hist.warnings||[]};setAlpaca(bars.length?'on':'error',bars.length?'Historical research data loaded':'No validated historical data');}catch(e){if(!active())throw e;bars=[];historyTicker='';dataLabel='';marketContext.warnings=['Historical research unavailable.'];setAlpaca('error','Historical research unavailable');}}else{bars=[];historyTicker='';dataLabel='';marketContext.warnings=['Connect Alpaca for historical research.'];}
  txt('paMarketStatus',marketContext.warnings.join(' · '));return marketContext;
  }finally{marketBusy=false;$('paFetch').disabled=false;renderWorkspace();}
 }

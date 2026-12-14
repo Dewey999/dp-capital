@@ -11,3 +11,5 @@ Edit the source units listed in build.cjs. Generate the release with `node engin
 Exchange coverage is 2023–2028 including the January 9, 2025 closure. Verify new exchange notices before extending the schedule. Unknown schedules, closed target dates and incomplete paths fail closed. A business day alone never validates a listed contract.
 
 Structural-only recovery: when the strict contract rejects an uncorroborated discontinuity, the snapshot may use a contiguous, strictly revalidated suffix of at least 60 completed sessions after the last suspect session. Mark it Limited and disclose the retained/excluded history. Legacy expiration estimates stay withheld on a shortened segment; direct V4.1 strike inference and its separate strict input contract are unchanged.
+
+The browser also retries failed ordinary history through the existing split-basis endpoint, independently of DTE. The raw response and normalized feed are strictly checked before replacing the original rows. A rejected retry preserves the original safe failure/recent-history path; a healthy ordinary response makes no extra request. No direct V4.1 strike worker or model is changed.
