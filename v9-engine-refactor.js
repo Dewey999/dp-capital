@@ -450,12 +450,67 @@ root.DPV9={quality,indicators,weekKey};if(typeof module!=='undefined')module.exp
   };
   return {support:pick('support'),resistance:pick('resistance')};
  }
- E.rankedTechnicalLevels=(ind,bars,spot,now,factor,_reserved=null,value=activePolicy)=>{const policy=checkedPolicy(value);return rankedLevels(ind,bars,spot,now,factor===undefined?policy.params.cluster:factor,policy);};
- E.structuralMap=(ind,bars,spot,now)=>{
-  const pool={};
-  const levels=rankedLevels(ind,bars,spot,now,activePolicy.params.cluster,activePolicy,pool);
-  return {levels,pool};
- };
+// Single-scale pivots, most recent cross, bounded price groups.
+function shelf(E,b,ind){
+ const {price,atr}=ind,n=b.length,levels={},pool={},groups={support:[],resistance:[]}
+ for(let i=Math.max(2,n-180);i<n;i++)for(const field of ['high','low']){
+  const v=b[i][field],sign=field==='high'?1:-1
+  if(v===price||sign*(b[i-1][field]-v)>0||(i+1<n&&sign*(b[i+1][field]-v)>0))continue
+  const d=Math.sign(v-price),side=d>0?'resistance':'support',flip=d!==sign
+  let lastWrong=-1,retest=-1
+  for(let j=n-1;j>i;j--){
+   if(d*(b[j].close-v)>0){lastWrong=j;break}
+   if(retest<0&&d*(b[j][side==='support'?'low':'high']-v)>=0&&d*(b[j-1].close-v)<0)retest=j
+  }
+  if(flip&&(lastWrong<i+2||lastWrong>=n-1))continue
+  if(!flip&&lastWrong>=0&&retest<0)continue
+  const event=lastWrong<0?i:retest
+  groups[side].push({v,i,field,event,breakout:lastWrong+1,dist:Math.abs(v-price),mature:event>=0&&event<n-2})
+ }
+ for(const side of Object.keys(groups)){
+  const z=[],rows=groups[side].sort((a,b)=>a.dist-b.dist||b.i-a.i)
+  let found=false
+  for(let i=0;i<rows.length&&(!found||z.length<12);){
+   const first=rows[i],pts=[]
+   while(i<rows.length&&rows[i].dist<=first.dist+.20*atr)pts.push(rows[i++])
+   const events=pts.filter(x=>x.mature).map(x=>x.event)
+   const confirmed=events.length>1&&Math.max(...events)-Math.min(...events)>=3
+   if(confirmed&&z.length>=3)found=true
+   if(z.length>=12&&!confirmed)continue
+   const native=pts.some(x=>x.event>=0)
+   const low=Math.min(first.v,pts.at(-1).v),high=Math.max(first.v,pts.at(-1).v)
+   z.push({low,high,value:(low+high)/2,distance:first.dist,source:'shelf',
+    role:side==='support'?'low':'high',kind:confirmed?'confirmed':native?'tentative':'candidate',
+    levelType:native?'traditional':'role-reversal',breakoutIndex:native?undefined:first.breakout,
+    last:Math.max(...pts.map(x=>x.event<0?x.breakout:x.event)),count:confirmed?2:+native,strength:confirmed?2:+native,
+    touchIndices:[...new Set(events)],evidencePoints:pts.map(x=>({index:x.i,field:x.field,price:x.v}))})
+  }
+  const chosen=z.slice(0,3),major=z.slice(3).find(x=>x.kind==='confirmed')
+  if(major)chosen.push(major)
+  levels[side]=chosen;pool[side]=z.slice(0,12)
+  if(major&&!pool[side].includes(major))pool[side][11]=major
+  for(const x of pool[side]){
+   x.tier=['Immediate','Intermediate','Intermediate 2','Major structural'][chosen.indexOf(x)]||'Additional structural zone'
+   x.evidence=E.levelEvidence(x,b)
+  }
+ }
+ return {levels,pool}
+}
+
+ function leanMap(ind,bars,spot,now){
+  const map=shelf(E,bars,{...ind,price:spot});
+  for(const side of ['support','resistance'])for(const z of map.pool[side]){
+   const points=z.evidencePoints||[], native=side==='support'?'low':'high';
+   const valid=points.length>0&&points.every(p=>Number.isInteger(p.index)&&p.index>=0&&p.index<bars.length&&['low','high'].includes(p.field)&&Number.isFinite(p.price)&&p.price>=z.low&&p.price<=z.high&&bars[p.index][p.field]===p.price);
+   const traditional=points.some(p=>p.field===native), reversed=points.some(p=>p.field!==native);
+   z.presentation={anchorMatch:valid,origin:traditional&&reversed?'Mixed-origin':reversed?'Opposite-role':'Same-role',provisionalPivot:points.some(p=>p.index===bars.length-1),confirmationVerified:false};
+   // Geometry verification is independent of the frozen ranking heuristic.
+   if(!valid)z.evidence.match='unverified';
+  }
+  return map;
+ }
+ E.structuralMap=leanMap;
+ E.rankedTechnicalLevels=(ind,bars,spot,now)=>leanMap(ind,bars,spot,now).levels;
  // References now appear in the same distance-ordered tiers (no duplicate reference row).
  function dynamicReferences(){return {};}
  function trendContext(ind,bars,spot){if(!num(spot)||!num(ind.atr)||bars.length<5)return null;const prev=bars.at(-1).close,delta=spot-bars.at(-4).close,live=spot-prev,threshold=.25*ind.atr;
@@ -474,7 +529,7 @@ root.DPV9={quality,indicators,weekKey};if(typeof module!=='undefined')module.exp
      const past=bars.slice(0,end),asof=Date.parse(future[0].date+'T00:00:00Z');
      const indicators=E.indicators(past,asof),spot=past.at(-1).close;
      if(!indicators.quality?.ok||!num(indicators.atr)||indicators.atr<=0)continue;
-     const levels=rankedLevels(indicators,past,spot,asof,factor,policy);
+     const levels=leanMap(indicators,past,spot,asof).levels;
      origins.set(end,{levels,spot,atr:indicators.atr,profile:volProfile(past)});
     }
     const {levels,spot,atr,profile}=origins.get(end);
@@ -489,7 +544,7 @@ root.DPV9={quality,indicators,weekKey};if(typeof module!=='undefined')module.exp
      if(future.every(b=>b.low>=band.lower&&b.high<=band.upper))out.coverage.path++;
     }
     for(const side of ['support','resistance']){const sup=side==='support';for(const [j,z] of (levels[side]||[]).entries()){
-     const type=side+' / '+z.levelType+' / '+z.kind+' / '+z.tier,touchKey=side+' / '+(z.count>=4?'4+':String(z.count));const buckets=[out.byType[type]??=bucket(),out.byTouches[touchKey]??=bucket()];if(j===0)buckets.push(out[side]);
+     const type=side+' / '+z.presentation.origin+' / '+z.kind+' (heuristic) / '+z.tier,touchKey=side+' / '+String(z.count);const buckets=[out.byType[type]??=bucket(),out.byTouches[touchKey]??=bucket()];if(j===0)buckets.push(out[side]);
      const result=E.outcome(z,side,future,atr);
      for(const v of buckets){
       v.eligible++;
