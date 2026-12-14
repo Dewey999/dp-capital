@@ -79,7 +79,7 @@
   padding:1px 3px;
   border-radius:5px;
   white-space:nowrap;
-  font-weight:600;
+  font-weight:700;
 }
 #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-chg.positive {
   color:var(--green-text,var(--green));
@@ -88,6 +88,7 @@
 #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-chg.negative {
   color:var(--red-text,var(--red));
   background:var(--red-soft);
+  background:color-mix(in srgb,var(--red) 5%,var(--card));
 }
 #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-sub {
   color:var(--muted);
@@ -131,3 +132,17 @@
     height:0;
   }
 }
+
+/* Match the dashboard's directional palette, with readable signed dollar changes. */
+:root[data-mode=dark] #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-chg.negative,
+:root[data-mode=dark] #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-sub.negative {
+  color:var(--red)!important;
+  opacity:1;
+}
+:root[data-mode=dark] #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-chg.positive,
+:root[data-mode=dark] #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-sub.positive {
+  color:var(--green)!important;
+  opacity:1;
+}
+:root[data-mode=light] #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-sub.negative {color:var(--red-text,var(--red));}
+:root[data-mode=light] #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-sub.positive {color:var(--green-text,var(--green));}
