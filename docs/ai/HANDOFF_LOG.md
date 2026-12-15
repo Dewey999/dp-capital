@@ -75,3 +75,8 @@ Risks, unresolved issues, and next step:
 - Base e38fdbe8d10ac8bd33b1740e74a781d31b60c343. Owner requested toolbar cleanup, candle spacing, unclipped axes, exact volume hover, and previously agreed equal-height four-tier S/R layout with live percentage distances. Display-only changes. Existing structural engine and strike calculations untouched. New chart and layout assertions added; full browser validation pending.
 
 - Validation: both updated JavaScript files parsed successfully, all seven chart unit assertion groups passed, all eight structural value/status/distance IDs were checked for uniqueness, and eleven mocked chart integration assertions passed (volume, crosshair, chart type, missing levels, live distances). Full real-browser regression not run in this environment. Cache-busted all three changed client assets.
+
+
+## 2026-12-15 — approved Option A expiration presets and custom calendar
+- Replaced fixed DTE presets with 1D (next eligible session), This Week (default, last eligible session of week, rolls forward after target day), Next Week, Monthly (next standard monthly target distinct from current weekly target, shifted for exchange holidays). Actual calendar DTE continues to be passed to the existing structural selector; dates are exchange-session targets, not verified option listings.
+- Existing expiration dialog and Apply/Cancel retained; only native date selection replaced with themed custom month grid. No provider requests, engine math or dependencies changed. Added date and UI regressions; full browser suite pending.

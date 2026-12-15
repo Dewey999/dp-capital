@@ -12,11 +12,11 @@ test('Strike Levels render is advisory and clears missing or pending data',()=>{
  const sample={...s,ticker:'TEST',inputs:{dte:7,expiration:'2026-12-21'},quantitative:{volatility:.4,expectedMove:5},technical:{metrics:{atr:2},rankedLevels:{support:[],resistance:[]}}};
  render.render(sample);
  assert.match($('dpSLQuant').textContent,/Structural strike references/);
- assert.match($('dpSLCalendarLabel').textContent,/\(7D\)$/);
+ assert.equal($('dpSLCalendarDte').textContent,'7 DTE');
  const otm=$('dpSL-put-0').querySelector('.dp-sl-otm');
  assert.equal(otm.hidden,true);assert.equal(otm.textContent,'');
  render.pending(14);assert.equal(otm.hidden,true);assert.equal(otm.textContent,'');
- assert.equal($('dpSLQuant').parentElement.hidden,true);assert.match($('dpSLCalendarLabel').textContent,/\(14D\)$/);
+ assert.equal($('dpSLQuant').parentElement.hidden,true);assert.equal($('dpSLCalendarDte').textContent,'14 DTE');
  assert.equal($('dpTIRSI').textContent,'—');assert.match(html,/id="dpPriceChart"/);assert.doesNotMatch(html,/id="dpImmediateRange"/);
  render.render({...sample,quote:null,canEvaluate:false});assert.equal(otm.hidden,true);assert.match($('dpSLQuant').textContent,/unavailable/);
  render.render({...sample,inputs:{dte:7,expiration:null}});assert.equal($('dpSL-put-0').querySelector('strong').textContent,'—');
