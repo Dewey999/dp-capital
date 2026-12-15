@@ -93,6 +93,7 @@ with sync_playwright() as pw:
  page.locator('#dpPcHoverTime').wait_for(state='visible')
  assert page.locator('#dpPcReset').is_disabled()
  assert page.locator('#dpPcHoverPrice').evaluate("el=>parseFloat(el.style.width)")==70
+ assert page.locator('#dpPcHoverPrice').evaluate("el=>Math.abs(el.getBoundingClientRect().top+el.getBoundingClientRect().height/2-el.parentElement.getBoundingClientRect().top-parseFloat(el.style.top))<1")
  if page.locator('#dpPcLivePrice').is_visible():
     hover=page.locator('#dpPcHoverPrice').bounding_box();live=page.locator('#dpPcLivePrice').bounding_box()
     assert abs(hover['x']-live['x'])<1 and abs(hover['width']-live['width'])<1
@@ -121,7 +122,7 @@ with sync_playwright() as pw:
  assert page.locator('#dpPriceChart').evaluate("(el)=>el.classList.contains('dp-pc-expanded')")
  page.keyboard.press('Escape')
  assert not page.locator('#dpPriceChart').evaluate("(el)=>el.classList.contains('dp-pc-expanded')")
- page.locator('[data-sl-dte="7"]').click()
+ page.locator('[data-sl-preset="next-week"]').click()
  page.wait_for_function("""document.querySelector('#dpSLQuant').textContent.includes('Structural strike references')""",timeout=6000)
  assert not errors,errors
  assert page.evaluate('window.recorded.includes(true)'),page.evaluate('window.recorded')
@@ -129,15 +130,29 @@ with sync_playwright() as pw:
  assert 'Structural strike references' in summary,summary
  assert page.locator('.dp-sl-otm').count()==6
  assert all(not x for x in page.locator('.dp-sl-otm').all_text_contents())
- assert not page.locator('[data-sl-dte="30"]').is_disabled()
- assert not page.locator('[data-sl-dte="1"]').is_disabled()
- assert page.locator('[data-sl-dte="7"]').get_attribute('aria-pressed')=='true'
- assert not page.locator('[data-sl-dte=""]').count()
- for d in (1,4,7,14,30):
-    page.locator(f'[data-sl-dte="{d}"]').click()
+ assert page.locator('[data-sl-preset="next-week"]').get_attribute('aria-pressed')=='true'
+ for preset,d in [('next-day',1),('this-week',4),('next-week',10),('monthly',32)]:
+    page.locator(f'[data-sl-preset="{preset}"]').click()
     page.wait_for_function(f"document.querySelector('#dpSLQuant').textContent.includes(' · {d}D · ')",timeout=8000)
-    assert page.locator(f'[data-sl-dte="{d}"]').get_attribute('aria-pressed')=='true'
+    assert page.locator(f'[data-sl-preset="{preset}"]').get_attribute('aria-pressed')=='true'
     assert all(x!='—' for x in page.locator('.dp-sl-choice strong').all_text_contents())
+ page.locator('#dpSLCalendar').click()
+ assert page.locator('#dpSLDatePicker').is_hidden()
+ page.locator('#dpSLDateToggle').click()
+ assert page.locator('[data-sl-date="2026-12-25"]').is_disabled()
+ assert page.locator('[data-sl-date="2026-12-19"]').is_disabled()
+ assert page.locator('[data-sl-date="2026-12-14"]').is_disabled()
+ page.locator('#dpSLMonthNext').click()
+ assert 'January 2027' in page.locator('#dpSLMonthLabel').text_content()
+ assert page.locator('[data-sl-date="2027-01-01"]').is_disabled()
+ page.locator('#dpSLMonthPrev').click()
+ page.locator('[data-sl-date="2026-12-23"]').click()
+ assert page.locator('#dpSLDatePicker').is_hidden()
+ assert page.locator('#dpSLDateValue').text_content()=='12/23/2026'
+ page.locator('#dpSLDateApply').click()
+ page.wait_for_function("document.querySelector('#dpSLQuant').textContent.includes(' · 9D · ')")
+ assert page.locator('#dpSLCalendarDte').text_content()=='9 DTE'
+ assert page.locator('#dpSLCalendar').get_attribute('aria-pressed')=='true'
  # Exercise range display independently so synthetic extremes do not affect engine tests.
  page.evaluate("""()=>{
   const now=new Date(Date.now()).toISOString(),history=[{date:'2026-12-11',open:130,high:150,low:120,close:130,volume:1000}];

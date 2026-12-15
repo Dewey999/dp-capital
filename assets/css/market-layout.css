@@ -170,3 +170,27 @@ html[data-watch=on] body #proApp .v909-research-grid:has(.v909-research-content>
 html[data-watch=on] body #proApp .v909-research-grid:has(.v909-research-content>#dpStockIdentity:not([hidden])) #v908MarketWatch #watchPanel{position:absolute!important;inset:0!important;height:100%!important;max-height:100%!important;min-height:0!important}
 }
 
+
+/* Option A: flat presets and a separate date/DTE control, matching dashboard tokens. */
+#proApp #dpStrikeLevels .dp-sl-dte{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+#proApp #dpStrikeLevels .dp-sl-segments{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px;padding:0;background:transparent;border:0;border-radius:0}
+#proApp #dpStrikeLevels .dp-sl-segments button,#proApp #dpStrikeLevels #dpSLCalendar{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:30px;line-height:1.2;font-size:12px;font-weight:500;border:1px solid transparent;border-radius:7px;padding:5px 8px;margin:0;white-space:nowrap;background:transparent;color:var(--muted)}
+#proApp #dpStrikeLevels .dp-sl-segments button[aria-pressed=true]{background:var(--input);border:1px solid var(--border);color:var(--text);font-weight:600}
+#proApp #dpStrikeLevels .dp-sl-segments button:hover:not(:disabled){background:var(--input);color:var(--text)}
+#proApp #dpStrikeLevels #dpSLCalendar{gap:7px;color:var(--text);border-color:var(--border);font-weight:600}
+#proApp #dpStrikeLevels #dpSLCalendar[aria-pressed=true],#proApp #dpStrikeLevels #dpSLCalendar:hover{background:var(--input);color:var(--text)}
+#proApp #dpSLCalendarDte{border-left:1px solid var(--border);padding-left:7px;font-variant-numeric:tabular-nums}
+#proApp #dpSLCalendarDte[hidden],#proApp #dpSLDatePicker[hidden]{display:none!important}
+#proApp #dpStrikeLevels #dpSLDateDialog{box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#proApp #dpStrikeLevels #dpSLDateToggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:38px;padding:8px 10px;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:7px;text-align:left;font-variant-numeric:tabular-nums}
+#proApp #dpStrikeLevels #dpSLDatePicker{display:grid;gap:7px;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:8px}
+#proApp #dpStrikeLevels .dp-sl-month-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#proApp #dpStrikeLevels .dp-sl-month-head button{min-width:30px;height:30px;padding:0;font-size:20px;line-height:1}
+#proApp #dpStrikeLevels .dp-sl-weekdays,#proApp #dpStrikeLevels #dpSLDateGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+#proApp #dpStrikeLevels .dp-sl-weekdays{color:var(--muted);font-size:11px}
+#proApp #dpStrikeLevels #dpSLDateGrid button{min-width:0;min-height:31px;padding:0;border:1px solid transparent;background:transparent;color:var(--text);border-radius:6px;font-variant-numeric:tabular-nums;font-size:12px}
+#proApp #dpStrikeLevels #dpSLDateGrid button[aria-current=date]{border-color:var(--border)}
+#proApp #dpStrikeLevels #dpSLDateGrid button:hover:not(:disabled){background:var(--input);border-color:var(--border)}
+#proApp #dpStrikeLevels #dpSLDateGrid button[aria-pressed=true]{background:var(--text);color:var(--card)}
+#proApp #dpStrikeLevels #dpSLDateGrid button:disabled{opacity:.32;cursor:default}
+#proApp #dpStrikeLevels #dpSLDateDialog button:focus-visible,#proApp #dpStrikeLevels .dp-sl-dte>button:focus-visible,#proApp #dpStrikeLevels .dp-sl-segments button:focus-visible{outline:2px solid var(--text);outline-offset:1px}
