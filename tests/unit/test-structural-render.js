@@ -17,7 +17,7 @@ test('Strike Levels render is advisory and clears missing or pending data',()=>{
  assert.equal(otm.hidden,true);assert.equal(otm.textContent,'');
  render.pending(14);assert.equal(otm.hidden,true);assert.equal(otm.textContent,'');
  assert.equal($('dpSLQuant').parentElement.hidden,true);assert.match($('dpSLCalendarLabel').textContent,/\(14D\)$/);
- assert.equal($('dpTIRSI').textContent,'—');assert.match($('dpImmediateRangeEmpty').textContent,/Calculating/);
+ assert.equal($('dpTIRSI').textContent,'—');assert.match(html,/id="dpPriceChart"/);assert.doesNotMatch(html,/id="dpImmediateRange"/);
  render.render({...sample,quote:null,canEvaluate:false});assert.equal(otm.hidden,true);assert.match($('dpSLQuant').textContent,/unavailable/);
  render.render({...sample,inputs:{dte:7,expiration:null}});assert.equal($('dpSL-put-0').querySelector('strong').textContent,'—');
  render.render({...sample,inputs:{dte:null}});assert.equal($('dpSLQuant').hidden,true);assert.equal(otm.hidden,true);assert.equal($('dpSLCalendarLabel').textContent,'Choose date');
