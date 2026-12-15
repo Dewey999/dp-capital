@@ -55,3 +55,7 @@ Risks, unresolved issues, and next step:
 ## 2026-12-15 — price chart candidate
 - Baseline 93670647b57ae585432d55c9e9c229f1387843fc. Horizontal price references and display-only canvas chart replace Immediate Trading Range. Existing daily bars and intraday endpoint; quote marker separate from completed bars. MAX is available history only; ATH omitted until verified full coverage. Engine, worker and provider settings unchanged.
 - Tests added; unit, browser and authenticated provider checks not executed in connector-only environment. Verify intraday timestamp/coverage contract and responsive alignment before release. Candidate only; production unchanged.
+
+
+## 2026-12-15 — compact chart polish
+- Base 70050c4a9e0ce3053e03ea6ef81794b4e6b83448. Owner feedback after actual production chart use: excessive height and whitespace, missing cursor price, colorless reference endpoints. Bound the normal canvas height independently of intrinsic size; preserve expanded view. Add two-axis cursor with price and time labels, smaller volume allocation, and theme-derived range colors. No engine or provider changes. Added geometry and browser regression coverage. New tests pending execution; prior chart release passed 38 unit tests and mock browser checks, and owner verified live provider schema.
