@@ -19,3 +19,19 @@ test('observed range stays visible for new lows, highs and unavailable quotes',(
  assert.equal(rangeMarker(null,10),null);
  assert.equal(rangeMarker({low:10,high:9},10),null);
 });
+
+const {viewWindow,axisPrice,timeTag}=require('../../assets/js/price-chart.js');
+test('reset state reflects effective zoom and pan and follows width',()=>{
+ assert.deepEqual(viewWindow(200,372),{normal:100,count:100,back:0,changed:false});
+ assert.deepEqual(viewWindow(200,372,80,20),{normal:100,count:80,back:20,changed:true});
+ assert.deepEqual(viewWindow(200,372,100,0),{normal:100,count:100,back:0,changed:false});
+ assert.deepEqual(viewWindow(8,372,Infinity,20),{normal:8,count:8,back:0,changed:false});
+ assert.equal(viewWindow(0,372).changed,false);
+ assert.equal(viewWindow(200,672).changed,false);
+});
+test('axis tags share precision and time labels stay inside plot',()=>{
+ assert.equal(axisPrice(147.18),'$147.18');assert.equal(axisPrice(1.234),'$1.234');assert.equal(axisPrice(.1234),'$0.1234');
+ assert.deepEqual(timeTag(2,60,240),{left:0,width:60});
+ assert.deepEqual(timeTag(120,60,240),{left:90,width:60});
+ assert.deepEqual(timeTag(238,60,240),{left:180,width:60});
+});

@@ -65,3 +65,7 @@ Risks, unresolved issues, and next step:
 
 ## 2026-12-15 — range marker and structural card density
 - Base 3bf9ac65938df789739fe597ae905f039bf3600a. Fixed hidden range tracks when current quote exceeds the bounds of completed observations, or quote is unavailable. Preserve historical endpoints; pin out-of-range markers with an explicit label rather than inventing a new high or low. Support and Resistance cards use content-sized height and tighter tier spacing, without changing structural calculations. Added range-marker edge cases and browser regressions. No API, engine or provider changes.
+
+
+## 2026-12-15 — chart axis and reset polish
+- Base 16ce2ed58a10823c26af54cff19df9993ce4f99d. Owner authorized chart-only alignment: unified price label rail and baseline, collision suppression, time labels clamped to plot, consistent numeric readout, and Reset view enabled only for a changed viewport. No engine, market data, structural cards or provider changes. Added pure geometry and browser regression assertions; full checkout tests pending.
