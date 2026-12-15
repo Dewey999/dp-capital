@@ -82,3 +82,7 @@ Risks, unresolved issues, and next step:
 - Existing expiration dialog and Apply/Cancel retained; only native date selection replaced with themed custom month grid. No provider requests, engine math or dependencies changed. Added date and UI regressions; full browser suite pending.
 
 - Owner additionally requested price-line alignment. Use actual bitmap/CSS dimensions for canvas transforms, extend the line to the tag edge, and center price labels at the exact shared plot coordinate. Added browser assertion; full browser run remains pending.
+
+
+## 2026-12-15 — subtle chart structural labels
+- Owner approved plain text on left above S/R lines, no chips. Visible labels retain exact tier identity; collision suppression favors nearer tiers. Auto-scale includes nearby Immediate levels within a bounded half-span extension per side when S/R is enabled and not panned; no distant major levels forced into the scale. Unavailable levels show neutral 'No eligible level' rather than colored dashes when structural results exist. No engine or data changes. Full browser validation pending.
