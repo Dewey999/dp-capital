@@ -47,11 +47,10 @@ function dpVerifiedHistoryResponse(response,ticker,requestedFeed,now){
  return dpHistoryValidation(hist,ticker,now)?null:hist;
 }
 async function dpResolveStructuralHistory(ticker,signal,active,load,initial,requestedFeed,clock=Date.now,report=()=>{}){
- let hist=initial,originalError=null;
+ let hist=initial,originalError=null,problem=hist?dpHistoryValidation(hist,ticker,clock()):null;
  // A cached history that crossed the exchange close must refresh normally first.
- if(!hist||dpHistoryValidation(hist,ticker,clock())){try{hist=await load(false);}catch(e){originalError=e;}}
+ if(!hist||problem){try{hist=await load(false);}catch(e){originalError=e;}if(!active())throw Error('Selection changed.');problem=dpHistoryValidation(hist,ticker,clock());}
  if(!active())throw Error('Selection changed.');
- const problem=dpHistoryValidation(hist,ticker,clock());
  if(!problem){report({ordinary:'passed',retry:'not needed'});return hist;}
  let audit={ordinary:problem,retry:'unavailable',...(Number.isInteger(originalError?.httpStatus)?{ordinaryHttpStatus:originalError.httpStatus}:{})};
  try{
