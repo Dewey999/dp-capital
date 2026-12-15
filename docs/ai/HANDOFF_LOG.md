@@ -86,3 +86,7 @@ Risks, unresolved issues, and next step:
 
 ## 2026-12-15 — subtle chart structural labels
 - Owner approved plain text on left above S/R lines, no chips. Visible labels retain exact tier identity; collision suppression favors nearer tiers. Auto-scale includes nearby Immediate levels within a bounded half-span extension per side when S/R is enabled and not panned; no distant major levels forced into the scale. Unavailable levels show neutral 'No eligible level' rather than colored dashes when structural results exist. No engine or data changes. Full browser validation pending.
+
+
+## 2026-12-15 — neutral watchlist selection
+- Owner requested TradingView-style neutral selected-row outline without green fill or accent strip. Use the theme's muted color with an inset 1px ring so row dimensions remain unchanged. Keep quote colors, keyboard focus, edit mode and watchlist logic unchanged. CSS-only presentation update with cache version bump; real-browser verification pending.
