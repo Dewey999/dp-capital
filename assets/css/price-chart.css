@@ -53,3 +53,22 @@
 #proApp #dpPriceChart #dpPcReset{padding:3px 7px;border:1px solid var(--border);min-height:22px;color:var(--text);font-weight:550;white-space:nowrap}
 #proApp #dpPriceChart #dpPcReset:disabled{opacity:.45;cursor:default;background:transparent;color:var(--muted)}
 #proApp #dpPriceChart #dpPcReset:not(:disabled):hover{background:var(--border)}
+
+/* Compact toolbar and properly aligned, equally sized structural panels. */
+#proApp #dpPriceChart #dpPcSource[hidden]{display:none!important}
+#proApp #dpPriceChart #dpPcExpand{margin-left:auto}
+#proApp #dpPriceChart .dp-pc-types{display:inline-flex;gap:3px;align-items:center;border-left:1px solid var(--border);padding-left:7px;margin-left:3px}
+#proApp #dpPriceChart .dp-pc-periods button{min-height:24px;display:inline-flex;align-items:center;justify-content:center}
+#proApp #dpPriceChart .dp-pc-footer label,#proApp #dpPriceChart #dpPcReset{height:24px;min-height:24px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;margin:0}
+#proApp #dpPriceChart #dpPcReset{padding:0 7px}
+#proApp #dpPriceChart #dpPcHoverVolume{background:var(--text);color:var(--card)}
+#proApp #v122Tech>.v902-range-results{align-items:stretch}
+#proApp #v122Tech>.v902-range-results>.dp-ir-support,#proApp #v122Tech>.v902-range-results>.dp-ir-resistance{align-self:stretch;grid-template-rows:auto repeat(4,minmax(min-content,1fr));grid-auto-rows:auto;gap:0;padding:10px 12px!important}
+#proApp #v122Tech .dp-struct-tier{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:5px 0}
+#proApp #v122Tech .dp-struct-tier+.dp-struct-tier{border-top:1px solid var(--border)}
+#proApp #v122Tech .dp-struct-distance{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+#proApp #v122Tech .dp-ir-support .dp-struct-distance{color:var(--red)}
+#proApp #v122Tech .dp-ir-resistance .dp-struct-distance{color:var(--green)}
+#proApp #v122Tech .dp-struct-tier small[id$="Status"]{display:none}
+#proApp #v122Tech>.v902-range-results>#dpPriceChart:not(.dp-pc-expanded){align-self:stretch}
+@container(max-width:420px){#proApp #v122Tech>.v902-range-results>.dp-ir-support,#proApp #v122Tech>.v902-range-results>.dp-ir-resistance{grid-template-rows:auto;align-self:start}}

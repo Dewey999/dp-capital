@@ -5,7 +5,7 @@ test('intraday rejects mismatched ticker, malformed, premarket and future data',
 test('daily range and period selection',()=>{const rows=dailyRows([{...b,date:'2026-12-14'},{...b,date:'2026-10-01',high:20,volume:200},{...b,date:'bad'}]);assert.equal(select(rows,'1W',day).length,1);assert.deepEqual(range(rows),{low:9,high:20,volume:300});assert.equal(range([]),null);});
 
 const {cursorPrice}=require('../../assets/js/price-chart.js');
-test('crosshair price follows vertical plot geometry and excludes volume area',()=>{assert.equal(cursorPrice(4,90,110,108),110);assert.equal(cursorPrice(54,90,110,108),100);assert.equal(cursorPrice(104,90,110,108),90);assert.equal(cursorPrice(105,90,110,108),null);assert.equal(cursorPrice(NaN,90,110,108),null);});
+test('crosshair price follows vertical plot geometry and excludes volume area',()=>{assert.equal(cursorPrice(12,90,110,108),110);assert.equal(cursorPrice(54,90,110,108),100);assert.equal(cursorPrice(96,90,110,108),90);assert.equal(cursorPrice(97,90,110,108),null);assert.equal(cursorPrice(NaN,90,110,108),null);});
 
 const {rangeMarker}=require('../../assets/js/price-chart.js');
 test('observed range stays visible for new lows, highs and unavailable quotes',()=>{
@@ -35,3 +35,6 @@ test('axis tags share precision and time labels stay inside plot',()=>{
  assert.deepEqual(timeTag(120,60,240),{left:90,width:60});
  assert.deepEqual(timeTag(238,60,240),{left:180,width:60});
 });
+
+const {candleWidth,zoneDistance,fullVolume}=require('../../assets/js/price-chart.js');
+test('candle width is proportionate and bounded; nearest-zone distance uses actual quote',()=>{assert.equal(candleWidth(100),40);assert.equal(candleWidth(10),6.2);assert.equal(zoneDistance({low:90,high:95},100),-5);assert.equal(zoneDistance({low:105,high:110},100),5);assert.equal(zoneDistance({low:95,high:105},100),0);assert.equal(zoneDistance(null,100),null);assert.equal(fullVolume(123456),'123,456');});
