@@ -75,14 +75,6 @@ with sync_playwright() as pw:
  assert page.locator('#dpPrPrev').text_content()!='—'
  assert page.locator('#dpPrDayHigh').text_content()!='—'
  assert page.locator('#dpPrYearTrack').is_visible()
- page.evaluate("""()=>{const now=new Date(Date.now()).toISOString();document.dispatchEvent(new CustomEvent('dpMarketQuotes',{detail:{TEST:{price:1,previousClose:100,asOf:now,source:'Finnhub stock quote'}}}));}""")
- page.wait_for_function("document.querySelector('#dpPrYearTrack').dataset.marker==='below'")
- assert page.locator('#dpPrYearTrack').is_visible()
- assert 'below range' in page.locator('#dpPrYearLabel').text_content()
- page.evaluate("""()=>{const now=new Date(Date.now()).toISOString();document.dispatchEvent(new CustomEvent('dpMarketQuotes',{detail:{TEST:{price:200,previousClose:100,asOf:now,source:'Finnhub stock quote'}}}));}""")
- page.wait_for_function("document.querySelector('#dpPrYearTrack').dataset.marker==='above'")
- assert page.locator('#dpPrYearTrack').is_visible()
- page.evaluate("""()=>{const now=new Date(Date.now()).toISOString();document.dispatchEvent(new CustomEvent('dpMarketQuotes',{detail:{TEST:{price:106,previousClose:100,asOf:now,source:'Finnhub stock quote'}}}));}""")
  for viewport in ({'width':1920,'height':1080},{'width':390,'height':844}):
     page.set_viewport_size(viewport)
     page.wait_for_timeout(200)
@@ -129,6 +121,21 @@ with sync_playwright() as pw:
     page.wait_for_function(f"document.querySelector('#dpSLQuant').textContent.includes(' · {d}D · ')",timeout=8000)
     assert page.locator(f'[data-sl-dte="{d}"]').get_attribute('aria-pressed')=='true'
     assert all(x!='—' for x in page.locator('.dp-sl-choice strong').all_text_contents())
+ # Exercise range display independently so synthetic extremes do not affect engine tests.
+ page.evaluate("""()=>{
+  const now=new Date(Date.now()).toISOString(),history=[{date:'2026-12-11',open:130,high:150,low:120,close:130,volume:1000}];
+  window.testRangeQuote=price=>DPPriceChart.sync({scope:'range-display-test',ticker:'TEST',history,quote:{price,asOf:now},canLoad:false});
+  testRangeQuote(110);
+ }""")
+ assert page.locator('#dpPrYearTrack').is_visible()
+ assert page.locator('#dpPrYearTrack').get_attribute('data-marker')=='below'
+ assert 'below range' in page.locator('#dpPrYearLabel').text_content()
+ page.evaluate('testRangeQuote(160)')
+ assert page.locator('#dpPrYearTrack').is_visible()
+ assert page.locator('#dpPrYearTrack').get_attribute('data-marker')=='above'
+ page.evaluate('testRangeQuote(NaN)')
+ assert page.locator('#dpPrYearTrack').is_visible()
+ assert page.locator('#dpPrYearTrack').get_attribute('data-marker')=='unavailable'
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed')
  browser.close()
