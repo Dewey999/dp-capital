@@ -500,8 +500,8 @@ function shelf(E,b,ind){
 
 // Phase 4 display-only historical recovery; never contributes to the analytical map or strike pool.
 // Shared optimized scan of the archived Phase 3/4 major and middle selectors.
-function recoveryCandidates(b,ind,side,boundary,outer,confirmedOnly){
- const {price,atr}=ind,n=b.length,d=side==='support'?-1:1,points=[],start=Math.max(2,n-500);
+function recoveryCandidates(b,ind,side,boundary,outer,confirmedOnly,lookback=500){
+ const {price,atr}=ind,n=b.length,d=side==='support'?-1:1,points=[],start=Math.max(2,n-lookback);
  const suffix=new Float64Array(n);let e=d>0?-Infinity:Infinity;
  for(let i=n-1;i>=start;i--)suffix[i]=e=d>0?Math.max(e,b[i].close):Math.min(e,b[i].close);
  for(let i=start;i<n;i++)for(const field of ['high','low']){
@@ -525,8 +525,9 @@ function recoveryCandidates(b,ind,side,boundary,outer,confirmedOnly){
  }
  return out;
 }
-function displayStructuralRecovery(ind,b,spot,base){
- if(b.length<=180||!Number.isFinite(spot)||spot<=0||!Number.isFinite(ind.atr)||ind.atr<=0)return base;
+function displayStructuralRecovery(ind,b,spot,base,expanded=false){
+ const lookback=expanded?750:500;
+ if(b.length<(expanded?60:181)||!Number.isFinite(spot)||spot<=0||!Number.isFinite(ind.atr)||ind.atr<=0)return base;
  const levels={...base},x={...ind,price:spot};
  for(const side of ['support','resistance']){
   const old=base[side]||[],d=side==='support'?-1:1;
@@ -535,15 +536,15 @@ function displayStructuralRecovery(ind,b,spot,base){
   const edge=near.length?(d<0?near.at(-1).low:near.at(-1).high):spot;
   if(!major){
    const boundary=near.length===3?edge:d>0?Math.max(edge,spot+2*ind.atr):Math.min(edge,spot-2*ind.atr);
-   const z=recoveryCandidates(b,x,side,boundary,d*Infinity,true)[0];
+   const z=recoveryCandidates(b,x,side,boundary,d*Infinity,true,lookback)[0];
    if(z)major={...z,tier:'Major structural',major:true,evidence:E.levelEvidence(z,b)};
   }
-  if(near.length>0&&near.length<3){
+  if((expanded||near.length>0)&&near.length<3){
    const outer=d<0?(major?.high??-Infinity):(major?.low??Infinity),chosen=[...near];
-   for(const z of recoveryCandidates(b,x,side,edge,outer,false)){
+   for(const z of recoveryCandidates(b,x,side,edge,outer,false,lookback)){
     if(chosen.length>=3)break;
-    const prev=chosen.at(-1);if(d*(d<0?z.high-prev.low:z.low-prev.high)<=0)continue;
-    chosen.push({...z,tier:chosen.length===1?'Intermediate':'Intermediate 2',evidence:E.levelEvidence(z,b)});
+    const prev=chosen.at(-1);if(prev&&d*(d<0?z.high-prev.low:z.low-prev.high)<=0)continue;
+    chosen.push({...z,tier:['Immediate','Intermediate','Intermediate 2'][chosen.length],evidence:E.levelEvidence(z,b)});
    }
    near=chosen;
   }
@@ -552,6 +553,56 @@ function displayStructuralRecovery(ind,b,spot,base){
  return levels;
 }
 E.displayStructuralRecovery=displayStructuralRecovery;
+
+// Phase 5 presentation estimates are not analytical structure. Strictly positive
+// ordered cents, no synthetic observations, no strike pool use.
+const REFERENCE_TIERS=['Immediate','Intermediate','Intermediate 2','Major structural'];
+const refCent=p=>Math.round(p*100)/100;
+const referenceInnerEdge=(z,d)=>d<0?z.high:z.low;
+const referenceOuterEdge=(z,d)=>d<0?z.low:z.high;
+
+// Volatility-spaced reference prices, NOT observed S/R or expected-return forecasts.
+// Use log-price geometry so support stays positive, and interpolate between already
+// observed tiers only where there is room for distinct cents. No strike inputs.
+function referenceGrid(spot,atr,historical){
+ const out={support:[],resistance:[]};
+ if(!Number.isFinite(spot)||spot<=0||!Number.isFinite(atr)||atr<=0)return out;
+ const spacing=Math.log1p(atr/spot);
+ if(!Number.isFinite(spacing)||spacing<=0)return out;
+ for(const side of ['support','resistance']){
+  const d=side==='support'?-1:1;
+  const fixed=new Map((historical[side]||[]).map(z=>[REFERENCE_TIERS.indexOf(z.tier),z]));
+  if(fixed.has(-1))continue;
+  let inner=spot;
+  for(let i=0;i<REFERENCE_TIERS.length;){
+   if(fixed.has(i)){inner=referenceOuterEdge(fixed.get(i),d);i++;continue;}
+   const from=i;while(i<REFERENCE_TIERS.length&&!fixed.has(i))i++;
+   const next=fixed.get(i),outer=next?referenceInnerEdge(next,d):null;
+   const gap=next?d*Math.log(outer/inner)/(i-from+1):spacing;
+   if(!Number.isFinite(gap)||gap<=0)continue;
+   let previous=inner;
+   const batch=[];
+   for(let j=from;j<i;j++){
+    const p=refCent(inner*Math.exp(d*gap*(j-from+1)));
+    if(!Number.isFinite(p)||p<=0||d*(p-previous)<=0||d*(refCent(p)-refCent(previous))<=0||d*(p-spot)<=0||(next&&(d*(outer-p)<=0||d*(refCent(outer)-p)<=0)))break;
+    batch.push({tier:REFERENCE_TIERS[j],low:p,high:p,value:p,distance:Math.abs(p-spot),
+      source:'Estimated price spacing (not historical structure)',kind:'estimated',estimated:true,referenceOnly:true,method:next?'interpolated-log-gap':'one-log-ATR-step'});
+    previous=p;
+   }
+   // Leave unrepresentable tiny gaps empty; don't shift genuine prices or fabricate precision.
+   if(batch.length===i-from)out[side].push(...batch);
+  }
+ }
+ return out;
+}
+ E.referenceGrid=referenceGrid;
+ function expandedReferenceDisplay(snapshot,ind,bars,spot,base){
+  const historical=displayStructuralRecovery(ind,bars,spot,base,true);
+  if(['support','resistance'].some(side=>(historical[side]||[]).length>(base[side]||[]).length))snapshot.expandedDisplayLevels=historical;
+  const estimates=referenceGrid(spot,ind.atr,historical);
+  if(estimates.support.length||estimates.resistance.length)snapshot.estimatedReferences=estimates;
+ }
+
 
  function leanMap(ind,bars,spot,now){
   const map=shelf(E,bars,{...ind,price:spot});
@@ -668,11 +719,11 @@ E.displayStructuralRecovery=displayStructuralRecovery;
   return result;
  }
  function eventDescription(e){return e.date+' (open '+(e.openGap*100).toFixed(1)+'%, close '+(e.closeMove*100).toFixed(1)+'%)';}
- E.technicalSnapshot=function({ticker='',company='',bars=[],quote,historySource='',warnings=[],inputs={},fetchedAt=null,provenance=null,includeBacktest=true}={},now=Date.now(),value=activePolicy){
+ function technicalSnapshot({ticker='',company='',bars=[],quote,historySource='',warnings=[],inputs={},fetchedAt=null,provenance=null,includeBacktest=true}={},now=Date.now(),value=activePolicy,baseOnly=false){
   const policy=checkedPolicy(value);
   const dte=Number.isInteger(inputs.dte)&&inputs.dte>=1&&inputs.dte<=90?inputs.dte:null;
   const feed=String(historySource).match(/Alpaca (IEX|SIP)\b/i)?.[1]?.toUpperCase();
-  const problem=E.historyProblem(bars,now,ticker,feed,provenance);
+  const originalBars=bars,problem=E.historyProblem(bars,now,ticker,feed,provenance);
   const review=structuralHistoryReview(bars,now,ticker,feed,provenance,problem);
   const fallback=review?.bars?review:null;
   if(fallback)bars=fallback.bars;
@@ -711,10 +762,37 @@ E.displayStructuralRecovery=displayStructuralRecovery;
    quote:basisOK?quote:null,spot,priceBasis:basisOK?'Live Finnhub price':'Completed daily close',reason,quantitative,relevance,canEvaluate:!!quantitative,historyFallback:fallback?{sessions:bars.length,excluded:fallback.excluded,firstSession:fallback.firstSession}:null,historyReview:review?.events??null,quality:{status,technical:{status,reasons:[reason,...diagnostics,...tech.reasons]},options:{status:!dte?'Unavailable':quantitative?'Limited':'Poor',reasons:[horizonReason]}},technical:{metrics,historySource,structuralLevels:{support:levels.support?.[0],resistance:levels.resistance?.[0]},rankedLevels:levels,dynamicReferences:historyOK?dynamicReferences(ind,bars,spot,levels):{},volatility:v?.baseline??null,volatilityMethod:v?'Adaptive variance blend of available 10/20/30/60-session sample volatility and EWMA (lambda .94); sqrt(252) annualization':null,volatilityProfile:v,volatilityRatio:v?.ratio??null,relativeVolume:historyOK&&bars.slice(-21,-1).length===20?(()=>{const avg=mean(bars.slice(-21,-1).map(b=>b.volume));return avg>0&&num(bars.at(-1).volume)?bars.at(-1).volume/avg:null;})():null,backtest:includeBacktest&&historyOK&&!fallback?.retained.length?historicalCheck(ind,bars,policy.params.cluster,policy):null},fetchedAt};
   // Only compact, selected strike rows cross the worker boundary.
   snapshot.strikes=E.strikeCandidates(snapshot,dte?zonePool:null);
-  // Keep the existing snapshot analytical fields byte-equivalent. No recovery on provisional history.
-  if(historyOK&&!fallback)snapshot.displayLevels=displayStructuralRecovery(ind,bars,spot,levels);
+  if(baseOnly)return snapshot; // Strict suffix needs only the analytical result.
+  // Keep all original analytical and Phase 4 presentation fields unchanged.
+  // Phase 5 supplements are separate, display-only fields.
+  if(historyOK&&!fallback){
+   snapshot.displayLevels=displayStructuralRecovery(ind,bars,spot,levels);
+   expandedReferenceDisplay(snapshot,ind,bars,spot,snapshot.displayLevels);
+  }else if(historyOK&&fallback&&problem==='Large price discontinuity requires independent adjustment verification.'&&review.events.length){
+   // Do not certify the unverified move. Exclude it and ALL earlier rows from
+   // the supplementary calculation. 61 sessions supply all 60 return windows.
+   // structuralHistoryReview has already checked every original row's identity.
+   const lastUnverified=review.events.at(-1).date,index=originalBars.findIndex(b=>b.date===lastUnverified);
+   let recent=review.strictRecent??(index>0?originalBars.slice(index+1):[]);
+   // The existing review memo is only reused with immutable matching history.
+   if(!review.strictRecent&&Object.isFrozen(originalBars)&&originalBars.every(Object.isFrozen))review.strictRecent=recent=Object.freeze(recent);
+   if(recent.length>=61&&!E.historyProblem(recent,now,ticker,feed,provenance)){
+    const recentSnapshot=technicalSnapshot({ticker,bars:recent,quote,historySource,inputs,provenance,warnings,fetchedAt,includeBacktest:false},now,policy,true);
+    // Both views must share the exact price basis. A strict suffix never enters
+    // this branch recursively, because its history passed the original gate.
+    if(!recentSnapshot.historyFallback&&recentSnapshot.spot===spot&&recentSnapshot.priceBasis===snapshot.priceBasis){
+     expandedReferenceDisplay(snapshot,{atr:recentSnapshot.technical.metrics.atr},recent,spot,levels);
+     if(dte&&!snapshot.canEvaluate&&recentSnapshot.canEvaluate&&recentSnapshot.horizon){
+      snapshot.strikeRecovery={sessions:recent.length,excluded:index+1,firstSession:recent[0].date,lastUnverified,
+       quote:recentSnapshot.quote,spot:recentSnapshot.spot,priceBasis:recentSnapshot.priceBasis,
+       horizon:recentSnapshot.horizon,strikeBasis:recentSnapshot.strikeBasis,strikes:recentSnapshot.strikes};
+     }
+    }
+   }
+  }
   return snapshot;
- };
+ }
+ E.technicalSnapshot=(input,now,value)=>technicalSnapshot(input,now,value);
 
  E.rangeMarkers=function(r,side){if(!r||![r.low,r.high].every(num)||r.low<=0||r.high<r.low)return null;return{conservative:side==='put'?r.low:r.high,middle:(r.low+r.high)/2,aggressive:side==='put'?r.high:r.low};};
 
