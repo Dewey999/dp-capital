@@ -77,3 +77,7 @@
 #proApp #dpPriceChart .dp-pc-price-tag{transform:translateY(-50%);margin:0;border:0;box-sizing:border-box;line-height:18px;height:18px}
 
 #proApp #v122Tech .dp-ir-support .dp-struct-distance[data-unavailable=true],#proApp #v122Tech .dp-ir-resistance .dp-struct-distance[data-unavailable=true]{color:var(--muted);font-weight:400}
+
+/* The quote guide is neutral; the price tag reflects change from previous close. */
+#proApp #dpPriceChart #dpPcLivePrice[data-direction=down]{background:var(--red);color:#fff}
+#proApp #dpPriceChart #dpPcLivePrice[data-direction=flat]{background:var(--muted);color:var(--card)}
