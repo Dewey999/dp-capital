@@ -19,3 +19,9 @@ Start here, regardless of vendor (ChatGPT/Codex, Claude, Gemini, Grok, or anothe
 5. Update the relevant context documents and append a dated checkpoint to docs/ai/HANDOFF_LOG.md for meaningful changes. Include baseline, changed behavior, test evidence, deployment status, and next action. Do not overwrite prior history or store personal information.
 
 If an agent lacks write, terminal, cloud, or data access, explain the limitation and supply a reproducible procedure rather than inventing results. Explicit current owner instructions supersede stale preferences in these documents; record approved changes in the handoff log.
+
+## Observational validation and owner dashboard
+- Maintain the independent prospective collection workflow and owner-only Engine Validation panel. Read [observational validation operations](docs/ai/OBSERVATIONAL_VALIDATION.md) before modifying either.
+- Keep the collector and read-only status service separate from production calculations, journal data, provider-account vault and retired continuous learning. Never add training, tuning, auto-promotion, or trade execution. Preserve the 127-symbol manifest, real premarket timestamps, immutable create-only archive and explicit data failures.
+- Enforce owner identity on the server using verified Firebase ID tokens and private runtime configuration; hiding the panel in the UI is not an authorization control. Return only aggregate status, never raw historical arrays, credentials or personal data. Do not publish archive contents to GitHub.
+- Never treat scheduled, captured, available or corroborated as scored or accurate. Missing/unverified metrics remain unavailable until independent price-basis verification and an approved evaluation protocol. No backdated observations or fabricated scores. Do not change collection schedules, cloud identities, permissions, costs or engine versions without explicit approval.
