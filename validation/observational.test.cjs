@@ -19,7 +19,8 @@ test('capture deterministic, immutable and restricted to premarket',()=>{
  assert.ok(a.record.referencePrice>0);assert.ok(Object.isFrozen(a.record));
  assert.equal(a.record.strikes.find(s=>s.dte===1).horizon.expirationDate,'2026-12-15');
  assert.equal(a.record.strikes.find(s=>s.dte===4).horizon.expirationDate,'2026-12-18');
- assert.throws(()=>V.capture(x,now+20*60000),/premarket/);
+ assert.throws(()=>V.capture(x,now+20*60000),/Capture only during final 30 minutes before a valid exchange session/);
+ assert.throws(()=>V.capture(x,now-21*60000),/Capture only during final 30 minutes before a valid exchange session/);
  assert.throws(()=>V.capture({...x,bars:[...x.bars,{...x.bars.at(-1),date:'2026-12-14'}]},now));
  assert.throws(()=>V.verify({...a,record:{...a.record,referencePrice:999}}),/integrity/);
 });
