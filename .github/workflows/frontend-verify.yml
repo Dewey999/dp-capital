@@ -1,0 +1,31 @@
+name: Isolated frontend verification
+on:
+  push:
+    branches: [verify/frontend-responsiveness-20261215]
+permissions:
+  contents: read
+jobs:
+  mock-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: node engine-src/build.cjs --check
+      - run: node --test tests/unit/*.js
+      - run: git worktree add --detach ../baseline 310b71ee3949fe97f89e55a3dcc335845bd805a0
+      - run: node tests/benchmark_frontend.cjs ../baseline
+      - run: python tests/smoke.py
+      - run: python tests/smoke_account_vault.py
+      - run: python tests/smoke_observation_panel.py
+      - run: python tests/benchmark_startup.py ../baseline --runs 5
