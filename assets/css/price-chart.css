@@ -1,8 +1,8 @@
-#proApp #dpStockIdentity{align-items:center;flex-wrap:nowrap;gap:12px}
+#proApp #dpStockIdentity{align-items:center;flex-wrap:nowrap;gap:8px}
 #proApp #dpStockIdentity>.v102-stock-details{flex:0 1 auto;min-width:0}
 #proApp #dpStockIdentity #dpHeaderEarnings{flex:0 0 auto;max-width:24%;margin-left:0;padding-left:12px}
-#proApp #dpPriceRefs{display:grid;grid-template-columns:minmax(75px,.7fr) minmax(105px,1.2fr) minmax(105px,1.2fr) minmax(85px,.8fr);flex:1 1 0;min-width:0;align-items:center}
-#proApp .dp-pr-cell{min-width:0;display:grid;gap:3px;border-left:1px solid var(--border);padding:0 10px;font-variant-numeric:tabular-nums}
+#proApp #dpPriceRefs{display:grid;grid-template-columns:minmax(90px,.48fr) minmax(120px,1.25fr) minmax(120px,1.25fr) minmax(100px,.55fr);flex:1 1 0;min-width:0;align-items:center}
+#proApp .dp-pr-cell{min-width:0;display:grid;gap:2px;border-left:1px solid var(--border);padding:0 8px;font-variant-numeric:tabular-nums}
 #proApp .dp-pr-cell small{font-size:10px;color:var(--muted);line-height:1.2}
 #proApp .dp-pr-cell b{font-size:12px;white-space:nowrap;line-height:1.2}
 #proApp .dp-pr-ends{display:flex;justify-content:space-between;gap:5px}
@@ -16,16 +16,23 @@
 #proApp #dpPcSource,#proApp #dpPcStamp{color:var(--muted);font-size:10px;margin-left:auto;min-width:0;overflow-wrap:anywhere}
 #proApp #dpPriceChart button{font:inherit;font-size:11px;color:var(--muted);background:transparent;border:1px solid transparent;padding:3px 6px;border-radius:5px;cursor:pointer}
 #proApp #dpPriceChart button:hover,#proApp #dpPriceChart button[aria-pressed=true]{color:var(--text);background:var(--border)}
-#proApp .dp-pc-plot{height:156px;min-height:156px;flex:1;position:relative;overflow:hidden}
-#proApp #dpPcCanvas{width:100%;height:100%;display:block;touch-action:pan-y}
+#proApp .dp-pc-plot{height:clamp(190px,22vh,280px);min-height:0;flex:0 0 auto;position:relative;overflow:hidden;min-width:0}
+#proApp #dpPcCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}
 #proApp #dpPcEmpty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:12px;pointer-events:none}
 #proApp #dpPcEmpty[hidden]{display:none}
 #proApp #dpPcReadout{min-height:13px;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #proApp .dp-pc-footer label{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--muted);white-space:nowrap}
 #proApp .dp-pc-footer input{width:13px;height:13px;margin:0;accent-color:var(--text)}
 #proApp #dpPriceChart.dp-pc-expanded{position:fixed;inset:4vh 4vw;z-index:10000;background:var(--card);border:1px solid var(--border);box-shadow:0 0 0 100vmax #0008;max-width:none}
-#proApp #dpPriceChart.dp-pc-expanded .dp-pc-plot{min-height:0;flex:1}
+#proApp #dpPriceChart.dp-pc-expanded .dp-pc-plot{height:0;min-height:0;flex:1 1 0}
 @container(max-width:1200px){#proApp #dpStockIdentity{flex-wrap:wrap}#proApp #dpPriceRefs{flex:1 0 100%;grid-template-columns:repeat(4,minmax(0,1fr))}#proApp .dp-pr-cell:first-child{border-left:0;padding-left:0}}
-@container(max-width:760px){#proApp #v122Tech>.v902-range-results{grid-template-columns:repeat(2,minmax(0,1fr))}#proApp #v122Tech #dpPriceChart{grid-column:1/-1;grid-row:2}#proApp .dp-pc-plot{min-height:190px}}
+@container(max-width:760px){#proApp #v122Tech>.v902-range-results{grid-template-columns:repeat(2,minmax(0,1fr))}#proApp #v122Tech #dpPriceChart{grid-column:1/-1;grid-row:2}#proApp .dp-pc-plot{height:210px}}
 @container(max-width:500px){#proApp #dpStockIdentity #dpHeaderEarnings{max-width:none;flex:1 1 auto;border-top:0;padding-top:0}#proApp #dpPriceRefs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px}#proApp .dp-pr-cell:nth-child(odd){border-left:0;padding-left:0}}
 @container(max-width:420px){#proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,1fr)}#proApp #v122Tech #dpPriceChart{grid-row:2}}
+#proApp #dpPrDayLow,#proApp #dpPrYearLow{color:var(--red)}
+#proApp #dpPrDayHigh,#proApp #dpPrYearHigh{color:var(--green)}
+#proApp .dp-pr-track{background:linear-gradient(90deg,var(--red),var(--border) 50%,var(--green));height:3px}
+#proApp #dpPriceChart .dp-pc-axis-tag{position:absolute;z-index:2;pointer-events:none;white-space:nowrap;background:var(--text);color:var(--card);padding:2px 5px;border-radius:3px;font-size:11px;line-height:14px;font-variant-numeric:tabular-nums;font-weight:600}
+#proApp #dpPriceChart .dp-pc-axis-tag[hidden]{display:none!important}
+#proApp #dpPriceChart .dp-pc-head,#proApp #dpPriceChart .dp-pc-footer{gap:5px}
+#proApp #dpPriceChart #dpPcReadout{font-size:11px}
