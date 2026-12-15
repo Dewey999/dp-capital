@@ -51,7 +51,7 @@ async function dpResolveStructuralHistory(ticker,signal,active,load,initial,requ
  if(!active())throw Error('Selection changed.');
  const problem=dpHistoryValidation(hist,ticker,clock());
  if(!problem){report({ordinary:'passed',retry:'not needed'});return hist;}
- let audit={ordinary:problem,retry:'unavailable'};
+ let audit={ordinary:problem,retry:'unavailable',...(Number.isInteger(originalError?.httpStatus)?{ordinaryHttpStatus:originalError.httpStatus}:{})};
  try{
   const response=await load(true);
   if(!active())throw Error('Selection changed.');
@@ -63,7 +63,7 @@ async function dpResolveStructuralHistory(ticker,signal,active,load,initial,requ
   audit={...audit,retry:'rejected',modeMatches:response?.mode==='shadow-history-v2',tickerMatches:response?.ticker===ticker,
    rows:Array.isArray(rows)?rows.length:0,proofVerified:p?.verified===true,feedMatches:String(p?.feed||'').toUpperCase()===String(requestedFeed).toUpperCase(),
    timestampValid:!!last&&Number.isFinite(stamp)&&stamp>=dpExchange.closeTime(last)&&stamp<=now,strictProblem};
- }catch(e){if(!active())throw e;}
+ }catch(e){if(!active())throw e;if(Number.isInteger(e?.httpStatus))audit.retryHttpStatus=e.httpStatus;}
  report(audit);
  if(hist?.ticker===ticker&&Array.isArray(hist.bars))return hist;
  throw originalError||Error(problem);
@@ -701,7 +701,9 @@ async function restoreDevice(uid){
  }
 }
 $('dpVaultRetry').onclick=()=>{if(sameUser(activeUid)&&dpVaultMode==='unavailable')void restoreDevice(activeUid);};
-setInterval(()=>{const uid=authorized?activeUid:null;if(uid!==vaultUid){vaultUid=uid;dpVaultState=null;dpVaultBusy=false;dpVaultMode='checking';++vaultEpoch;++v105VaultSession;$('dpRemember').checked=false;for(const n of v105Tabs)$('v105Remember'+n).checked=false;if(uid)restoreDevice(uid);else dpVaultRender();}},700);
+function dpSyncVaultAccount(){const uid=authorized?activeUid:null;if(uid===vaultUid)return;vaultUid=uid;dpVaultState=null;dpVaultBusy=false;dpVaultMode='checking';++vaultEpoch;++v105VaultSession;$('dpRemember').checked=false;for(const n of v105Tabs)$('v105Remember'+n).checked=false;if(uid)void restoreDevice(uid);else dpVaultRender();}
+document.addEventListener('dpAuthAccountChanged',dpSyncVaultAccount);
+document.addEventListener('dpDashboardVisibility',dpSyncVaultAccount);
 for(const id of ['dpFeed','dpEnv'])$(id).addEventListener('change',()=>{if(dpVaultMode==='device')saveLocalDevice('Alpaca');});
 // Independent V1.0.20 on-demand research layer. No calls except explicit button activation.
 let arChecking=false,arCheckEpoch=0;
