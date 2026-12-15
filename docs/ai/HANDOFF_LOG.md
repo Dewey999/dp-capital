@@ -69,3 +69,7 @@ Risks, unresolved issues, and next step:
 
 ## 2026-12-15 — chart axis and reset polish
 - Base 16ce2ed58a10823c26af54cff19df9993ce4f99d. Owner authorized chart-only alignment: unified price label rail and baseline, collision suppression, time labels clamped to plot, consistent numeric readout, and Reset view enabled only for a changed viewport. No engine, market data, structural cards or provider changes. Added pure geometry and browser regression assertions; full checkout tests pending.
+
+
+## 2026-12-15 — chart and structural presentation refinement
+- Base e38fdbe8d10ac8bd33b1740e74a781d31b60c343. Owner requested toolbar cleanup, candle spacing, unclipped axes, exact volume hover, and previously agreed equal-height four-tier S/R layout with live percentage distances. Display-only changes. Existing structural engine and strike calculations untouched. New chart and layout assertions added; full browser validation pending.

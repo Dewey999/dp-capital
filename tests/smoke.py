@@ -81,8 +81,9 @@ with sync_playwright() as pw:
     assert page.locator('#dpPcCanvas').bounding_box()['width']>100
     assert 180 <= page.locator('#dpPcCanvas').bounding_box()['height'] <= 300, 'Compact canvas must not grow with grid or intrinsic bitmap size'
     if viewport['width']==1920:
-        assert page.locator('.dp-ir-support').bounding_box()['height'] < page.locator('#dpPriceChart').bounding_box()['height']
-        assert page.locator('.dp-ir-resistance').bounding_box()['height'] < page.locator('#dpPriceChart').bounding_box()['height']
+        assert abs(page.locator('.dp-ir-support').bounding_box()['height']-page.locator('#dpPriceChart').bounding_box()['height'])<2
+        assert abs(page.locator('.dp-ir-resistance').bounding_box()['height']-page.locator('#dpPriceChart').bounding_box()['height'])<2
+        assert page.locator('.dp-struct-distance').count()==8
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+2")
  page.set_viewport_size({'width':1920,'height':1080})
  page.wait_for_timeout(200)
@@ -98,8 +99,13 @@ with sync_playwright() as pw:
  first=page.locator('#dpPcHoverPrice').text_content()
  page.locator('#dpPcCanvas').hover(position={'x':box['width']*.4,'y':box['height']*.5})
  page.wait_for_function('(first)=>document.querySelector("#dpPcHoverPrice").textContent!==first',arg=first)
+ page.locator('#dpPcCanvas').hover(position={'x':box['width']*.4,'y':(box['height']-22)*.9})
+ page.locator('#dpPcHoverVolume').wait_for(state='visible')
+ assert page.locator('#dpPcHoverVolume').text_content()=='Volume: 1,000'
  page.locator('#dpPcType').hover()
  page.locator('#dpPcHoverPrice').wait_for(state='hidden')
+ assert page.locator('#dpPcHoverVolume').is_hidden()
+ assert page.locator('#dpPcSource').is_hidden()
  assert page.locator('#dpPrDayLow').evaluate('(el)=>getComputedStyle(el).color')!=page.locator('#dpPrDayHigh').evaluate('(el)=>getComputedStyle(el).color')
  page.locator('[data-pc-period="1M"]').click()
  page.wait_for_function("document.querySelector('#dpPcSource').textContent.includes('Daily history')")
@@ -109,8 +115,8 @@ with sync_playwright() as pw:
  page.wait_for_function("!document.querySelector('#dpPcReset').disabled")
  page.locator('#dpPcReset').click()
  assert page.locator('#dpPcReset').is_disabled()
- page.locator('#dpPcType').click()
- assert page.locator('#dpPcType').text_content()=='Line'
+ page.locator('#dpPcLine').click()
+ assert page.locator('#dpPcLine').get_attribute('aria-pressed')=='true'
  page.locator('#dpPcExpand').click()
  assert page.locator('#dpPriceChart').evaluate("(el)=>el.classList.contains('dp-pc-expanded')")
  page.keyboard.press('Escape')
