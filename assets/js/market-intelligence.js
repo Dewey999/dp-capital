@@ -219,8 +219,8 @@ function v105InvalidateFinn(){dpWatchCacheClear();v105FinnEnabled=false;dpKeysCh
 $('paFinnKey').addEventListener('input',v105InvalidateFinn);
 for(const id of ['paAlpacaKey','paAlpacaSecret'])$(id).addEventListener('input',v105InvalidateAlpaca);
 for(const id of ['dpFeed','dpEnv'])$(id).addEventListener('change',v105InvalidateAlpaca);
-$('v105FinnDisconnect').onclick=()=>{$('paFinnKey').value='';v105InvalidateFinn();saveDevice('Finn');};
-$('v105AlpacaDisconnect').onclick=()=>{$('paAlpacaKey').value='';$('paAlpacaSecret').value='';v105InvalidateAlpaca();saveDevice('Alpaca');};
+$('v105FinnDisconnect').onclick=()=>{if(dpVaultEligible())return dpVaultDisconnect('Finn');$('paFinnKey').value='';v105InvalidateFinn();saveDevice('Finn');};
+$('v105AlpacaDisconnect').onclick=()=>{if(dpVaultEligible())return dpVaultDisconnect('Alpaca');$('paAlpacaKey').value='';$('paAlpacaSecret').value='';v105InvalidateAlpaca();saveDevice('Alpaca');};
 $('dpFinnTest').onclick=async()=>{const uid=activeUid,gen=dpCredentialGeneration;finnState('busy','Checking Finnhub…');try{const d=await dpMarket('finn-quotes',{symbols:['SPY']});if(uid!==activeUid||gen!==dpCredentialGeneration)return;if(!d.quotes?.SPY)throw Error('No valid Finnhub quote returned.');v105FinnEnabled=true;finnLastREST=Date.now();finnState('limited','Finnhub REST verified; connecting stream');syncWatchlistStream();saveDevice('Finn');if(val('paTarget')&&!marketBusy)$('paFetch').click();}catch(e){if(uid===activeUid&&gen===dpCredentialGeneration)finnState('error',e.message);}};
 $('dpAlpacaTest').onclick=async()=>{const uid=activeUid,gen=dpAlpacaGeneration;setAlpaca('busy','Checking Alpaca…');try{const d=await dpMarket('market',{target:'SPY',historyOnly:true});if(uid!==activeUid||gen!==dpAlpacaGeneration)return;const ok=!!d.bars?.length;v105AlpacaEnabled=ok;setAlpaca(ok?'on':'error',ok?'Historical data verified':'No historical bars returned.');if(ok){saveDevice('Alpaca');if(val('paTarget')&&!marketBusy)$('paFetch').click();}}catch(e){if(uid===activeUid&&gen===dpAlpacaGeneration)setAlpaca('error',e.message)}};
 /* v902 local vault below */
@@ -536,44 +536,173 @@ function setAlpaca(state,message){$('dpAlpacaTop').dataset.state=state;$('dpAlpa
 let vaultQueue=Promise.resolve(),vaultEpoch=0,vaultUid=null;
 function sameUser(uid){return !!uid&&authorized&&activeUid===uid&&auth.currentUser?.uid===uid}
 let v105VaultSession=0;
-function saveDevice(provider){if(dpVaultPreview)return Promise.resolve();if(!sameUser(activeUid)||!v105Tabs.includes(provider))return Promise.resolve();const uid=activeUid,session=v105VaultSession,raw=dpCredentials(),remember=$('v105Remember'+provider).checked;let patch={};if(provider==='Finn')patch.finnhubKey=remember?raw.finnhubKey:'';if(provider==='Claude')patch.claudeKey=remember?arKey:'';if(provider==='Alpaca'){if(remember&&!!raw.alpacaKey!==!!raw.alpacaSecret){txt('dpVaultStatus','Enter both Alpaca keys before saving.');return Promise.resolve();}patch={alpacaKey:remember?raw.alpacaKey:'',alpacaSecret:remember?raw.alpacaSecret:'',feed:raw.feed,environment:raw.environment};}++vaultEpoch;const guard=()=>sameUser(uid)&&session===v105VaultSession;vaultQueue=vaultQueue.catch(()=>{}).then(async()=>{if(!guard())return;try{const previous=await DPV9.deviceLoad(uid)||{};if(!guard())return;const c={finnhubKey:previous.finnhubKey||'',claudeKey:previous.claudeKey||'',alpacaKey:previous.alpacaKey||'',alpacaSecret:previous.alpacaSecret||'',feed:previous.feed,environment:previous.environment,...patch},any=c.finnhubKey||c.alpacaKey||c.claudeKey;if(any)await DPV9.deviceSave(uid,c,guard);else await DPV9.deviceForget(uid);if(guard()){localStorage.removeItem('dp9-vault:'+uid);txt('dpVaultStatus',any?'Selected provider keys encrypted on this browser.':'No provider keys saved on this browser.');}}catch{if(guard())txt('dpVaultStatus','Local storage unavailable; verify saved keys or clear site data.');}});return vaultQueue;}
-function forgetDevice(){if(dpVaultPreview)return Promise.resolve();const uid=activeUid,session=v105VaultSession;for(const n of v105Tabs)$('v105Remember'+n).checked=false;++vaultEpoch;vaultQueue=vaultQueue.catch(()=>{}).then(async()=>{if(!sameUser(uid)||session!==v105VaultSession)return;try{await DPV9.deviceForget(uid);localStorage.removeItem('dp9-vault:'+uid);if(sameUser(uid))txt('dpVaultStatus','All saved provider keys removed. Current connections remain active.');}catch{if(sameUser(uid))txt('dpVaultStatus','Could not remove keys; retry or clear site data.');}});return vaultQueue;}
-for(const n of v105Tabs){$('v105Remember'+n).onchange=()=>saveDevice(n);$('v105Forget'+n).onclick=()=>{$('v105Remember'+n).checked=false;saveDevice(n);};}$('dpForget').onclick=forgetDevice;
+function saveLocalDevice(provider){if(!sameUser(activeUid)||!v105Tabs.includes(provider))return Promise.resolve();const uid=activeUid,session=v105VaultSession,raw=dpCredentials(),remember=$('v105Remember'+provider).checked;let patch={};if(provider==='Finn')patch.finnhubKey=remember?raw.finnhubKey:'';if(provider==='Claude')patch.claudeKey=remember?arKey:'';if(provider==='Alpaca'){if(remember&&!!raw.alpacaKey!==!!raw.alpacaSecret){txt('dpVaultStatus','Enter both Alpaca keys before saving.');return Promise.resolve();}patch={alpacaKey:remember?raw.alpacaKey:'',alpacaSecret:remember?raw.alpacaSecret:'',feed:raw.feed,environment:raw.environment};}++vaultEpoch;const guard=()=>sameUser(uid)&&session===v105VaultSession;vaultQueue=vaultQueue.catch(()=>{}).then(async()=>{if(!guard())return;try{const previous=await DPV9.deviceLoad(uid)||{};if(!guard())return;const c={finnhubKey:previous.finnhubKey||'',claudeKey:previous.claudeKey||'',alpacaKey:previous.alpacaKey||'',alpacaSecret:previous.alpacaSecret||'',feed:previous.feed,environment:previous.environment,...patch},any=c.finnhubKey||c.alpacaKey||c.claudeKey;if(any)await DPV9.deviceSave(uid,c,guard);else await DPV9.deviceForget(uid);if(guard()){localStorage.removeItem('dp9-vault:'+uid);txt('dpVaultStatus',any?'Selected provider keys encrypted on this browser.':'No provider keys saved on this browser.');}}catch{if(guard())txt('dpVaultStatus','Local storage unavailable; verify saved keys or clear site data.');}});return vaultQueue;}
+function forgetLocalDevice(){const uid=activeUid,session=v105VaultSession;for(const n of v105Tabs)$('v105Remember'+n).checked=false;++vaultEpoch;vaultQueue=vaultQueue.catch(()=>{}).then(async()=>{if(!sameUser(uid)||session!==v105VaultSession)return;try{await DPV9.deviceForget(uid);localStorage.removeItem('dp9-vault:'+uid);if(sameUser(uid))txt('dpVaultStatus','All saved provider keys removed. Current connections remain active.');}catch{if(sameUser(uid))txt('dpVaultStatus','Could not remove keys; retry or clear site data.');}});return vaultQueue;}
+
 async function restoreLocalDevice(uid){const epoch=++vaultEpoch;try{const c=await DPV9.deviceLoad(uid);if(!sameUser(uid)||epoch!==vaultEpoch)return;if(!c){if(localStorage.getItem('dp9-vault:'+uid))txt('dpVaultStatus','Old passphrase vault detected. Re-enter keys and enable Remember to replace it.');return;}$('dpRemember').checked=true;$('v105RememberFinn').checked=!!c.finnhubKey;$('v105RememberAlpaca').checked=!!(c.alpacaKey&&c.alpacaSecret);arSyncOwner();arKey=c.claudeKey||'';$('paClaudeKey').value=arKey;$('v105RememberClaude').checked=!!arKey;arKeyStatus();$('paFinnKey').value=c.finnhubKey||'';$('paAlpacaKey').value=c.alpacaKey||'';$('paAlpacaSecret').value=c.alpacaSecret||'';$('dpFeed').value=c.feed==='sip'?'sip':'iex';$('dpEnv').value=c.environment==='live'?'live':'paper';txt('dpVaultStatus','Saved keys restored.');dpKeysChanged();if(c.finnhubKey)$('dpFinnTest').click();if(c.alpacaKey&&c.alpacaSecret)$('dpAlpacaTest').click();if(arKey&&sameUser(uid))void arConnect(true);if(Object.keys(c).some(k=>!['finnhubKey','alpacaKey','alpacaSecret','feed','environment','claudeKey'].includes(k))&&sameUser(uid)){await saveDevice('Finn');}}catch{if(sameUser(uid))txt('dpVaultStatus','Saved credentials unavailable. Re-enter keys.')}}
-// Read-only preview: existing account credentials only; no mutation or local-vault deletion.
-const dpVaultReadOnlyIds=['paFinnKey','paAlpacaKey','paAlpacaSecret','paClaudeKey','dpFeed','dpEnv','dpForget',...v105Tabs.flatMap(n=>['v105Remember'+n,'v105Forget'+n,'v105'+n+'Disconnect'])];
-function dpVaultPreviewUI(on){
- for(const id of dpVaultReadOnlyIds){const el=$(id);if(el)el.disabled=on;}
- for(const n of v105Tabs){const label=$('v105Remember'+n).parentElement,last=label.lastChild;if(last?.nodeType===3)last.nodeValue=on?' Saved to account (preview)':' Remember this device';}
- for(const id of ['paFinnKey','paAlpacaKey','paAlpacaSecret','paClaudeKey'])$(id).placeholder=on?'Saved on server':'';
+// Account vault: distinguish saved server credentials from the selected session connection.
+const dpVaultNames={Finn:'finnhub',Alpaca:'alpaca',Claude:'claude'};
+const dpVaultInputs={Finn:['paFinnKey'],Alpaca:['paAlpacaKey','paAlpacaSecret'],Claude:['paClaudeKey']};
+const dpVaultTests={Finn:'dpFinnTest',Alpaca:'dpAlpacaTest',Claude:'dpClaudeConnect'};
+let dpVaultMode='checking',dpVaultBusy=false;
+function dpVaultLabel(n,value){const last=$('v105Remember'+n).parentElement.lastChild;if(last?.nodeType===3)last.nodeValue=' '+value;}
+function dpVaultNote(message){txt('dpVaultStatus',message);}
+function dpVaultRender(){
+ const account=dpVaultEligible(),checking=dpVaultMode==='checking',locked=checking||dpVaultBusy;
+ for(const n of v105Tabs){
+  const p=dpVaultNames[n],saved=account&&dpVaultState.providers[p].saved,selected=dpVaultUsing(p);
+  dpVaultLabel(n,account?'Save to my account':dpVaultMode==='device'?'Remember this device':'Save to my account');
+  for(const id of dpVaultInputs[n]){const el=$(id);el.disabled=locked;el.placeholder=selected?'Saved on server':saved?'Enter replacement key (optional)':'';}
+  $('v105Remember'+n).disabled=locked||(!account&&dpVaultMode!=='device');
+  $('v105Forget'+n).disabled=locked||(account?!saved:dpVaultMode!=='device');
+  $('v105'+n+'Disconnect').disabled=locked;
+  $(dpVaultTests[n]).disabled=locked||(n==='Claude'&&arChecking);
+ }
+ $('dpFeed').disabled=locked||dpVaultUsing('alpaca');$('dpEnv').disabled=locked||dpVaultUsing('alpaca');
+ $('dpForget').disabled=locked||(account?!Object.values(dpVaultState.providers).some(p=>p.saved):dpVaultMode!=='device');
+ $('dpVaultRetry').hidden=dpVaultMode!=='unavailable';
+}
+function dpVaultClearConnection(n){
+ for(const id of dpVaultInputs[n])$(id).value='';
+ if(n==='Finn')v105InvalidateFinn();
+ if(n==='Alpaca')v105InvalidateAlpaca();
+ if(n==='Claude'){++arCheckEpoch;arChecking=false;arKey='';arVerifiedKey='';arVerifiedModel='';arKeyStatus();arRefresh();}
+}
+function dpVaultDisconnect(n){
+ if(!dpVaultEligible()||dpVaultBusy)return;
+ const p=dpVaultNames[n];
+ dpVaultState.selected[p]=false;$('v105Remember'+n).checked=false;
+ dpVaultClearConnection(n);dpVaultRender();
+ dpVaultNote(dpVaultState.providers[p].saved?'Disconnected for this session. Saved account key retained.':'Disconnected.');
+}
+function dpVaultActivate(n){
+ if(!dpVaultEligible()||!dpVaultState.providers[dpVaultNames[n]].saved)return;
+ const p=dpVaultNames[n];dpVaultState.selected[p]=true;
+ dpVaultClearConnection(n);
+ if(n==='Alpaca'){$('dpFeed').value=dpVaultState.providers[p].feed;$('dpEnv').value=dpVaultState.providers[p].environment;}
+ $('v105Remember'+n).checked=true;dpVaultRender();
+ $(dpVaultTests[n]).click();
+}
+function dpVaultPayload(n){
+ const c=dpCredentials();
+ if(n==='Finn')return {finnhubKey:c.finnhubKey};
+ if(n==='Alpaca')return {alpacaKey:c.alpacaKey,alpacaSecret:c.alpacaSecret,feed:c.feed,environment:c.environment};
+ return {claudeKey:$('paClaudeKey').value.trim()};
+}
+function dpVaultVerified(n){
+ if(n==='Finn')return v105FinnEnabled&&!!dpCredentials().finnhubKey;
+ if(n==='Alpaca')return v105AlpacaEnabled&&!!(dpCredentials().alpacaKey&&dpCredentials().alpacaSecret);
+ return !!arKey&&arKey!==dpVaultMarker&&arKey===$('paClaudeKey').value.trim()&&arVerifiedKey===arKey&&arVerifiedModel===arModel();
+}
+async function dpVaultCall(path,body){
+ const r=await dpApi(path,{method:'POST',body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>null);
+ if(!r.ok||!d)throw Error('Account storage request failed.');
+ return d;
+}
+function saveDevice(n){
+ if(dpVaultMode==='device')return saveLocalDevice(n);
+ if(!dpVaultEligible()||dpVaultBusy||!v105Tabs.includes(n)||dpVaultUsing(dpVaultNames[n])||!$('v105Remember'+n).checked||!dpVaultVerified(n))return Promise.resolve();
+ const uid=activeUid,state=dpVaultState,provider=dpVaultNames[n],credentials=dpVaultPayload(n);
+ if(Object.values(credentials).some(v=>!v))return Promise.resolve();
+ const guard=()=>sameUser(uid)&&dpVaultState===state;
+ dpVaultBusy=true;dpVaultRender();
+ return (async()=>{
+  try{
+   if(state.providers[provider].saved&&!await dpDialog('Replace the saved '+n+' API credentials on your account?')){if(guard())$('v105Remember'+n).checked=false;return;}
+   if(!guard()||!dpVaultVerified(n)||JSON.stringify(dpVaultPayload(n))!==JSON.stringify(credentials))return;
+   const result=await dpVaultCall('vault-save',{provider,credentials});
+   if(!guard())return;
+   if(result.saved!==true)throw Error('Save not confirmed.');
+   state.providers[provider]=n==='Alpaca'?{saved:true,feed:credentials.feed,environment:credentials.environment}:{saved:true};
+   // No raw key is retained in the DOM after a confirmed account save.
+   dpVaultBusy=false;dpVaultActivate(n);
+   dpVaultNote('API credentials saved to your account. Available on your other devices after sign-in.');
+  }catch{if(guard()){ $('v105Remember'+n).checked=false;dpVaultNote('Account save not confirmed. Your current session key was retained; refresh status before retrying.');}}
+  finally{if(guard()){dpVaultBusy=false;dpVaultRender();}}
+ })();
+}
+async function dpVaultForget(names){
+ if(!dpVaultEligible()||dpVaultBusy)return;
+ const uid=activeUid,state=dpVaultState,targets=names.filter(n=>state.providers[dpVaultNames[n]].saved);
+ if(!targets.length)return;
+ const guard=()=>sameUser(uid)&&dpVaultState===state;
+ dpVaultBusy=true;dpVaultRender();
+ try{
+  if(!await dpDialog(targets.length>1?'Remove all saved account API keys? Other devices may disconnect.':'Remove the saved '+targets[0]+' API credentials from your account?'))return;
+  if(!guard())return;
+  let failed=0;
+  for(const n of targets){
+   if(!guard())return;
+   const provider=dpVaultNames[n];
+   try{
+    const result=await dpVaultCall('vault-forget',{provider});
+    if(!guard())return;
+    if(result.saved!==false)throw Error('Removal not confirmed.');
+    state.providers[provider]={saved:false};state.selected[provider]=false;
+    $('v105Remember'+n).checked=false;dpVaultClearConnection(n);
+   }catch{if(!guard())return;failed++;}
+  }
+  if(guard())dpVaultNote(failed?'Some removals were not confirmed. Reload to verify saved status.':'Selected account keys removed. Other devices may take a short time to disconnect. Old device-local backups are separate.');
+ }finally{if(guard()){dpVaultBusy=false;dpVaultRender();}}
+}
+for(const n of v105Tabs){
+ const provider=dpVaultNames[n];
+ for(const id of dpVaultInputs[n])$(id).addEventListener('input',()=>{
+  if(!dpVaultEligible()||dpVaultBusy||!dpVaultUsing(provider))return;
+  dpVaultState.selected[provider]=false;$('v105Remember'+n).checked=false;dpVaultRender();
+  dpVaultNote('Editing a session key. Select Save to my account and test connection to replace the saved key.');
+ },true);
+ $('v105Remember'+n).onchange=()=>{
+  if(dpVaultMode==='device')return saveLocalDevice(n);
+  if(!dpVaultEligible()||dpVaultBusy)return;
+  if(!$('v105Remember'+n).checked){if(dpVaultUsing(provider))dpVaultDisconnect(n);return;}
+  if(dpVaultState.providers[provider].saved&&dpVaultInputs[n].every(id=>!$(id).value.trim()))return dpVaultActivate(n);
+  if(dpVaultVerified(n))return saveDevice(n);
+  dpVaultNote('Enter the provider credentials and test the connection to save to your account.');
+ };
+ $('v105Forget'+n).onclick=()=>{if(dpVaultMode==='device'){$('v105Remember'+n).checked=false;return saveLocalDevice(n);}return dpVaultForget([n]);};
+}
+$('dpForget').onclick=()=>dpVaultMode==='device'?forgetLocalDevice():dpVaultForget(v105Tabs);
+function dpVaultNormalize(p){
+ if(!p||typeof p!=='object')throw Error('Invalid account storage status.');
+ const out={};
+ for(const name of Object.values(dpVaultNames)){
+  const row=p[name];if(!row||typeof row.saved!=='boolean')throw Error('Invalid account storage status.');
+  out[name]={saved:row.saved};
+  if(name==='alpaca'&&row.saved){
+   if(!['iex','sip'].includes(row.feed)||!['paper','live'].includes(row.environment))throw Error('Invalid account settings.');
+   Object.assign(out[name],{feed:row.feed,environment:row.environment});
+  }
+ }return out;
 }
 async function restoreDevice(uid){
- if(!dpVaultPreview)return restoreLocalDevice(uid);
+ if(!dpVaultPreview){dpVaultMode='device';dpVaultRender();return restoreLocalDevice(uid);}
  const epoch=++vaultEpoch,guard=()=>sameUser(uid)&&epoch===vaultEpoch;
- dpVaultPreviewUI(true);txt('dpVaultStatus','Checking account vault preview…');
+ dpVaultMode='checking';dpVaultState=null;dpVaultRender();dpVaultNote('Checking account API storage…');
  try{
   const r=await dpApi('vault-status',{method:'POST',body:'{}'});
-  if(!r.ok)throw Error('Vault preview unavailable.');
-  const p=(await r.json()).providers;
+  const data=await r.json().catch(()=>null);
   if(!guard())return;
-  if(!p||!['finnhub','alpaca','claude'].every(n=>p[n]?.saved===true)||!['iex','sip'].includes(p.alpaca.feed)||!['paper','live'].includes(p.alpaca.environment))throw Error('Saved connections not ready.');
-  // Whitelist metadata fields; no provider secret is placed in state, DOM or local storage.
-  dpVaultState={uid,providers:{finnhub:{saved:true},alpaca:{saved:true,feed:p.alpaca.feed,environment:p.alpaca.environment},claude:{saved:true}}};
-  for(const id of ['paFinnKey','paAlpacaKey','paAlpacaSecret','paClaudeKey'])$(id).value='';
-  arSyncOwner();arKey='';arVerifiedKey='';arKeyStatus();
-  $('dpFeed').value=p.alpaca.feed;$('dpEnv').value=p.alpaca.environment;
-  for(const n of v105Tabs)$('v105Remember'+n).checked=true;
-  v105FinnEnabled=false;v105AlpacaEnabled=false;dpKeysChanged();
-  txt('dpVaultStatus','Account vault preview: saved credentials remain server-side. Read-only; remove ?vault=pilot to manage device keys.');
-  $('dpFinnTest').click();$('dpAlpacaTest').click();void arConnect(true);
+  if(r.status===503&&data?.error==='Account credential storage is not enabled for this account.'){
+   // Only explicit ineligibility enables the existing device vault.
+   dpVaultMode='device';dpVaultRender();dpVaultNote('Account storage not enabled for this account. Device storage remains available.');return restoreLocalDevice(uid);
+  }
+  if(!r.ok)throw Error('Account storage unavailable.');
+  const providers=dpVaultNormalize(data?.providers);
+  dpVaultState={uid,providers,selected:{finnhub:false,alpaca:false,claude:false}};dpVaultMode='account';dpVaultBusy=false;
+  arSyncOwner();
+  for(const n of v105Tabs){dpVaultClearConnection(n);$('v105Remember'+n).checked=false;}
+  dpVaultRender();
+  for(const n of v105Tabs)if(providers[dpVaultNames[n]].saved)dpVaultActivate(n);
+  dpVaultNote('Saved API keys remain on the server. Sign in on any device to reconnect. Unchecked keys are session-only.');
  }catch{
-  if(guard()){dpVaultState=null;txt('dpVaultStatus','Account vault preview unavailable. Remove ?vault=pilot and reload for the existing device connections.');}
+  if(guard()){dpVaultState=null;dpVaultMode='unavailable';dpVaultRender();dpVaultNote('Account storage could not be checked. Retry, or use session-only connections. No saved credentials were deleted.');}
  }
 }
-// Initial account setup runs after the existing account reset monitors.
-setInterval(()=>{const uid=authorized?activeUid:null;if(uid!==vaultUid){vaultUid=uid;dpVaultState=null;if(dpVaultPreview)dpVaultPreviewUI(true);++vaultEpoch;++v105VaultSession;$('dpRemember').checked=false;for(const n of v105Tabs)$('v105Remember'+n).checked=false;if(uid)restoreDevice(uid)}},700);
-for(const id of ['dpFeed','dpEnv'])$(id).addEventListener('change',()=>saveDevice('Alpaca'));
-
+$('dpVaultRetry').onclick=()=>{if(sameUser(activeUid)&&dpVaultMode==='unavailable')void restoreDevice(activeUid);};
+setInterval(()=>{const uid=authorized?activeUid:null;if(uid!==vaultUid){vaultUid=uid;dpVaultState=null;dpVaultBusy=false;dpVaultMode='checking';++vaultEpoch;++v105VaultSession;$('dpRemember').checked=false;for(const n of v105Tabs)$('v105Remember'+n).checked=false;if(uid)restoreDevice(uid);else dpVaultRender();}},700);
+for(const id of ['dpFeed','dpEnv'])$(id).addEventListener('change',()=>{if(dpVaultMode==='device')saveLocalDevice('Alpaca');});
 // Independent V1.0.20 on-demand research layer. No calls except explicit button activation.
 let arChecking=false,arCheckEpoch=0;
 let arVerifiedModel=""; const arModels={"claude-haiku-5-5":["Haiku 5.5",.1,.5],"claude-sonnet-5-5":["Sonnet 5.5",2,10],"claude-opus-5-5":["Opus 5.5",4,20]};const arModel=()=>$("v122Model").value;const arModelName=m=>arModels[m]?.[0]||m;function arModelCost(){const [name,i,o]=arModels[arModel()];txt("v122ModelCost",`Standard rates: $${i} input / $${o} output per million tokens + web search${name.startsWith("Haiku")?"; higher rates above 100k input":""}.`);} let v122Mode="tech";function v122Tab(mode,focus=false){v122Mode=mode;for(const [id,on] of [["v122TechTab",mode==="tech"],["v122ArTab",mode==="research"]]){const b=$(id);b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus();}$("v122Tech").hidden=mode!=="tech";$("arPanel").hidden=mode!=="research";}for(const [id,mode] of [["v122TechTab","tech"],["v122ArTab","research"]]){$(id).onclick=()=>v122Tab(mode);$(id).onkeydown=e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();v122Tab(e.key==="Home"?"tech":e.key==="End"?"research":mode==="tech"?"research":"tech",true);}};} $("v122Model").onchange=()=>{if(arOwner)try{localStorage.setItem("dp-research-model:"+arOwner,arModel());}catch{}++arCheckEpoch;arChecking=false;arVerifiedKey="";arVerifiedModel="";arModelCost();arKeyStatus();if(arKey)void arConnect(true);arRefresh();};arModelCost();
@@ -601,7 +730,7 @@ const arE=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.t
 const arLink=(url,label)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return arE('span','Source unavailable','pro-note');const a=arE('a',label||u.hostname);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return arE('span','Source unavailable','pro-note');}};
 function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){arOwner=uid;let model='claude-haiku-5-5';try{const saved=localStorage.getItem('dp-research-model:'+uid);if(uid&&Object.hasOwn(arModels,saved))model=saved;}catch{}$('v122Model').value=model;arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
 window.dpResearchReset=arSyncOwner;
-function arKeyStatus(){const verified=!!arKey&&arVerifiedKey===arKey&&arVerifiedModel===arModel();const message=arChecking?'Checking Claude model access…':verified?'Connected · '+arModelName(arModel())+' verified.':arKey?'Key configured · connect to verify model access.':'Not configured.';txt('dpClaudeStatus',message);const top=$('dpClaudeTop');top.dataset.state=arChecking?'busy':verified?'on':arKey?'configured':'off';$('dpClaudeConnect').disabled=arChecking;$('v122Model').disabled=arBusy;top.title='Claude: '+message;top.setAttribute('aria-label',top.title);}
+function arKeyStatus(){const verified=!!arKey&&arVerifiedKey===arKey&&arVerifiedModel===arModel();const message=arChecking?'Checking Claude model access…':verified?'Connected · '+arModelName(arModel())+' verified.':arKey?'Key configured · connect to verify model access.':'Not configured.';txt('dpClaudeStatus',message);const top=$('dpClaudeTop');top.dataset.state=arChecking?'busy':verified?'on':arKey?'configured':'off';$('dpClaudeConnect').disabled=arChecking||dpVaultBusy||dpVaultMode==='checking';$('v122Model').disabled=arBusy;top.title='Claude: '+message;top.setAttribute('aria-label',top.title);}
 function arContext(){const ticker=val('paTarget').trim().toUpperCase(),{dte,expiration}=optionInputs();return {ticker,dte,expiration};}
 function arRange(z){return z?money(z.low)+(z.low===z.high?'':' – '+money(z.high)):'—';}
 function arNewsTime(value,asOf){if(!value)return 'Publication time unavailable';if(!/T.*(?:Z|[+-]\d{2}:?\d{2})$/.test(value))return 'Published '+value;const delta=Date.parse(asOf)-Date.parse(value);if(!Number.isFinite(delta)||delta<0)return 'Published '+value;const minutes=Math.floor(delta/60000);return (minutes<60?minutes+' min ago':minutes<1440?Math.floor(minutes/60)+' hr ago':Math.floor(minutes/1440)+' days ago')+' at research time · '+new Date(value).toLocaleString();}
@@ -651,7 +780,7 @@ $('arRun').onclick=async()=>{const uid=arSyncOwner();if(!sameUser(uid)||arBusy||
 try{const response=await dpApi('advanced-research',{method:'POST',body:JSON.stringify({...(requestKey===dpVaultMarker?{useSavedCredentials:true}:{claudeKey:requestKey}),model:requestModel,explicitResearch:true,context})});const result=await response.json().catch(()=>null);if(!response.ok||!result?.report||result.model!==requestModel)throw Error(result?.error||'Research backend unavailable. Deploy matching backend.');if(!sameUser(uid)||generation!==arGeneration)return;if(arKey===requestKey&&arModel()===requestModel){arVerifiedKey=requestKey;arVerifiedModel=requestModel;arKeyStatus();}const p={snapshot,result,durationMs:performance.now()-started};const saved=await arStore(uid,p);if(!sameUser(uid)||generation!==arGeneration)return;if(arContext().ticker===snapshot.ticker){arReport=p;arDraw();txt('arMessage',(saved?'':'Report not saved to history. ')+(result.report.partial?'Partial report — sources preserved. No automatic retry.':''));}}catch(e){if(sameUser(uid)&&generation===arGeneration){if(arContext().ticker===snapshot.ticker)txt('arMessage',String(e.message||'Research unavailable').slice(0,240));}}finally{if(sameUser(uid)&&generation===arGeneration){arBusy=false;arRequest=null;$('v122Model').disabled=false;$('arRun').removeAttribute('aria-busy');arRefresh();}}};
 async function arConnect(restored=false){const uid=arSyncOwner();if(!sameUser(uid)||arChecking)return;const saved=dpVaultUsing('claude'),k=saved?dpVaultMarker:$('paClaudeKey').value.trim();if(!/^[!-~]{12,512}$/.test(k)){txt('dpClaudeStatus','Enter a valid Claude API key.');return;}let arConnectError='';const epoch=++arCheckEpoch,model=arModel();arChecking=true;arKey=k;arVerifiedKey='';arKeyStatus();try{const res=await dpApi('claude-connect',{method:'POST',body:JSON.stringify({...(saved?{useSavedCredentials:true}:{claudeKey:k}),model})});const result=await res.json().catch(()=>null);if(!res.ok||!result?.connected||result.model!==model)throw Error(result?.error||'Claude connection unavailable. Deploy matching backend.');if(!sameUser(uid)||epoch!==arCheckEpoch||arKey!==k)return;arVerifiedKey=k;arVerifiedModel=model;arChecking=false;arKeyStatus();if(!restored)await saveDevice('Claude');}catch(e){if(sameUser(uid)&&epoch===arCheckEpoch){arChecking=false;arVerifiedKey='';arKeyStatus();arConnectError=String(e.message||'Connection unavailable').slice(0,240);txt('dpClaudeStatus',arConnectError);}}finally{if(sameUser(uid)&&epoch===arCheckEpoch){arChecking=false;arKeyStatus();if(!arVerifiedKey)txt('dpClaudeStatus',arConnectError||'Connection not verified. Check API key, model access and backend.');}arRefresh();}}
 $('dpClaudeConnect').onclick=()=>arConnect(false);
-$('v105ClaudeDisconnect').onclick=()=>{++arCheckEpoch;arChecking=false;arKey='';arVerifiedKey='';$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();saveDevice('Claude');};
+$('v105ClaudeDisconnect').onclick=()=>{if(dpVaultEligible())return dpVaultDisconnect('Claude');++arCheckEpoch;arChecking=false;arKey='';arVerifiedKey='';$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();saveDevice('Claude');};
 $('paClaudeKey').oninput=()=>{++arCheckEpoch;arChecking=false;arKey='';arVerifiedKey='';arKeyStatus();};
 setInterval(()=>{arRefresh();},500);
 
