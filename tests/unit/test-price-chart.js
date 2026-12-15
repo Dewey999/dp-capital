@@ -58,3 +58,27 @@ test('visible labels preserve structural tier identity and skip overlapping text
  assert.ok(labels.every(x=>x.bottom>=10&&x.bottom<=112));
  assert.deepEqual(chartZones({support:[{tier:'Immediate',low:80,high:130}]},90,120).map(x=>x.boundary),[null]);
 });
+
+const {observedQuote,developingQuote}=require('../../assets/js/price-chart.js');
+test('quote-only candle tracks only observed prices and never invents volume',()=>{
+ const hours={open,close:open+23400000},now=open+660000,quote=(price,t)=>({price,asOf:new Date(t).toISOString()});
+ const a=observedQuote(null,quote(11,open+600000),hours,now);
+ assert.equal(a.open,11);assert.equal(a.volume,null);assert.equal(a.quoteOnly,true);
+ const b=observedQuote(a,quote(12,open+630000),hours,now);
+ const c=observedQuote(b,quote(10,open+650000),hours,now);
+ assert.deepEqual([c.open,c.high,c.low,c.close],[11,12,10,10]);
+ assert.equal(observedQuote(c,quote(99,open+620000),hours,now),c);
+ const d=observedQuote(c,quote(13,open+900000),hours,open+900000);
+ assert.deepEqual([d.open,d.high,d.low,d.close],[13,13,13,13]);
+ assert.equal(observedQuote(c,quote(13,open-1),hours,now),null);
+});
+test('developing overlay is separate, reconciles with provider bars, rejects stale and invalid quotes',()=>{
+ const hours={open,close:open+23400000},now=open+660000,q={price:11.5,asOf:new Date(open+650000).toISOString()},o=observedQuote(null,q,hours,now),completed=[{t:open+300000,close:11,volume:100}];
+ assert.equal(developingQuote(completed,o,q,hours,now),o);
+ assert.equal(completed.length,1);
+ assert.equal(developingQuote([...completed,{t:open+600000,close:11,volume:100}],o,q,hours,now),null);
+ assert.equal(developingQuote(completed,o,q,hours,now+121000),null);
+ assert.equal(developingQuote(completed,o,{...q,price:12},hours,now),null);
+ assert.equal(developingQuote(completed,o,q,hours,hours.close),null);
+ assert.equal(developingQuote([],o,q,hours,now),null);
+});

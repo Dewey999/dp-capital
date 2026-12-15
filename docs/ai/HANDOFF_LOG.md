@@ -94,3 +94,7 @@ Risks, unresolved issues, and next step:
 
 ## 2026-12-15 — separate watchlist change columns
 - Owner requested separate CHG and CHG% columns. Normal watchlist now presents Symbol, Price, Chg, Chg% in four aligned grid columns using existing quote nodes. Edit mode retains its prior three-column quote layout and remove controls. Preserve neutral selected outline, quote direction colors and quote data/update logic. Narrow container styling reduces padding, logo and numeric sizes. CSS and header markup only, cache version bumped; full browser verification pending.
+
+
+## 2026-12-15 — quote-synchronized chart endpoint
+- Owner approved a neutral latest-price guide and provisional display of incoming quote observations. The 1D chart adds a hollow quote-only candle or dotted line extension from completed bars when the latest quote is fresh and in a later five-minute bucket; observed prices only, no invented volume, no fabricated intervening bars. Provider OHLCV arrays and analytical engine unchanged. The overlay disappears when provider bars cover its bucket, on stale/invalid quotes, or after the regular session. Footer/readout distinguish provisional quote data. No additional requests. Browser verification pending.
