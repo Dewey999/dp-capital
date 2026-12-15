@@ -20,3 +20,9 @@
 #dpObservationPanel details p{margin-top:6px;overflow-wrap:anywhere}
 #dpObservationPanel .dp-ob-foot{margin-top:16px}
 @media(max-width:400px){#dpObservationPanel{padding:14px}#dpObservationPanel .dp-ob-grid strong{font-size:16px}}
+
+/* Match the existing API connections and sign-out rows. */
+#profileMenu #dpObservationOpen{display:flex;align-items:center;justify-content:flex-start;gap:10px;border:0!important;border-radius:7px!important;background:transparent!important;color:var(--text)!important;padding:10px 6px!important;font-size:13px;font-weight:500;min-height:36px;box-shadow:none!important;width:100%;text-align:left}
+#profileMenu #dpObservationOpen:hover{background:var(--row-hover)!important}
+#profileMenu #dpObservationOpen svg{display:block;width:18px!important;height:18px!important;flex:none;stroke-width:1.5!important}
+#profileMenu #dpObservationOpen span{line-height:1.25}

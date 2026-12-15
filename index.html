@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DP Capital — Trading & Intelligence</title>
+<link rel="icon" type="image/svg+xml" href="assets/dp-favicon.svg?v=1">
 <meta name="application-version" content="2.0">
 <meta name="referrer" content="no-referrer">
 
@@ -320,7 +321,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <script src="v9-engine-refactor.js?v=v5.1-shelf-lean1" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
 <script src="client-services.js?v=1" onerror="window.dpStartup.fail('Missing client services. Verify the matching client-services.js file was published.');"></script>
 
-<script src="assets/js/journal.js?v=account-vault-managed1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/journal.js?v=startup3" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 
 
 
@@ -488,8 +489,8 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 </script>
 
 
-<script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=account-vault-managed1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
-<link rel="stylesheet" href="assets/css/workspace-initial.css?v=2"><script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/observation-panel.css?v=1"><script src="assets/js/observation-panel.js?v=1"></script><link rel="stylesheet" href="assets/css/workspace.css?v=unified1"></body>
+<script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=startup3" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<link rel="stylesheet" href="assets/css/workspace-initial.css?v=2"><script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/observation-panel.css?v=startup2"><script src="assets/js/observation-panel.js?v=startup2"></script><link rel="stylesheet" href="assets/css/workspace.css?v=unified1"></body>
 <link rel="stylesheet" href="assets/css/desktop-layout.css?v=unified1">
 <script id="dp-desktop-fit-measure">
 (()=>{let pending=false;const fit=()=>{pending=false;const grid=document.querySelector('#proApp .v909-research-grid');if(!grid||!grid.getClientRects().length||innerWidth<1000)return;const card=grid.closest('.pro-card');if(!card)return;const cs=getComputedStyle(card);const inset=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderBottomWidth)||0);const h=Math.max(160,Math.floor(document.documentElement.clientHeight-(grid.getBoundingClientRect().top+window.scrollY)-inset-20));const v=h+'px';if(grid.style.getPropertyValue('--dp-grid-fit')!==v)grid.style.setProperty('--dp-grid-fit',v);};const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(fit);}};const start=()=>{const grid=document.querySelector('#proApp .v909-research-grid');if(!grid)return;const ro=new ResizeObserver(schedule);ro.observe(grid);for(const el of document.querySelectorAll('.topbar,#dpOverview,#proApp'))ro.observe(el);const mo=new MutationObserver(schedule);for(let el=grid;el;el=el.parentElement)mo.observe(el,{attributes:true,attributeFilter:['hidden','class']});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);schedule();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();

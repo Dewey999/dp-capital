@@ -43,6 +43,7 @@ window.firebase={initializeApp(){},auth:()=>testAuth,database:()=>({ref(){return
   page.wait_for_timeout(300)
   assert not errors,errors
   assert not requests
+  assert page.locator('#dpObservationPanel').count()==0
   assert page.locator('#dpObservationOpen').evaluate('(e)=>e.hidden') == (not is_owner)
   if is_owner:
    page.locator('#dpObservationOpen').evaluate('(e)=>{e.closest("details").open=true;e.click()}')
