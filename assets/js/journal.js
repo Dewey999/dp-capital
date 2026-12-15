@@ -35,6 +35,13 @@ const ACCOUNT_KEY = "optionsTrackerAccount";
 let accounts = {};
 let dpJournalSnapshotKey = null;
 let dpCloudRenderPending = false;
+// Keep synchronized data in memory, but do not calculate or paint a hidden journal.
+function dpFlushJournalRender(){
+  if (!authorized || auth.currentUser?.uid !== activeUid || !dpCloudRenderPending || document.hidden || document.querySelector('.container>.shell')?.hidden !== false) return false;
+  dpCloudRenderPending = false;
+  render();
+  return true;
+}
 let manualYears = new Set();
 let currentAccount = "Main";
 
@@ -113,9 +120,9 @@ function loadFromCloud(snapshot) {
   }
   syncWatchlistStream();
   if (journalChanged || !document.body.classList.contains("dashboard-ready")) {
-    if (document.hidden) dpCloudRenderPending = true;
-    else { dpCloudRenderPending = false; render(); }
-  } else renderWatchlist();
+    dpCloudRenderPending = true;
+  }
+  if (!dpFlushJournalRender()) renderWatchlist();
   setStatus("Synced", true);
   window.dpStartup.done();
   revealDashboard();
@@ -1778,7 +1785,7 @@ let v105FinnEnabled=false;function dpHasFinn(){return v105FinnEnabled&&(dpVaultU
 let v105AlpacaEnabled=false;function dpHasKeys(){const c=dpCredentials();return v105AlpacaEnabled&&(dpVaultUsing('alpaca')||!!(c.alpacaKey&&c.alpacaSecret));}
 let dpCredentialGeneration=0,dpAlpacaGeneration=0,dpBackoff=0;const dpInvalidTrades=new Map();
 async function dpApi(path,options={}){const u=auth.currentUser;if(!authorized||!u||u.uid!==activeUid)throw Error('Sign in to your account first.');const token=await u.getIdToken();if(!authorized||auth.currentUser?.uid!==u.uid||activeUid!==u.uid)throw Error('Account changed.');const body=typeof options.body==='string'?JSON.parse(options.body):null;const saved=body?.useSavedCredentials===true;if(saved&&!dpVaultUsing(dpVaultProvider(path)))throw Error('Saved connection unavailable for this account.');const vaultRoute=['vault-status','vault-save','vault-forget'].includes(path);if(vaultRoute&&path!=='vault-status'&&!dpVaultEligible())throw Error('Account storage unavailable.');const endpoint=(saved||(dpVaultPreview&&vaultRoute))?dpVaultApi:dpProductionApi;return fetch(endpoint+'/'+path,{...options,cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});}
-async function dpMarket(path,data,signal){const generation=dpCredentialGeneration,alpacaGeneration=dpAlpacaGeneration,isFinn=path.startsWith('finn-'),uid=activeUid,r=await dpApi(path,{method:'POST',body:JSON.stringify({...(dpVaultUsing(dpVaultProvider(path))?{useSavedCredentials:true}:((path.startsWith('finn-'))?{finnhubKey:dpCredentials().finnhubKey}:(({finnhubKey,...rest})=>rest)(dpCredentials()))),...data}),signal});let d;try{d=await r.json()}catch{throw Error('Market data backend unavailable. Check the live backend configuration.')}if(!authorized||auth.currentUser?.uid!==uid||uid!==activeUid||generation!==dpCredentialGeneration||(!isFinn&&alpacaGeneration!==dpAlpacaGeneration))throw Error('Account or credentials changed.');if(!r.ok){const e=Error(d.error||'Market data unavailable.');e.httpStatus=r.status;throw e;}return d;}
+async function dpMarket(path,data,signal){const generation=dpCredentialGeneration,alpacaGeneration=dpAlpacaGeneration,isFinn=path.startsWith('finn-'),uid=activeUid,r=await dpApi(path,{method:'POST',body:JSON.stringify({...(dpVaultUsing(dpVaultProvider(path))?{useSavedCredentials:true}:((path.startsWith('finn-'))?{finnhubKey:dpCredentials().finnhubKey}:(({finnhubKey,...rest})=>rest)(dpCredentials()))),...data}),signal});let d;try{d=await r.json()}catch{const e=Error('Market data backend unavailable. Check the live backend configuration.');if(!r.ok)e.httpStatus=r.status;throw e;}if(!authorized||auth.currentUser?.uid!==uid||uid!==activeUid||generation!==dpCredentialGeneration||(!isFinn&&alpacaGeneration!==dpAlpacaGeneration))throw Error('Account or credentials changed.');if(!r.ok){const e=Error(d.error||'Market data unavailable.');e.httpStatus=r.status;throw e;}return d;}
 const dpQuoteDayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});function dpQuoteDay(){return dpQuoteDayFormat.format(new Date());}
 // Account-scoped, display-only session snapshots. Never imported into the quote or research engine.
 const dpWatchCacheMaxAge=7*86400000;
@@ -2058,7 +2065,7 @@ document.addEventListener("visibilitychange", () => {
     if (watchFrame) cancelAnimationFrame(watchFrame); watchFrame = 0;
     if (chartFrame) cancelAnimationFrame(chartFrame); chartFrame = 0;
   } else {
-    if (authorized && dpCloudRenderPending) { dpCloudRenderPending = false; render(); }
+    dpFlushJournalRender();
     refreshQuotes(false); renderWatchlist(); updateCharts();
   }
 });
