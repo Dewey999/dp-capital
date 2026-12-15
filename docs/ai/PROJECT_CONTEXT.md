@@ -1,0 +1,23 @@
+# Project context
+
+Last reviewed: 2026-12-14. Verify live state independently.
+
+## Purpose
+DP Capital is a stock research and trading-intelligence dashboard. It supports decision-making for the wheel strategy (covered calls and cash-secured puts), particularly 4- and 7-day expirations, not automated trading. Structural price references are advisory, not execution recommendations, listed option strikes, or probabilities of profit.
+
+## Architecture and map
+- Static frontend on GitHub Pages; entry point index.html. Firebase handles authentication and per-user persistence. Existing approved origin and startup/auth gates must be preserved.
+- Cloud-hosted API and provider recovery services exist independently of this repo. Inspect configuration and live service identity before touching them; never infer a deployment from Git history.
+- Finnhub is primary for live stock quotes/streaming, news and company events; Alpaca provides historical stock OHLCV and is a live fallback; SEC EDGAR supports filings. Verify the current code's exact routing, entitlement and adjustment contract. Prefer existing data rather than new API costs.
+- engine-src/ contains reviewed source modules; v9-engine-refactor.js is the generated shared engine artifact, not an indication of the product version. analysis-worker-refactor.js is the worker integration. assets/js/market-intelligence.js is a renderer/integration touchpoint; assets/js/exchange-calendar.js handles trading dates.
+- assets/css/base.css and assets/css/market-final.css contain shared/watchlist styles. tests/unit/ and tests/smoke.py contain regression and browser tests. Read current source and enumerate files instead of assuming paths.
+- Bring-your-own-key behavior: session-only by default; explicit remember-device choice. Keep secrets out of repo and shared logs. Owner-only access must be enforced server-side where applicable, not merely hidden in UI.
+
+## Product conventions (owner-approved design direction; verify implementation)
+Compact, responsive, cohesive design; light/dark/device themes and OLED black dark mode. Right-side watchlist, searchable symbols/logos, reorderable list, editable market overview, compact cards, selected-stock accents that do not overlap logos, consistent semantic gain/loss colors, clean scrollbar spacing. Preserve collapsible panels and restrained motion; avoid decorative animation and unnecessary text. Display explicit numbers in technical/range panels. Test mobile and desktop, light and dark, keyboard and touch.
+- DTE optional, blank by default; clearing it disables expiration-specific analysis. All 1/4/7/14/30-day presets and supported custom dates share the same structural strike selector. Closed exchange dates unavailable.
+- Advanced Research: explicitly started; no passive calls, independent from engine, retain uncertainty labels; previously agreed target three calls, hard maximum five and 16k token cap. Confirm actual current implementation before changing limits.
+- No Directional Intelligence/retired forecasting panel or continuous self-learning system revival without a new owner decision. An independent Signal Intelligence research project may be evaluated separately.
+
+## Current checkpoint
+Main inspected at 477d803df516302d3b0f7a6aa2f1e6226b6b096b. Its engine is based on the approved Shelf Lean checkpoint a1bff77417fc6c7ad23a7ab7c5f2a877cd402891. GitHub comparison shows eight later commits touching only index.html and CSS files. This confirms repository content, not the active cloud revision. The root README still says V5; the release lineage identifies V5.1 Shelf Lean. Do not confuse legacy names with active algorithms.
