@@ -466,7 +466,7 @@ $('dpLocalAnalysis').addEventListener('toggle',()=>{if($('dpLocalAnalysis').open
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authorized&&!app.hidden)renderWorkspace();});
 // Calendar targets are session-validated. No date-free strike calculation is rendered.
 var dpSLSelectedDate=null,dpSLPreset='this-week',dpSLMonth=null;
-function dpSLMarketDate(now=new Date(Date.now())){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(p=>p.type!=='literal').reduce((a,p)=>(a[p.type]=p.value,a),{});}
+function dpSLMarketDate(now=new Date(Date.now())){return (dpSLMarketDate.formatter??=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'})).formatToParts(now).filter(p=>p.type!=='literal').reduce((a,p)=>(a[p.type]=p.value,a),{});}
 function dpSLToday(){const p=dpSLMarketDate();return p.year+'-'+p.month+'-'+p.day;}
 function dpSLDateOffset(base,n){return new Date(Date.parse(base+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);}
 function dpSLDateDays(value,base=dpSLToday()){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;const t=Date.parse(value+'T00:00:00Z');if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==value)return null;const n=(t-Date.parse(base+'T00:00:00Z'))/86400000;return Number.isInteger(n)&&n>=1&&n<=90?n:null;}
@@ -496,7 +496,7 @@ function dpSLDefaultDte(base=dpSLToday(),origin=dpSLModelOrigin()){
 function dpSLRenderDate(dte){
  const b=$('dpSLCalendar'),label=$('dpSLCalendarLabel'),nlabel=$('dpSLCalendarDte');if(!b||!label)return;
  const n=Number(dte),base=dpSLToday(),valid=dpSLValidDte(n,base),date=valid?dpSLDateOffset(base,n):null;
- const display=date?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z')):null;
+ const display=date?(dpSLRenderDate.formatter??=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})).format(new Date(date+'T00:00:00Z')):null;
  dpSetUI(label,'textContent',display||'Choose date');
  if(nlabel){dpSetUI(nlabel,'textContent',display?n+' DTE':'');dpSetUI(nlabel,'hidden',!display);}
  b.title=display?'Target date '+date+' · calendar days, not a verified listed expiration':'Choose a valid expiration date';
@@ -522,7 +522,7 @@ function dpSLRenderPicker(){
  const base=dpSLToday(),origin=dpSLModelOrigin(),min=dpSLMonthKey(base),max=dpSLMonthKey(dpSLDateOffset(base,90));
  if(!dpSLMonth||dpSLMonth<min||dpSLMonth>max)dpSLMonth=min;
  const first=new Date(dpSLMonth+'-01T00:00:00Z'),grid=$('dpSLDateGrid'),selected=$('dpSLDate').value;
- $('dpSLMonthLabel').textContent=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
+ $('dpSLMonthLabel').textContent=(dpSLRenderPicker.formatter??=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'})).format(first);
  $('dpSLMonthPrev').disabled=dpSLMonth<=min;$('dpSLMonthNext').disabled=dpSLMonth>=max;
  const cells=[];for(let i=0;i<first.getUTCDay();i++){const span=document.createElement('span');span.setAttribute('aria-hidden','true');cells.push(span);}
  const count=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();

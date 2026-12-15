@@ -21,3 +21,6 @@ Compact, responsive, cohesive design; light/dark/device themes and OLED black da
 
 ## Current checkpoint
 Main inspected at 477d803df516302d3b0f7a6aa2f1e6226b6b096b. Its engine is based on the approved Shelf Lean checkpoint a1bff77417fc6c7ad23a7ab7c5f2a877cd402891. GitHub comparison shows eight later commits touching only index.html and CSS files. This confirms repository content, not the active cloud revision. The root README still says V5; the release lineage identifies V5.1 Shelf Lean. Do not confuse legacy names with active algorithms.
+
+## 2026-12-15 frontend performance candidate
+Current production Git baseline is Phase 5 merge `310b71ee3949fe97f89e55a3dcc335845bd805a0`. The frontend responsiveness branch preserves the engine and provider files byte-for-byte; it separates the login image from initial HTML, starts existing Firebase downloads earlier, and reuses calendar formatters. See the handoff checkpoint for measured Node/payload improvements and pending browser verification.
