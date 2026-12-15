@@ -55,6 +55,7 @@ with sync_playwright() as pw:
   dpHasFinn=()=>true;dpHasKeys=()=>true;
   dpMarket=async function(name){
    if(name==='market')return {bars:data,ticker:'TEST',historySource:'Alpaca SIP daily',fetchedAt:new Date(Date.now()).toISOString()};
+   if(name==='intraday')return {ticker:'TEST',day:'2026-12-14',source:'Alpaca SIP',bars:Array.from({length:6},(_,i)=>({time:new Date(Date.parse('2026-12-14T14:30Z')+i*300000).toISOString(),open:price+i*.1,high:price+i*.1+1,low:price+i*.1-1,close:price+i*.1+.2,volume:1000}))};
    if(name==='finn-quotes')return {quotes:{TEST:{source:'Finnhub stock quote',price,previousClose:price,asOf:new Date(Date.now()).toISOString()}}};
    return {};
   };
@@ -69,6 +70,24 @@ with sync_playwright() as pw:
  page.locator('#earnPanel').wait_for(state='visible',timeout=5000)
  page.locator('#earnClose').click()
  page.locator('#earnPanel').wait_for(state='hidden')
+ page.locator('#dpPcCanvas').wait_for(state='visible')
+ page.wait_for_function("document.querySelector('#dpPcEmpty').hidden && document.querySelector('#dpPcReadout').textContent.includes('O ')",timeout=6000)
+ assert page.locator('#dpPrPrev').text_content()!='—'
+ assert page.locator('#dpPrDayHigh').text_content()!='—'
+ for viewport in ({'width':1920,'height':1080},{'width':390,'height':844}):
+    page.set_viewport_size(viewport)
+    page.wait_for_timeout(200)
+    assert page.locator('#dpPcCanvas').bounding_box()['width']>100
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+2")
+ page.set_viewport_size({'width':1920,'height':1080})
+ page.locator('[data-pc-period="1M"]').click()
+ page.wait_for_function("document.querySelector('#dpPcSource').textContent.includes('Daily history')")
+ page.locator('#dpPcType').click()
+ assert page.locator('#dpPcType').text_content()=='Line'
+ page.locator('#dpPcExpand').click()
+ assert page.locator('#dpPriceChart').evaluate("(el)=>el.classList.contains('dp-pc-expanded')")
+ page.keyboard.press('Escape')
+ assert not page.locator('#dpPriceChart').evaluate("(el)=>el.classList.contains('dp-pc-expanded')")
  page.locator('[data-sl-dte="7"]').click()
  page.wait_for_function("""document.querySelector('#dpSLQuant').textContent.includes('Structural strike references')""",timeout=6000)
  assert not errors,errors
