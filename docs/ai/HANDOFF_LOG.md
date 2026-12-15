@@ -98,3 +98,7 @@ Risks, unresolved issues, and next step:
 
 ## 2026-12-15 — quote-synchronized chart endpoint
 - Owner approved a neutral latest-price guide and provisional display of incoming quote observations. The 1D chart adds a hollow quote-only candle or dotted line extension from completed bars when the latest quote is fresh and in a later five-minute bucket; observed prices only, no invented volume, no fabricated intervening bars. Provider OHLCV arrays and analytical engine unchanged. The overlay disappears when provider bars cover its bucket, on stale/invalid quotes, or after the regular session. Footer/readout distinguish provisional quote data. No additional requests. Browser verification pending.
+
+
+## 2026-12-15 — continuous quote endpoint appearance
+- Owner requested removal of the dotted endpoint and white dot and a solid, slightly translucent developing candle. Line mode now uses one continuous path including the eligible quote-only point; candle mode uses the existing filled body/wick renderer at 65% opacity for the provisional observation only. Neutral current-price guide, quote-only disclosure, missing-volume guard, reconciliation and analytical data unchanged. No extra requests. Targeted tests and simulated rendering checks; real-browser verification pending.
