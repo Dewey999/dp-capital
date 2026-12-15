@@ -75,3 +75,5 @@
 
 /* Axis tags center on the identical CSS-pixel coordinate used by the canvas. */
 #proApp #dpPriceChart .dp-pc-price-tag{transform:translateY(-50%);margin:0;border:0;box-sizing:border-box;line-height:18px;height:18px}
+
+#proApp #v122Tech .dp-ir-support .dp-struct-distance[data-unavailable=true],#proApp #v122Tech .dp-ir-resistance .dp-struct-distance[data-unavailable=true]{color:var(--muted);font-weight:400}

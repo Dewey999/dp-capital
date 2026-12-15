@@ -38,3 +38,23 @@ test('axis tags share precision and time labels stay inside plot',()=>{
 
 const {candleWidth,zoneDistance,fullVolume}=require('../../assets/js/price-chart.js');
 test('candle width is proportionate and bounded; nearest-zone distance uses actual quote',()=>{assert.equal(candleWidth(100),40);assert.equal(candleWidth(10),6.2);assert.equal(zoneDistance({low:90,high:95},100),-5);assert.equal(zoneDistance({low:105,high:110},100),5);assert.equal(zoneDistance({low:95,high:105},100),0);assert.equal(zoneDistance(null,100),null);assert.equal(fullVolume(123456),'123,456');});
+
+const {structuralBounds,chartZones,chartLabelRows}=require('../../assets/js/price-chart.js');
+test('nearby immediate levels enter scale without pulling distant zones into view',()=>{
+ const levels={support:[{tier:'Immediate',low:11.95,high:11.95},{tier:'Intermediate',low:8,high:9}],resistance:[{tier:'Immediate',low:12.61,high:12.61},{tier:'Major structural',low:14.09,high:14.18}]};
+ const b=structuralBounds(12.02,12.59,levels,.04);
+ assert.ok(b.lo<11.95&&b.hi>12.61);
+ assert.deepEqual(structuralBounds(12.02,12.59,{support:[{tier:'Immediate',low:8,high:8}]},.04),{lo:12.02,hi:12.59});
+ assert.deepEqual(chartZones(levels,b.lo,b.hi).map(z=>z.label),['S1 · Immediate','R1 · Immediate']);
+});
+test('visible labels preserve structural tier identity and skip overlapping text',()=>{
+ const levels={resistance:[{tier:'Immediate',low:100,high:101},{tier:'Intermediate',low:101,high:102},{tier:'Intermediate 2',low:110,high:110},{tier:'Major structural',low:119,high:125}]};
+ const z=chartZones(levels,90,120);
+ assert.deepEqual(z.map(x=>x.label),['R1 · Immediate','R2 · Intermediate','R3 · Intermediate 2','R4 · Major']);
+ assert.equal(z[3].boundary,119);
+ const labels=chartLabelRows(z,p=>12+(120-p)*3,112);
+ assert.ok(labels.some(x=>x.label==='R1 · Immediate'));
+ assert.ok(!labels.some(x=>x.label==='R2 · Intermediate'));
+ assert.ok(labels.every(x=>x.bottom>=10&&x.bottom<=112));
+ assert.deepEqual(chartZones({support:[{tier:'Immediate',low:80,high:130}]},90,120).map(x=>x.boundary),[null]);
+});
