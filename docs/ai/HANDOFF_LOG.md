@@ -73,3 +73,5 @@ Risks, unresolved issues, and next step:
 
 ## 2026-12-15 — chart and structural presentation refinement
 - Base e38fdbe8d10ac8bd33b1740e74a781d31b60c343. Owner requested toolbar cleanup, candle spacing, unclipped axes, exact volume hover, and previously agreed equal-height four-tier S/R layout with live percentage distances. Display-only changes. Existing structural engine and strike calculations untouched. New chart and layout assertions added; full browser validation pending.
+
+- Validation: both updated JavaScript files parsed successfully, all seven chart unit assertion groups passed, all eight structural value/status/distance IDs were checked for uniqueness, and eleven mocked chart integration assertions passed (volume, crosshair, chart type, missing levels, live distances). Full real-browser regression not run in this environment. Cache-busted all three changed client assets.
