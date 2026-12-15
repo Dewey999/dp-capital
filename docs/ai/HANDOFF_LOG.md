@@ -90,3 +90,7 @@ Risks, unresolved issues, and next step:
 
 ## 2026-12-15 — neutral watchlist selection
 - Owner requested TradingView-style neutral selected-row outline without green fill or accent strip. Use the theme's muted color with an inset 1px ring so row dimensions remain unchanged. Keep quote colors, keyboard focus, edit mode and watchlist logic unchanged. CSS-only presentation update with cache version bump; real-browser verification pending.
+
+
+## 2026-12-15 — separate watchlist change columns
+- Owner requested separate CHG and CHG% columns. Normal watchlist now presents Symbol, Price, Chg, Chg% in four aligned grid columns using existing quote nodes. Edit mode retains its prior three-column quote layout and remove controls. Preserve neutral selected outline, quote direction colors and quote data/update logic. Narrow container styling reduces padding, logo and numeric sizes. CSS and header markup only, cache version bumped; full browser verification pending.
