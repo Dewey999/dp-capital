@@ -48,9 +48,20 @@ function dpVerifiedHistoryResponse(response,ticker,requestedFeed,now){
 }
 async function dpResolveStructuralHistory(ticker,signal,active,load,initial,requestedFeed,clock=Date.now,report=()=>{}){
  let hist=initial,originalError=null,problem=hist?dpHistoryValidation(hist,ticker,clock()):null;
- // A cached history that crossed the exchange close must refresh normally first.
- if(!hist||problem){try{hist=await load(false);}catch(e){originalError=e;}if(!active())throw Error('Selection changed.');problem=dpHistoryValidation(hist,ticker,clock());}
  if(!active())throw Error('Selection changed.');
+ // Only refresh cached ordinary history for a completed-session change.
+ // Other integrity problems still go directly to the verified recovery path.
+ const expected=hist&&problem?dpExchange.expectedCompleted(clock(),1)?.[0]:null;
+ const refresh=!!expected&&hist?.bars?.at(-1)?.date!==expected;
+ if(!hist||refresh){
+  try{
+   const ordinary=await load(false);
+   if(!hist||(ordinary?.ticker===ticker&&Array.isArray(ordinary.bars)&&ordinary.mode!=='shadow-history-v2'))hist=ordinary;
+  }catch(e){originalError=e;}
+  if(!active())throw Error('Selection changed.');
+  problem=dpHistoryValidation(hist,ticker,clock());
+ }
+
  if(!problem){report({ordinary:'passed',retry:'not needed'});return hist;}
  let audit={ordinary:problem,retry:'unavailable',...(Number.isInteger(originalError?.httpStatus)?{ordinaryHttpStatus:originalError.httpStatus}:{})};
  try{
