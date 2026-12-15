@@ -33,9 +33,13 @@ with sync_playwright() as pw:
  assert not errors,errors
  assert page.locator('body.dashboard-ready').count()
  assert page.locator('#proNav button').count()==2
+ assert page.evaluate('dpCloudRenderPending===true'), 'Hidden journal should be deferred'
+ assert page.locator('link[rel=icon]').get_attribute('href')=='assets/dp-favicon.svg?v=1'
  for tab,sel in [('journal','.container>.shell'),('market','#proApp')]:
     page.locator('#proNav [data-pro='+tab+']').click(timeout=3000)
     assert page.locator(sel).is_visible()
+    if tab=='journal':
+        assert page.evaluate('dpCloudRenderPending===false'), 'Journal should render on first open'
  assert not errors,errors
  page.evaluate("""()=>{
   const data=dpExchange.expectedCompleted(Date.now(),210).map((date,i)=>{
