@@ -60,7 +60,12 @@ with sync_playwright() as pw:
  }""")
  page.wait_for_function('window.recorded.includes(true)',timeout=8000)
  assert not errors,errors
- page.evaluate("""()=>document.querySelector('[data-sl-dte="7"]').click()""")
+ # Stock selection automatically opens the earnings details overlay.
+ # Dismiss it with the actual user control before exercising the strike presets.
+ page.locator('#earnPanel').wait_for(state='visible',timeout=5000)
+ page.locator('#earnClose').click()
+ page.locator('#earnPanel').wait_for(state='hidden')
+ page.locator('[data-sl-dte="7"]').click()
  page.wait_for_function("""document.querySelector('#dpSLQuant').textContent.includes('Structural strike references')""",timeout=6000)
  assert not errors,errors
  assert page.evaluate('window.recorded.includes(true)'),page.evaluate('window.recorded')
