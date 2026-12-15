@@ -25,11 +25,11 @@ test('hidden journal defers cloud rendering until visible and authorized',()=>{
 });
 test('cached history crossing a session boundary refreshes ordinary path before recovery',async()=>{
  const code=section(market,'async function dpResolveStructuralHistory(','// END structural history recovery');
- const resolve=new Function('function dpHistoryValidation(h){return h?.valid?null:"stale"};function dpVerifiedHistoryResponse(){throw Error("unexpected recovery")};'+code+'return dpResolveStructuralHistory')();
- const calls=[],fresh={ticker:'TEST',bars:[{}],valid:true};
+ const resolve=new Function('const dpExchange={expectedCompleted:()=>["2026-12-14"]};function dpHistoryValidation(h){return h?.valid?null:"stale"};function dpVerifiedHistoryResponse(){throw Error("unexpected recovery")};'+code+'return dpResolveStructuralHistory')();
+ const calls=[],fresh={ticker:'TEST',bars:[{date:'2026-12-14'}],valid:true};
  const load=async shadow=>{calls.push(shadow);return fresh;};
  const audits=[];
- assert.equal(await resolve('TEST',null,()=>true,load,{ticker:'TEST',bars:[{}],valid:false},'sip',()=>10,a=>audits.push(a)),fresh);
+ assert.equal(await resolve('TEST',null,()=>true,load,{ticker:'TEST',bars:[{date:'2026-12-11'}],valid:false},'sip',()=>10,a=>audits.push(a)),fresh);
  assert.deepEqual(calls,[false]);assert.deepEqual(audits,[{ordinary:'passed',retry:'not needed'}]);
  calls.length=0;
  assert.equal(await resolve('TEST',null,()=>true,load,fresh,'sip',()=>10),fresh);
@@ -42,4 +42,12 @@ test('failed ordinary and recovery HTTP statuses remain observable',async()=>{
  const load=async shadow=>{const e=Error('unavailable');e.httpStatus=shadow?502:503;throw e;};
  await assert.rejects(resolve('TEST',null,()=>true,load,null,'sip',()=>10,a=>audit.push(a)),/unavailable/);
  assert.deepEqual(audit,[{ordinary:'missing',retry:'unavailable',ordinaryHttpStatus:503,retryHttpStatus:502}]);
+});
+
+test('current-session integrity failures go directly to verified recovery without replacing ordinary history',async()=>{
+ const code=section(market,'async function dpResolveStructuralHistory(','// END structural history recovery');
+ const resolve=new Function('const dpExchange={expectedCompleted:()=>["2026-12-14"],closeTime:()=>1};function dpHistoryValidation(){return "discontinuity"};function dpVerifiedHistoryResponse(){return null};'+code+'return dpResolveStructuralHistory')();
+ const calls=[],old={ticker:'TEST',bars:[{date:'2026-12-14'}]};
+ const result=await resolve('TEST',null,()=>true,async shadow=>{calls.push(shadow);return {ticker:'OTHER',bars:[]};},old,'sip',()=>10);
+ assert.equal(result,old);assert.deepEqual(calls,[true]);
 });
