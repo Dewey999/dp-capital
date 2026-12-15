@@ -306,7 +306,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
       <div class="v910-edit-head"><strong>Manage watchlist</strong><button type="button" class="icon-btn v910-import" onclick="resetWatchlist()" title="Use tickers from my trades" aria-label="Use tickers from my trades"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/></svg></button><button type="button" class="icon-btn dp-close" onclick="toggleWatchEdit()" aria-label="Close manage watchlist" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="v910-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="symbolSearch" placeholder="Search company or symbol" autocomplete="off" spellcheck="false" aria-label="Search company or ticker" aria-controls="symbolResults" name="dp-field-symbolSearch" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-protonpass-ignore="true" form="dpCalculationFieldsForm"></div><div id="symbolResults" aria-label="Matching stocks" aria-live="polite"></div>
 
     </div>
-    <div class="watch-table"><div class="watch-columns"><span>Symbol</span><span>Price</span><span>Change</span><span class="v910-remove-col" aria-hidden="true"></span></div><div class="watch-list" id="watchList"></div></div>
+    <div class="watch-table"><div class="watch-columns"><span>Symbol</span><span>Price</span><span class="v910-chg-col" title="Price change">Chg</span><span class="v910-chgpct-col" title="Percentage change">Chg%</span><span class="v910-edit-change-col">Change</span><span class="v910-remove-col" aria-hidden="true"></span></div><div class="watch-list" id="watchList"></div></div>
     <div class="v122-status-internal" hidden><span class="live-pill" id="liveBadge"><span class="dp-live-dot" aria-hidden="true"></span><span id="dpLiveText">Connecting</span></span><div class="watch-note" id="watchNote"></div></div>
   </aside>
 
@@ -521,7 +521,7 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
  menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;summary.focus();}});
 })();
 </script>
-<link rel="stylesheet" href="assets/css/market-final.css?v=watch-cards4"><link rel="stylesheet" href="assets/css/price-chart.css?v=7">
+<link rel="stylesheet" href="assets/css/market-final.css?v=watch-cards5"><link rel="stylesheet" href="assets/css/price-chart.css?v=7">
 <script id="dp-final-search-shortcut">
 (()=>{
  const input=document.getElementById('paTarget'),hint=document.getElementById('dpSearchShortcut'),market=document.querySelector('#proApp [data-page=market]');

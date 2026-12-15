@@ -141,3 +141,32 @@
 }
 :root[data-mode=light] #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-sub.negative {color:var(--red-text,var(--red));}
 :root[data-mode=light] #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-sub.positive {color:var(--green-text,var(--green));}
+
+/* Four aligned quote columns in normal mode; retain the existing edit layout. */
+#watchPanel .v910-edit-change-col{display:none}
+#watchPanel .watch-table.v910-editing :is(.v910-chg-col,.v910-chgpct-col){display:none}
+#watchPanel .watch-table.v910-editing .v910-edit-change-col{display:block}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) :is(.watch-columns,.quote-row){
+  grid-template-columns:minmax(0,1.25fr) minmax(0,1.05fr) minmax(0,.85fr) minmax(0,.95fr)!important;
+  column-gap:5px!important;
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-right{display:contents}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-sub{
+  grid-column:3;grid-row:1;text-align:right;font-size:11px!important;font-weight:500;line-height:1.25;
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .q-chg{
+  grid-column:4;grid-row:1;justify-self:end;text-align:right;padding:1px 2px;margin-inline-end:-2px;font-weight:650;line-height:1.25;
+}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) :is(.q-price,.q-sub,.q-chg){min-width:0;max-width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+#proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-columns{padding-inline:14px 15px!important}
+@container watch (max-width:275px){
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) :is(.watch-columns,.quote-row){column-gap:3px!important}
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .quote-row{padding-inline:6px!important}
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .watch-columns{padding-inline:9px 12px!important}
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) :is(.q-price,.q-sub,.q-chg,.v910-ticker){font-size:10px!important}
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) .v908-logo{width:18px!important;height:18px!important;min-width:18px!important;flex-basis:18px!important}
+}
+/* Exceptional narrow layouts retain the numbers, rather than clipping a quote. */
+@container watch (max-width:205px){
+  #proApp #v908MarketWatch #watchPanel .watch-table:not(.v910-editing) :is(.q-price,.q-sub,.q-chg){white-space:normal;overflow-wrap:anywhere}
+}
