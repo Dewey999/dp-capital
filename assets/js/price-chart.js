@@ -46,7 +46,7 @@ function chartLabelRows(zones,y,priceH){
  const occupied=[],labels=[];
  for(const z of [...zones].sort((a,b)=>a.rank-b.rank||b.boundary-a.boundary)){
   if(z.boundary===null)continue;
-  const bottom=y(z.boundary)-3,top=bottom-10;
+  const bottom=y(z.boundary)-2,top=bottom-10;
   if(top<0||bottom>priceH||occupied.some(r=>top<r.bottom+2&&bottom>r.top-2))continue;
   occupied.push({top,bottom});labels.push({...z,bottom});
  }
