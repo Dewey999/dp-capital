@@ -34,7 +34,7 @@ window.firebase={initializeApp(){},auth:()=>testAuth,database:()=>({ref(){return
     headers={'Access-Control-Allow-Origin':'https://dewey999.github.io','Access-Control-Allow-Headers':'Authorization','Access-Control-Allow-Methods':'GET, OPTIONS'}
     if r.request.method=='OPTIONS':r.fulfill(status=204,headers=headers)
     else:
-     assert r.request.headers.get('authorization')=='Bearer mock-token'
+     assert r.request.all_headers().get('authorization')=='Bearer mock-token'
      r.fulfill(json={'schema':1,'engineCommit':'a1bff77417fc6c7ad23a7ab7c5f2a877cd402891','universe':127,'archivedSessions':0,'latest':None,'checkedAt':'2026-12-15T14:10:00Z'},headers=headers)
    else:r.abort()
   page.route('**/*',route)
@@ -51,7 +51,7 @@ window.firebase={initializeApp(){},auth:()=>testAuth,database:()=>({ref(){return
    assert 'GET' in requests
    assert page.locator('#dpObservationPanel [data-status]').text_content()=='No observations archived yet'
    page.locator('#dpObservationPanel [data-close]').click()
-   assert page.locator('#dpObservationPanel [data-field=sessions]').text_content()=='—'
+   page.wait_for_function('document.querySelector("#dpObservationPanel [data-field=sessions]").textContent==="—"')
   assert not errors,errors
   page.close()
  browser.close()
