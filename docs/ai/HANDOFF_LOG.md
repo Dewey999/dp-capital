@@ -102,3 +102,7 @@ Risks, unresolved issues, and next step:
 
 ## 2026-12-15 — continuous quote endpoint appearance
 - Owner requested removal of the dotted endpoint and white dot and a solid, slightly translucent developing candle. Line mode now uses one continuous path including the eligible quote-only point; candle mode uses the existing filled body/wick renderer at 65% opacity for the provisional observation only. Neutral current-price guide, quote-only disclosure, missing-volume guard, reconciliation and analytical data unchanged. No extra requests. Targeted tests and simulated rendering checks; real-browser verification pending.
+
+
+## 2026-12-15 — compact chart and strike disclosures
+- Owner requested removal of verbose persistent footer text. Move full chart and structural strike details to small accessible disclosure controls, keep transient OHLC hover readout and a compact Developing status. Existing quote and strike data/logic unchanged; no API changes. Source checks and chart unit tests; real browser verification pending.
