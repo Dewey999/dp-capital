@@ -90,6 +90,11 @@ with sync_playwright() as pw:
  page.locator('#dpPcCanvas').hover(position={'x':box['width']*.4,'y':box['height']*.3})
  page.locator('#dpPcHoverPrice').wait_for(state='visible')
  page.locator('#dpPcHoverTime').wait_for(state='visible')
+ assert page.locator('#dpPcReset').is_disabled()
+ assert page.locator('#dpPcHoverPrice').evaluate("el=>parseFloat(el.style.width)")==70
+ if page.locator('#dpPcLivePrice').is_visible():
+    hover=page.locator('#dpPcHoverPrice').bounding_box();live=page.locator('#dpPcLivePrice').bounding_box()
+    assert abs(hover['x']-live['x'])<1 and abs(hover['width']-live['width'])<1
  first=page.locator('#dpPcHoverPrice').text_content()
  page.locator('#dpPcCanvas').hover(position={'x':box['width']*.4,'y':box['height']*.5})
  page.wait_for_function('(first)=>document.querySelector("#dpPcHoverPrice").textContent!==first',arg=first)
@@ -98,6 +103,12 @@ with sync_playwright() as pw:
  assert page.locator('#dpPrDayLow').evaluate('(el)=>getComputedStyle(el).color')!=page.locator('#dpPrDayHigh').evaluate('(el)=>getComputedStyle(el).color')
  page.locator('[data-pc-period="1M"]').click()
  page.wait_for_function("document.querySelector('#dpPcSource').textContent.includes('Daily history')")
+ assert page.locator('#dpPcReset').is_disabled()
+ page.locator('#dpPcCanvas').focus()
+ page.keyboard.press('+')
+ page.wait_for_function("!document.querySelector('#dpPcReset').disabled")
+ page.locator('#dpPcReset').click()
+ assert page.locator('#dpPcReset').is_disabled()
  page.locator('#dpPcType').click()
  assert page.locator('#dpPcType').text_content()=='Line'
  page.locator('#dpPcExpand').click()
