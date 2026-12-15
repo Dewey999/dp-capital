@@ -81,3 +81,21 @@
 /* The quote guide is neutral; the price tag reflects change from previous close. */
 #proApp #dpPriceChart #dpPcLivePrice[data-direction=down]{background:var(--red);color:#fff}
 #proApp #dpPriceChart #dpPcLivePrice[data-direction=flat]{background:var(--muted);color:var(--card)}
+
+/* Details on demand: no permanent explanatory footer lines. */
+#proApp .dp-compact-info{position:relative;flex:none;margin:0;padding:0;color:var(--muted)}
+#proApp .dp-compact-info>summary{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:24px;height:24px;border:1px solid transparent;border-radius:5px;cursor:pointer;list-style:none;line-height:1}
+#proApp .dp-compact-info>summary::-webkit-details-marker{display:none}
+#proApp .dp-compact-info>summary:hover,#proApp .dp-compact-info[open]>summary{color:var(--text);border-color:var(--border)}
+#proApp .dp-compact-info-body{position:absolute;z-index:20;right:0;bottom:calc(100% + 5px);width:min(300px,70vw);padding:10px;display:grid;gap:6px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-weight:400;font-size:11px;box-shadow:0 4px 14px #0003}
+#proApp .dp-compact-info:not([open])>.dp-compact-info-body{display:none}
+#proApp #dpPriceChart .dp-pc-info{margin-left:auto}
+#proApp #dpPriceChart #dpPcDeveloping{font-size:10px;color:var(--muted);margin-left:auto}
+#proApp #dpPriceChart #dpPcDeveloping:not([hidden])+.dp-pc-info{margin-left:0}
+#proApp #dpPriceChart .dp-compact-info-body :is(#dpPcReadout,#dpPcStamp){white-space:normal;overflow:visible;min-height:0;margin:0;line-height:1.35;font-size:11px}
+#proApp #dpPriceChart #dpPcHoverReadout{position:absolute;z-index:3;top:4px;right:74px;max-width:calc(100% - 82px);pointer-events:none;white-space:normal;background:var(--card);color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:3px 5px;font-size:10px;line-height:1.25;font-variant-numeric:tabular-nums}
+#proApp #dpPriceChart #dpPcHoverReadout[hidden],#proApp #dpPriceChart #dpPcDeveloping[hidden]{display:none!important}
+#proApp #dpStrikeLevels .dp-sl-info{margin-right:auto}
+#proApp #dpStrikeLevels .dp-sl-info .dp-compact-info-body{left:0;right:auto;top:calc(100% + 5px);bottom:auto}
+#proApp #dpStrikeLevels .dp-sl-info .dp-sl-foot{margin:0;font-size:11px}
+#proApp #dpStrikeLevels .dp-sl-info .dp-sl-foot[hidden]{display:none}
