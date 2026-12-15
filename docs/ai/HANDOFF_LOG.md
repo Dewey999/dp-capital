@@ -123,3 +123,7 @@ Risks, unresolved issues, and next step:
 ## 2026-12-15 chart overlay layout
 
 Rollback commit 493714b3a6890e36b5bc3c0edfb1baff94960c9a. The price chart reserves a right-hand column for visible structural labels, reduces zone opacity to 6% (3.5% for historical references), and uses 0.75 CSS pixel boundaries. The price axis retains its own column. Engine integrity, 57 unit tests, and Chromium dashboard smoke passed on the candidate. Release verification follows the merge.
+
+## 2026-12-15 — watchlist startup responsiveness
+- Branch perf/watchlist-startup. Deferred non-critical scripts (exchange-calendar, client-services, price-chart, observation-panel) with defer. Market-intelligence.js now loads after dashboard-ready event or short timeout instead of blocking initial parse. Early hydrate of sessionStorage cached quotes into the watchlist paint path so last-known prices appear immediately on reload while live Finnhub refresh continues in background. No engine, provider contract, or auth changes.
+- Evidence: local syntax check pending. Full unit/browser regression and live timing measurement still required before merge. Rollback is previous main (db6d0d9).

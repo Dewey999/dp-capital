@@ -320,11 +320,11 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="assets/js/exchange-calendar.js?v=2"></script>
+<script src="assets/js/exchange-calendar.js?v=2" defer></script>
 <script src="v9-engine-refactor.js?v=v5.1-shelf-coverage2" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
-<script src="client-services.js?v=1" onerror="window.dpStartup.fail('Missing client services. Verify the matching client-services.js file was published.');"></script>
+<script src="client-services.js?v=1" defer onerror="window.dpStartup.fail('Missing client services. Verify the matching client-services.js file was published.');"></script>
 
-<script src="assets/js/journal.js?v=startup3" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/journal.js?v=startup4" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 
 
 
@@ -492,8 +492,24 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 </script>
 
 
-<script src="assets/js/price-chart.js?v=13"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=coverage2-perf1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
-<link rel="stylesheet" href="assets/css/workspace-initial.css?v=2"><script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/observation-panel.css?v=startup2"><script src="assets/js/observation-panel.js?v=startup2"></script><link rel="stylesheet" href="assets/css/workspace.css?v=unified1"></body>
+<script src="assets/js/price-chart.js?v=13" defer></script><script id="dp-pro-crossplatform">
+(function(){
+  function loadMI(){
+    if(document.getElementById('dp-mi-loaded')) return;
+    const s=document.createElement('script');
+    s.id='dp-mi-loaded';
+    s.src='assets/js/market-intelligence.js?v=coverage2-perf1';
+    s.async=true;
+    s.onerror=()=>window.dpStartup&&window.dpStartup.fail('Market intelligence script failed to load.');
+    document.body.appendChild(s);
+  }
+  document.addEventListener('dpDashboardVisibility', loadMI, {once:true});
+  // Fallback if event already fired or for non-auth paths
+  if(document.body.classList.contains('dashboard-ready')) loadMI();
+  setTimeout(loadMI, 2500);
+})();
+</script>
+<link rel="stylesheet" href="assets/css/workspace-initial.css?v=2"><script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/observation-panel.css?v=startup2"><script src="assets/js/observation-panel.js?v=startup2" defer></script><link rel="stylesheet" href="assets/css/workspace.css?v=unified1"></body>
 <link rel="stylesheet" href="assets/css/desktop-layout.css?v=unified1">
 <script id="dp-desktop-fit-measure">
 (()=>{let pending=false;const fit=()=>{pending=false;const grid=document.querySelector('#proApp .v909-research-grid');if(!grid||!grid.getClientRects().length||innerWidth<1000)return;const card=grid.closest('.pro-card');if(!card)return;const cs=getComputedStyle(card);const inset=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderBottomWidth)||0);const h=Math.max(160,Math.floor(document.documentElement.clientHeight-(grid.getBoundingClientRect().top+window.scrollY)-inset-20));const v=h+'px';if(grid.style.getPropertyValue('--dp-grid-fit')!==v)grid.style.setProperty('--dp-grid-fit',v);};const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(fit);}};const start=()=>{const grid=document.querySelector('#proApp .v909-research-grid');if(!grid)return;const ro=new ResizeObserver(schedule);ro.observe(grid);for(const el of document.querySelectorAll('.topbar,#dpOverview,#proApp'))ro.observe(el);const mo=new MutationObserver(schedule);for(let el=grid;el;el=el.parentElement)mo.observe(el,{attributes:true,attributeFilter:['hidden','class']});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);schedule();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();
