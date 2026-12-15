@@ -1,0 +1,16 @@
+{
+  "name": "dp-observation-status",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test server.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@google-cloud/storage": "^7.0.0",
+    "firebase-admin": "^13.0.0"
+  }
+}
