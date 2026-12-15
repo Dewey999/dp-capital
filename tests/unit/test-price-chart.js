@@ -6,3 +6,16 @@ test('daily range and period selection',()=>{const rows=dailyRows([{...b,date:'2
 
 const {cursorPrice}=require('../../assets/js/price-chart.js');
 test('crosshair price follows vertical plot geometry and excludes volume area',()=>{assert.equal(cursorPrice(4,90,110,108),110);assert.equal(cursorPrice(54,90,110,108),100);assert.equal(cursorPrice(104,90,110,108),90);assert.equal(cursorPrice(105,90,110,108),null);assert.equal(cursorPrice(NaN,90,110,108),null);});
+
+const {rangeMarker}=require('../../assets/js/price-chart.js');
+test('observed range stays visible for new lows, highs and unavailable quotes',()=>{
+ const r={low:123.54,high:243.34};
+ assert.deepEqual(rangeMarker(r,121.32),{position:0,status:'below'});
+ assert.deepEqual(rangeMarker(r,250),{position:100,status:'above'});
+ assert.deepEqual(rangeMarker(r,r.low),{position:0,status:'within'});
+ assert.deepEqual(rangeMarker(r,r.high),{position:100,status:'within'});
+ assert.deepEqual(rangeMarker(r,NaN),{position:null,status:'unavailable'});
+ assert.deepEqual(rangeMarker({low:10,high:10},10),{position:50,status:'within'});
+ assert.equal(rangeMarker(null,10),null);
+ assert.equal(rangeMarker({low:10,high:9},10),null);
+});
