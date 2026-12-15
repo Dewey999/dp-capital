@@ -106,3 +106,7 @@ Risks, unresolved issues, and next step:
 
 ## 2026-12-15 — compact chart and strike disclosures
 - Owner requested removal of verbose persistent footer text. Move full chart and structural strike details to small accessible disclosure controls, keep transient OHLC hover readout and a compact Developing status. Existing quote and strike data/logic unchanged; no API changes. Source checks and chart unit tests; real browser verification pending.
+
+
+## 2026-12-15 — Phase 4 historical display recovery candidate
+- Owner approved validated coverage improvements as display-only; archive methodology: independent confirmed-heuristic major and mature intermediate references, optimized suffix scan, up to 500 sessions, preserve every existing tier and analytical strike pool. Distinguish references on cards, chart and evidence panel. Do not apply to provisional history. No extra API calls, no new dependencies, no unsuccessful exploratory reaction filter. Production merge gated on regression/browser validation.
