@@ -74,11 +74,23 @@ with sync_playwright() as pw:
  page.wait_for_function("document.querySelector('#dpPcEmpty').hidden && document.querySelector('#dpPcReadout').textContent.includes('O ')",timeout=6000)
  assert page.locator('#dpPrPrev').text_content()!='—'
  assert page.locator('#dpPrDayHigh').text_content()!='—'
+ assert page.locator('#dpPrYearTrack').is_visible()
+ page.evaluate("""()=>{const now=new Date(Date.now()).toISOString();document.dispatchEvent(new CustomEvent('dpMarketQuotes',{detail:{TEST:{price:1,previousClose:100,asOf:now,source:'Finnhub stock quote'}}}));}""")
+ page.wait_for_function("document.querySelector('#dpPrYearTrack').dataset.marker==='below'")
+ assert page.locator('#dpPrYearTrack').is_visible()
+ assert 'below range' in page.locator('#dpPrYearLabel').text_content()
+ page.evaluate("""()=>{const now=new Date(Date.now()).toISOString();document.dispatchEvent(new CustomEvent('dpMarketQuotes',{detail:{TEST:{price:200,previousClose:100,asOf:now,source:'Finnhub stock quote'}}}));}""")
+ page.wait_for_function("document.querySelector('#dpPrYearTrack').dataset.marker==='above'")
+ assert page.locator('#dpPrYearTrack').is_visible()
+ page.evaluate("""()=>{const now=new Date(Date.now()).toISOString();document.dispatchEvent(new CustomEvent('dpMarketQuotes',{detail:{TEST:{price:106,previousClose:100,asOf:now,source:'Finnhub stock quote'}}}));}""")
  for viewport in ({'width':1920,'height':1080},{'width':390,'height':844}):
     page.set_viewport_size(viewport)
     page.wait_for_timeout(200)
     assert page.locator('#dpPcCanvas').bounding_box()['width']>100
     assert 180 <= page.locator('#dpPcCanvas').bounding_box()['height'] <= 300, 'Compact canvas must not grow with grid or intrinsic bitmap size'
+    if viewport['width']==1920:
+        assert page.locator('.dp-ir-support').bounding_box()['height'] < page.locator('#dpPriceChart').bounding_box()['height']
+        assert page.locator('.dp-ir-resistance').bounding_box()['height'] < page.locator('#dpPriceChart').bounding_box()['height']
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+2")
  page.set_viewport_size({'width':1920,'height':1080})
  page.wait_for_timeout(200)

@@ -9,7 +9,7 @@
 #proApp .dp-pr-track{height:4px;border-radius:4px;background:var(--border);position:relative;margin:5px 3px}
 #proApp .dp-pr-track[hidden]{display:none}
 #proApp .dp-pr-track i{position:absolute;top:50%;left:var(--pos,50%);width:9px;height:9px;transform:translate(-50%,-50%);border:1px solid var(--card);border-radius:50%;background:var(--text)}
-#proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,1fr);align-items:stretch}
+#proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,1fr);align-items:start}
 #proApp #v122Tech #dpPriceChart{display:flex;flex-direction:column;min-width:0;gap:5px;padding:9px!important}
 #proApp .dp-pc-head,#proApp .dp-pc-footer,#proApp .dp-pc-periods{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
 #proApp .dp-pc-head strong{font-size:13px}
@@ -36,3 +36,10 @@
 #proApp #dpPriceChart .dp-pc-axis-tag[hidden]{display:none!important}
 #proApp #dpPriceChart .dp-pc-head,#proApp #dpPriceChart .dp-pc-footer{gap:5px}
 #proApp #dpPriceChart #dpPcReadout{font-size:11px}
+
+/* Keep structural cards content-sized instead of stretching to the chart. */
+#proApp #v122Tech>.v902-range-results>.dp-ir-support,#proApp #v122Tech>.v902-range-results>.dp-ir-resistance{align-self:start;height:auto;min-height:0;padding:10px 12px!important;gap:4px;grid-auto-rows:max-content}
+#proApp #v122Tech>.v902-range-results>.dp-ir-support .v114-secondary,#proApp #v122Tech>.v902-range-results>.dp-ir-resistance .v114-secondary{padding-top:7px;margin-top:3px;gap:3px}
+#proApp .dp-pr-track[data-marker=unavailable] i{visibility:hidden}
+#proApp .dp-pr-track[data-marker=below] i{background:var(--red)}
+#proApp .dp-pr-track[data-marker=above] i{background:var(--green)}
