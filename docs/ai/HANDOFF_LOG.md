@@ -110,3 +110,7 @@ Risks, unresolved issues, and next step:
 
 ## 2026-12-15 — Phase 4 historical display recovery candidate
 - Owner approved validated coverage improvements as display-only; archive methodology: independent confirmed-heuristic major and mature intermediate references, optimized suffix scan, up to 500 sessions, preserve every existing tier and analytical strike pool. Distinguish references on cards, chart and evidence panel. Do not apply to provisional history. No extra API calls, no new dependencies, no unsuccessful exploratory reaction filter. Production merge gated on regression/browser validation.
+
+
+## 2026-12-15 — Phase 5 universal coverage research checkpoint
+- Baseline 31d85840a65f4ff811103be08dfefd8bebbbf932, research branch only. Owner clarified the proposed coverage fix must apply to all stocks. Added read-only collector for 128 symbols, longer history for diagnostic examples, both feeds where entitled; no credentials or market data committed. Archive screen reproduced 2,156 eligible origins: Phase 4 15,437/17,248 tiers; extended scan 15,457; explicitly separate illustrative volatility reference grid 17,248. All pre-existing tiers preserved; estimates not predictive claims. Four research test groups passed, including exact unchanged baseline strike comparisons and strict 180-session suffix recovery for old unverified moves. Current data requested from owner to evaluate actual availability, data integrity and feed differences. No production files, deploys, cloud jobs or secrets changed. Review results and decide candidate scope before merge.
