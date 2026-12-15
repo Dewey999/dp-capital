@@ -80,3 +80,5 @@ Risks, unresolved issues, and next step:
 ## 2026-12-15 — approved Option A expiration presets and custom calendar
 - Replaced fixed DTE presets with 1D (next eligible session), This Week (default, last eligible session of week, rolls forward after target day), Next Week, Monthly (next standard monthly target distinct from current weekly target, shifted for exchange holidays). Actual calendar DTE continues to be passed to the existing structural selector; dates are exchange-session targets, not verified option listings.
 - Existing expiration dialog and Apply/Cancel retained; only native date selection replaced with themed custom month grid. No provider requests, engine math or dependencies changed. Added date and UI regressions; full browser suite pending.
+
+- Owner additionally requested price-line alignment. Use actual bitmap/CSS dimensions for canvas transforms, extend the line to the tag edge, and center price labels at the exact shared plot coordinate. Added browser assertion; full browser run remains pending.

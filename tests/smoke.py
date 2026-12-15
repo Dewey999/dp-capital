@@ -93,6 +93,7 @@ with sync_playwright() as pw:
  page.locator('#dpPcHoverTime').wait_for(state='visible')
  assert page.locator('#dpPcReset').is_disabled()
  assert page.locator('#dpPcHoverPrice').evaluate("el=>parseFloat(el.style.width)")==70
+ assert page.locator('#dpPcHoverPrice').evaluate("el=>Math.abs(el.getBoundingClientRect().top+el.getBoundingClientRect().height/2-el.parentElement.getBoundingClientRect().top-parseFloat(el.style.top))<1")
  if page.locator('#dpPcLivePrice').is_visible():
     hover=page.locator('#dpPcHoverPrice').bounding_box();live=page.locator('#dpPcLivePrice').bounding_box()
     assert abs(hover['x']-live['x'])<1 and abs(hover['width']-live['width'])<1

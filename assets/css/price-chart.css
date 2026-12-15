@@ -72,3 +72,6 @@
 #proApp #v122Tech .dp-struct-tier small[id$="Status"]{display:none}
 #proApp #v122Tech>.v902-range-results>#dpPriceChart:not(.dp-pc-expanded){align-self:stretch}
 @container(max-width:420px){#proApp #v122Tech>.v902-range-results>.dp-ir-support,#proApp #v122Tech>.v902-range-results>.dp-ir-resistance{grid-template-rows:auto;align-self:start}}
+
+/* Axis tags center on the identical CSS-pixel coordinate used by the canvas. */
+#proApp #dpPriceChart .dp-pc-price-tag{transform:translateY(-50%);margin:0;border:0;box-sizing:border-box;line-height:18px;height:18px}
