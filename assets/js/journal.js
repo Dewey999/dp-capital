@@ -1752,12 +1752,13 @@ function removeWatchSymbol(sym){persistWatchlist(getWatchSymbols().filter(s=>s!=
 async function resetWatchlist(){if(await dpDialog('Replace your watchlist with tickers from your trades?')){persistWatchlist(tradeSymbols());search.oninput();}}
 function moveWatchSymbol(sym,target,after=false){const list=getWatchSymbols();if(sym===target||!list.includes(sym)||!list.includes(target))return;const next=list.filter(s=>s!==sym);next.splice(next.indexOf(target)+(after?1:0),0,sym);persistWatchlist(next,false);}
 // Explicit account-vault preview. No saved credential material is sent to this browser.
-const dpVaultPreview=new URLSearchParams(location.search).get('vault')==='pilot';
+const dpVaultPreview=new URLSearchParams(location.search).get('vault')!=='device';
 const dpVaultApi='https://dpcapitalvaultpilot-yb2ljno5wq-uc.a.run.app';
 const dpVaultRelay='wss://dp-capital-vault-relay-pilot-yb2ljno5wq-uc.a.run.app/stream';
 const dpVaultMarker='account-vault-verified-placeholder';
 let dpVaultState=null;
-function dpVaultUsing(provider){return !!(dpVaultPreview&&authorized&&activeUid&&auth.currentUser?.uid===activeUid&&dpVaultState?.uid===activeUid&&dpVaultState.providers?.[provider]?.saved===true);}
+function dpVaultEligible(){return !!(dpVaultPreview&&authorized&&activeUid&&auth.currentUser?.uid===activeUid&&dpVaultState?.uid===activeUid);}
+function dpVaultUsing(provider){return !!(dpVaultEligible()&&dpVaultState.providers?.[provider]?.saved===true&&dpVaultState.selected?.[provider]===true);}
 function dpVaultProvider(path){return path.startsWith('finn-')?'finnhub':path==='claude-connect'||path==='advanced-research'?'claude':['market','intraday','overview','quotes','search','options','contract-metadata','earnings-reaction'].includes(path)?'alpaca':null;}
 function dpCredentials(){return {finnhubKey:document.getElementById('paFinnKey')?.value.trim()||'',alpacaKey:document.getElementById('paAlpacaKey')?.value.trim()||'',alpacaSecret:document.getElementById('paAlpacaSecret')?.value.trim()||'',feed:document.getElementById('dpFeed')?.value||'iex',environment:document.getElementById('dpEnv')?.value||'paper'};}
 const dpOverviewDefaults=[['SPY','S&P 500 proxy'],['QQQ','Nasdaq-100 proxy'],['BTC/USD','Bitcoin · Coinbase'],['ETH/USD','Ethereum · Coinbase']];
@@ -1776,7 +1777,7 @@ function dpPollingSymbols(){const app=document.getElementById('proApp'),selected
 let v105FinnEnabled=false;function dpHasFinn(){return v105FinnEnabled&&(dpVaultUsing('finnhub')||!!dpCredentials().finnhubKey);}
 let v105AlpacaEnabled=false;function dpHasKeys(){const c=dpCredentials();return v105AlpacaEnabled&&(dpVaultUsing('alpaca')||!!(c.alpacaKey&&c.alpacaSecret));}
 let dpCredentialGeneration=0,dpAlpacaGeneration=0,dpBackoff=0;const dpInvalidTrades=new Map();
-async function dpApi(path,options={}){const u=auth.currentUser;if(!authorized||!u||u.uid!==activeUid)throw Error('Sign in to your account first.');const token=await u.getIdToken();if(!authorized||auth.currentUser?.uid!==u.uid||activeUid!==u.uid)throw Error('Account changed.');const body=typeof options.body==='string'?JSON.parse(options.body):null;const saved=body?.useSavedCredentials===true;if(saved&&!dpVaultUsing(dpVaultProvider(path)))throw Error('Saved connection unavailable for this account.');const endpoint=(saved||(dpVaultPreview&&path==='vault-status'))?dpVaultApi:dpProductionApi;return fetch(endpoint+'/'+path,{...options,cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});}
+async function dpApi(path,options={}){const u=auth.currentUser;if(!authorized||!u||u.uid!==activeUid)throw Error('Sign in to your account first.');const token=await u.getIdToken();if(!authorized||auth.currentUser?.uid!==u.uid||activeUid!==u.uid)throw Error('Account changed.');const body=typeof options.body==='string'?JSON.parse(options.body):null;const saved=body?.useSavedCredentials===true;if(saved&&!dpVaultUsing(dpVaultProvider(path)))throw Error('Saved connection unavailable for this account.');const vaultRoute=['vault-status','vault-save','vault-forget'].includes(path);if(vaultRoute&&path!=='vault-status'&&!dpVaultEligible())throw Error('Account storage unavailable.');const endpoint=(saved||(dpVaultPreview&&vaultRoute))?dpVaultApi:dpProductionApi;return fetch(endpoint+'/'+path,{...options,cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});}
 async function dpMarket(path,data,signal){const generation=dpCredentialGeneration,alpacaGeneration=dpAlpacaGeneration,isFinn=path.startsWith('finn-'),uid=activeUid,r=await dpApi(path,{method:'POST',body:JSON.stringify({...(dpVaultUsing(dpVaultProvider(path))?{useSavedCredentials:true}:((path.startsWith('finn-'))?{finnhubKey:dpCredentials().finnhubKey}:(({finnhubKey,...rest})=>rest)(dpCredentials()))),...data}),signal});let d;try{d=await r.json()}catch{throw Error('Market data backend unavailable. Check the live backend configuration.')}if(!authorized||auth.currentUser?.uid!==uid||uid!==activeUid||generation!==dpCredentialGeneration||(!isFinn&&alpacaGeneration!==dpAlpacaGeneration))throw Error('Account or credentials changed.');if(!r.ok)throw Error(d.error||'Market data unavailable.');return d;}
 const dpQuoteDayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});function dpQuoteDay(){return dpQuoteDayFormat.format(new Date());}
 // Account-scoped, display-only session snapshots. Never imported into the quote or research engine.
@@ -2105,6 +2106,7 @@ function lockDashboard() {
   if(authorized&&activeUid){try{sessionStorage.removeItem('dpWorkspace:'+activeUid)}catch{}}
   dpWatchCacheClear();
   authorized = false;
+  dpVaultState=null;
   window.dpResearchReset?.();
   setLoginFieldActivity(true);
   applyMode("light");
