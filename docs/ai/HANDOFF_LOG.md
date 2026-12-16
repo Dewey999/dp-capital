@@ -195,3 +195,6 @@ Baseline and rollback 1376207291b07e4dd7c96a6f81793ba008553755. Shortened stock 
 
 ## 2026-12-16 — Silent ticker fallback
 Branch fix/silent-ticker-checks. Baseline and rollback a3ceb25e3268d0d1ca872fca3ea4b7eea314e8c0. Owner reported SPY updating late. Owner-run 30 s console checks during regular hours saw no SPY trades through the relay or on a direct Finnhub socket, while QQQ traded on both; cause on the provider side unknown. While the stream is up, a ticker with no streamed trade for 30 s now gets the first REST slot about every 6 s (longer when several are silent), and its peers are paced at one per tick. Trade-off: quiet peers can wait longer. Synthetic 10-minute replay, worst gap before -> after: one silent among 20 quiet 42 -> 6 s (peers 42 -> 57 s); 25 tickers 45 -> 6 s (peers 57 -> 72 s); mixed 19 tickers 39 -> 6 s (peers 39 -> 54 s). Rolling 42/min cap unchanged. Cache version of client-services.js bumped. No engine, backend or provider changes. 90 unit tests, build check and three mock browser suites passed. Not measured live. Not released; owner approval required.
+
+## 2026-12-16 — Silent ticker fallback release
+Owner approved release ("release it"). fix/silent-ticker-checks merged to main by fast-forward; rollback a3ceb25e3268d0d1ca872fca3ea4b7eea314e8c0. Frontend only. Live behavior not yet verified.
