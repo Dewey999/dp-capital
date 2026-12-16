@@ -5,7 +5,13 @@ test('startup preloads exactly match Firebase classic scripts and keep their dep
  const html=read('index.html').toString();
  const preloads=[...html.matchAll(/<link rel="preload" as="script" href="([^"]+)">/g)].map(m=>m[1]);
  const firebase=[...html.matchAll(/<script[^>]*src="(https:\/\/www\.gstatic\.com\/firebasejs\/[^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(preloads,firebase);
+ assert.deepEqual(preloads.filter(p=>p.startsWith('https://www.gstatic.com/')),firebase);
+ const local=preloads.filter(p=>!p.startsWith('https://'));
+ assert.equal(new Set(local).size,local.length);
+ const scripts=[...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m=>m[1]);
+ for(const url of local)assert.equal(scripts.filter(s=>s===url).length,1,'preload must match one exact script URL');
+ assert.ok(local.includes(scripts.find(s=>s.startsWith('assets/js/journal.js?'))));
+ assert.ok(local.includes(scripts.find(s=>s.startsWith('assets/js/market-intelligence.js?'))));
  assert.equal(firebase.length,3);
  assert.match(firebase[0],/firebase-app-compat/);
  assert.match(firebase[1],/firebase-database-compat/);
