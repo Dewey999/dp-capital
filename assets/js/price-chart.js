@@ -176,21 +176,53 @@ function loadWeek(){
  });
  paint();
 }
-function reset(){weekFlight?.abort();weekFlight=null;week=[];weekAttempt=0;weekKey='';observed=null;$('dpPcLivePrice').hidden=true;flight?.abort();flight=null;daily=[];hist=null;bars=[];day='';source='';attempt=0;failed=false;stats=null;statsDay='';collapse();resetView();}
+function reset(){clearTimeout(openingTimer);weekFlight?.abort();weekFlight=null;week=[];weekAttempt=0;weekKey='';observed=null;$('dpPcLivePrice').hidden=true;flight?.abort();flight=null;daily=[];hist=null;bars=[];day='';source='';attempt=0;failed=false;stats=null;statsDay='';collapse();resetView();}
 function bar(id,r,p,label){const e=$(id+'Track'),m=rangeMarker(r,p),outside=m?.status==='below'||m?.status==='above';e.hidden=!m;e.dataset.marker=m?.status||'unavailable';if(m?.position!=null)e.style.setProperty('--pos',m.position+'%');else e.style.removeProperty('--pos');const status=outside?' · '+m.status+' range':'';set(id+'Label',label+status);e.title=m?(m.position==null?'Current reference price unavailable':money(p)+(outside?' — '+m.status+' observed range':' — within observed range')):'Range unavailable';e.setAttribute('aria-label',label+': '+money(r?.low)+' to '+money(r?.high)+(m?.position!=null?'; current '+e.title:'; current price unavailable'));set(id+'Low',money(r?.low));set(id+'High',money(r?.high));}
 function refs(){const cal=root.dpExchange,today=cal.state(Date.now()).day;if(!today)return;const q=s.quote,h=cal.hours(today),t=Date.parse(q?.asOf),regular=h&&t>=h.open&&t<h.close&&t<=Date.now();if(statsDay!==today){statsDay=today;const yr=daily.filter(b=>b.date>=cutoff(today,365)&&b.date<=today);stats={yr:range(yr),complete:daily.length>0&&daily[0].date<=cutoff(today,358),avg:daily.length>=20?range(daily.slice(-20)).volume/20:null};}const rows=day===today?bars:[],r=range(rows);set('dpPrPrev',money(q?.previousClose));set('dpPrOpen',money(rows[0]?.t===h?.open?rows[0]?.open:null));bar('dpPrDay',r,regular?q?.price:NaN,'Day range · completed bars');bar('dpPrYear',stats.yr,q?.price,stats.complete?'52-week range':'Available range (≤52W)');set('dpPrVol',vol(r?.volume));set('dpPrAvg',vol(stats.avg));$('dpPrVol').title='Available completed regular-session bars; not a consolidated live total';$('dpPrYearLabel').title='Available split-adjusted daily bars through the last completed session. The current quote may be outside these observed bounds.';}
 function load(){loadWeek();if(!visible()||!s.canLoad||flight)return;const now=Date.now(),delay=root.dpExchange.state(now).market==='regular'?60000:300000;if(attempt&&now-attempt<delay)return;attempt=now;const scope=s.scope,request=s.load,f=new AbortController();flight=f;failed=false;Promise.resolve().then(()=>request(f.signal)).then(r=>{if(flight!==f||scope!==s.scope)return;const next=intraday(r,s.ticker,root.dpExchange,Date.now());if(next.length){bars=next;day=r.day;source=String(r.source||'Alpaca');}else failed=true;}).catch(()=>{if(flight===f&&!f.signal.aborted)failed=true;}).finally(()=>{if(flight===f){flight=null;refs();paint();}});}
 function sync(next){if(s.scope!==next.scope)reset();s=next;const now=Date.now(),cal=root.dpExchange;observed=observedQuote(observed,s.quote,cal.hours(cal.state(now).day),now);updateDistances();if(hist!==s.history){hist=s.history;daily=dailyRows(hist);statsDay='';}refs();paint();load();}
 function updateDistances(){const p=s.quote?.price;for(const side of ['support','resistance']){const name=side==='support'?'Support':'Resistance';for(const [tier,id] of [['Immediate','v113'+name],['Intermediate','v114'+name+'Secondary'],['Intermediate 2','v116'+name+'Mid'],['Major structural','v115'+name+'Major']]){const z=s.levels?.[side]?.find(x=>x.tier===tier),d=zoneDistance(z,p),e=$(id+'Distance');if(!e)continue;const missing=!!s.levels&&!z;const distance=missing?'No eligible level':d===null?'—':d===0?'Inside zone':(d>0?'+':'−')+Math.abs(d).toFixed(2)+'%';const value=distance+(z?.estimated?' · Vol. ref':z?.recovered?(z.kind==='tentative'?' · Tent. ref':' · Hist. ref'):'');if(e.textContent!==value)e.textContent=value;e.dataset.unavailable=String(d===null);e.title=z?.estimated?'Estimated spacing reference · not observed structure or price forecast · excluded from strikes':z?.recovered?'Historical reference only · '+(z.kind==='tentative'?'tentative evidence':'multiple mature events')+' · predictive confirmation unverified · excluded from strikes':missing?'No separate eligible structural zone':d===null?'Current quote or structural level unavailable':'Distance from latest quote to nearest zone boundary';}}}
-function all(){const now=Date.now(),cal=root.dpExchange,today=cal.state(now).day;if(period==='1W'&&week.length)return week;if(period!=='1D')return today?select(daily,period,today):[];const q=day===today?developingQuote(bars,observed,s.quote,cal.hours(today),now):null;return q?[...bars,q]:bars;}
+function all(){
+ const now=Date.now(),cal=root.dpExchange,{day:today,market}=cal.state(now);
+ if(period==='1W'&&week.length)return week;
+ if(period!=='1D')return today?select(daily,period,today):[];
+ if(market==='regular'&&day!==today){
+  const h=cal.hours(today),q=observedQuote(null,s.quote,h,now);
+  return q&&now-q.asOf<=QUOTE_FRESH&&observed?.asOf===q.asOf?[observed]:[];
+ }
+ const q=day===today?developingQuote(bars,observed,s.quote,cal.hours(today),now):null;
+ return q?[...bars,q]:bars;
+}
+let openingTimer;
+function checkOpening(now,h,preview){
+ clearTimeout(openingTimer);
+ if(!h||now<h.open||now>=h.close)return;
+ const first=h.open+QUOTE_INTERVAL+1500;
+ const retry=!s.canLoad?Infinity:attempt<h.open+QUOTE_INTERVAL?Math.max(now+1,first):attempt+60000;
+ const expire=preview?preview.asOf+QUOTE_FRESH+1:Infinity;
+ openingTimer=setTimeout(()=>{
+  if(!visible()||period!=='1D')return;
+  if(day!==root.dpExchange.state(Date.now()).day&&Date.now()<h.close&&Date.now()>=retry&&s.canLoad&&!flight){
+   if(attempt<h.open+QUOTE_INTERVAL)attempt=0;
+   load();
+  }
+  paint();
+ },Math.max(1,Math.min(flight?Infinity:retry,expire,h.close)-now));
+}
 function paint(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});}
 function draw(){if(!visible())return;const w=c.clientWidth,h=c.clientHeight;if(w<80||h<60)return;const dpr=Math.min(2,root.devicePixelRatio||1),bw=Math.round(w*dpr),bh=Math.round(h*dpr);if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh;}ctx.setTransform(bw/w,0,0,bh/h,0,0);ctx.clearRect(0,0,w,h);const a=all(),view=viewWindow(a.length,period==='1W'?Math.max(w,AXIS+3*a.length):w,limit,offset),n=view.count,end=a.length-view.back,rows=a.slice(end-n,end);offset=view.back;$('dpPcReset').disabled=!view.changed;shown=rows;const isWeek=period==='1W',multi=isWeek&&week.length>0;
+ const now=Date.now(),state=root.dpExchange.state(now),hToday=root.dpExchange.hours(state.day);
+ const waiting=period==='1D'&&state.market==='regular'&&day!==state.day;
+ const opening=waiting&&now<hToday.open+QUOTE_INTERVAL;
+ const preview=waiting&&rows[0]?.quoteOnly;
+ clearTimeout(openingTimer);
+ if(waiting&&(s.canLoad||preview))checkOpening(now,hToday,preview?rows[0]:null);
  $('dpPcDeveloping').hidden=!isWeek&&!rows.at(-1)?.quoteOnly;
- set('dpPcDeveloping',isWeek?(multi?'30m ET':weekFlight?'Loading 30m…':rows.length?'Daily fallback':'Unavailable'):'Developing');
- $('dpPcEmpty').hidden=!!rows.length;set('dpPcSource',period==='1D'?(source||'Alpaca intraday'):multi?'30m ET · completed regular-session bars · split basis':'Daily history · split basis');$('dpPcStamp').title=$('dpPcSource').textContent;set('dpPcStamp',period==='1D'?(day?day+' ET · completed bars'+(rows.at(-1)?.quoteOnly?' + quote-only':'')+(failed?' · refresh unavailable':''):''):(rows.length?rows[0].date+' – '+rows.at(-1).date:''));if(!rows.length){set('dpPcEmpty',period==='1D'?(flight?'Loading session bars…':s.canLoad?'Intraday bars unavailable':'Connect Alpaca'):'Historical bars unavailable');set('dpPcReadout','');geometry=null;hideHover();$('dpPcLivePrice').hidden=true;return;}
+ set('dpPcDeveloping',isWeek?(multi?'30m ET':weekFlight?'Loading 30m…':rows.length?'Daily fallback':'Unavailable'):preview?(opening?'Quote only · First bar at 9:35 ET':'Quote only · Waiting for bars'):'Developing');
+ $('dpPcEmpty').hidden=!!rows.length;set('dpPcSource',period==='1D'?(waiting?'Current session':source||'Alpaca intraday'):multi?'30m ET · completed regular-session bars · split basis':'Daily history · split basis');$('dpPcStamp').title=$('dpPcSource').textContent;set('dpPcStamp',period==='1D'?(waiting?(preview?'Quote only · No completed bars':'') :day?day+' ET · completed bars'+(rows.at(-1)?.quoteOnly?' + quote-only':'')+(failed?' · refresh unavailable':''):''):(rows.length?rows[0].date+' – '+rows.at(-1).date:''));if(!rows.length){set('dpPcEmpty',period==='1D'?(opening&&s.canLoad?'First 5-minute bar closes at 9:35 ET':flight?'Loading session bars…':s.canLoad?'Intraday bars unavailable':'Connect Alpaca'):'Historical bars unavailable');set('dpPcReadout','');geometry=null;hideHover();$('dpPcLivePrice').hidden=true;return;}
 const st=getComputedStyle(host),color=(k,f)=>st.getPropertyValue(k).trim()||f,muted=color('--muted','#888'),border=color('--border','#888'),text=color('--text','#888'),green=color('--green','#008c55'),red=color('--red','#d22');
 const ph=h-22,v=$('dpPcVolume').checked,priceH=v?ph*.79:ph,r=range(rows.filter(b=>!b.quoteOnly))||{low:rows[0].low,high:rows[0].high},pad=Math.max((r.high-r.low)*.09,r.high*.0005,.01);let lo=r.low-pad,hi=r.high+pad;
-const q=s.quote,cal=root.dpExchange,session=cal.state(Date.now()),hours=cal.hours(session.day),qt=Date.parse(q?.asOf),live=period==='1D'&&day===session.day&&hours&&qt>=hours.open&&qt<hours.close&&qt<=Date.now()&&Number.isFinite(q?.price)&&q.price>0&&offset===0;
+const q=s.quote,cal=root.dpExchange,session=cal.state(Date.now()),hours=cal.hours(session.day),qt=Date.parse(q?.asOf),live=period==='1D'&&(preview||day===session.day)&&hours&&qt>=hours.open&&qt<hours.close&&qt<=Date.now()&&Number.isFinite(q?.price)&&q.price>0&&offset===0;
 if(live){lo=Math.min(lo,q.price-pad);hi=Math.max(hi,q.price+pad);}for(const b of rows)if(b.quoteOnly){lo=Math.min(lo,b.low-pad);hi=Math.max(hi,b.high+pad);}const showSR=$('dpPcSR').checked;if(showSR&&offset===0)({lo,hi}=structuralBounds(lo,hi,s.levels,pad));const zones=showSR?chartZones(s.levels,lo,hi):[];
 const y=p=>PRICE_PAD+(hi-p)/(hi-lo)*(priceH-2*PRICE_PAD),ticks=priceTicks(lo,hi,priceH-2*PRICE_PAD);
 const labels=chartLabelRows(zones,y,priceH).map(z=>({...z,caption:compactLevelCaption(z)}));
@@ -205,7 +237,7 @@ const {gutter,pw,tagLeft,tagWidth}=priceRails(w,{axisWidth:gridWidth,tagWidth:ma
 const weekly=isWeek&&!multi&&!line,{step,left,width:cw}=plotSlots(pw,rows.length,weekly),x=i=>left+(i+.5)*step;const i=hover<0?rows.length-1:Math.min(hover,rows.length-1),b=rows[i],hy=hover>=0?(Number.isFinite(hoverY)?hoverY:y(b.close)):NaN,hp=cursorPrice(hy,lo,hi,priceH),ly=live?y(q.price):NaN,showLive=live&&(hp===null||Math.abs(hy-ly)>=TAG_H+2),volumeHover=v&&hover>=0&&Number.isFinite(hoverY)&&hoverY>=priceH&&hoverY<=ph;ctx.font='11px system-ui';ctx.textBaseline='middle';
 for(const {price:p,label} of ticks){const yy=y(p);ctx.strokeStyle=border;ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=muted;ctx.textAlign='right';ctx.fillText(label,w-6,yy);ctx.textAlign='left';}
 for(const z of zones){const top=y(z.high),bottom=y(z.low);ctx.fillStyle=z.side==='support'?red:green;ctx.globalAlpha=z.recovered?.035:.06;if(!z.estimated)ctx.fillRect(0,top,pw,Math.max(1,bottom-top));if(z.boundary!==null){const yy=y(z.boundary);ctx.lineWidth=.75;ctx.globalAlpha=z.estimated?.45:z.recovered?.36:.55;ctx.strokeStyle=z.estimated?muted:z.side==='support'?red:green;ctx.setLineDash(z.estimated?[2,5]:[4,4]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;}ctx.globalAlpha=1;}
-const maxV=Math.max(1,...rows.filter(b=>!b.quoteOnly).map(b=>b.volume));if(line){ctx.strokeStyle=text;ctx.lineWidth=1.5;ctx.beginPath();rows.forEach((b,i)=>i?ctx.lineTo(x(i),y(b.close)):ctx.moveTo(x(i),y(b.close)));ctx.stroke();ctx.lineWidth=1;}
+const maxV=Math.max(1,...rows.filter(b=>!b.quoteOnly).map(b=>b.volume));if(line){ctx.strokeStyle=text;ctx.lineWidth=1.5;ctx.beginPath();rows.forEach((b,i)=>i?ctx.lineTo(x(i),y(b.close)):ctx.moveTo(x(i),y(b.close)));ctx.stroke();if(rows.length===1){ctx.fillStyle=text;ctx.beginPath();ctx.arc(x(0),y(b.close),3,0,Math.PI*2);ctx.fill();}ctx.lineWidth=1;}
 rows.forEach((b,i)=>{const xx=x(i),cc=b.close>=b.open?green:red;ctx.fillStyle=cc;ctx.strokeStyle=cc;if(!line){ctx.globalAlpha=b.quoteOnly?.65:1;ctx.beginPath();ctx.moveTo(xx,y(b.high));ctx.lineTo(xx,y(b.low));ctx.stroke();ctx.fillRect(xx-cw/2,Math.min(y(b.open),y(b.close)),cw,Math.max(1,Math.abs(y(b.open)-y(b.close))));ctx.globalAlpha=1;}if(v&&!b.quoteOnly){const vh=b.volume/maxV*(ph-priceH-3);ctx.globalAlpha=volumeHover&&i===hover?.95:.40;ctx.fillRect(xx-cw/2,ph-vh,cw,vh);ctx.globalAlpha=1;}});
 // Keep level identifiers in a dedicated gutter between the candles and price axis.
 ctx.font='10px system-ui';ctx.textAlign='left';ctx.textBaseline='bottom';

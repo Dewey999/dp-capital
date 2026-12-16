@@ -39,3 +39,6 @@ The chart grid uses adaptive 1/2/2.5/5 decade multiples based on visible price s
 
 ## 2026-12-16 consistent price grid and quote/cursor column
 The shared chart grid chooses natural intervals targeting five labels where space allows, based on actual price span and minimum vertical label separation. Wide layouts reserve a stable separate tag column between structural captions and static prices; narrow layouts overlay the cursor/live tags inside the plot to preserve width. Static price labels remain visible during hover. No changes to price bounds, quote precision, data requests or engine.
+
+## Opening chart candidate
+During regular trading, the 1D view can show a fresh, explicitly labeled quote before today's first completed bar. No prior-session candles are mixed in. Open, day range and volume still require provider bars.

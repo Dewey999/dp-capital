@@ -173,3 +173,6 @@ Baseline and rollback cdf65f48a48fa0866d0d1e6880da5feaf630c7e6. Owner requested 
 
 ## 2026-12-16 chart candle readout placement
 Baseline and rollback 1a0ba89d139bc70bf3615b20a9c41570f61ab661. Moved hover candle date/OHLC/volume readout from plotting area to chart header, with a reserved wrapping row at narrow widths. Canvas stays fixed when hovering; existing chart controls and marker behavior preserved. CSS cache version bumped. Engine build check, 76 unit tests and three mock browser suites passed, including desktop/mobile placement, fit and no layout shift. Frontend-only correction in approved chart update scope.
+
+## 2026-12-16 opening chart
+Baseline and rollback efcc1cc993b723a97d7c1de825f217bbbc99c0d6. Branch only. Show fresh quote-only preview, expire stale quotes, retry after the first five-minute close, and draw a single point in line mode. Node opening-chart.test.js passed with simulated clock and canvas. Local Chromium executable missing. Run full regression, browser and live checks before release with owner approval.
