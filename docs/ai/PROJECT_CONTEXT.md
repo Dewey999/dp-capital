@@ -33,3 +33,6 @@ Authentication registration precedes the workspace stylesheet. The first authori
 
 ## 2026-12-16 weekly chart candidate
 1W requests chartVersion week-v1 on the existing intraday route only while visible. Five regular sessions of completed 30-minute split-adjusted bars are chart-only. Browser session rules filter holidays, early closes and unfinished intervals. If unavailable the chart labels the daily fallback. Other timeframes and engine inputs retain existing data. See integrations/README.md for the paired backend change.
+
+## 2026-12-16 rounded chart price axis
+The chart grid uses adaptive 1/2/2.5/5 decade multiples based on visible price span and plot height. Trailing decimal zeros are omitted. Price bounds, candle coordinates, crosshair/quote precision and structural engine inputs are unchanged. No backend changes.

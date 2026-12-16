@@ -121,3 +121,31 @@ test('1W daily fallback keeps candles compact and hover aligned',()=>{
  assert.equal(slotAt(600,g),2);
  assert.equal(slotAt(1200,g),-1);
 });
+
+const {priceTicks}=require('../../assets/js/price-chart.js');
+test('rounded grid prices use natural steps without changing chart bounds or exact price tags',()=>{
+ const labels=(lo,hi,h)=>priceTicks(lo,hi,h).map(t=>t.label);
+ assert.deepEqual(labels(335.78,438.32,270),['$420','$400','$380','$360','$340']);
+ assert.deepEqual(labels(99.6,100.6,180),['$100.6','$100.4','$100.2','$100','$99.8','$99.6']);
+ assert.deepEqual(labels(.075,.133,180),['$0.12','$0.1','$0.08']);
+ assert.deepEqual(labels(10,10.04,180),['$10.04','$10.03','$10.02','$10.01','$10']);
+ assert.deepEqual(labels(100,110,180),['$110','$108','$106','$104','$102','$100']);
+ assert.equal(axisPrice(100.123),'$100.12');
+});
+test('price ticks are unique, bounded, evenly spaced and adapt to height',()=>{
+ for(const low of [0.00003,.077,1.234,99.234,1000,1000000]){
+  for(const span of [low*.0001,low*.03,low*.9]){
+   for(const height of [50,100,180,400,900]){
+    const high=low+span,rows=priceTicks(low,high,height);
+    assert.ok(rows.length>=1&&rows.length<=13,JSON.stringify({low,high,height,rows}));
+    assert.equal(new Set(rows.map(t=>t.label)).size,rows.length);
+    for(const t of rows){assert.ok(t.price>=low&&t.price<=high);assert.equal(Number(t.label.slice(1)),t.price);}
+    if(rows.length>2){const step=rows[0].price-rows[1].price;
+     for(let i=2;i<rows.length;i++)assert.ok(Math.abs(rows[i-1].price-rows[i].price-step)<=Math.max(1e-14,high*1e-12));
+    }
+   }
+  }
+ }
+ assert.ok(priceTicks(335,438,400).length>priceTicks(335,438,100).length);
+ for(const args of [[10,10,180],[NaN,20,100],[10,20,0],[20,10,100]])assert.deepEqual(priceTicks(...args),[]);
+});

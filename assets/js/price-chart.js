@@ -50,6 +50,25 @@ function rangeMarker(r,p){if(!r||!Number.isFinite(r.low)||!Number.isFinite(r.hig
 const AXIS=72,TAG_H=18;
 function viewWindow(total,width,limit=Infinity,offset=0){const normal=Math.min(total,Math.max(1,Math.floor((width-AXIS)/3))),count=Math.min(total,Number.isFinite(limit)?Math.max(1,limit):normal),back=Math.min(Math.max(0,offset),Math.max(0,total-count));return {normal,count,back,changed:count!==normal||back!==0};}
 function axisPrice(p){return Number.isFinite(p)?'$'+p.toFixed(Math.abs(p)<1?4:Math.abs(p)<10?3:2):'—';}
+// Round only the grid interval. Keep the chart bounds, quote tags and
+// candle coordinates on the original continuous price scale.
+function priceTicks(lo,hi,height){
+ const span=hi-lo;
+ if(!Number.isFinite(span)||span<=0||!Number.isFinite(height)||height<=0)return [];
+ const intervals=Math.max(2,Math.min(12,Math.floor(height/36)));
+ const raw=span/intervals,unit=10**Math.floor(Math.log10(raw));
+ const factor=[1,2,2.5,5,10].find(x=>x*unit>=raw*(1-1e-12)),step=factor*unit;
+ if(!Number.isFinite(step)||step<=0)return [];
+ const digits=Math.max(0,Math.min(100,-Math.floor(Math.log10(raw))+(factor===2.5?1:factor===10?-1:0)));
+ const first=Math.ceil(Math.max(0,lo)/step-1e-10),last=Math.floor(hi/step+1e-10),ticks=[];
+ for(let i=0;i<=intervals+1&&first+i<=last;i++){
+  const price=Number(((first+i)*step).toFixed(digits));
+  if(price<lo||price>hi||ticks.at(-1)?.price===price)continue;
+  const label='$'+price.toFixed(digits).replace(/(\.\d*?[1-9])0+$|\.0+$/,'$1');
+  ticks.push({price,label});
+ }
+ return ticks.reverse();
+}
 function timeTag(center,width,plotWidth){const size=Math.min(width,plotWidth);return {left:Math.max(0,Math.min(plotWidth-size,center-size/2)),width:size};}
 const TIERS=['Immediate','Intermediate','Intermediate 2','Major structural'];
 function validZone(z){return !!z&&Number.isFinite(z.low)&&Number.isFinite(z.high)&&z.low>0&&z.high>=z.low;}
@@ -101,7 +120,7 @@ function developingQuote(bars,observed,q,hours,now){
  if(!last||!observed||!hours||now<hours.open||now>=hours.close||t!==observed.asOf||q?.price!==observed.close||now-t>QUOTE_FRESH||t>now||observed.t<last.t+QUOTE_INTERVAL||last.t<hours.open||last.t>=hours.close)return null;
  return observed;
 }
-if(typeof module==='object'&&module.exports){module.exports={weekRows,intraday,dailyRows,range,select,cursorPrice,rangeMarker,viewWindow,axisPrice,timeTag,candleWidth,plotSlots,slotAt,zoneDistance,fullVolume,structuralBounds,chartZones,chartLabelRows,observedQuote,developingQuote};return;}
+if(typeof module==='object'&&module.exports){module.exports={weekRows,intraday,dailyRows,range,select,cursorPrice,rangeMarker,viewWindow,axisPrice,priceTicks,timeTag,candleWidth,plotSlots,slotAt,zoneDistance,fullVolume,structuralBounds,chartZones,chartLabelRows,observedQuote,developingQuote};return;}
 const $=id=>document.getElementById(id),c=$('dpPcCanvas');if(!c)return;
 const host=$('dpPriceChart'),ctx=c.getContext('2d'),fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}),tf=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
 const money=v=>Number.isFinite(v)&&v>0?fmt.format(v):'—',vol=v=>Number.isFinite(v)&&v>=0?compact.format(v):'—',set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v;};
@@ -143,7 +162,7 @@ const st=getComputedStyle(host),color=(k,f)=>st.getPropertyValue(k).trim()||f,mu
 const axisLeft=w-AXIS,ph=h-22,v=$('dpPcVolume').checked,priceH=v?ph*.79:ph,r=range(rows.filter(b=>!b.quoteOnly))||{low:rows[0].low,high:rows[0].high},pad=Math.max((r.high-r.low)*.09,r.high*.0005,.01);let lo=r.low-pad,hi=r.high+pad;
 const q=s.quote,cal=root.dpExchange,session=cal.state(Date.now()),hours=cal.hours(session.day),qt=Date.parse(q?.asOf),live=period==='1D'&&day===session.day&&hours&&qt>=hours.open&&qt<hours.close&&qt<=Date.now()&&Number.isFinite(q?.price)&&q.price>0&&offset===0;
 if(live){lo=Math.min(lo,q.price-pad);hi=Math.max(hi,q.price+pad);}for(const b of rows)if(b.quoteOnly){lo=Math.min(lo,b.low-pad);hi=Math.max(hi,b.high+pad);}const showSR=$('dpPcSR').checked;if(showSR&&offset===0)({lo,hi}=structuralBounds(lo,hi,s.levels,pad));const zones=showSR?chartZones(s.levels,lo,hi):[];const gutter=zones.some(z=>z.boundary!==null)?Math.min(72,Math.floor(axisLeft*.22)):0;const pw=axisLeft-gutter;const weekly=isWeek&&!multi&&!line,{step,left,width:cw}=plotSlots(pw,rows.length,weekly);const y=p=>PRICE_PAD+(hi-p)/(hi-lo)*(priceH-2*PRICE_PAD),x=i=>left+(i+.5)*step;const i=hover<0?rows.length-1:Math.min(hover,rows.length-1),b=rows[i],hy=hover>=0?(Number.isFinite(hoverY)?hoverY:y(b.close)):NaN,hp=cursorPrice(hy,lo,hi,priceH),ly=live?y(q.price):NaN,showLive=live&&(hp===null||Math.abs(hy-ly)>=TAG_H+2),volumeHover=v&&hover>=0&&Number.isFinite(hoverY)&&hoverY>=priceH&&hoverY<=ph;ctx.font='11px system-ui';ctx.textBaseline='middle';
-for(let i=0;i<4;i++){const p=hi-(hi-lo)*i/3,yy=y(p);ctx.strokeStyle=border;ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=muted;if((hp===null||Math.abs(yy-hy)>=TAG_H)&&(!showLive||Math.abs(yy-ly)>=TAG_H)){ctx.textAlign='right';ctx.fillText(axisPrice(p),w-6,yy);ctx.textAlign='left';}}
+for(const {price:p,label} of priceTicks(lo,hi,priceH-2*PRICE_PAD)){const yy=y(p);ctx.strokeStyle=border;ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=muted;if((hp===null||Math.abs(yy-hy)>=TAG_H)&&(!showLive||Math.abs(yy-ly)>=TAG_H)){ctx.textAlign='right';ctx.fillText(label,w-6,yy);ctx.textAlign='left';}}
 for(const z of zones){const top=y(z.high),bottom=y(z.low);ctx.fillStyle=z.side==='support'?red:green;ctx.globalAlpha=z.recovered?.035:.06;if(!z.estimated)ctx.fillRect(0,top,pw,Math.max(1,bottom-top));if(z.boundary!==null){const yy=y(z.boundary);ctx.lineWidth=.75;ctx.globalAlpha=z.estimated?.45:z.recovered?.36:.55;ctx.strokeStyle=z.estimated?muted:z.side==='support'?red:green;ctx.setLineDash(z.estimated?[2,5]:[4,4]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;}ctx.globalAlpha=1;}
 const maxV=Math.max(1,...rows.filter(b=>!b.quoteOnly).map(b=>b.volume));if(line){ctx.strokeStyle=text;ctx.lineWidth=1.5;ctx.beginPath();rows.forEach((b,i)=>i?ctx.lineTo(x(i),y(b.close)):ctx.moveTo(x(i),y(b.close)));ctx.stroke();ctx.lineWidth=1;}
 rows.forEach((b,i)=>{const xx=x(i),cc=b.close>=b.open?green:red;ctx.fillStyle=cc;ctx.strokeStyle=cc;if(!line){ctx.globalAlpha=b.quoteOnly?.65:1;ctx.beginPath();ctx.moveTo(xx,y(b.high));ctx.lineTo(xx,y(b.low));ctx.stroke();ctx.fillRect(xx-cw/2,Math.min(y(b.open),y(b.close)),cw,Math.max(1,Math.abs(y(b.open)-y(b.close))));ctx.globalAlpha=1;}if(v&&!b.quoteOnly){const vh=b.volume/maxV*(ph-priceH-3);ctx.globalAlpha=volumeHover&&i===hover?.95:.40;ctx.fillRect(xx-cw/2,ph-vh,cw,vh);ctx.globalAlpha=1;}});

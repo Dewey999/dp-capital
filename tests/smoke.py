@@ -139,6 +139,28 @@ with sync_playwright() as pw:
     page.locator('[data-pc-period="1W"]').click()
  assert page.evaluate("weekCalls===1")
  page.set_viewport_size({'width':1920,'height':1080})
+ # Inspect actual canvas text, excluding crosshair/live-price DOM tags.
+ page.evaluate("""()=>{
+   const canvas=document.querySelector('#dpPcCanvas'),ctx=canvas.getContext('2d');
+   window.axisLabels=[];
+   const clear=ctx.clearRect,fill=ctx.fillText;
+   ctx.clearRect=function(...args){axisLabels=[];return clear.apply(this,args)};
+   ctx.fillText=function(text,x,y,...args){
+    if(typeof text==='string'&&text.startsWith('$')&&x===canvas.clientWidth-6)axisLabels.push({text,y});
+    return fill.call(this,text,x,y,...args);
+   };
+ }""")
+ for width in (1920,390):
+    page.set_viewport_size({'width':width,'height':900})
+    for period in ('1D','1W','1M','3M','6M','YTD','1Y','MAX'):
+        page.locator('[data-pc-period="'+period+'"]').click()
+        page.wait_for_timeout(80)
+        labels=page.evaluate('axisLabels')
+        assert len(labels)>=1, (width,period,labels)
+        assert all(float(r['text'][1:])*100%1<1e-7 or abs(float(r['text'][1:])*100%1-1)<1e-7 for r in labels),labels
+        assert len({r['text'] for r in labels})==len(labels),labels
+        assert all(b['y']-a['y']>=17 for a,b in zip(labels,labels[1:])),labels
+ page.set_viewport_size({'width':1920,'height':1080})
  page.locator('[data-pc-period="1M"]').click()
  page.wait_for_function("document.querySelector('#dpPcSource').textContent.includes('Daily history')")
  assert page.locator('#dpPcReset').is_disabled()
