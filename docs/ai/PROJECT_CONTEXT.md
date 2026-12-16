@@ -57,3 +57,5 @@ With Finnhub connected, verified Alpaca configured for SIP, a visible watchlist 
 
 ## SIP timing candidate
 Skip snapshots for rows with a Finnhub trade under three seconds old. Wait 3.1 seconds after a successful batch before the next snapshot to allow for the backend cache. The Alpaca connection panel and live badge tooltip summarize SIP activity or errors without credentials. The feed selector remains authoritative.
+
+Watchlist row tooltips include the most recent snapshot check, including age at receipt, missing or invalid data, clock issues, recent Finnhub coverage, or sanitized request failures. Historical verification alone does not establish live SIP entitlement.

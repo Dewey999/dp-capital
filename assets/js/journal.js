@@ -1861,7 +1861,7 @@ function syncWatchSip(){
  const id=JSON.stringify([uid,generation,vault,symbols]);
  if(sipSession?.id!==id){
   stopWatchSip();
-  sipSession={id,day:dpQuoteDay(),stream:vault?null:DPV9.createStream(),retry:0};
+  sipSession={id,notes:new Map(),day:dpQuoteDay(),stream:vault?null:DPV9.createStream(),retry:0};
  }
  const session=sipSession,now=Date.now();
  const active=()=>session===sipSession&&authorized&&uid===activeUid&&auth.currentUser?.uid===uid&&
@@ -1896,10 +1896,16 @@ function syncWatchSip(){
  // snapshots for 3 seconds from receipt, not from the browser's request.
  const needed=symbols.filter(s=>{
   const q=quotes[s];
-  if(q?.source==='Finnhub stock trade'&&now-q.updatedAt>=-1000&&now-q.updatedAt<3000)return false;
+  if(q?.source==='Finnhub stock trade'&&now-q.updatedAt>=-1000&&now-q.updatedAt<3000){
+   session.notes.set(s,'SIP check skipped · recent Finnhub trade');
+   return false;
+  }
   return !session.stream?.ready||!sipRows.get(s)?.previousClose||now-sipRows.get(s).updatedAt>=6000;
  });
- if(!needed.length)return;
+ if(!needed.length){
+  session.status='No SIP snapshot needed';
+  return;
+ }
  const controller=session.controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),8000);
  session.status??='Checking SIP snapshots';
@@ -1908,20 +1914,34 @@ function syncWatchSip(){
   let valid=0,fresh=0;
   for(const s of needed){
    const q=data.quotes?.[s];
-   if(q?.source!=='Alpaca SIP'||!Number.isFinite(q.price)||q.price<=0||!Number.isFinite(Date.parse(q.asOf)))continue;
+   if(!q){session.notes.set(s,'SIP snapshot missing');continue;}
+   if(q.source!=='Alpaca SIP'||(q.symbol!=null&&q.symbol!==s)||!Number.isFinite(q.price)||q.price<=0||!Number.isFinite(Date.parse(q.asOf))){
+    session.notes.set(s,'Invalid SIP snapshot');continue;
+   }
    valid++;
    const age=Date.now()-Date.parse(q.asOf);
    if(age>=0&&age<=15000)fresh++;
+   session.notes.set(s,age<0?'SIP timestamp ahead of device clock':
+    'Last SIP snapshot · trade age at receipt '+(age/1000).toFixed(1)+' s'+
+    (age>15000?' (too old)':Date.parse(q.asOf)<quotes[s]?.updatedAt?' (Finnhub newer)':''));
    receive(s,q);
   }
   session.status=valid?('SIP snapshots: '+fresh+'/'+needed.length+' fresh'):'No valid SIP snapshots';
  }).catch(e=>{
-  session.status='SIP snapshots unavailable'+(Number.isInteger(e.httpStatus)?' (HTTP '+e.httpStatus+')':'');
-  session.retry=Date.now()+(e.httpStatus===403||e.httpStatus===429?120000:30000);
+  // The vault wraps upstream HTTP errors in a 503. Never display raw error bodies.
+  const upstream=/^Provider HTTP (401|403|429)\b/.exec(e?.message||'');
+  const code=upstream?Number(upstream[1]):e?.httpStatus;
+  session.status=controller.signal.aborted?'SIP request timed out':
+   code===429?'SIP rate limited (429)':code===403||code===401?'SIP access denied ('+code+')':
+   'SIP snapshots unavailable'+(Number.isInteger(code)?' (HTTP '+code+')':'');
+  for(const s of needed)session.notes.set(s,session.status);
+  session.retry=Date.now()+([401,403,429].includes(code)?120000:30000);
  }).finally(()=>{
   clearTimeout(timer);
   session.controller=null;
-  if(!active()||session.retry>Date.now())return;
+  if(!active())return;
+  renderWatchlist();
+  if(session.retry>Date.now())return;
   session.wake=setTimeout(()=>{
    session.wake=null;
    if(active())syncWatchSip();
@@ -2150,7 +2170,7 @@ function renderWatchlist() {
   watchFrame = requestAnimationFrame(() => { watchFrame = 0; paintWatchlist(); });
 }
 
-const v106WatchStamp=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
+const v106WatchStamp=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'});
 function paintWatchlist() {
   const host = document.getElementById('watchList');
   if (!host || !watchIsOn() || dragSymbol) return;
@@ -2171,9 +2191,11 @@ function paintWatchlist() {
     const stale = !hasPrice || !!q.cached || !v105Fresh(q,now);
     const minutes = hasPrice ? Math.max(0,Math.floor((now-q.updatedAt)/60000)) : null;
     const saved = window.dpSavedResearchInfo?.(symbol) || '';
+    const sipNote=sipSession?.notes.get(symbol)||'';
     // REST may fill in previous close on the existing quote object after a stream tick.
-    if (nodes.quote === q && nodes.previousClose === q?.prevClose && nodes.flash === flash &&
+    if (nodes.sipNote===sipNote && nodes.quote === q && nodes.previousClose === q?.prevClose && nodes.flash === flash &&
         nodes.stale === stale && nodes.minutes === minutes && nodes.saved === saved) continue;
+    nodes.sipNote=sipNote;
     nodes.quote = q;
     nodes.previousClose = q?.prevClose;
     nodes.stale = stale;
@@ -2184,7 +2206,7 @@ function paintWatchlist() {
     const change = hasPrice ? q.change : NaN, pct = hasPrice ? q.pct : NaN;
     const direction = !Number.isFinite(change) ? 'muted' : change >= 0 ? 'positive' : 'negative';
     const title = (saved ? saved+' · ' : '')+(hasPrice ?
-      `${q.cached?'Cached last-reported price · ':''}${q.source} · ${v106WatchStamp.format(q.updatedAt)} · ${minutes} min old${q.prevClose?` · Prev $${q.prevClose.toFixed(2)}`:''}` : 'Waiting for quote');
+      `${q.cached?'Cached last-reported price · ':''}${q.source} · ${v106WatchStamp.format(q.updatedAt)} · ${minutes} min old${q.prevClose?` · Prev $${q.prevClose.toFixed(2)}`:''}` : 'Waiting for quote')+(sipNote?' · '+sipNote:'');
     const priceText = hasPrice ? fmtPrice(q.price) : '--';
     const changeText = Number.isFinite(pct) ? (pct >= 0 ? '+' : '')+pct.toFixed(2)+'%' : '—';
     const deltaText = Number.isFinite(change) ? (change >= 0 ? '+' : '')+change.toFixed(2) : '';

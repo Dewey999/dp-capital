@@ -86,6 +86,7 @@ with sync_playwright() as pw:
     }""")
     page.wait_for_function("['SPY','QQQ'].every(s=>watchRows.get(s)?.row.title.includes('Alpaca SIP'))",timeout=5000)
     assert any(n=='quotes' and b=={'useSavedCredentials':True,'symbols':['SPY','QQQ']} for n,b in requests)
+    assert page.evaluate("watchRows.get('SPY').row.title.includes('trade age at receipt 1.0 s')")
     assert page.evaluate("watchPrice('SPY').change===2 && dpSharedQuote('SPY')?.source!=='Alpaca SIP'")
     page.evaluate("""()=>dpPublishQuotes({SPY:{price:104,previousClose:99,asOf:new Date(Date.now()).toISOString(),source:'Finnhub stock trade'}},true)""")
     page.wait_for_function("watchRows.get('SPY').row.title.includes('Finnhub stock trade') && watchPrice('QQQ').price===103",timeout=3000)

@@ -16,7 +16,7 @@ function setup(vault,request){
  dpMarket=(path,data,signal)=>{api.calls++;return api.request(data,signal)},dpQuoteDay=()=> 'day',
  DPV9={createStream(){if(api.vault)throw Error('vault used direct socket');return {sync(c){api.cfg=c},stop(){api.stopped=true}}}},
  renderWatchlist=()=>{},dpPriceFlash=()=>{},fmtPrice=p=>p.toFixed(2);
- `+logic+';return {sync:syncWatchSip,price:watchPrice,stop:stopWatchSip,disconnect(){++dpAlpacaGeneration}}')(api));
+ `+logic+';return {note:s=>sipSession?.notes.get(s),sync:syncWatchSip,price:watchPrice,stop:stopWatchSip,disconnect(){++dpAlpacaGeneration}}')(api));
 }
 test('SIP streams all watch symbols, preserves newer trades and isolates analytical quotes',async()=>{
  const h=setup(false,async()=>({quotes:{SPY:quote(102,-500)}}));
@@ -59,4 +59,19 @@ test('snapshots skip fresh SPCX and poll quiet SPY again after the server cache 
  h.now+=3100;h.wake();await flush();
  assert.deepEqual(batches[2],['SPY','SPCX']);
  h.stop();assert.equal(h.wake,null);
+});
+test('wrapped provider denial backs off and only exposes a safe reason',async()=>{
+ const h=setup(true,async()=>{throw Object.assign(Error('Provider HTTP 403 — private detail'),{httpStatus:503})});
+ h.sync();await flush();
+ assert.equal(h.note('SPY'),'SIP access denied (403)');
+ h.now+=35000;h.sync();assert.equal(h.calls,1);
+});
+test('per-row diagnostics distinguish missing, delayed, and superseded snapshots',async()=>{
+ const h=setup(true,async()=>({quotes:{SPY:quote(99,-22000),SPCX:quote(104,-5000)}}));
+ h.symbols.push('SPCX');h.quotes.SPCX={updatedAt:now-3500,price:106};
+ h.sync();await flush();
+ assert.match(h.note('SPY'),/22.0 s .*too old/);
+ assert.match(h.note('QQQ'),/missing/);
+ assert.match(h.note('SPCX'),/Finnhub newer/);
+ assert.equal(h.price('SPCX').price,106);
 });
