@@ -1833,6 +1833,7 @@ let sipSession=null;
 function stopWatchSip(){
  const old=sipSession;
  sipSession=null;
+ if(old?.wake)clearTimeout(old.wake);
  old?.controller?.abort();
  old?.stream?.stop();
  sipRows.clear();
@@ -1890,20 +1891,42 @@ function syncWatchSip(){
    (session.invalid??=new Map()).set(sym,t);
    if(sipRows.get(sym)?.updatedAt===t){sipRows.delete(sym);renderWatchlist();}
   }});
- if(session.controller||now<session.retry)return;
- const needed=symbols.filter(s=>!session.stream?.ready||!sipRows.get(s)?.previousClose||now-(sipRows.get(s)?.updatedAt||0)>=6000);
+ if(session.controller||session.wake||now<session.retry)return;
+ // Don't spend a snapshot slot on a fresh Finnhub trade. The server caches
+ // snapshots for 3 seconds from receipt, not from the browser's request.
+ const needed=symbols.filter(s=>{
+  const q=quotes[s];
+  if(q?.source==='Finnhub stock trade'&&now-q.updatedAt>=-1000&&now-q.updatedAt<3000)return false;
+  return !session.stream?.ready||!sipRows.get(s)?.previousClose||now-sipRows.get(s).updatedAt>=6000;
+ });
  if(!needed.length)return;
  const controller=session.controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),8000);
- session.retry=now+3000;
+ session.status??='Checking SIP snapshots';
  dpMarket('quotes',{symbols:needed},controller.signal).then(data=>{
   if(!active()||controller.signal.aborted)return;
+  let valid=0,fresh=0;
   for(const s of needed){
    const q=data.quotes?.[s];
-   if(q?.source==='Alpaca SIP')receive(s,q);
+   if(q?.source!=='Alpaca SIP'||!Number.isFinite(q.price)||q.price<=0||!Number.isFinite(Date.parse(q.asOf)))continue;
+   valid++;
+   const age=Date.now()-Date.parse(q.asOf);
+   if(age>=0&&age<=15000)fresh++;
+   receive(s,q);
   }
- }).catch(e=>{session.retry=Date.now()+(e.httpStatus===403||e.httpStatus===429?120000:30000);})
- .finally(()=>{clearTimeout(timer);session.controller=null;});
+  session.status=valid?('SIP snapshots: '+fresh+'/'+needed.length+' fresh'):'No valid SIP snapshots';
+ }).catch(e=>{
+  session.status='SIP snapshots unavailable'+(Number.isInteger(e.httpStatus)?' (HTTP '+e.httpStatus+')':'');
+  session.retry=Date.now()+(e.httpStatus===403||e.httpStatus===429?120000:30000);
+ }).finally(()=>{
+  clearTimeout(timer);
+  session.controller=null;
+  if(!active()||session.retry>Date.now())return;
+  session.wake=setTimeout(()=>{
+   session.wake=null;
+   if(active())syncWatchSip();
+  },3100);
+ });
 }
 const finnRepairAt=new Map();
 // Preserve the existing 80 ms selected-stock/overview update cadence while letting
@@ -2014,7 +2037,14 @@ function dpStreamTick(){const verified=dpHasFinn(),warming=finnVerifying&&dpVaul
  const covered=sipCount?watched.filter(s=>v105Fresh(sipRows.get(s),now)||now-finnLastTrade.get(s)<60000).length:streamed;
  const mixed=open&&regular&&watched.length>0&&covered<Math.ceil(watched.length/2);
  const mode=mixed?'partial':grace?'stream':health.mode,label=mixed?'Delayed':grace?'Live':health.label;
- setLiveBadge(mode,label);const b=document.getElementById('liveBadge');if(b)b.title=`${health.fresh}/${watched.length} fresh prices · ${sipCount} via Alpaca SIP · ${streamed}/${watched.length} Finnhub streamed trades updated within 60 seconds. ${open?'Connected; individual freshness tracked.':'Socket unavailable.'} ${regular?'':'Outside usual regular hours; last-reported prices.'}`;
+ const sipStatus=dpCredentials().feed==='iex'?'IEX selected, SIP off':!sipSession?'SIP inactive':
+  sipSession.stream?.ready?'SIP stream connected':sipSession.status||'No SIP snapshot needed';
+ const alpaca=document.getElementById('dpAlpacaTop');
+ if(alpaca?.dataset?.state==='on'&&alpaca.title.startsWith('Historical data verified')){
+  const title='Historical data verified · '+sipStatus+(sipSession?' · '+sipCount+'/'+watched.length+' rows on SIP':'');
+  if(alpaca.title!==title)alpaca.title=title;
+ }
+ setLiveBadge(mode,label);const b=document.getElementById('liveBadge');if(b)b.title=`${sipStatus} · ${health.fresh}/${watched.length} fresh prices · ${sipCount} via Alpaca SIP · ${streamed}/${watched.length} Finnhub streamed trades updated within 60 seconds. ${open?'Connected; individual freshness tracked.':'Socket unavailable.'} ${regular?'':'Outside usual regular hours; last-reported prices.'}`;
  renderWatchlist();if(open)finnState('on','Finnhub WebSocket connected · individual quote freshness tracked separately');else if(restOK)finnState('limited','Finnhub REST fallback; streaming reconnecting');else finnState(finnRetry>now||finnSocket?'busy':'off','Finnhub streaming unavailable; reconnecting when permitted');finnCrypto();
 }
 function syncWatchlistStream(){if(authorized&&finnVerifying&&dpVaultUsing('finnhub')&&!dpHasFinn()){dpStreamTick();return;}if(!authorized||!dpHasFinn()||(!dpPollingSymbols().length&&document.getElementById('proApp').hidden)){clearInterval(pollTimer);pollTimer=null;quoteController?.abort();quotePending=false;dpStopStreams();return;}if(document.hidden)return;if(pollTimer===null){pollTimer=setInterval(()=>refreshQuotes(),3000);refreshQuotes(true);}dpStreamTick();if(dpStreamTimer===null)dpStreamTimer=setInterval(dpStreamTick,3000);}

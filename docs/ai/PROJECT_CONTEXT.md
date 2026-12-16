@@ -54,3 +54,6 @@ Stock batches wait 4 ms before watchlist rendering. Selected stock and overview 
 
 ## 2026-12-16 SIP watchlist
 With Finnhub connected, verified Alpaca configured for SIP, a visible watchlist and regular weekday hours, watch rows use newer SIP trades (SIP wins ties). Device credentials use the existing Alpaca streaming client with snapshots for gaps. Account Vault uses authenticated batch snapshots on the three-second tick, never direct socket credentials. Finnhub continues as backup and supplies charts, analytics and cache. The two displays can differ. A SIP previous close is preferred, with same-day Finnhub baseline when missing. IEX settings are preserved. Row titles identify the displayed price source.
+
+## SIP timing candidate
+Skip snapshots for rows with a Finnhub trade under three seconds old. Wait 3.1 seconds after a successful batch before the next snapshot to allow for the backend cache. The Alpaca connection panel and live badge tooltip summarize SIP activity or errors without credentials. The feed selector remains authoritative.

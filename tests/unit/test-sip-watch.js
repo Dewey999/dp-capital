@@ -8,6 +8,7 @@ const quote=(price,offset=0,source='Alpaca SIP')=>({source,price,asOf:new Date(n
 function setup(vault,request){
  const api={vault,feed:'sip',calls:0,symbols:['SPY','QQQ'],now,request,quotes:{SPY:{price:101,updatedAt:now-20000}}};
  return Object.assign(api,new Function('api',`
+ const setTimeout=(fn,ms)=>{if(ms===3100)api.wake=fn;return fn},clearTimeout=fn=>{if(fn===api.wake)api.wake=null};
  const Date=class extends globalThis.Date{static now(){return api.now}};
  let activeUid='mock',authorized=true,auth={currentUser:{uid:'mock'}},dpAlpacaGeneration=1,v105AlpacaEnabled=true;
  const document={hidden:false},quotes=api.quotes,dpCredentials=()=>({feed:api.feed}),dpHasKeys=()=>true,
@@ -43,4 +44,19 @@ test('no overlapping snapshots or publication after teardown',async()=>{
  let finish;const h=setup(true,()=>new Promise(resolve=>finish=resolve));
  h.sync();h.now+=6000;h.sync();assert.equal(h.calls,1);h.stop();
  finish({quotes:{SPY:quote(110)}});await flush();assert.equal(h.price('SPY').price,101);
+});
+test('snapshots skip fresh SPCX and poll quiet SPY again after the server cache window',async()=>{
+ const batches=[];
+ const h=setup(true,async({symbols})=>{batches.push(symbols);return {quotes:{SPY:quote(105,h.now-now)}}});
+ h.symbols=['SPY','SPCX'];
+ h.quotes.SPCX={source:'Finnhub stock trade',price:123,updatedAt:now};
+ h.sync();await flush();
+ h.now+=2999;h.sync();assert.equal(h.calls,1);
+ h.quotes.SPCX.updatedAt=h.now;
+ h.now+=101;h.wake();await flush();
+ assert.deepEqual(batches,[['SPY'],['SPY']]);
+ assert.equal(h.price('SPCX').price,123);
+ h.now+=3100;h.wake();await flush();
+ assert.deepEqual(batches[2],['SPY','SPCX']);
+ h.stop();assert.equal(h.wake,null);
 });

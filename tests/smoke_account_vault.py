@@ -89,6 +89,8 @@ with sync_playwright() as pw:
     assert page.evaluate("watchPrice('SPY').change===2 && dpSharedQuote('SPY')?.source!=='Alpaca SIP'")
     page.evaluate("""()=>dpPublishQuotes({SPY:{price:104,previousClose:99,asOf:new Date(Date.now()).toISOString(),source:'Finnhub stock trade'}},true)""")
     page.wait_for_function("watchRows.get('SPY').row.title.includes('Finnhub stock trade') && watchPrice('QQQ').price===103",timeout=3000)
+    page.evaluate('dpStreamTick()')
+    page.wait_for_function("document.getElementById('dpAlpacaTop').title.includes('1/2 rows on SIP')",timeout=3000)
     # Long provider details must stay readable and inside the viewport.
     for width in (1440, 768, 390):
         page.set_viewport_size({'width':width,'height':900})
