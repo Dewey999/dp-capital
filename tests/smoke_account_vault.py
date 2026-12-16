@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--no-sandbox'])
     page=browser.new_page()
     errors=[]; requests=[]; sockets=[]
-    state={'finnhub':{'saved':True},'alpaca':{'saved':True,'feed':'iex','environment':'paper'},'claude':{'saved':True}}
+    state={'finnhub':{'saved':True},'alpaca':{'saved':True,'feed':'sip','environment':'paper'},'claude':{'saved':True}}
     page.on('pageerror',lambda err:errors.append(str(err)))
     def route(r):
         url=urlsplit(r.request.url)
@@ -37,6 +37,8 @@ with sync_playwright() as pw:
                 state[body['provider']]={'saved':False};data={'saved':False}
             elif name=='vault-save':
                 state[body['provider']]={'saved':True};data={'saved':True}
+            elif name=='quotes':
+                data={'quotes':{s:{'price':103,'previousClose':101,'source':'Alpaca SIP','asOf':'2026-12-14T15:00:01Z'} for s in body['symbols']}}
             elif name=='finn-quotes':
                 data={'quotes':{s:{'price':100,'previousClose':99,'source':'Finnhub stock quote','asOf':'2026-12-14T15:00:00Z'} for s in body.get('symbols',[])}}
             elif name=='market':data={'bars':[{'date':'2026-12-11','close':100}],'ticker':'SPY'}
@@ -46,6 +48,18 @@ with sync_playwright() as pw:
             r.fulfill(content_type='application/json',body=json.dumps(data),headers={'Access-Control-Allow-Origin':'https://dewey999.github.io'})
         else:r.abort()
     def socket(ws):
+        if ws.url=='wss://stream.data.alpaca.markets/v2/sip':
+            def alpaca(message):
+                msg=json.loads(message)
+                if msg['action']=='auth':
+                    assert msg['key']=='mock-device' and msg['secret']=='mock-secret'
+                    ws.send(json.dumps([{'T':'success','msg':'authenticated'}]))
+                elif msg['action']=='subscribe':
+                    assert msg['trades']==['QQQ','SPY']
+                    ws.send(json.dumps([{'T':'subscription','trades':msg['trades']},
+                        {'T':'t','S':'SPY','p':106,'i':42,'c':['@'],'t':'2026-12-14T15:00:03Z'}]))
+            ws.on_message(alpaca)
+            return
         def receive(message):
             obj=json.loads(message);sockets.append(obj)
             if obj.get('type')=='auth':ws.send(json.dumps({'type':'ready'}))
@@ -64,6 +78,17 @@ with sync_playwright() as pw:
     assert any(n=='finn-quotes' and b.get('useSavedCredentials') is True for n,b in requests)
     page.wait_for_function("typeof finnRelayReady!=='undefined' && finnRelayReady",timeout=10000)
     assert any(x.get('type')=='auth' for x in sockets)
+    page.evaluate("""()=>{
+        Date.now=()=>Date.parse('2026-12-14T15:00:02Z');
+        document.documentElement.setAttribute('data-watch','on');
+        watchlist=['SPY','QQQ'];
+        dpStreamTick();
+    }""")
+    page.wait_for_function("['SPY','QQQ'].every(s=>watchRows.get(s)?.row.title.includes('Alpaca SIP'))",timeout=5000)
+    assert any(n=='quotes' and b=={'useSavedCredentials':True,'symbols':['SPY','QQQ']} for n,b in requests)
+    assert page.evaluate("watchPrice('SPY').change===2 && dpSharedQuote('SPY')?.source!=='Alpaca SIP'")
+    page.evaluate("""()=>dpPublishQuotes({SPY:{price:104,previousClose:99,asOf:new Date(Date.now()).toISOString(),source:'Finnhub stock trade'}},true)""")
+    page.wait_for_function("watchRows.get('SPY').row.title.includes('Finnhub stock trade') && watchPrice('QQQ').price===103",timeout=3000)
     # Long provider details must stay readable and inside the viewport.
     for width in (1440, 768, 390):
         page.set_viewport_size({'width':width,'height':900})
@@ -94,5 +119,18 @@ with sync_playwright() as pw:
     page.wait_for_function("dpVaultUsing('finnhub') && !document.getElementById('paFinnKey').value",timeout=10000)
     assert state['finnhub']['saved']
     assert not errors,errors
+    page.evaluate("""()=>{
+        dpVaultState.selected.alpaca=false; ++dpAlpacaGeneration;
+        document.getElementById('paAlpacaKey').value='mock-device';
+        document.getElementById('paAlpacaSecret').value='mock-secret';
+        document.getElementById('dpFeed').value='sip';
+        v105AlpacaEnabled=true;
+        Date.now=()=>Date.parse('2026-12-14T15:00:04Z');
+        dpStreamTick();
+    }""")
+    page.wait_for_function("watchRows.get('SPY')?.row.title.includes('Alpaca SIP · stream') && watchPrice('SPY').price===106",timeout=5000)
+    assert not errors,errors
     print('Managed vault default restoration, keyless provider routing, relay, disconnect, forget and save passed (mock only)')
+    page.evaluate("dpStopStreams()")
+    page.wait_for_timeout(150)
     browser.close()

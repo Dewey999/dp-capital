@@ -51,3 +51,6 @@ Watchlist stock trades coalesce at 16 ms and paint on the existing animation-fra
 
 ## 2026-12-16 watchlist recovery candidate
 Stock batches wait 4 ms before watchlist rendering. Selected stock and overview events retain the 80 ms minimum streaming interval. Regular-session checks for quiet symbols use a 6–15 second cooldown based on quiet symbol count, subject to the same shared budget, request backoff and polling tick. Repair after 15 seconds of silence requires a recent REST trade newer than subscription and last stream trade. Repeat repairs wait 90 seconds per symbol on that socket.
+
+## 2026-12-16 SIP watchlist
+With Finnhub connected, verified Alpaca configured for SIP, a visible watchlist and regular weekday hours, watch rows use newer SIP trades (SIP wins ties). Device credentials use the existing Alpaca streaming client with snapshots for gaps. Account Vault uses authenticated batch snapshots on the three-second tick, never direct socket credentials. Finnhub continues as backup and supplies charts, analytics and cache. The two displays can differ. A SIP previous close is preferred, with same-day Finnhub baseline when missing. IEX settings are preserved. Row titles identify the displayed price source.

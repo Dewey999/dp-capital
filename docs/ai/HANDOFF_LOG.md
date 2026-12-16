@@ -201,3 +201,6 @@ Owner approved release ("release it"). fix/silent-ticker-checks merged to main b
 
 ## 2026-12-16 — Silent ticker fallback rolled back
 Owner requested rollback. client-services.js, index.html, the watchlist test and project context restored to a3ceb25e3268d0d1ca872fca3ea4b7eea314e8c0. Live owner measurement showed SPY receiving a trade only every 20-30 s, so it often did not qualify as silent; SPY went over 90 s without a REST check. Likely cause: peers were paced at one per tick whenever any ticker was silent. Synthetic replays did not cover this pattern. REST SPY quotes were also observed about 20 s old on arrival. Next: consider a separately approved, labeled alternative SPY source.
+
+## 2026-12-16 — SIP watchlist
+Owner authorized implementation and release. Rollback ce71ec7f0e883ddd27352dab15bdfeec72c67c90. Display-only SIP rows, device stream and Account Vault snapshots, with newer Finnhub fallback. Budget impact up to one extra batch per 3 s during regular hours per visible tab. No engine, backend, history, crypto or account setting changes. Engine build check, 93 unit tests and mocked Chromium dashboard, vault (including both SIP paths) and observation panel passed. Live release and authenticated SPY cadence unverified at preparation. Verify SIP entitlement, row source and observed trade timestamps during a live session.

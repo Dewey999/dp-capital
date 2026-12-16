@@ -1820,12 +1820,91 @@ function dpWatchCacheSave(){
 function dpWatchCacheClear(){if(activeUid)try{localStorage.removeItem('dpWatchLast:v2:'+activeUid);}catch{}dpWatchCacheUid=null;dpWatchCache=Object.create(null);}
 function dpWatchCacheRemove(sym){const cache=dpWatchCacheRead();if(Object.prototype.hasOwnProperty.call(cache,sym)){delete cache[sym];dpWatchCacheWrite(cache);}}
 function dpSharedQuote(sym){const q=quotes[sym];return q?{symbol:sym,price:q.price,asOf:q.asOf,previousClose:q.prevClose,source:q.source}:null;}
-function dpPublishQuotes(incoming,stream=false){const accepted={},symbols=new Set(dpPollingSymbols()),day=dpQuoteDay();for(const [sym,q] of Object.entries(incoming||{})){if((q?.symbol!=null&&q.symbol!==sym)||!symbols.has(sym)||!/^Finnhub stock (quote|trade)$/.test(q?.source||''))continue;const stamp=Date.parse(q?.asOf),prev=quotes[sym],invalid=dpInvalidTrades.get(sym);if(invalid!=null&&stamp<=invalid)continue;if(!Number.isFinite(stamp)||stamp>Date.now()+1000||!Number.isFinite(q.price)||q.price<=0)continue;if(invalid!=null&&stamp>invalid)dpInvalidTrades.delete(sym);const pc=Number.isFinite(q.previousClose)&&q.previousClose>0?q.previousClose:prev?.baselineDay===day?prev.prevClose:null;if(prev&&(prev.updatedAt>stamp||(!stream&&prev.updatedAt===stamp&&prev.source==='Finnhub stock trade'))){if(!stream&&Number.isFinite(pc)&&pc!==prev.prevClose){prev.prevClose=pc;prev.baselineDay=day;prev.change=prev.price-pc;prev.pct=100*prev.change/pc;accepted[sym]=dpSharedQuote(sym);}continue;}if(prev&&prev.updatedAt===stamp&&prev.price===q.price&&prev.prevClose===pc&&(!stream||prev.source===q.source))continue;const change=pc>0?q.price-pc:NaN;quotes[sym]={price:q.price,prevClose:pc,baselineDay:day,change,pct:Number.isFinite(change)?100*change/pc:NaN,updatedAt:stamp,asOf:q.asOf,source:q.source};if(prev&&stamp>prev.updatedAt&&Date.now()-stamp<60000&&fmtPrice(prev.price)!==fmtPrice(q.price))dpPriceFlash(sym,q.price>prev.price?'up':'dn');accepted[sym]=dpSharedQuote(sym);}
+function dpPublishQuotes(incoming,stream=false){const accepted={},symbols=new Set(dpPollingSymbols()),day=dpQuoteDay();for(const [sym,q] of Object.entries(incoming||{})){if((q?.symbol!=null&&q.symbol!==sym)||!symbols.has(sym)||!/^Finnhub stock (quote|trade)$/.test(q?.source||''))continue;const stamp=Date.parse(q?.asOf),prev=quotes[sym],invalid=dpInvalidTrades.get(sym);if(invalid!=null&&stamp<=invalid)continue;if(!Number.isFinite(stamp)||stamp>Date.now()+1000||!Number.isFinite(q.price)||q.price<=0)continue;if(invalid!=null&&stamp>invalid)dpInvalidTrades.delete(sym);const pc=Number.isFinite(q.previousClose)&&q.previousClose>0?q.previousClose:prev?.baselineDay===day?prev.prevClose:null;if(prev&&(prev.updatedAt>stamp||(!stream&&prev.updatedAt===stamp&&prev.source==='Finnhub stock trade'))){if(!stream&&Number.isFinite(pc)&&pc!==prev.prevClose){prev.prevClose=pc;prev.baselineDay=day;prev.change=prev.price-pc;prev.pct=100*prev.change/pc;accepted[sym]=dpSharedQuote(sym);}continue;}if(prev&&prev.updatedAt===stamp&&prev.price===q.price&&prev.prevClose===pc&&(!stream||prev.source===q.source))continue;const visible=watchPrice(sym),change=pc>0?q.price-pc:NaN;quotes[sym]={price:q.price,prevClose:pc,baselineDay:day,change,pct:Number.isFinite(change)?100*change/pc:NaN,updatedAt:stamp,asOf:q.asOf,source:q.source};if(visible&&stamp>visible.updatedAt&&Date.now()-stamp<60000&&fmtPrice(visible.price)!==fmtPrice(q.price))dpPriceFlash(sym,q.price>visible.price?'up':'dn');accepted[sym]=dpSharedQuote(sym);}
  if(Object.keys(accepted).length){renderWatchlist();if(stream)dpQueueMarketQuotes(accepted);else document.dispatchEvent(new CustomEvent('dpMarketQuotes',{detail:accepted}));}}
-// Finnhub owns all visible prices. A connected socket is not a freshness guarantee.
+// Finnhub owns analytical quotes. A connected socket is not a freshness guarantee.
 let dpStreamTimer=null,dpStreamFrame=null,dpStreamBatch={},finnSocket=null,finnSubs=new Set(),finnRetry=0,finnFailures=0,finnLastEvent=0,finnLastTrade=new Map(),finnSubscribedAt=new Map(),finnCryptoSymbol={},finnCryptoFlight={},finnCryptoAt={},finnPollAt=new Map(),finnBtcBaseline={},finnBtcBaselineAt={},finnEpoch=0,finnLastREST=0,finnSocketOpenedAt=0;let v106PollSpend=[],v106SevereSince=0;
 function finnState(state,msg){const top=document.getElementById('dpFinnTop'),detail=document.getElementById('dpFinnStatus');if(top){top.dataset.state=state;top.title=msg;}if(detail)detail.textContent=msg;}
 let finnRelayReady=false,finnVerifying=false;
+// Watchlist only. Keep the Finnhub quote contract for analysis and charts.
+// The vault can request snapshots without exposing credentials to the browser.
+const sipRows=new Map();
+let sipSession=null;
+function stopWatchSip(){
+ const old=sipSession;
+ sipSession=null;
+ old?.controller?.abort();
+ old?.stream?.stop();
+ sipRows.clear();
+}
+function watchPrice(sym){
+ const fallback=quotes[sym],sip=sipRows.get(sym);
+ if(!sip||fallback?.updatedAt>sip.updatedAt)return fallback;
+ const pc=sip.previousClose??(fallback?.baselineDay===sip.day?fallback.prevClose:null);
+ if(pc!==sip.prevClose){
+  sip.prevClose=pc;
+  sip.change=pc>0?sip.price-pc:NaN;
+  sip.pct=pc>0?100*sip.change/pc:NaN;
+ }
+ return sip;
+}
+function syncWatchSip(){
+ const c=dpCredentials();
+ if(c.feed!=='sip'||!dpHasKeys()||!watchIsOn()||!v105Regular()){
+  if(sipSession)stopWatchSip();
+  return;
+ }
+ const symbols=getWatchSymbols().filter(s=>/^[A-Z][A-Z0-9.\-]{0,15}$/.test(s));
+ if(!symbols.length){stopWatchSip();return;}
+ const vault=dpVaultUsing('alpaca'),uid=activeUid,generation=dpAlpacaGeneration;
+ const id=JSON.stringify([uid,generation,vault,symbols]);
+ if(sipSession?.id!==id){
+  stopWatchSip();
+  sipSession={id,day:dpQuoteDay(),stream:vault?null:DPV9.createStream(),retry:0};
+ }
+ const session=sipSession,now=Date.now();
+ const active=()=>session===sipSession&&authorized&&uid===activeUid&&auth.currentUser?.uid===uid&&
+  generation===dpAlpacaGeneration&&v105AlpacaEnabled&&vault===dpVaultUsing('alpaca')&&!document.hidden&&watchIsOn();
+ function receive(sym,q){
+  if(!active()||!symbols.includes(sym)||!q||(q.symbol!=null&&q.symbol!==sym))return;
+  const t=Date.parse(q.asOf),age=Date.now()-t,old=sipRows.get(sym);
+  if(!Number.isFinite(t)||age<0||age>15000||!Number.isFinite(q.price)||q.price<=0||
+     t<=(session.invalid?.get(sym)??-Infinity))return;
+  if(t<(old?.updatedAt??0)||t<(quotes[sym]?.updatedAt??0)){
+   if(old&&!old.previousClose&&Number.isFinite(q.previousClose)&&q.previousClose>0){
+    old.previousClose=q.previousClose;
+    renderWatchlist();
+   }
+   return;
+  }
+  const day=session.day,previousClose=Number.isFinite(q.previousClose)&&q.previousClose>0?q.previousClose:old?.day===day?old.previousClose:null;
+  if(old?.updatedAt===t&&old.price===q.price&&old.previousClose===previousClose)return;
+  const prev=watchPrice(sym);
+  sipRows.set(sym,{price:q.price,updatedAt:t,source:q.source,day,previousClose});
+  if(prev&&fmtPrice(prev.price)!==fmtPrice(q.price))dpPriceFlash(sym,q.price>prev.price?'up':'dn');
+  renderWatchlist();
+ }
+ session.stream?.sync({uid,generation,feed:'sip',key:c.alpacaKey,secret:c.alpacaSecret,symbols,active,receive,
+  invalidate(sym,t){
+   if(!active())return;
+   (session.invalid??=new Map()).set(sym,t);
+   if(sipRows.get(sym)?.updatedAt===t){sipRows.delete(sym);renderWatchlist();}
+  }});
+ if(session.controller||now<session.retry)return;
+ const needed=symbols.filter(s=>!session.stream?.ready||!sipRows.get(s)?.previousClose||now-(sipRows.get(s)?.updatedAt||0)>=6000);
+ if(!needed.length)return;
+ const controller=session.controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),8000);
+ session.retry=now+3000;
+ dpMarket('quotes',{symbols:needed},controller.signal).then(data=>{
+  if(!active()||controller.signal.aborted)return;
+  for(const s of needed){
+   const q=data.quotes?.[s];
+   if(q?.source==='Alpaca SIP')receive(s,q);
+  }
+ }).catch(e=>{session.retry=Date.now()+(e.httpStatus===403||e.httpStatus===429?120000:30000);})
+ .finally(()=>{clearTimeout(timer);session.controller=null;});
+}
 const finnRepairAt=new Map();
 // Preserve the existing 80 ms selected-stock/overview update cadence while letting
 // the watchlist paint the latest accepted trade on the next animation frame.
@@ -1848,7 +1927,7 @@ function finnClearTradeBatch(){
 }
 
 function finnClose(retry=false){finnRelayReady=false;finnClearTradeBatch();if(finnSocket){const w=finnSocket;finnSocket=null;w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch{}}finnSubs.clear();finnLastTrade.clear();finnSubscribedAt.clear();finnRepairAt.clear();finnLastEvent=0;finnSocketOpenedAt=0;if(retry){finnFailures=Math.min(5,finnFailures+1);finnRetry=Date.now()+Math.min(30000,1000*2**finnFailures)+Math.random()*500;}}
-function dpStopStreams(){finnVerifying=false;++finnEpoch;finnClose();clearInterval(dpStreamTimer);dpStreamTimer=null;clearTimeout(dpMarketQuoteTimer);dpMarketQuoteTimer=null;dpMarketQuoteLastAt=0;dpMarketQuoteSymbols.clear();finnCryptoSymbol={};finnCryptoFlight={};finnCryptoAt={};finnBtcBaseline={};finnBtcBaselineAt={};finnPollAt.clear();finnRetry=0;finnFailures=0;finnLastREST=0;v106PollSpend=[];v106SevereSince=0;finnState('off','Finnhub disconnected');}
+function dpStopStreams(){stopWatchSip();finnVerifying=false;++finnEpoch;finnClose();clearInterval(dpStreamTimer);dpStreamTimer=null;clearTimeout(dpMarketQuoteTimer);dpMarketQuoteTimer=null;dpMarketQuoteLastAt=0;dpMarketQuoteSymbols.clear();finnCryptoSymbol={};finnCryptoFlight={};finnCryptoAt={};finnBtcBaseline={};finnBtcBaselineAt={};finnPollAt.clear();finnRetry=0;finnFailures=0;finnLastREST=0;v106PollSpend=[];v106SevereSince=0;finnState('off','Finnhub disconnected');}
 function dpInvalidateTrade(sym,time){const prev=quotes[sym];if(prev&&prev.updatedAt>time)return;dpInvalidTrades.set(sym,time);delete quotes[sym];dpWatchCacheRemove(sym);document.dispatchEvent(new CustomEvent('dpTradeInvalidated',{detail:sym}));renderWatchlist();}
 function finnPublishCrypto(pair,q){if(!q)return;const prev=quotes[pair];if(q.previousClose>0){finnBtcBaseline[pair]=q.previousClose;finnBtcBaselineAt[pair]=Date.now();}if(prev&&Date.parse(q.asOf)<prev.updatedAt){if(finnBtcBaseline[pair]>0)document.dispatchEvent(new CustomEvent('dpCryptoTrade',{detail:{pair,...prev,previousClose:finnBtcBaseline[pair]}}));return;}const pc=Date.now()-finnBtcBaselineAt[pair]<300000?finnBtcBaseline[pair]:null;quotes[pair]={...q,previousClose:pc,updatedAt:Date.parse(q.asOf)};document.dispatchEvent(new CustomEvent('dpCryptoTrade',{detail:{pair,...quotes[pair]}}));}
 async function finnCryptoPair(pair,manual=false){if(!authorized||!dpHasFinn()||document.hidden||document.getElementById('proApp').hidden||document.querySelector('#proApp [data-page=market]')?.hidden)return;if(finnCryptoFlight[pair])return finnCryptoFlight[pair];const now=Date.now(),q=quotes[pair],fresh=q&&now-q.updatedAt<15000;if(!manual&&now-(finnCryptoAt[pair]||0)<(fresh?120000:20000))return;const epoch=finnEpoch,uid=activeUid;finnCryptoAt[pair]=now;const p=(async()=>{try{const r=await dpMarket('finn-crypto',{snapshot:true,pair});if(epoch!==finnEpoch||uid!==activeUid)return;finnCryptoSymbol[pair]=r.symbol||'';if(r.quote){const live=quotes[pair];if(live&&live.source?.endsWith('trade')&&Date.now()-live.updatedAt<20000){if(r.quote.previousClose>0){finnBtcBaseline[pair]=r.quote.previousClose;finnBtcBaselineAt[pair]=Date.now();finnPublishCrypto(pair,{...live,previousClose:finnBtcBaseline[pair]});}}else finnPublishCrypto(pair,r.quote);}if(r.warning){document.getElementById('dpOverview').title=r.warning;finnCryptoAt[pair]=Date.now()+240000;}}catch{}})();finnCryptoFlight[pair]=p;try{await p}finally{if(finnCryptoFlight[pair]===p)finnCryptoFlight[pair]=null;}}
@@ -1906,6 +1985,7 @@ function dpStreamTick(){const verified=dpHasFinn(),warming=finnVerifying&&dpVaul
  if(!finnSocket&&now>=finnRetry){try{const relay=dpVaultUsing('finnhub'),w=new WebSocket(relay?dpVaultRelay:'wss://ws.finnhub.io?token='+encodeURIComponent(dpCredentials().finnhubKey));finnSocket=w;finnRelayReady=false;finnLastEvent=now;w.onopen=async()=>{if(!active()||w!==finnSocket)return;finnLastEvent=Date.now();if(relay){try{const token=await dpProviderToken(auth.currentUser);if(!active()||w!==finnSocket||!dpVaultUsing('finnhub')||w.readyState!==1)return;w.send(JSON.stringify({type:'auth',token}));}catch{if(active()&&w===finnSocket)finnClose(true);}return;}finnRelayReady=true;finnSocketOpenedAt=finnLastEvent;dpStreamTick();};w.onmessage=e=>{if(!active()||w!==finnSocket)return;let d;try{d=JSON.parse(e.data)}catch{return;}finnLastEvent=Date.now();if(d.type==='error'){finnClose(true);return;}if(relay&&!finnRelayReady){if(d.type==='ready'){finnRelayReady=true;finnSocketOpenedAt=finnLastEvent;dpStreamTick();}return;}if(finnSocketOpenedAt&&finnLastEvent-finnSocketOpenedAt>=30000)finnFailures=0;if(d.type!=='trade'||!Array.isArray(d.data))return;for(const r of d.data){if(!r||!finnSubs.has(r.s)||!Number.isFinite(r.p)||r.p<=0||!Number.isFinite(r.t)||r.t>Date.now()+1000||Date.now()-r.t>120000)continue;if(r.t<(finnLastTrade.get(r.s)||0))continue;finnLastTrade.set(r.s,r.t);const pair=Object.keys(finnCryptoSymbol).find(p=>finnCryptoSymbol[p]===r.s),sym=pair||r.s;const q={price:r.p,asOf:new Date(r.t).toISOString(),source:pair?'Finnhub Coinbase '+pair+' · trade':'Finnhub stock trade',previousClose:null};const pending=pair?dpCryptoStreamBatch:dpStreamBatch,prev=pending[sym];if(!prev||Date.parse(q.asOf)>=Date.parse(prev.asOf))pending[sym]=q;}if(dpStreamFrame===null&&Object.keys(dpStreamBatch).length)dpStreamFrame=setTimeout(()=>{dpStreamFrame=null;const batch=dpStreamBatch;dpStreamBatch={};if(active()&&w===finnSocket)dpPublishQuotes(batch,true);},4);if(dpCryptoStreamFrame===null&&Object.keys(dpCryptoStreamBatch).length)dpCryptoStreamFrame=setTimeout(()=>{dpCryptoStreamFrame=null;const batch=dpCryptoStreamBatch;dpCryptoStreamBatch={};if(active()&&w===finnSocket)for(const [pair,q] of Object.entries(batch))finnPublishCrypto(pair,q);},80);};w.onerror=w.onclose=()=>{if(w===finnSocket&&active())finnClose(true);};}catch{finnClose(true);}}
  // The relay handshake may overlap verification, but subscriptions and live state remain gated by a verified REST quote.
  if(!verified)return;
+ syncWatchSip();
  if(finnSocket?.readyState===1&&finnRelayReady){
   try{
    for(const sym of finnSubs)if(!want.has(sym)){finnSocket.send(JSON.stringify({type:'unsubscribe',symbol:sym}));finnSubs.delete(sym);finnSubscribedAt.delete(sym);finnRepairAt.delete(sym);finnLastTrade.delete(sym);}
@@ -1925,13 +2005,16 @@ function dpStreamTick(){const verified=dpHasFinn(),warming=finnVerifying&&dpVaul
   }catch{finnClose(true);}
  }
  const watched=getWatchSymbols(),regular=v105Regular(now),open=finnSocket?.readyState===1&&finnRelayReady,restOK=finnLastREST>0&&now-finnLastREST<120000;
- const health=DPV9.watchHealth({open,watched,quotes,now,regular,lastRest:finnLastREST,retrying:!!(finnRetry>now||finnSocket)});
+ const sipCount=sipSession?watched.filter(s=>sipRows.has(s)&&watchPrice(s)===sipRows.get(s)&&v105Fresh(sipRows.get(s),now)).length:0;
+ const displayed=sipCount?Object.fromEntries(watched.map(s=>[s,watchPrice(s)])):quotes;
+ const health=DPV9.watchHealth({open,watched,quotes:displayed,now,regular,lastRest:finnLastREST,retrying:!!(finnRetry>now||finnSocket)});
  if(health.severe){if(!v106SevereSince)v106SevereSince=now;}else v106SevereSince=0;
  const grace=open&&health.severe&&health.recent>0&&now-v106SevereSince<15000;
  const streamed=watched.filter(sym=>Number.isFinite(finnLastTrade.get(sym))&&now-finnLastTrade.get(sym)>=-1000&&now-finnLastTrade.get(sym)<60000).length;
- const mixed=open&&regular&&watched.length>0&&streamed<Math.ceil(watched.length/2);
+ const covered=sipCount?watched.filter(s=>v105Fresh(sipRows.get(s),now)||now-finnLastTrade.get(s)<60000).length:streamed;
+ const mixed=open&&regular&&watched.length>0&&covered<Math.ceil(watched.length/2);
  const mode=mixed?'partial':grace?'stream':health.mode,label=mixed?'Delayed':grace?'Live':health.label;
- setLiveBadge(mode,label);const b=document.getElementById('liveBadge');if(b)b.title=`Finnhub · ${health.fresh}/${watched.length} prices and ${streamed}/${watched.length} streamed trades updated within 60 seconds. ${open?'Connected; individual freshness tracked.':'Socket unavailable.'} ${regular?'':'Outside usual regular hours; last-reported prices.'}`;
+ setLiveBadge(mode,label);const b=document.getElementById('liveBadge');if(b)b.title=`${health.fresh}/${watched.length} fresh prices · ${sipCount} via Alpaca SIP · ${streamed}/${watched.length} Finnhub streamed trades updated within 60 seconds. ${open?'Connected; individual freshness tracked.':'Socket unavailable.'} ${regular?'':'Outside usual regular hours; last-reported prices.'}`;
  renderWatchlist();if(open)finnState('on','Finnhub WebSocket connected · individual quote freshness tracked separately');else if(restOK)finnState('limited','Finnhub REST fallback; streaming reconnecting');else finnState(finnRetry>now||finnSocket?'busy':'off','Finnhub streaming unavailable; reconnecting when permitted');finnCrypto();
 }
 function syncWatchlistStream(){if(authorized&&finnVerifying&&dpVaultUsing('finnhub')&&!dpHasFinn()){dpStreamTick();return;}if(!authorized||!dpHasFinn()||(!dpPollingSymbols().length&&document.getElementById('proApp').hidden)){clearInterval(pollTimer);pollTimer=null;quoteController?.abort();quotePending=false;dpStopStreams();return;}if(document.hidden)return;if(pollTimer===null){pollTimer=setInterval(()=>refreshQuotes(),3000);refreshQuotes(true);}dpStreamTick();if(dpStreamTimer===null)dpStreamTimer=setInterval(dpStreamTick,3000);}
@@ -2051,7 +2134,7 @@ function paintWatchlist() {
   watchNeedsPrices = false;
   for (const symbol of symbols) {
     const nodes = watchRows.get(symbol);
-    const actual=quotes[symbol], cached=cachedQuotes[symbol];
+    const actual=watchPrice(symbol), cached=cachedQuotes[symbol];
     const q=actual||(!dpInvalidTrades.has(symbol)&&cached&&now-cached.updatedAt<=dpWatchCacheMaxAge&&now-cached.updatedAt>=-1000?cached:null), flash=actual?flashDir[symbol]:null;
     const hasPrice = typeof q?.price === 'number';
     if (!actual) watchNeedsPrices = true;
@@ -2115,6 +2198,7 @@ document.addEventListener("visibilitychange", () => {
   document.documentElement.dataset.pageHidden = String(document.hidden);
   syncWatchlistStream();
   if (document.hidden) {
+    stopWatchSip();
     if (watchFrame) cancelAnimationFrame(watchFrame); watchFrame = 0;
     if (chartFrame) cancelAnimationFrame(chartFrame); chartFrame = 0;
   } else {
