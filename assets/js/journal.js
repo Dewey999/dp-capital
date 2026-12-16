@@ -2222,6 +2222,7 @@ function paintWatchlist() {
     // REST may fill in previous close on the existing quote object after a stream tick.
     if (nodes.alpacaNote===alpacaNote && nodes.quote === q && nodes.previousClose === q?.prevClose && nodes.flash === flash &&
         nodes.stale === stale && nodes.minutes === minutes && nodes.saved === saved) continue;
+    if(actual&&(nodes.quote!==q||nodes.previousClose!==q.prevClose))window.dpSyncOverviewRow?.(symbol);
     nodes.alpacaNote=alpacaNote;
     nodes.quote = q;
     nodes.previousClose = q?.prevClose;

@@ -216,3 +216,6 @@ Owner authorized push after SIP access denial. Baseline and rollback 4a0d3e994fd
 
 ## 2026-12-16 — Watchlist previous close
 Owner approved release after tests. Baseline and rollback b21d736ba19780b12a4b6b50bca4bbf23f465b62. Fixes missing CHG and CHG% on fresh baseline-less trades and source switches using the existing snapshot batch. No engine, chart, credential or provider changes. Engine build check, 102 unit tests, mocked Chromium dashboard, vault and observation panel passed. AMZN/META positive and negative changes rendered without replacing newer trades. Same synthetic 25-symbol replay with healthy baselines retained 92 requests for the quiet symbol in five minutes. Verify Pages and actual provider coverage after promotion.
+
+## 2026-12-16 — Overview price parity
+Previous close release verified on Pages. Owner approved publishing the header follow-up after testing. Baseline and rollback 330b33a8eb5dcf5c75b3677164637d9e77ef0937. Verified matching SPY/QQQ overview and watch rows in mock Chromium including IEX takeover, older Finnhub quote, newer Finnhub recovery and SIP. All 102 unit tests, engine build check and dashboard, vault and observation mock suites passed. No additional network requests. Check Pages HTML and both changed scripts after promotion. Live provider data unmeasured.

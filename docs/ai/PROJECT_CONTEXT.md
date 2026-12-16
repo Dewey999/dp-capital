@@ -65,3 +65,6 @@ When the verified Alpaca feed is IEX, a visible watchlist with Finnhub connected
 
 ## 2026-12-16 Watchlist change values
 An active price without its previous close remains eligible for a batched snapshot. A validated Alpaca snapshot with a same-day New York trade can supply its previous daily close independently of trade freshness. The displayed price still follows existing freshness rules. The display-only fallback resets with the watch session. Finnhub's own close takes precedence for Finnhub and IEX rows. Leave change unavailable if no valid close exists.
+
+## 2026-12-16 Header alignment
+For stocks shared with the visible watchlist, the market overview cards use the watchlist price, source, timestamp, baseline and percentage. Repaint affected cards during row updates and resolve the same display choice on Finnhub callbacks. Analytical quotes, selected-stock research, chart and crypto contracts remain independent.

@@ -94,6 +94,14 @@ with sync_playwright() as pw:
     page.wait_for_function("watchRows.get('SPY').row.title.includes('Finnhub stock trade') && watchPrice('QQQ').price===103",timeout=3000)
     page.evaluate('dpStreamTick()')
     page.wait_for_function("document.getElementById('dpAlpacaTop').title.includes('1/2 rows on SIP')",timeout=3000)
+    def check_header(symbol,source):
+        page.wait_for_function("""([s,source])=>{
+            const row=watchRows.get(s),card=document.querySelector('#dpOverview [data-symbol="'+s+'"]');
+            return row&&card&&card.title.includes(source)&&card.querySelector('strong').textContent===row.price.textContent&&
+                card.querySelector('.v902-change').textContent===row.change.textContent+' · Day';
+        }""",arg=[symbol,source],timeout=3500)
+    check_header('SPY','Finnhub')
+    check_header('QQQ','Alpaca SIP')
     state['alpaca']['feed']='iex'
     page.evaluate("""()=>{
         ++dpAlpacaGeneration;
@@ -105,9 +113,15 @@ with sync_playwright() as pw:
     }""")
     page.wait_for_function("['SPY','SPCX'].every(s=>watchRows.get(s)?.row.title.includes('Alpaca IEX (single exchange)'))",timeout=5000)
     assert any(n=='quotes' and b=={'useSavedCredentials':True,'symbols':['SPY','SPCX']} for n,b in requests)
+    check_header('SPY','Alpaca IEX')
+    check_header('QQQ','Finnhub')
+    page.evaluate("""()=>dpPublishQuotes({SPY:{price:104,previousClose:99,asOf:'2026-12-14T15:00:07Z',source:'Finnhub stock quote'}})""")
+    check_header('SPY','Alpaca IEX')
     assert page.evaluate("watchPrice('SPY').change===12 && dpSharedQuote('SPY').price===104 && watchPrice('QQQ').price===110")
     page.evaluate('dpStreamTick()')
     page.wait_for_function("document.getElementById('dpAlpacaTop').title.includes('2/3 rows on IEX')",timeout=3000)
+    page.evaluate("""()=>dpPublishQuotes({SPY:{price:112,previousClose:99,asOf:new Date(Date.now()).toISOString(),source:'Finnhub stock trade'}},true)""")
+    check_header('SPY','Finnhub')
     page.evaluate('''()=>{
         watchlist=['AMZN','META'];
         dpPublishQuotes(Object.fromEntries(watchlist.map((s,i)=>[s,{price:i?99:103,previousClose:null,
