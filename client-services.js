@@ -66,9 +66,13 @@ Object.assign(root.DPV9,{seal,open});
   const unique=[...new Set(symbols)],missing=unique.filter(s=>!Number.isFinite(quotes[s]?.price));
   const initial=E.quotePlan(missing,quotes,lastPoll,now,day,regular,remaining);
   if(initial.length)return initial;
-  const streamed=s=>{const t=trades?.get(s);return Number.isFinite(t)&&now-t>=-1000&&now-t<15000;};
+  const streamed=s=>{const t=trades?.get(s);return Number.isFinite(t)&&now-t>=-1000&&now-t<6000;};
   const baseline=s=>quotes[s]?.baselineDay===day&&Number.isFinite(quotes[s]?.prevClose);
-  const due=unique.filter(s=>!missing.includes(s)&&now-(lastPoll.get(s)||0)>=(streamed(s)?(baseline(s)?120000:30000):15000));
+  // Share fallback slots among quiet symbols. Leave headroom for baselines
+  // and preserve the existing pacing for widespread stream outages.
+  const quiet=unique.filter(s=>!streamed(s)).length;
+  const interval=Math.min(15000,Math.max(6000,3000*Math.ceil(quiet/2)));
+  const due=unique.filter(s=>!missing.includes(s)&&now-(lastPoll.get(s)||0)>=(streamed(s)?(baseline(s)?120000:30000):interval));
   due.sort((a,b)=>(Number(baseline(a))-Number(baseline(b)))||(lastPoll.get(a)||0)-(lastPoll.get(b)||0));
   // Spend newly freed budget on overdue symbols before resuming paced polling.
   const overdue=due.filter(s=>!streamed(s)&&now-(lastPoll.get(s)||0)>=45000);
