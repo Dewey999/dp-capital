@@ -176,3 +176,6 @@ Baseline and rollback 1a0ba89d139bc70bf3615b20a9c41570f61ab661. Moved hover cand
 
 ## 2026-12-16 opening chart
 Baseline and rollback efcc1cc993b723a97d7c1de825f217bbbc99c0d6. Branch only. Show fresh quote-only preview, expire stale quotes, retry after the first five-minute close, and draw a single point in line mode. Node opening-chart.test.js passed with simulated clock and canvas. Local Chromium executable missing. Run full regression, browser and live checks before release with owner approval.
+
+## 2026-12-16 intraday spacing
+Baseline and rollback 4b4ba915d603dfa65182a8ca57b38c3ae55f649a. On fix/intraday-spacing, reduced early-session spacing in both 1D modes, anchored time labels to data, marked the line endpoint and preserved gaps. Chart cache v20. Four targeted Node tests passed, including simulated 09:47 ET, missing bars and 1–78 slots across four widths. Browser unavailable locally. Pending owner release and live checks.
