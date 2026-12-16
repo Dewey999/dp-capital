@@ -51,6 +51,3 @@ Watchlist stock trades coalesce at 16 ms and paint on the existing animation-fra
 
 ## 2026-12-16 watchlist recovery candidate
 Stock batches wait 4 ms before watchlist rendering. Selected stock and overview events retain the 80 ms minimum streaming interval. Regular-session checks for quiet symbols use a 6–15 second cooldown based on quiet symbol count, subject to the same shared budget, request backoff and polling tick. Repair after 15 seconds of silence requires a recent REST trade newer than subscription and last stream trade. Repeat repairs wait 90 seconds per symbol on that socket.
-
-## Silent ticker fallback candidate
-While the stream is up, a ticker with no streamed trade for 30 seconds gets priority REST checks about every 6 seconds within the same 42/min budget, and other fallback checks drop to one per tick. See HANDOFF_LOG.md for trade-offs and release status.

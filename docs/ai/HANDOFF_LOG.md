@@ -198,3 +198,6 @@ Branch fix/silent-ticker-checks. Baseline and rollback a3ceb25e3268d0d1ca872fca3
 
 ## 2026-12-16 — Silent ticker fallback release
 Owner approved release ("release it"). fix/silent-ticker-checks merged to main by fast-forward; rollback a3ceb25e3268d0d1ca872fca3ea4b7eea314e8c0. Frontend only. Live behavior not yet verified.
+
+## 2026-12-16 — Silent ticker fallback rolled back
+Owner requested rollback. client-services.js, index.html, the watchlist test and project context restored to a3ceb25e3268d0d1ca872fca3ea4b7eea314e8c0. Live owner measurement showed SPY receiving a trade only every 20-30 s, so it often did not qualify as silent; SPY went over 90 s without a REST check. Likely cause: peers were paced at one per tick whenever any ticker was silent. Synthetic replays did not cover this pattern. REST SPY quotes were also observed about 20 s old on arrival. Next: consider a separately approved, labeled alternative SPY source.

@@ -72,20 +72,12 @@ Object.assign(root.DPV9,{seal,open});
   // and preserve the existing pacing for widespread stream outages.
   const quiet=unique.filter(s=>!streamed(s)).length;
   const interval=Math.min(15000,Math.max(6000,3000*Math.ceil(quiet/2)));
-  // A ticker with no streamed trade for 30s (while the stream is up) depends on
-  // REST alone. Give one such ticker the first slot, about every 6s.
-  const silent=s=>!!trades&&!(now-trades.get(s)<30000);
-  const silentInterval=Math.min(15000,Math.max(5500,3000*Math.ceil(unique.filter(silent).length/2)));
-  const due=unique.filter(s=>!missing.includes(s)&&now-(lastPoll.get(s)||0)>=(streamed(s)?(baseline(s)?120000:30000):silent(s)?silentInterval:interval));
+  const due=unique.filter(s=>!missing.includes(s)&&now-(lastPoll.get(s)||0)>=(streamed(s)?(baseline(s)?120000:30000):interval));
   due.sort((a,b)=>(Number(baseline(a))-Number(baseline(b)))||(lastPoll.get(a)||0)-(lastPoll.get(b)||0));
   // Spend newly freed budget on overdue symbols before resuming paced polling.
   const overdue=due.filter(s=>!streamed(s)&&now-(lastPoll.get(s)||0)>=45000);
-  const first=due.find(silent),others=(overdue.length?overdue:due).filter(s=>s!==first);
-  // While a ticker is silent, pace its peers at one per tick so they cannot use
-  // up the rolling budget and stall its next check.
-  const limit=unique.some(silent)?1:overdue.length?12:2;
-  const chosen=first===undefined?others.slice(0,limit):[first,...others.slice(0,limit)];
-  return chosen.slice(0,Math.max(0,remaining));
+  const chosen=overdue.length?overdue:due;
+  return chosen.slice(0,Math.max(0,Math.min(overdue.length?12:2,remaining)));
  };
  E.watchHealth=function({open,watched,quotes,now,regular,lastRest,retrying}){const fresh=watched.filter(t=>Number.isFinite(quotes[t]?.updatedAt)&&now-quotes[t].updatedAt>=-1000&&now-quotes[t].updatedAt<60000).length;const recent=watched.filter(t=>Number.isFinite(quotes[t]?.updatedAt)&&now-quotes[t].updatedAt>=-1000&&now-quotes[t].updatedAt<120000).length;const restOK=lastRest>0&&now-lastRest<120000;
   const hasQuotes=watched.some(t=>Number.isFinite(quotes[t]?.price));const severe=watched.length>0&&(!hasQuotes||(regular&&recent<Math.ceil(watched.length/2)));
