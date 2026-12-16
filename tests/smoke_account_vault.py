@@ -64,6 +64,20 @@ with sync_playwright() as pw:
     assert any(n=='finn-quotes' and b.get('useSavedCredentials') is True for n,b in requests)
     page.wait_for_function("typeof finnRelayReady!=='undefined' && finnRelayReady",timeout=10000)
     assert any(x.get('type')=='auth' for x in sockets)
+    # Long provider details must stay readable and inside the viewport.
+    for width in (1440, 768, 390):
+        page.set_viewport_size({'width':width,'height':900})
+        page.evaluate("document.getElementById('dpConnectionMenu').open=true")
+        page.wait_for_function("document.querySelectorAll('.dp-provider-description').length===3 && [...document.querySelectorAll('.dp-provider-description')].every(e=>e.textContent.length>0)")
+        page.wait_for_timeout(100)
+        layout=page.locator('.dp-connection-list').evaluate('''el=>{
+            const box=el.getBoundingClientRect();
+            return {left:box.left,right:box.right,width:innerWidth,details:[...el.querySelectorAll('.dp-provider-description')].map(d=>({w:d.clientWidth,h:d.clientHeight,overflow:d.scrollWidth>d.clientWidth+1}))};
+        }''')
+        assert layout['left']>=0 and layout['right']<=width+1,layout
+        assert all(d['w']>100 and d['h']<100 and not d['overflow'] for d in layout['details']),layout
+        page.evaluate("document.getElementById('dpConnectionMenu').open=false")
+    page.set_viewport_size({'width':1440,'height':900})
     page.evaluate("document.getElementById('dpSettings').showModal()")
     page.locator('#v105FinnDisconnect').click()
     assert not page.evaluate("dpVaultUsing('finnhub')")

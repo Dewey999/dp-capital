@@ -154,10 +154,12 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 #proApp #dpConnectionSummary:is([data-state=on],[data-state=busy])::after{left:3px;top:calc(50% - var(--dp-status-size)/2);width:var(--dp-status-size);height:var(--dp-status-size);transform-origin:center}
 #proApp #dpConnectionSummary::-webkit-details-marker{display:none}
 #proApp #dpConnectionSummary:focus-visible{outline:2px solid var(--v904-focus);outline-offset:2px;border-radius:4px}
-#proApp #dpConnectionMenu .dp-connection-list{position:absolute;right:0;top:calc(100% + 5px);z-index:100;min-width:220px;max-width:min(320px,85vw);display:grid;gap:10px;padding:12px;background:var(--card);border:1px solid var(--border-hover);border-radius:8px;box-shadow:0 6px 20px #0003}
+#proApp #dpConnectionMenu .dp-connection-list{position:absolute;left:0;right:auto;top:calc(100% + 5px);z-index:100;width:min(320px,85vw);min-width:0;box-sizing:border-box;display:grid;gap:10px;padding:12px;background:var(--card);border:1px solid var(--border-hover);border-radius:8px;box-shadow:0 6px 20px #0003}
 #proApp #dpConnectionMenu:not([open]) .dp-connection-list{display:none}
-#proApp #dpConnectionMenu .dp-connection-list>span{white-space:normal;overflow-wrap:anywhere}
-#proApp #dpConnectionMenu .dp-connection-list>span::after{content:attr(data-description);font-size:10px;font-weight:400;color:var(--muted)}
+#proApp #dpConnectionMenu .dp-connection-list>span{display:grid;grid-template-columns:8px minmax(0,1fr);min-width:0;white-space:normal;align-items:start;column-gap:8px!important;row-gap:2px!important;overflow-wrap:anywhere}
+#proApp #dpConnectionMenu .dp-connection-list>span::before{margin-top:3px}
+#proApp #dpConnectionMenu .dp-connection-list>span::after{content:none}
+#proApp #dpConnectionMenu .dp-provider-description{grid-column:2;display:block;min-width:0;font-size:11px;font-weight:400;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
 #proApp #dpConnectionSummary[data-state=limited]{color:var(--v103-amber)!important}
 #proApp #dpConnectionSummary[data-state=limited]::before{background:var(--v103-amber)}
 #proApp .v905-overview-actions #dpResearchWatchToggle{flex:none}

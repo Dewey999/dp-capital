@@ -12,10 +12,20 @@
 <link rel="preconnect" href="https://us-central1-tracker-807d7.cloudfunctions.net" crossorigin>
 <link rel="preconnect" href="https://dpcapitalvaultpilot-yb2ljno5wq-uc.a.run.app" crossorigin>
 
+<link rel="preconnect" href="https://dp-capital-vault-relay-pilot-yb2ljno5wq-uc.a.run.app" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="dns-prefetch" href="//tracker-807d7-default-rtdb.firebaseio.com">
 <link rel="stylesheet" href="assets/css/base.css?v=unified-red1">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js">
+<link rel="preload" as="script" href="assets/js/journal.js?v=provider-start1">
+<link rel="preload" as="script" href="assets/js/market-intelligence.js?v=provider-start1">
+<link rel="preload" as="script" href="assets/js/account-and-watchlist.js?v=1">
+<link rel="preload" as="script" href="assets/js/price-chart.js?v=13">
+<link rel="preload" as="script" href="assets/js/exchange-calendar.js?v=2">
+<link rel="preload" as="script" href="v9-engine-refactor.js?v=v5.1-shelf-coverage2">
+<link rel="preload" as="script" href="client-services.js?v=1">
 </head>
 <body>
 <div id="sessionSplash" role="status" style="padding:24px;box-sizing:border-box"><strong>DP CAPITAL</strong><span id="dpStartupText">Restoring session…</span><div id="dpStartupHelp" hidden style="max-width:420px;line-height:1.55;font-size:14px"><p id="dpStartupDetail"></p><a href="./" style="color:inherit;text-decoration:underline">Reload dashboard</a><p style="font-size:12px">Check your internet connection and Firebase project configuration before retrying.</p></div></div>
@@ -66,7 +76,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 
 
 
-<div class="pro-page" data-page="market"><div class="dp-overview-head v905-overview-head"><div class="v905-overview-actions"><details id="dpConnectionMenu"><summary id="dpConnectionSummary" class="v902-provider" data-state="off" aria-label="Connection status; show provider details"><small id="dpOverviewLatest" title="Latest individual quote timestamp, not a simultaneous refresh">Quotes unavailable</small><span id="dpConnectionIssue">Disconnected</span></summary><div class="dp-connection-list"><span class="v902-provider" data-state="off" id="dpFinnTop" title="Finnhub disconnected">Finnhub</span><span class="v902-provider" data-state="off" id="dpAlpacaTop" title="Alpaca disconnected">Alpaca</span><span class="v902-provider" data-state="off" id="dpClaudeTop" title="Claude not configured" aria-label="Claude not configured">Claude</span></div></details><button aria-label="Edit Market Overview" class="v902-icon" id="dpOverviewEdit" title="Edit Market Overview" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="18"><path d="M4 6h5m4 0h7M4 12h9m4 0h3M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button><button aria-label="Refresh market data" class="v902-icon" id="dpOverviewRefresh" title="Refresh market data" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><path d="M20 11a8 8 0 0 0-13.7-5.7L4 8m0-5v5h5m-5 5a8 8 0 0 0 13.7 5.7L20 16m0 5v-5h-5"></path></svg></button><button aria-controls="v908MarketWatch" aria-expanded="false" aria-label="Show watchlist" class="v902-icon" id="dpResearchWatchToggle" title="Show watchlist" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M9 4v16"></path></svg></button></div></div><div aria-label="Market Overview" class="dp-overview" id="dpOverview" role="region"><div class="pro-stat">SPY · S&amp;P 500 proxy<strong>—</strong></div><div class="pro-stat">QQQ · Nasdaq-100 proxy<strong>—</strong></div><div class="pro-stat">BTC/USD · Bitcoin<strong>—</strong></div><div class="pro-stat">ETH/USD · Ethereum<strong>—</strong></div></div><dialog id="dpOverviewEditor" aria-labelledby="dpOverviewEditorTitle"><div class="dp-oe-head"><h2 id="dpOverviewEditorTitle">Edit Market Overview</h2><button type="button" id="dpOverviewEditorClose" aria-label="Close editor" title="Close">×</button></div><div id="dpOverviewSlots" aria-label="Overview cards"></div><div class="dp-oe-search"><label for="dpOverviewQuery" id="dpOverviewQueryLabel">Replace card</label><input id="dpOverviewQuery" type="search" maxlength="100" autocomplete="off" placeholder="Search company or ticker"><div id="dpOverviewResults" aria-label="Search suggestions"></div><small id="dpOverviewStatus" role="status"></small></div><div class="dp-oe-actions"><button type="button" id="dpOverviewReset">Reset to default</button><button type="button" id="dpOverviewSave" class="primary">Save changes</button></div></dialog><aside id="earnPanel" class="pro-card" role="region" aria-labelledby="earnPanelTitle" hidden>
+<div class="pro-page" data-page="market"><div class="dp-overview-head v905-overview-head"><div class="v905-overview-actions"><details id="dpConnectionMenu"><summary id="dpConnectionSummary" class="v902-provider" data-state="off" aria-label="Connection status; show provider details"><small id="dpOverviewLatest" title="Latest individual quote timestamp, not a simultaneous refresh">Quotes unavailable</small><span id="dpConnectionIssue">Disconnected</span></summary><div class="dp-connection-list"><span class="v902-provider" data-state="off" id="dpFinnTop" title="Finnhub disconnected">Finnhub<small class="dp-provider-description"></small></span><span class="v902-provider" data-state="off" id="dpAlpacaTop" title="Alpaca disconnected">Alpaca<small class="dp-provider-description"></small></span><span class="v902-provider" data-state="off" id="dpClaudeTop" title="Claude not configured" aria-label="Claude not configured">Claude<small class="dp-provider-description"></small></span></div></details><button aria-label="Edit Market Overview" class="v902-icon" id="dpOverviewEdit" title="Edit Market Overview" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="18"><path d="M4 6h5m4 0h7M4 12h9m4 0h3M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button><button aria-label="Refresh market data" class="v902-icon" id="dpOverviewRefresh" title="Refresh market data" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><path d="M20 11a8 8 0 0 0-13.7-5.7L4 8m0-5v5h5m-5 5a8 8 0 0 0 13.7 5.7L20 16m0 5v-5h-5"></path></svg></button><button aria-controls="v908MarketWatch" aria-expanded="false" aria-label="Show watchlist" class="v902-icon" id="dpResearchWatchToggle" title="Show watchlist" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M9 4v16"></path></svg></button></div></div><div aria-label="Market Overview" class="dp-overview" id="dpOverview" role="region"><div class="pro-stat">SPY · S&amp;P 500 proxy<strong>—</strong></div><div class="pro-stat">QQQ · Nasdaq-100 proxy<strong>—</strong></div><div class="pro-stat">BTC/USD · Bitcoin<strong>—</strong></div><div class="pro-stat">ETH/USD · Ethereum<strong>—</strong></div></div><dialog id="dpOverviewEditor" aria-labelledby="dpOverviewEditorTitle"><div class="dp-oe-head"><h2 id="dpOverviewEditorTitle">Edit Market Overview</h2><button type="button" id="dpOverviewEditorClose" aria-label="Close editor" title="Close">×</button></div><div id="dpOverviewSlots" aria-label="Overview cards"></div><div class="dp-oe-search"><label for="dpOverviewQuery" id="dpOverviewQueryLabel">Replace card</label><input id="dpOverviewQuery" type="search" maxlength="100" autocomplete="off" placeholder="Search company or ticker"><div id="dpOverviewResults" aria-label="Search suggestions"></div><small id="dpOverviewStatus" role="status"></small></div><div class="dp-oe-actions"><button type="button" id="dpOverviewReset">Reset to default</button><button type="button" id="dpOverviewSave" class="primary">Save changes</button></div></dialog><aside id="earnPanel" class="pro-card" role="region" aria-labelledby="earnPanelTitle" hidden>
   <header id="earnDrag"><span aria-hidden="true">⠿</span><strong id="earnPanelTitle">Earnings Intelligence</strong><button id="earnClose" type="button" aria-label="Close earnings">×</button></header>
   <div id="earnBody">
     <div class="earn-identity"><div id="earnIdentity"></div><small id="earnQuarter"></small></div>
@@ -326,7 +336,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <script src="v9-engine-refactor.js?v=v5.1-shelf-coverage2" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
 <script src="client-services.js?v=1" onerror="window.dpStartup.fail('Missing client services. Verify the matching client-services.js file was published.');"></script>
 
-<script src="assets/js/journal.js?v=startup6" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/journal.js?v=provider-start1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 
 
 
@@ -494,19 +504,21 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 </script>
 
 
-<script src="assets/js/price-chart.js?v=13"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=coverage2-perf3" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/price-chart.js?v=13"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=provider-start1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 <link rel="stylesheet" href="assets/css/workspace-initial.css?v=2"><script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/observation-panel.css?v=startup2"><script src="assets/js/observation-panel.js?v=startup2"></script><link rel="stylesheet" href="assets/css/workspace.css?v=unified1"></body>
 <link rel="stylesheet" href="assets/css/desktop-layout.css?v=unified1">
 <script id="dp-desktop-fit-measure">
 (()=>{let pending=false;const fit=()=>{pending=false;const grid=document.querySelector('#proApp .v909-research-grid');if(!grid||!grid.getClientRects().length||innerWidth<1000)return;const card=grid.closest('.pro-card');if(!card)return;const cs=getComputedStyle(card);const inset=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderBottomWidth)||0);const h=Math.max(160,Math.floor(document.documentElement.clientHeight-(grid.getBoundingClientRect().top+window.scrollY)-inset-20));const v=h+'px';if(grid.style.getPropertyValue('--dp-grid-fit')!==v)grid.style.setProperty('--dp-grid-fit',v);};const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(fit);}};const start=()=>{const grid=document.querySelector('#proApp .v909-research-grid');if(!grid)return;const ro=new ResizeObserver(schedule);ro.observe(grid);for(const el of document.querySelectorAll('.topbar,#dpOverview,#proApp'))ro.observe(el);const mo=new MutationObserver(schedule);for(let el=grid;el;el=el.parentElement)mo.observe(el,{attributes:true,attributeFilter:['hidden','class']});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);schedule();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();
 </script>
 
-<link rel="stylesheet" href="assets/css/market-layout.css?v=2">
+<link rel="stylesheet" href="assets/css/market-layout.css?v=provider-start1">
 <script id="dp-connection-summary">
 (()=>{
  const menu=document.getElementById('dpConnectionMenu'),summary=document.getElementById('dpConnectionSummary');
  const providers=['dpFinnTop','dpAlpacaTop','dpClaudeTop'].map(id=>document.getElementById(id));
- if(!menu||!summary||providers.some(x=>!x))return;
+ const list=menu?.querySelector('.dp-connection-list');
+ if(!menu||!summary||!list||providers.some(x=>!x))return;
+ function position(){if(!menu.open)return;const x=menu.getBoundingClientRect().left,w=list.offsetWidth;list.style.left=(Math.max(8,Math.min(x,innerWidth-w-8))-x)+'px';}
  function paint(){
   const states=providers.map(p=>p.dataset.state||'off');
   const [f,a,c]=states,all=states.every(v=>v==='on');
@@ -518,9 +530,10 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
   const aria='Connection status: '+label+'; show provider details';if(summary.getAttribute('aria-label')!==aria)summary.setAttribute('aria-label',aria);
   const description=providers.map(p=>p.title||p.textContent).join(' · ');
   if(summary.title!==description)summary.title=description;
-  for(const p of providers){const v=p.title||p.dataset.state||'';if(p.dataset.description!==v)p.dataset.description=v;}
+  for(const p of providers){const v=p.title||p.dataset.state||'';const detail=p.querySelector('.dp-provider-description');if(detail&&detail.textContent!==v)detail.textContent=v;}
  }
- const observer=new MutationObserver(paint);for(const p of providers)observer.observe(p,{attributes:true,attributeFilter:['data-state','title','hidden']});
+ menu.addEventListener('toggle',position);window.addEventListener('resize',position);
+ const observer=new MutationObserver(()=>{paint();position();});for(const p of providers)observer.observe(p,{attributes:true,attributeFilter:['data-state','title','hidden']});
  paint();
  document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
  menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;summary.focus();}});
