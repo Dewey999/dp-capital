@@ -66,13 +66,13 @@ function socketHarness(source){
 const source=read('assets/js/journal.js');
 test('actual socket-to-watchlist scheduling baseline versus candidate; chart notification remains coalesced',()=>{
  const timings=[];
- for(const code of [old('assets/js/journal.js'),source]){
+ for(const code of [cp.execFileSync('git',['show','1376207291b07e4dd7c96a6f81793ba008553755:assets/js/journal.js'],{cwd:root,encoding:'utf8'}),source]){
   const h=socketHarness(code);
-  h.trade(100);h.advance(4);h.trade(101);h.advance(100);
+  h.trade(100);h.advance(2);h.trade(101);h.advance(100);
   assert.equal(h.quotes.T0.price,101);assert.equal(h.notifications.length,1);
   timings.push({watchlistScheduleMs:h.writes[0],marketEventMs:h.notifications[0].at});
  }
- assert.equal(timings[0].watchlistScheduleMs,80);assert.equal(timings[1].watchlistScheduleMs,16);
+ assert.equal(timings[0].watchlistScheduleMs,16);assert.equal(timings[1].watchlistScheduleMs,4);
  assert.ok(timings[1].marketEventMs>=80&&timings[1].marketEventMs<=100);
  console.log('Synthetic socket scheduling, excludes DOM paint:',JSON.stringify(timings));
 });
@@ -92,4 +92,22 @@ test('subscription repair requires recent REST evidence, only affects stale symb
  assert.deepEqual(h.rows.slice(-2),[{type:'unsubscribe',symbol:'T0'},{type:'subscribe',symbol:'T0'}]);
  const count=h.rows.length;h.advance(3000);h.runtime.tick();assert.equal(h.rows.length,count);
  assert.equal(h.rows.filter(x=>x.type==='subscribe'&&x.symbol==='T1').length,1);
+});
+test('one quiet ticker gets fallback independently of position and healthy peers',()=>{
+ for(const silent of ['SPY','QQQ','NVDA']){
+  const symbols=['SPY','QQQ','NVDA'],now=origin+6000;
+  const quotes=Object.fromEntries(symbols.map(s=>[s,{price:101,prevClose:100,baselineDay:day,updatedAt:origin}]));
+  const last=new Map(symbols.map(s=>[s,origin])),trades=new Map(symbols.map(s=>[s,s===silent?origin:now]));
+  const batch=t=>Array.from(plan.liveQuotePlan(symbols,quotes,last,t,day,true,42,false,trades));
+  assert.deepEqual(batch(now-1),[]);
+  assert.deepEqual(batch(now),[silent]);
+  trades.set(silent,now);assert.deepEqual(batch(now),[]);
+ }
+});
+test('early repair requires trading after subscription and respects 90s cooldown',()=>{
+ const h=socketHarness(source),count=()=>h.rows.filter(x=>x.type==='unsubscribe').length;
+ h.rest(101);h.advance(15000);h.runtime.tick();assert.equal(count(),0);
+ h.rest(102);h.runtime.tick();assert.equal(count(),1);
+ h.advance(18000);h.rest(103);h.runtime.tick();assert.equal(count(),1);
+ h.advance(72000);h.rest(104);h.runtime.tick();assert.equal(count(),2);
 });
