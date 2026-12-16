@@ -3,12 +3,14 @@ const assert=require('node:assert/strict');
 const {intradaySlots,slotAt}=require('../../assets/js/price-chart.js');
 const rows=n=>Array.from({length:n},(_,i)=>({t:i*300000}));
 
-test('early 1D candles stay compact and centered even in expanded view',()=>{
+test('early 1D candles stay compact and left-aligned even in expanded view',()=>{
  for(const width of [240,900,1800]){
   const g=intradaySlots(width,rows(4));
   assert.equal(g.step,56);
   assert.equal(g.width,24);
-  assert.equal(g.left+2*g.step,width/2);
+  assert.equal(g.left,0);
+  assert.equal(slotAt(0,g),0);
+  assert.equal(slotAt(width-1,g),-1);
   assert.equal(slotAt(g.left-1,g),-1);
   assert.equal(slotAt(g.left+4*g.step,g),-1);
  }

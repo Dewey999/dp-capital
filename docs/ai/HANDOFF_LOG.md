@@ -179,3 +179,6 @@ Baseline and rollback efcc1cc993b723a97d7c1de825f217bbbc99c0d6. Branch only. Sho
 
 ## 2026-12-16 intraday spacing
 Baseline and rollback 4b4ba915d603dfa65182a8ca57b38c3ae55f649a. On fix/intraday-spacing, reduced early-session spacing in both 1D modes, anchored time labels to data, marked the line endpoint and preserved gaps. Chart cache v20. Four targeted Node tests passed, including simulated 09:47 ET, missing bars and 1–78 slots across four widths. Browser unavailable locally. Pending owner release and live checks.
+
+## 2026-12-16 left-aligned intraday chart
+Baseline and rollback 1e189f3abf525a87769821396a41d9ad87fbb5bd. Start 1D slots at the left edge in both views. Preserve spacing, weekly layout and data. Cache v21. Adjusted the browser hover test to target the second slot. Four focused Node tests passed. Local Chromium binary missing. Pending release approval.

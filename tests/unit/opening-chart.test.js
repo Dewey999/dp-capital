@@ -61,6 +61,7 @@ test('1D uses fresh session quotes alone until completed bars arrive',async()=>{
  assert.equal(bodies.length,7);
  const centers=bodies.map(r=>r[0]+12);
  const start=centers[0];
+ assert.equal(start,28);
  assert.deepEqual(centers.map(x=>x-start),[0,0,56,56,112,112,168]);
  const times=labels.filter(([t])=>t.includes('AM'));
  assert.ok(times.length>=2);

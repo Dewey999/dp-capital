@@ -44,4 +44,4 @@ The shared chart grid chooses natural intervals targeting five labels where spac
 During regular trading, the 1D view can show a fresh, explicitly labeled quote before today's first completed bar. No prior-session candles are mixed in. Open, day range and volume still require provider bars.
 
 ## Intraday spacing candidate
-Center sparse 1D five-minute slots, with a maximum center spacing of 56 CSS pixels and a 24 pixel body cap. Candles, volume, line, pointer selection and time labels share the same positions. Missing intervals break the line. No provider or calculation changes.
+Left-align sparse 1D five-minute slots, with a maximum center spacing of 56 CSS pixels and a 24 pixel body cap. Candles, volume, line, pointer selection and time labels share the same positions. Missing intervals break the line. No provider or calculation changes.

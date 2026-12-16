@@ -88,7 +88,7 @@ with sync_playwright() as pw:
  page.set_viewport_size({'width':1920,'height':1080})
  page.wait_for_timeout(200)
  box=page.locator('#dpPcCanvas').bounding_box()
- page.locator('#dpPcCanvas').hover(position={'x':box['width']*.4,'y':box['height']*.3})
+ page.locator('#dpPcCanvas').hover(position={'x':84,'y':box['height']*.3})
  page.locator('#dpPcHoverPrice').wait_for(state='visible')
  page.locator('#dpPcHoverTime').wait_for(state='visible')
  assert page.locator('#dpPcReset').is_disabled()
@@ -102,9 +102,9 @@ with sync_playwright() as pw:
  assert readout.bounding_box()['y']+readout.bounding_box()['height']<=box['y']
  assert page.locator('#dpPcCanvas').bounding_box()==box
  first=page.locator('#dpPcHoverPrice').text_content()
- page.locator('#dpPcCanvas').hover(position={'x':box['width']*.4,'y':box['height']*.5})
+ page.locator('#dpPcCanvas').hover(position={'x':84,'y':box['height']*.5})
  page.wait_for_function('(first)=>document.querySelector("#dpPcHoverPrice").textContent!==first',arg=first)
- page.locator('#dpPcCanvas').hover(position={'x':box['width']*.4,'y':(box['height']-22)*.9})
+ page.locator('#dpPcCanvas').hover(position={'x':84,'y':(box['height']-22)*.9})
  page.locator('#dpPcHoverVolume').wait_for(state='visible')
  assert page.locator('#dpPcHoverVolume').text_content()=='Volume: 1,000'
  page.locator('#dpPcType').hover()

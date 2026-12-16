@@ -40,11 +40,11 @@ function plotSlots(pw,count,weekly){
  const step=weekly?Math.min(pw/count,96):pw/count;
  return {step,left:weekly?(pw-step*count)/2:0,width:weekly?Math.max(1,Math.min(20,step*.44)):candleWidth(step)};
 }
-// Center sparse five-minute sessions. Missing intervals occupy space but have no hover target.
+// Left-align sparse five-minute sessions. Missing intervals occupy space but have no hover target.
 function intradaySlots(pw,rows){
  const positions=rows.map(b=>Math.round((b.t-rows[0].t)/QUOTE_INTERVAL));
  const span=positions.at(-1)+1,step=Math.min(56,pw/span);
- return {positions,step,left:(pw-step*span)/2,width:Math.max(1,Math.min(24,step*.62))};
+ return {positions,step,left:0,width:Math.max(1,Math.min(24,step*.62))};
 }
 function slotAt(x,{left,step,count,positions}){
  const slot=Math.floor((x-left)/step);
