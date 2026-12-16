@@ -221,6 +221,20 @@ with sync_playwright() as pw:
  page.evaluate('testRangeQuote(NaN)')
  assert page.locator('#dpPrYearTrack').is_visible()
  assert page.locator('#dpPrYearTrack').get_attribute('data-marker')=='unavailable'
+ # Recreate the sparse monthly price axis using synthetic $110–$150 bars.
+ page.locator('[data-pc-period="1M"]').click()
+ page.evaluate("""()=>{
+  const dates=dpExchange.expectedCompleted(Date.now(),20);
+  const history=dates.map((date,i)=>{const price=116+i*1.6;return {date,open:price,close:price+1,low:price-2,high:price+3,volume:1000};});
+  DPPriceChart.sync({scope:'monthly-axis-test',ticker:'TEST',history,quote:null,canLoad:false});
+ }""")
+ for width in (1920,390):
+    page.set_viewport_size({'width':width,'height':900})
+    page.mouse.move(2,2)
+    page.wait_for_timeout(250)
+    labels=page.evaluate('axisLabels')
+    assert len(labels)>=3,(width,labels)
+    assert all(b['y']-a['y']>=17 for a,b in zip(labels,labels[1:])),labels
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed')
  browser.close()

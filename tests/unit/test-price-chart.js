@@ -149,3 +149,11 @@ test('price ticks are unique, bounded, evenly spaced and adapt to height',()=>{
  assert.ok(priceTicks(335,438,400).length>priceTicks(335,438,100).length);
  for(const args of [[10,10,180],[NaN,20,100],[10,20,0],[20,10,100]])assert.deepEqual(priceTicks(...args),[]);
 });
+
+test('compact monthly chart retains rounded labels when a coarse step leaves only two',()=>{
+ assert.deepEqual(priceTicks(110.3,153.6,125).map(t=>t.price),[150,140,130,120]);
+ assert.deepEqual(priceTicks(110.3,153.6,50).map(t=>t.price),[150,125]);
+ assert.deepEqual(priceTicks(128.2,152.6,125).map(t=>t.price),[150,140,130]);
+ const tiny=priceTicks(.001103,.001536,125);
+ assert.deepEqual(tiny.map(t=>t.label),['$0.0015','$0.0014','$0.0013','$0.0012']);
+});

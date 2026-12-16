@@ -56,12 +56,26 @@ function priceTicks(lo,hi,height){
  const span=hi-lo;
  if(!Number.isFinite(span)||span<=0||!Number.isFinite(height)||height<=0)return [];
  const intervals=Math.max(2,Math.min(12,Math.floor(height/36)));
- const raw=span/intervals,unit=10**Math.floor(Math.log10(raw));
- const factor=[1,2,2.5,5,10].find(x=>x*unit>=raw*(1-1e-12)),step=factor*unit;
+ const raw=span/intervals,exponent=Math.floor(Math.log10(raw)),unit=10**exponent;
+ const factors=[.1,.2,.25,.5,1,2,2.5,5,10];
+ let index=factors.findIndex(x=>x*unit>=raw*(1-1e-12));
+ if(index<0)return [];
+ // A coarse rounded interval can leave only two ticks inside the bounds.
+ // Prefer a finer natural interval when the extra labels fit vertically.
+ const tickCount=step=>Math.floor(hi/step+1e-10)-Math.ceil(Math.max(0,lo)/step-1e-10)+1;
+ if(tickCount(factors[index]*unit)<3){
+  for(let j=index-1;j>=0;j--){
+   const finer=factors[j]*unit;
+   if(!Number.isFinite(finer)||finer<=0||height*(finer/span)<TAG_H+4)break;
+   if(tickCount(finer)>=3){index=j;break;}
+  }
+ }
+ const factor=factors[index],step=factor*unit;
  if(!Number.isFinite(step)||step<=0)return [];
- const digits=Math.max(0,Math.min(100,-Math.floor(Math.log10(raw))+(factor===2.5?1:factor===10?-1:0)));
+ const decimals=factor===.25?2:factor<1||factor===2.5?1:factor===10?-1:0;
+ const digits=Math.max(0,Math.min(100,-exponent+decimals));
  const first=Math.ceil(Math.max(0,lo)/step-1e-10),last=Math.floor(hi/step+1e-10),ticks=[];
- for(let i=0;i<=intervals+1&&first+i<=last;i++){
+ for(let i=0;i<14&&first+i<=last;i++){
   const price=Number(((first+i)*step).toFixed(digits));
   if(price<lo||price>hi||ticks.at(-1)?.price===price)continue;
   const label='$'+price.toFixed(digits).replace(/(\.\d*?[1-9])0+$|\.0+$/,'$1');

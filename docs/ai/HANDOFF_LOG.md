@@ -161,3 +161,6 @@ Branch fix/weekly-chart from 40f6091a0c2f4e21b263170636081e9759e9d688. On-demand
 
 ## 2026-12-16 rounded chart axis
 Baseline and rollback ded1e3cbce5e65a001e86e49edf6e93f9a3f2a6b. Weekly release backend verification was supplied by owner: dpCapitalV1Api revision dpcapitalv1api-00027-zuk and dpCapitalVaultPilot revision dpcapitalvaultpilot-00003-nog. Pages served matching weekly assets. This narrow frontend change rounds grid ticks only, selecting the interval from visible plot height and span. Exact price tags, bounds and engine are preserved. Build check, 72/72 unit tests, three mocked browser suites passed, including grid text checks for eight timeframes at widths 1920 and 390. Owner explicitly approved deployment. Authenticated live check remains pending.
+
+## 2026-12-16 rounded grid density correction
+Baseline and rollback 8eb72c6031da275f998d24f024266249a997a5d5. Production screenshot showed only $120 and $140 on 1M because the coarse step yielded fewer than three in-range ticks. Choose a finer natural step when it supplies at least three labels with sufficient vertical separation. No axis bounds, data, calculation or backend changes. 73 unit tests, build check and all three mock browser suites passed, including reproduced monthly range on desktop and mobile. Correction to approved price-axis release.
