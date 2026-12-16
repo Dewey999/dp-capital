@@ -227,13 +227,13 @@ if(shell){let previousUid=null;setInterval(()=>{const uid=typeof activeUid==='un
 let v106OptionPaint=null;function v106ScheduleOptionPaint(){if(v106OptionPaint!==null)return;v106OptionPaint=setTimeout(()=>{v106OptionPaint=null;if(authorized&&!app.hidden&&!document.hidden)renderOptions();},750);}
 document.addEventListener('dpMarketQuotes',e=>{if(app.hidden)return;const target=val('paTarget').toUpperCase(),q=e.detail[target];if(q&&marketContext?.ticker===target&&Date.parse(q.asOf)>=Date.parse(marketContext.quote?.asOf||'1970-01-01')){const old=marketContext.quote;marketContext={...marketContext,quote:q};if(!old||old.asOf!==q.asOf||old.price!==q.price||old.previousClose!==q.previousClose){const el=$('dpStockPrice');txt('dpStockPrice',money(q.price));el.hidden=false;el.classList.remove('v904-price-unavailable');el.title=quoteText(q);txt('v104StockAge','Finnhub · '+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'));dpAnimateQuote(el,target,q.price,Date.parse(q.asOf),Date.now()-Date.parse(q.asOf)<60000);const ch=q.previousClose>0?q.price/q.previousClose-1:NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();v106ScheduleOptionPaint();}}if(overviewCredential!==dpCredentialGeneration){clearOverview();overviewCredential=dpCredentialGeneration;}for(const [t] of overviewSymbols)if(e.detail[t])paintOverview(t,e.detail[t]);});
 function v105InvalidateAlpaca(){v105AlpacaEnabled=false;++dpAlpacaGeneration;++quoteSeq;bars=[];historyTicker='';dataLabel='';if(marketContext)marketContext={...marketContext,historySource:null,fetchedAt:null,warnings:[],shadowHistoryResponse:null,historyAudit:null};resetOptions();setAlpaca('off','Credentials changed; connect Alpaca.');renderWorkspace();}
-function v105InvalidateFinn(){dpWatchCacheClear();v105FinnEnabled=false;dpKeysChanged();++quoteSeq;marketContext=null;bars=[];historyTicker='';dataLabel='';resetOptions();clearOverview();renderWorkspace();}
+function v105InvalidateFinn(keepCache){if(keepCache!==true)dpWatchCacheClear();v105FinnEnabled=false;dpKeysChanged();++quoteSeq;marketContext=null;bars=[];historyTicker='';dataLabel='';resetOptions();clearOverview();renderWorkspace();}
 $('paFinnKey').addEventListener('input',v105InvalidateFinn);
 for(const id of ['paAlpacaKey','paAlpacaSecret'])$(id).addEventListener('input',v105InvalidateAlpaca);
 for(const id of ['dpFeed','dpEnv'])$(id).addEventListener('change',v105InvalidateAlpaca);
 $('v105FinnDisconnect').onclick=()=>{if(dpVaultEligible())return dpVaultDisconnect('Finn');$('paFinnKey').value='';v105InvalidateFinn();saveDevice('Finn');};
 $('v105AlpacaDisconnect').onclick=()=>{if(dpVaultEligible())return dpVaultDisconnect('Alpaca');$('paAlpacaKey').value='';$('paAlpacaSecret').value='';v105InvalidateAlpaca();saveDevice('Alpaca');};
-$('dpFinnTest').onclick=async()=>{const uid=activeUid,gen=dpCredentialGeneration;finnState('busy','Checking Finnhub…');try{const d=await dpMarket('finn-quotes',{symbols:['SPY']});if(uid!==activeUid||gen!==dpCredentialGeneration)return;if(!d.quotes?.SPY)throw Error('No valid Finnhub quote returned.');v105FinnEnabled=true;finnLastREST=Date.now();dpPublishQuotes(d.quotes);finnState('limited','Finnhub REST verified; connecting stream');syncWatchlistStream();saveDevice('Finn');if(val('paTarget')&&!marketBusy)$('paFetch').click();}catch(e){if(uid===activeUid&&gen===dpCredentialGeneration)finnState('error',e.message);}};
+$('dpFinnTest').onclick=async()=>{const uid=activeUid,gen=dpCredentialGeneration;finnState('busy','Checking Finnhub…');try{const symbols=[...new Set(['SPY',...(watchIsOn()?getWatchSymbols():[]),...dpPollingSymbols()])].filter(t=>/^[A-Z][A-Z0-9.\-]{0,15}$/.test(t)).slice(0,30),batches=[];for(let i=0;i<symbols.length;i+=12)batches.push(symbols.slice(i,i+12));const sent=Date.now(),[first,...rest]=batches.map(batch=>dpMarket('finn-quotes',{symbols:batch}));for(const r of rest)r.catch(()=>{});const d=await first;if(uid!==activeUid||gen!==dpCredentialGeneration)return;if(!d.quotes?.SPY)throw Error('No valid Finnhub quote returned.');v105FinnEnabled=true;finnLastREST=Date.now();if(d.rateLimited)quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);for(const t of symbols){finnPollAt.set(t,sent);v106PollSpend.push(sent);}dpPublishQuotes(d.quotes);dpWatchCacheSave();rest.forEach((r,i)=>r.then(x=>{if(uid!==activeUid||gen!==dpCredentialGeneration||!v105FinnEnabled)return;if(x.rateLimited)quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);dpPublishQuotes(x.quotes);dpWatchCacheSave();},()=>{for(const t of batches[i+1])finnPollAt.delete(t);}));finnState('limited','Finnhub REST verified; connecting stream');syncWatchlistStream();saveDevice('Finn');if(val('paTarget')&&!marketBusy)$('paFetch').click();}catch(e){if(uid===activeUid&&gen===dpCredentialGeneration)finnState('error',e.message);}};
 $('dpAlpacaTest').onclick=async()=>{const uid=activeUid,gen=dpAlpacaGeneration;setAlpaca('busy','Checking Alpaca…');try{const d=await dpMarket('market',{target:'SPY',historyOnly:true});if(uid!==activeUid||gen!==dpAlpacaGeneration)return;const ok=!!d.bars?.length;v105AlpacaEnabled=ok;setAlpaca(ok?'on':'error',ok?'Historical data verified':'No historical bars returned.');if(ok){saveDevice('Alpaca');if(val('paTarget')&&!marketBusy)$('paFetch').click();}}catch(e){if(uid===activeUid&&gen===dpAlpacaGeneration)setAlpaca('error',e.message)}};
 /* v902 local vault below */
 // Options, autocomplete, connection indicators, and account-scoped automatic local vault.
@@ -606,9 +606,9 @@ function dpVaultRender(){
  $('dpForget').disabled=locked||(account?!Object.values(dpVaultState.providers).some(p=>p.saved):dpVaultMode!=='device');
  $('dpVaultRetry').hidden=dpVaultMode!=='unavailable';
 }
-function dpVaultClearConnection(n){
+function dpVaultClearConnection(n,keepCache){
  for(const id of dpVaultInputs[n])$(id).value='';
- if(n==='Finn')v105InvalidateFinn();
+ if(n==='Finn')v105InvalidateFinn(keepCache);
  if(n==='Alpaca')v105InvalidateAlpaca();
  if(n==='Claude'){++arCheckEpoch;arChecking=false;arKey='';arVerifiedKey='';arVerifiedModel='';arKeyStatus();arRefresh();}
 }
@@ -622,7 +622,7 @@ function dpVaultDisconnect(n){
 function dpVaultActivate(n){
  if(!dpVaultEligible()||!dpVaultState.providers[dpVaultNames[n]].saved)return;
  const p=dpVaultNames[n];dpVaultState.selected[p]=true;
- dpVaultClearConnection(n);
+ dpVaultClearConnection(n,true);
  if(n==='Alpaca'){$('dpFeed').value=dpVaultState.providers[p].feed;$('dpEnv').value=dpVaultState.providers[p].environment;}
  $('v105Remember'+n).checked=true;dpVaultRender();
  $(dpVaultTests[n]).click();
@@ -736,7 +736,7 @@ async function restoreDevice(uid){
   const providers=dpVaultNormalize(data?.providers);
   dpVaultState={uid,providers,selected:{finnhub:false,alpaca:false,claude:false}};dpVaultMode='account';dpVaultBusy=false;
   arSyncOwner();
-  for(const n of v105Tabs){dpVaultClearConnection(n);$('v105Remember'+n).checked=false;}
+  for(const n of v105Tabs){dpVaultClearConnection(n,providers.finnhub.saved===true);$('v105Remember'+n).checked=false;}
   dpVaultRender();
   for(const n of v105Tabs)if(providers[dpVaultNames[n]].saved)dpVaultActivate(n);
   dpVaultNote('Saved API keys remain on the server. Sign in on any device to reconnect. Unchecked keys are session-only.');

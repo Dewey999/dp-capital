@@ -113,14 +113,6 @@ function loadFromCloud(snapshot) {
   }
   watchlist = data.watchlist?.empty ? [] : toArray(data.watchlist).map(String);
   prefs=data.preferences||{}; window.dpApplyOverviewPrefs?.(); applyPrefs();
-  // Early hydrate cached quotes so the watchlist can paint immediately with last-known prices.
-  if (authorized && activeUid && getWatchSymbols().length) {
-    const cached = dpWatchCacheRead();
-    for (const sym of getWatchSymbols()) {
-      const q = cached[sym];
-      if (q && !quotes[sym]) quotes[sym] = q;
-    }
-  }
 
   if (Object.keys(accounts).length === 0) accounts["Main"] = normalizeAccount();
   if (!accounts[currentAccount]) {
