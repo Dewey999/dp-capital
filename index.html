@@ -19,7 +19,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js">
-<link rel="preload" as="script" href="assets/js/journal.js?v=fastload1">
+<link rel="preload" as="script" href="assets/js/journal.js?v=notes1">
 <link rel="preload" as="script" href="assets/js/market-intelligence.js?v=fastload1">
 <link rel="preload" as="script" href="assets/js/account-and-watchlist.js?v=1">
 <link rel="preload" as="script" href="assets/js/price-chart.js?v=21">
@@ -28,7 +28,7 @@
 <link rel="preload" as="script" href="client-services.js?v=livequotes2">
 <link rel="preload" as="style" href="assets/css/workspace-initial.css?v=2">
 <link rel="preload" as="style" href="assets/css/observation-panel.css?v=startup2">
-<link rel="preload" as="style" href="assets/css/workspace.css?v=fastload1">
+<link rel="preload" as="style" href="assets/css/workspace.css?v=notes1">
 <link rel="preload" as="style" href="assets/css/desktop-layout.css?v=unified1">
 <link rel="preload" as="style" href="assets/css/market-layout.css?v=provider-start1">
 <link rel="preload" as="style" href="assets/css/market-final.css?v=watch-cards5">
@@ -155,13 +155,14 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 
 
   <div class="card journal-tabs" role="tablist" aria-label="Journal views">
-    <button id="tradesTab" role="tab" aria-selected="true" aria-controls="closedTradesView" type="button"><svg class="dp-tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg><span>Trades</span></button>
-    <button id="positionsTab" role="tab" aria-selected="false" aria-controls="openPositionsPanel" type="button" tabindex="-1"><svg class="dp-tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><span>Open Positions</span></button>
+    <button id="positionsTab" role="tab" aria-selected="true" aria-controls="openPositionsPanel" type="button"><svg class="dp-tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><span>Open Positions</span></button>
+    <button id="tradesTab" role="tab" aria-selected="false" tabindex="-1" aria-controls="closedTradesView" type="button"><svg class="dp-tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg><span>Trades</span></button>
     <button id="expensesTab" role="tab" aria-selected="false" aria-controls="expensesPanel" type="button" tabindex="-1"><svg class="dp-tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Zm4 5h6m-6 4h6"/></svg><span>Expenses</span></button>
     <button id="calendarTab" role="tab" aria-selected="false" aria-controls="calendarView" type="button" tabindex="-1"><svg class="dp-tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 4h2"/></svg><span>Calendar</span></button>
+    <button id="notesTab" role="tab" aria-selected="false" aria-controls="notesView" type="button" tabindex="-1"><svg class="dp-tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6M10 12h6M10 16h4"/></svg><span>Notes</span></button>
   </div>
   <div class="journal-workspace" id="journalWorkspace">
-  <div class="grid" id="closedTradesView" role="tabpanel" aria-labelledby="tradesTab">
+  <div class="grid" id="closedTradesView" role="tabpanel" aria-labelledby="tradesTab" hidden>
     <div class="entry-stack">
     <div class="card" id="addTradePanel">
       <h2><svg class="dp-section-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="dp-section-label">Add Trade</span></h2>
@@ -234,7 +235,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
     </div>
   </div>
 
-  <section id="openPositionsPanel" class="grid journal-grid" role="tabpanel" aria-labelledby="positionsTab" hidden>
+  <section id="openPositionsPanel" class="grid journal-grid" role="tabpanel" aria-labelledby="positionsTab">
     <div class="card" id="positionEntry"><h2><svg class="dp-section-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="dp-section-label">Add Position Record</span></h2>
       <p class="open-journal-desc">Record an existing position for the selected account.</p>
 
@@ -317,6 +318,9 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
     </div>
   </details>
   </section>
+  <section id="notesView" role="tabpanel" aria-labelledby="notesTab" hidden>
+    <div class="card dp-notes-card"><div id="dpNotesMount" aria-live="polite">Loading notes…</div></div>
+  </section>
 </div><!-- /journal-workspace -->
 </div><!-- /main -->
 
@@ -343,7 +347,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <script src="v9-engine-refactor.js?v=v5.1-shelf-coverage2" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
 <script src="client-services.js?v=livequotes2" onerror="window.dpStartup.fail('Missing client services. Verify the matching client-services.js file was published.');"></script>
 
-<script src="assets/js/journal.js?v=fastload1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/journal.js?v=notes1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 
 
 
@@ -355,8 +359,11 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 </script>
 <script>
 (function(){
- const tabs=[document.getElementById('tradesTab'),document.getElementById('positionsTab'),document.getElementById('expensesTab'),document.getElementById('calendarTab')];
- const panels=[document.getElementById('closedTradesView'),document.getElementById('openPositionsPanel'),document.getElementById('expensesPanel'),document.getElementById('calendarView')];
+ const tabs=['positionsTab','tradesTab','expensesTab','calendarTab','notesTab'].map(id=>document.getElementById(id));
+ const panels=['openPositionsPanel','closedTradesView','expensesPanel','calendarView','notesView'].map(id=>document.getElementById(id));
+ let notesLoading=false;
+ function showNotes(){if(!authorized||panels[4].closest('[hidden]'))return;if(window.dpNotesRefresh){window.dpNotesRefresh();return;}if(notesLoading)return;notesLoading=true;const script=document.createElement('script');script.src='assets/js/journal-notes.js?v=1';script.onload=()=>{notesLoading=false;window.dpNotesRefresh?.()};script.onerror=()=>{notesLoading=false;document.getElementById('dpNotesMount').textContent='Notes could not load. Reopen the tab to retry.';script.remove()};document.head.append(script)}
+ document.addEventListener('dpDashboardVisibility',showNotes);
  
  const workspace=document.getElementById('journalWorkspace');
  function select(i,preserve=true){
@@ -365,17 +372,18 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
    if(preserve && before>0) workspace.style.setProperty('--journal-min-height',Math.ceil(before)+'px');
    tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;panels[j].hidden=i!==j;});
    paintVisibleJournalLists();
+   if(i===4)showNotes();else window.dpNotesRefresh?.();
    if(preserve){
      const root=document.scrollingElement;
      const deficit=Math.max(0,y+root.clientHeight-root.scrollHeight);
      if(deficit) workspace.style.setProperty('--journal-min-height',Math.ceil(workspace.getBoundingClientRect().height+deficit+1)+'px');
      window.scrollTo({top:y,behavior:'instant'});
    }
-   if(preserve&&authorized)savePref('journalTab',i);if(i===3&&document.getElementById('dpTradingCalendar').open)renderTradingCalendar();
+   if(i===3&&document.getElementById('dpTradingCalendar').open)renderTradingCalendar();
  }
  window.addEventListener('resize',()=>workspace.style.removeProperty('--journal-min-height'));
  tabs.forEach((t,i)=>{t.addEventListener('click',()=>select(i));t.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;select(j);tabs[j].focus({preventScroll:true});}});});
- window.dpSelectJournalTab=i=>select(Number.isInteger(i)&&i>=0&&i<tabs.length?i:0,false);select(0,false);
+ window.dpSelectJournalTab=()=>select(0,false);select(0,false);
 })();
 </script>
 
@@ -512,7 +520,7 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 
 
 <script src="assets/js/price-chart.js?v=21"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=fastload1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
-<script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/workspace-initial.css?v=2"><link rel="stylesheet" href="assets/css/observation-panel.css?v=startup2"><script src="assets/js/observation-panel.js?v=startup2"></script><link rel="stylesheet" href="assets/css/workspace.css?v=fastload1"></body>
+<script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/workspace-initial.css?v=2"><link rel="stylesheet" href="assets/css/observation-panel.css?v=startup2"><script src="assets/js/observation-panel.js?v=startup2"></script><link rel="stylesheet" href="assets/css/workspace.css?v=notes1"></body>
 <link rel="stylesheet" href="assets/css/desktop-layout.css?v=unified1">
 <script id="dp-desktop-fit-measure">
 (()=>{let pending=false;const fit=()=>{pending=false;const grid=document.querySelector('#proApp .v909-research-grid');if(!grid||!grid.getClientRects().length||innerWidth<1000)return;const card=grid.closest('.pro-card');if(!card)return;const cs=getComputedStyle(card);const inset=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderBottomWidth)||0);const h=Math.max(160,Math.floor(document.documentElement.clientHeight-(grid.getBoundingClientRect().top+window.scrollY)-inset-20));const v=h+'px';if(grid.style.getPropertyValue('--dp-grid-fit')!==v)grid.style.setProperty('--dp-grid-fit',v);};const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(fit);}};const start=()=>{const grid=document.querySelector('#proApp .v909-research-grid');if(!grid)return;const ro=new ResizeObserver(schedule);ro.observe(grid);for(const el of document.querySelectorAll('.topbar,#dpOverview,#proApp'))ro.observe(el);const mo=new MutationObserver(schedule);for(let el=grid;el;el=el.parentElement)mo.observe(el,{attributes:true,attributeFilter:['hidden','class']});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);schedule();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();

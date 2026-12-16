@@ -94,20 +94,29 @@ function setStatus(text, online = false) {
 /* ---------- cloud sync ---------- */
 
 let dpNonJournalSnapshotKey=null;
+let dpNotesByAccount = Object.create(null);
 function loadFromCloud(snapshot) {
   if (window.dpStartup.failed || !authorized || !activeUid || auth.currentUser?.uid !== activeUid) return;
   const data = snapshot.val() || {};
-  const journalKey = JSON.stringify([data.accounts || {}, data.manualYears || []]);
+  // Keep note-only updates out of P&L calculations and live quote handlers.
+  const journalAccounts = Object.create(null);
+  dpNotesByAccount = Object.create(null);
+  for (const [name, account] of Object.entries(data.accounts || {})) {
+    const {notes, ...journal} = account || {};
+    dpNotesByAccount[name] = notes || {};
+    journalAccounts[name] = journal;
+  }
+  const journalKey = JSON.stringify([journalAccounts, data.manualYears || []]);
   const journalChanged = dpJournalSnapshotKey !== journalKey;
   const nonJournalKey=JSON.stringify([data.watchlist||[],data.preferences||{},data.currentAccount||null]);
   const nonJournalChanged=dpNonJournalSnapshotKey!==nonJournalKey;
   dpNonJournalSnapshotKey=nonJournalKey;
-  if(!journalChanged&&!nonJournalChanged&&document.body.classList.contains('dashboard-ready'))return;
+  if(!journalChanged&&!nonJournalChanged&&document.body.classList.contains('dashboard-ready')){window.dpNotesRefresh?.();return;}
   if (journalChanged) {
     dpJournalSnapshotKey = journalKey;
     accounts = {};
     Object.keys(data.accounts || {}).forEach(name => {
-      accounts[name] = normalizeAccount(data.accounts[name]);
+      accounts[name] = normalizeAccount(journalAccounts[name]);
     });
     manualYears = new Set(toArray(data.manualYears).map(String));
   }
@@ -118,6 +127,7 @@ function loadFromCloud(snapshot) {
   if (!accounts[currentAccount]) {
     currentAccount = accounts[data.currentAccount] ? data.currentAccount : Object.keys(accounts)[0];
   }
+  window.dpNotesRefresh?.();
   syncWatchlistStream();
   if (journalChanged || !document.body.classList.contains("dashboard-ready")) {
     dpCloudRenderPending = true;
@@ -351,7 +361,7 @@ async function deleteAccount() {
   if (Object.keys(accounts).length <= 1) return toast("You must keep at least one account.");
   const acct = accounts[name];
   if (!acct) return;
-  const answer = await dpPrompt(`Permanently delete "${name}"? This removes all its journal records across all years, including ${acct.trades.length} trades, ${acct.openJournal.length} open position records and ${acct.interest.length} interest records. This cannot be undone. Type the exact account name to confirm:`);
+  const answer = await dpPrompt(`Permanently delete "${name}"? This removes all its journal records across all years, including ${acct.trades.length} trades, ${acct.openJournal.length} open position records and ${acct.interest.length} interest records, and any notes. This cannot be undone. Type the exact account name to confirm:`);
   if (answer === null) return;
   if (answer !== name) return toast("Account name did not match. Nothing was deleted.");
   renamePending = true;
@@ -1176,6 +1186,7 @@ function renderClosedTrades() {
 }
 
 function render() {
+  window.dpNotesRefresh?.();
   updateAccountSelect();
   updateYearSelect();
   const trades = getTradesForYear();
@@ -2341,6 +2352,8 @@ function lockDashboard() {
   if(authorized&&activeUid){try{sessionStorage.removeItem('dpWorkspace:'+activeUid)}catch{}}
   dpWatchCacheClear();
   authorized = false;
+  dpNotesByAccount = Object.create(null);
+  window.dpNotesReset?.();
   dpVaultState=null;dpTokenFlight=null;
   window.dpResearchReset?.();
   setLoginFieldActivity(true);
