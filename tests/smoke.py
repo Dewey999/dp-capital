@@ -92,7 +92,7 @@ with sync_playwright() as pw:
  page.locator('#dpPcHoverPrice').wait_for(state='visible')
  page.locator('#dpPcHoverTime').wait_for(state='visible')
  assert page.locator('#dpPcReset').is_disabled()
- assert page.locator('#dpPcHoverPrice').evaluate("el=>parseFloat(el.style.width)")==70
+ assert page.locator('#dpPcHoverPrice').evaluate("el=>el.scrollWidth<=el.clientWidth+1")
  assert page.locator('#dpPcHoverPrice').evaluate("el=>Math.abs(el.getBoundingClientRect().top+el.getBoundingClientRect().height/2-el.parentElement.getBoundingClientRect().top-parseFloat(el.style.top))<1")
  if page.locator('#dpPcLivePrice').is_visible():
     hover=page.locator('#dpPcHoverPrice').bounding_box();live=page.locator('#dpPcLivePrice').bounding_box()
@@ -245,7 +245,8 @@ with sync_playwright() as pw:
     page.wait_for_timeout(100)
     assert page.evaluate('axisLabels')==before
     tag=page.locator('#dpPcHoverPrice').bounding_box()
-    assert tag['x']+tag['width']<=box['x']+box['width']-72+1
+    grid_left=page.evaluate("""()=>{const c=document.querySelector('#dpPcCanvas'),ctx=c.getContext('2d');ctx.save();ctx.font='11px system-ui';const width=Math.max(...axisLabels.map(t=>ctx.measureText(t.text).width));ctx.restore();return c.getBoundingClientRect().right-6-width;}""")
+    assert tag['x']+tag['width']<grid_left
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed')
  browser.close()

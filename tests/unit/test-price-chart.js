@@ -168,19 +168,29 @@ test('all common chart ranges aim for the same readable tick density',()=>{
  }
 });
 
-const {priceRails}=require('../../assets/js/price-chart.js');
+const {priceRails,compactLevelCaption}=require('../../assets/js/price-chart.js');
 test('separate price tag rail keeps static labels visible with and without S/R',()=>{
  for(const zones of [true,false]){
   for(const w of [500,1000,1600]){
-   const r=priceRails(w,zones);
+   const r=priceRails(w,{axisWidth:36,tagWidth:56,gutterWidth:zones?24:0});
    assert.ok(r.tagLeft>=r.pw+r.gutter);
    assert.ok(r.tagLeft+r.tagWidth<=r.axisLeft);
-   assert.equal(r.tagWidth,70);
+   assert.equal(r.tagWidth,56);
   }
   for(const w of [220,295,390,499]){
-   const r=priceRails(w,zones);
+   const r=priceRails(w,{axisWidth:36,tagWidth:56,gutterWidth:zones?24:0});
    assert.ok(r.tagLeft>=0&&r.tagLeft+r.tagWidth<=r.pw);
-   assert.equal(r.axisLeft,w-72);
+   assert.equal(r.axisLeft,w-36);
   }
  }
+});
+
+test('compact rail preserves chart space and meaningful level identifiers',()=>{
+ const r=priceRails(1000,{axisWidth:36,tagWidth:56,gutterWidth:24});
+ assert.equal(r.pw,880);
+ assert.equal(r.gutter,24);
+ assert.equal(compactLevelCaption({label:'S1 · Immediate',rank:0}),'S1');
+ assert.equal(compactLevelCaption({label:'R4 · Major',rank:3}),'R4 · Major');
+ assert.equal(compactLevelCaption({label:'R4 · Vol. ref',rank:3,estimated:true}),'R4 · Vol. ref');
+ assert.equal(compactLevelCaption({label:'R4 · Major · Hist. ref',rank:3,recovered:true}),'R4 · Hist');
 });
