@@ -111,3 +111,16 @@ test('early repair requires trading after subscription and respects 90s cooldown
  h.advance(18000);h.rest(103);h.runtime.tick();assert.equal(count(),1);
  h.advance(72000);h.rest(104);h.runtime.tick();assert.equal(count(),2);
 });
+test('a ticker with no streamed trades is checked about every 6s among many quiet peers, within budget',()=>{
+ const {symbols,quotes,last}=fixture(20),spent=[],polls=[],counts=new Map();
+ for(let dt=60000;dt<=360000;dt+=3000){
+  // T7 never streams; the others traded 12s ago (quiet, but not silent).
+  const now=origin+dt,jitter=dt%2?1:-1,trades=new Map(symbols.filter(s=>s!=='T7').map(s=>[s,now-12000]));
+  while(spent.length&&spent[0]<=now-60000)spent.shift();
+  for(const s of plan.liveQuotePlan(symbols,quotes,last,now+jitter,day,true,42-spent.length,false,trades)){last.set(s,now);quotes[s].updatedAt=now;spent.push(now);counts.set(s,(counts.get(s)||0)+1);if(s==='T7')polls.push(now);}
+  assert.ok(spent.length<=42);
+ }
+ const gaps=polls.slice(1).map((t,i)=>t-polls[i]);
+ assert.ok(Math.max(...gaps)<=6000,'silent ticker gap '+Math.max(...gaps));
+ assert.equal(counts.size,symbols.length);
+});
