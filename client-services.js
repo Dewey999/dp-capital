@@ -57,6 +57,24 @@ Object.assign(root.DPV9,{seal,open});
   const priority=s=>missing(s)?0:!baseline(s)?1:age(s)>=60000?2:3;
   return [...new Set(symbols)].filter(due).sort((a,b)=>priority(a)-priority(b)||(lastPoll.get(a)||0)-(lastPoll.get(b)||0)).slice(0,Math.max(0,Math.min(12,remaining)));
  };
+ // REST is a fallback, not proof of streaming. A recent REST quote must not
+ // suppress polling for two minutes while a symbol has no active trade feed.
+ // Keep the existing rolling 42-symbol/minute budget; pace routine fallback
+ // at two symbols per three-second tick, with the original startup/force cap.
+ E.liveQuotePlan=function(symbols,quotes,lastPoll,now,day,regular,remaining,force=false,trades=null){
+  if(!regular||force)return E.quotePlan(symbols,quotes,lastPoll,now,day,regular,remaining,force);
+  const unique=[...new Set(symbols)],missing=unique.filter(s=>!Number.isFinite(quotes[s]?.price));
+  const initial=E.quotePlan(missing,quotes,lastPoll,now,day,regular,remaining);
+  if(initial.length)return initial;
+  const streamed=s=>{const t=trades?.get(s);return Number.isFinite(t)&&now-t>=-1000&&now-t<15000;};
+  const baseline=s=>quotes[s]?.baselineDay===day&&Number.isFinite(quotes[s]?.prevClose);
+  const due=unique.filter(s=>!missing.includes(s)&&now-(lastPoll.get(s)||0)>=(streamed(s)?(baseline(s)?120000:30000):15000));
+  due.sort((a,b)=>(Number(baseline(a))-Number(baseline(b)))||(lastPoll.get(a)||0)-(lastPoll.get(b)||0));
+  // Spend newly freed budget on overdue symbols before resuming paced polling.
+  const overdue=due.filter(s=>!streamed(s)&&now-(lastPoll.get(s)||0)>=45000);
+  const chosen=overdue.length?overdue:due;
+  return chosen.slice(0,Math.max(0,Math.min(overdue.length?12:2,remaining)));
+ };
  E.watchHealth=function({open,watched,quotes,now,regular,lastRest,retrying}){const fresh=watched.filter(t=>Number.isFinite(quotes[t]?.updatedAt)&&now-quotes[t].updatedAt>=-1000&&now-quotes[t].updatedAt<60000).length;const recent=watched.filter(t=>Number.isFinite(quotes[t]?.updatedAt)&&now-quotes[t].updatedAt>=-1000&&now-quotes[t].updatedAt<120000).length;const restOK=lastRest>0&&now-lastRest<120000;
   const hasQuotes=watched.some(t=>Number.isFinite(quotes[t]?.price));const severe=watched.length>0&&(!hasQuotes||(regular&&recent<Math.ceil(watched.length/2)));
   return {fresh,recent,severe,mode:open?(severe?'partial':'stream'):retrying?'reconnecting':restOK?'partial':'disconnected',label:open?(severe?'Delayed':'Live'):retrying?'Reconnecting':restOK?'Delayed':'Offline'};
