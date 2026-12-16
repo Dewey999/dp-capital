@@ -210,3 +210,6 @@ Baseline and rollback ff53a6bcf3cada29a9e146ec8931483414200ddd verified on Pages
 
 ## 2026-12-16 — Approved SIP diagnostics release
 Owner confirmed saved SIP selection, no perceived improvement, and approved release after tests. Candidate includes timing change and per-row snapshot outcomes, recognizes wrapped provider HTTP errors without showing raw messages. Rollback ff53a6bcf3cada29a9e146ec8931483414200ddd. Build check, 96 unit tests and three Chromium mock suites passed, including actual row hover text. No authenticated live performance claim. Confirm deployed bytes and inspect row status on the affected account.
+
+## 2026-12-16 — IEX backup release
+Owner authorized push after SIP access denial. Baseline and rollback 4a0d3e994fd56369b4a964002e5de5075399f0df. Reuse the existing batched snapshot route and timing for verified IEX, with no second socket. Engine build check, 99 unit tests, mocked dashboard, vault and observation panel Chromium suites passed. Vault test covers SPY and SPCX receiving IEX while QQQ stays on Finnhub. In a five-minute synthetic replay with 24 continuously fresh peers and a quiet SPY, 92 batches requested only SPY. No authenticated IEX timing measurement. Verify Pages assets after promotion and check real account row sources during regular hours.

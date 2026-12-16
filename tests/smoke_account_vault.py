@@ -37,6 +37,8 @@ with sync_playwright() as pw:
                 state[body['provider']]={'saved':False};data={'saved':False}
             elif name=='vault-save':
                 state[body['provider']]={'saved':True};data={'saved':True}
+            elif name=='quotes' and state['alpaca']['feed']=='iex':
+                data={'quotes':{s:{'price':111,'previousClose':101,'source':'Alpaca IEX (single exchange)','asOf':'2026-12-14T15:00:09Z'} for s in body['symbols']}}
             elif name=='quotes':
                 data={'quotes':{s:{'price':103,'previousClose':101,'source':'Alpaca SIP','asOf':'2026-12-14T15:00:01Z'} for s in body['symbols']}}
             elif name=='finn-quotes':
@@ -92,6 +94,21 @@ with sync_playwright() as pw:
     page.wait_for_function("watchRows.get('SPY').row.title.includes('Finnhub stock trade') && watchPrice('QQQ').price===103",timeout=3000)
     page.evaluate('dpStreamTick()')
     page.wait_for_function("document.getElementById('dpAlpacaTop').title.includes('1/2 rows on SIP')",timeout=3000)
+    state['alpaca']['feed']='iex'
+    page.evaluate("""()=>{
+        ++dpAlpacaGeneration;
+        document.getElementById('dpFeed').value='iex';
+        Date.now=()=>Date.parse('2026-12-14T15:00:10Z');
+        watchlist=['SPY','SPCX','QQQ'];
+        dpPublishQuotes({QQQ:{price:110,previousClose:99,asOf:new Date(Date.now()).toISOString(),source:'Finnhub stock trade'}},true);
+        dpStreamTick();
+    }""")
+    page.wait_for_function("['SPY','SPCX'].every(s=>watchRows.get(s)?.row.title.includes('Alpaca IEX (single exchange)'))",timeout=5000)
+    assert any(n=='quotes' and b=={'useSavedCredentials':True,'symbols':['SPY','SPCX']} for n,b in requests)
+    assert page.evaluate("watchPrice('SPY').change===12 && dpSharedQuote('SPY').price===104 && watchPrice('QQQ').price===110")
+    page.evaluate('dpStreamTick()')
+    page.wait_for_function("document.getElementById('dpAlpacaTop').title.includes('2/3 rows on IEX')",timeout=3000)
+    state['alpaca']['feed']='sip'
     # Long provider details must stay readable and inside the viewport.
     for width in (1440, 768, 390):
         page.set_viewport_size({'width':width,'height':900})
@@ -128,7 +145,7 @@ with sync_playwright() as pw:
         document.getElementById('paAlpacaSecret').value='mock-secret';
         document.getElementById('dpFeed').value='sip';
         v105AlpacaEnabled=true;
-        Date.now=()=>Date.parse('2026-12-14T15:00:04Z');
+        watchlist=['SPY','QQQ']; Date.now=()=>Date.parse('2026-12-14T15:00:04Z');
         dpStreamTick();
     }""")
     page.wait_for_function("watchRows.get('SPY')?.row.title.includes('Alpaca SIP · stream') && watchPrice('SPY').price===106",timeout=5000)

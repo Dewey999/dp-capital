@@ -59,3 +59,6 @@ With Finnhub connected, verified Alpaca configured for SIP, a visible watchlist 
 Skip snapshots for rows with a Finnhub trade under three seconds old. Wait 3.1 seconds after a successful batch before the next snapshot to allow for the backend cache. The Alpaca connection panel and live badge tooltip summarize SIP activity or errors without credentials. The feed selector remains authoritative.
 
 Watchlist row tooltips include the most recent snapshot check, including age at receipt, missing or invalid data, clock issues, recent Finnhub coverage, or sanitized request failures. Historical verification alone does not establish live SIP entitlement.
+
+## 2026-12-16 IEX watchlist backup
+When the verified Alpaca feed is IEX, a visible watchlist with Finnhub connected can now fill missing or quiet prices with authenticated IEX snapshots during regular weekday hours. Skip Finnhub prices under 3 seconds old and recheck on arrival. Require strictly newer IEX trades no more than 15 seconds old. Finnhub wins ties and its same-day baseline takes precedence. IEX is a single exchange. No changes to saved settings, SIP selection, analysis, charts or crypto. The Alpaca panel and hover text report the selected feed and row source.

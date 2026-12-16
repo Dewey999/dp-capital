@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../../assets/js/journal.js'),'utf8');
-const logic=src.slice(src.indexOf('const sipRows='),src.indexOf('const finnRepairAt='));
+const logic=src.slice(src.indexOf('const alpacaRows='),src.indexOf('const finnRepairAt='));
 const flush=()=>new Promise(r=>setImmediate(r));
 const now=Date.parse('2026-12-16T15:00:00Z');
 const quote=(price,offset=0,source='Alpaca SIP')=>({source,price,asOf:new Date(now+offset).toISOString(),previousClose:100});
@@ -16,7 +16,7 @@ function setup(vault,request){
  dpMarket=(path,data,signal)=>{api.calls++;return api.request(data,signal)},dpQuoteDay=()=> 'day',
  DPV9={createStream(){if(api.vault)throw Error('vault used direct socket');return {sync(c){api.cfg=c},stop(){api.stopped=true}}}},
  renderWatchlist=()=>{},dpPriceFlash=()=>{},fmtPrice=p=>p.toFixed(2);
- `+logic+';return {note:s=>sipSession?.notes.get(s),sync:syncWatchSip,price:watchPrice,stop:stopWatchSip,disconnect(){++dpAlpacaGeneration}}')(api));
+ `+logic+';return {note:s=>watchSession?.notes.get(s),sync:syncWatchAlpaca,price:watchPrice,stop:stopWatchAlpaca,disconnect(){++dpAlpacaGeneration}}')(api));
 }
 test('SIP streams all watch symbols, preserves newer trades and isolates analytical quotes',async()=>{
  const h=setup(false,async()=>({quotes:{SPY:quote(102,-500)}}));
@@ -35,10 +35,10 @@ test('vault rejects stale, future, mismatched and non-SIP data and accepts newer
   h.quotes.QQQ={price:105,updatedAt:now+1};assert.equal(h.price('QQQ').price,105);
  }
 });
-test('failed SIP access backs off while Finnhub remains available and IEX stays untouched',async()=>{
+test('failed SIP access backs off while Finnhub remains available and switching feeds resets backoff',async()=>{
  const h=setup(true,async()=>{throw Object.assign(Error(),{httpStatus:403})});
  h.sync();await flush();h.now+=3000;h.sync();assert.equal(h.calls,1);assert.equal(h.price('SPY').price,101);
- h.now+=120000;h.feed='iex';h.sync();assert.equal(h.calls,1);
+ h.now+=120000;h.feed='iex';h.sync();await flush();assert.equal(h.calls,2);assert.match(h.note('SPY'),/IEX access denied/);
 });
 test('no overlapping snapshots or publication after teardown',async()=>{
  let finish;const h=setup(true,()=>new Promise(resolve=>finish=resolve));
@@ -74,4 +74,34 @@ test('per-row diagnostics distinguish missing, delayed, and superseded snapshots
  assert.match(h.note('QQQ'),/missing/);
  assert.match(h.note('SPCX'),/Finnhub newer/);
  assert.equal(h.price('SPCX').price,106);
+});
+const iexQuote=(p,offset=0)=>quote(p,offset,'Alpaca IEX (single exchange)');
+test('IEX fills quiet watchlist rows, preserves Finnhub baseline and yields on a timestamp tie',async()=>{
+ for(const vault of [true,false]){
+  const batches=[];
+  const h=setup(vault,async({symbols})=>{batches.push(symbols);return {quotes:{SPY:iexQuote(103,-100),SPCX:iexQuote(201,-500)}}});
+  h.feed='iex';h.symbols=['SPY','QQQ','SPCX'];
+  h.quotes.QQQ={updatedAt:now-200,price:400,source:'Finnhub stock quote'};
+  Object.assign(h.quotes.SPY,{prevClose:99,baselineDay:'day'});
+  h.sync();await flush();
+  assert.deepEqual(batches,[['SPY','SPCX']]);assert.equal(h.cfg,undefined);
+  assert.equal(h.price('SPY').change,4);assert.equal(h.quotes.SPY.price,101);
+  assert.equal(h.price('SPCX').price,201);assert.equal(h.price('QQQ').price,400);
+  h.quotes.SPCX={price:202,updatedAt:now-500};
+  assert.equal(h.price('SPCX').price,202);h.stop();
+ }
+});
+test('IEX never replaces fresh Finnhub during a pending request',async()=>{
+ let finish;
+ const h=setup(true,()=>new Promise(resolve=>finish=resolve));
+ h.feed='iex';h.sync();h.quotes.SPY={price:120,updatedAt:now-500};
+ finish({quotes:{SPY:iexQuote(123)}});await flush();
+ assert.equal(h.price('SPY').price,120);
+});
+test('IEX rejects other feeds, stale data, clock skew and older trades',async()=>{
+ for(const q of [quote(90),iexQuote(90,-15001),iexQuote(90,100),iexQuote(90,-6000),iexQuote(-1),{...iexQuote(90),symbol:'BAD'}]){
+  const h=setup(true,async()=>({quotes:{SPY:q}}));h.feed='iex';
+  h.quotes.SPY.updatedAt=now-5000;h.sync();await flush();
+  assert.equal(h.price('SPY').price,101);
+ }
 });
