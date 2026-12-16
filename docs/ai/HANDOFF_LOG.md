@@ -170,3 +170,6 @@ Baseline and rollback bfa885519651c5c9aebeda66d1ebc00015598e5f. Owner requested 
 
 ## 2026-12-16 compact chart price columns
 Baseline and rollback cdf65f48a48fa0866d0d1e6880da5feaf630c7e6. Owner requested more horizontal chart area while retaining separate crosshair price. Measure visible static tick labels, precise marker bounds and drawn structural captions to size the columns. Compact structural IDs keep major and recovery suffixes. No hover-driven layout change. Narrow layout still overlays the tag inside the plot. Engine build and 76 unit tests passed; all three mock browser suites passed and desktop screenshot checked. Frontend-only correction to approved chart release.
+
+## 2026-12-16 chart candle readout placement
+Baseline and rollback 1a0ba89d139bc70bf3615b20a9c41570f61ab661. Moved hover candle date/OHLC/volume readout from plotting area to chart header, with a reserved wrapping row at narrow widths. Canvas stays fixed when hovering; existing chart controls and marker behavior preserved. CSS cache version bumped. Engine build check, 76 unit tests and three mock browser suites passed, including desktop/mobile placement, fit and no layout shift. Frontend-only correction in approved chart update scope.

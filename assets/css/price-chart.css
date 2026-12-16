@@ -93,8 +93,20 @@
 #proApp #dpPriceChart #dpPcDeveloping{font-size:10px;color:var(--muted);margin-left:auto}
 #proApp #dpPriceChart #dpPcDeveloping:not([hidden])+.dp-pc-info{margin-left:0}
 #proApp #dpPriceChart .dp-compact-info-body :is(#dpPcReadout,#dpPcStamp){white-space:normal;overflow:visible;min-height:0;margin:0;line-height:1.35;font-size:11px}
-#proApp #dpPriceChart #dpPcHoverReadout{position:absolute;z-index:3;top:4px;right:74px;max-width:calc(100% - 82px);pointer-events:none;white-space:normal;background:var(--card);color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:3px 5px;font-size:10px;line-height:1.25;font-variant-numeric:tabular-nums}
-#proApp #dpPriceChart #dpPcHoverReadout[hidden],#proApp #dpPriceChart #dpPcDeveloping[hidden]{display:none!important}
+/* Place bar details in the title row, outside the plotting area. Reserve
+   the mobile readout row even when idle so hover never shifts the canvas. */
+#proApp #dpPriceChart .dp-pc-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;container-type:inline-size;container-name:dp-chart-header}
+#proApp #dpPriceChart .dp-pc-head strong{grid-column:1;grid-row:1}
+#proApp #dpPriceChart #dpPcExpand{grid-column:3;grid-row:1}
+#proApp #dpPriceChart #dpPcHoverReadout{grid-column:2;grid-row:1;display:block;min-width:0;height:13px;line-height:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums;pointer-events:none}
+#proApp #dpPriceChart #dpPcHoverReadout[hidden]{display:block!important;visibility:hidden}
+#proApp #dpPriceChart #dpPcDeveloping[hidden]{display:none!important}
+@container dp-chart-header (max-width:600px){
+ #proApp #dpPriceChart #dpPcHoverReadout{grid-column:1/-1;grid-row:2;height:26px;white-space:normal;overflow-wrap:anywhere;text-align:left}
+}
+@container dp-chart-header (max-width:270px){
+ #proApp #dpPriceChart #dpPcHoverReadout{height:39px}
+}
 #proApp #dpStrikeLevels .dp-sl-info{margin-right:auto}
 #proApp #dpStrikeLevels .dp-sl-info .dp-compact-info-body{left:0;right:auto;top:calc(100% + 5px);bottom:auto}
 #proApp #dpStrikeLevels .dp-sl-info .dp-sl-foot{margin:0;font-size:11px}
