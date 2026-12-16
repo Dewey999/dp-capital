@@ -158,3 +158,6 @@ Pending authenticated live verification, including provider timing, slow CSS, ra
 
 ## 2026-12-16 weekly chart review
 Branch fix/weekly-chart from 40f6091a0c2f4e21b263170636081e9759e9d688. On-demand half-hour bars for 1W, session dates and ET hover, compact daily fallback. No engine changes. Engine build check, 70 unit tests and all three mocked Chromium suites passed. Synthetic full week 65 bars, Thanksgiving week 59, current session 53 after first interval. Checked 1920 and 390 px. Mock backend routing/cache test passed against a patched copy of the saved staging source. Live service sources, authorized provider checks and both releases pending. See integrations/README.md.
+
+## 2026-12-16 approved weekly release preparation
+Based on ded1e3cbce5e65a001e86e49edf6e93f9a3f2a6b. The separate ops branch adds a Cloud Shell helper to preflight both deployed source copies, retain originals and revision names, apply the weekly adapter and compare the published sources. Simulated both service updates and an idempotent rerun against saved archives. No cloud changes from this environment. A failure after one update can leave a partial release. Check the private rollback directory and service revisions before proceeding. Frontend promotion still targets ded1e3c after backend verification.
