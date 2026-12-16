@@ -118,10 +118,31 @@ async function waitForSelectionQuotes(refresh,signal){
 async function retrieveMarket(target,signal){
  if(marketBusy)throw Error('A market request is already running.');marketBusy=true;$('paFetch').disabled=true;const uid=researchUid,seq=++quoteSeq,gen=dpCredentialGeneration,alpacaGen=dpAlpacaGeneration;
  const active=()=>uid===researchUid&&uid===activeUid&&seq===quoteSeq&&gen===dpCredentialGeneration&&alpacaGen===dpAlpacaGeneration&&!signal?.aborted;
- txt('paMarketStatus','Loading stock and research data…');$('paCandidates').replaceChildren();
+ txt('paMarketStatus','Loading stock and research data…');closeSuggestions();
  try{if(!dpHasFinn()){throw Error('Connect Finnhub for live prices using API settings.');}
  let t=String(target).trim().toUpperCase(),company=marketContext?.ticker===t?marketContext.company:null;
- if(!validTicker(t)||!company){let rows=[];try{const cached=v103CachedSearch(target);const exact=cached.rows.find(r=>r.ticker===t);rows=validTicker(t)&&exact?[exact]:cached.exact?cached.rows:await v103RemoteSearch(target,signal);}catch(e){if(!validTicker(t))throw e;}if(!active())throw Error('Selection changed.');const exact=rows.find(r=>r.ticker===t);if(exact){company=exact.company;}else if(rows.length===1&&!validTicker(t)){t=rows[0].ticker;company=rows[0].company;}else if(!validTicker(t)){renderSuggestions(rows);return {ticker:null};}}
+ // A valid symbol is already sufficient for both providers. Resolve its
+ // optional company label in parallel, keeping company-name searches blocking.
+ if(!company){
+  const cached=v103CachedSearch(target),exact=cached.rows.find(r=>r.ticker===t);
+  if(validTicker(t)){
+   if(exact)company=exact.company;
+   else if(!cached.exact)v103RemoteSearch(target,signal).then(rows=>{
+    if(!active()||marketContext?.ticker!==t||val('paTarget').toUpperCase()!==t)return;
+    const name=rows.find(r=>r.ticker===t)?.company;
+    if(!name)return;
+    company=name;
+    marketContext.company=name;
+    txt('dpStockTitle',t+' · '+name);
+    if(earnStock?.ticker===t){earnStock.company=name;if(!earnPanel.hidden)earnIdentity();}
+   },()=>{}); // A missing display label must not block price or history.
+  }else{
+   const rows=cached.exact?cached.rows:await v103RemoteSearch(target,signal);
+   if(!active())throw Error('Selection changed.');
+   if(rows.length!==1){renderSuggestions(rows);return {ticker:null};}
+   t=rows[0].ticker;company=rows[0].company;
+  }
+ }
  if(!active())throw Error('Selection changed.');earnChoose(t,company);$('paTarget').value=t;$('paTarget').dataset.resolved=t;lastTarget=t;const old=marketContext?.ticker===t?marketContext:null;
  if(historyTicker!==t){bars=[];historyTicker='';dataLabel='';resetOptions();}
  marketContext={ticker:t,company,quote:dpSharedQuote(t),warnings:[],historySource:null,fetchedAt:null};syncWatchlistStream();renderWorkspace();
@@ -284,7 +305,7 @@ function optionInputs(){
  let d=dpSLSelectedDate?dpSLDateDays(dpSLSelectedDate,base):dpSLPresetDte(dpSLPreset||'this-week',base,origin);
  if(!dpSLValidDte(d,base,origin)){dpSLSelectedDate=null;dpSLPreset='this-week';d=dpSLDefaultDte(base,origin);}
  const value=d===null?'':String(d);if(input.value!==value)input.value=value;
- dpSLSyncCalendar();
+ dpSLSyncCalendar(base,origin);
  return {dte:d,expiration:d===null?null:dpSLDateOffset(base,d)};
 }
 function resetOptions(){++optionSeq;clearTimeout(optionTimer);optionContext=null;optionKey='';optionError='';optionFlight=null;optionAt=0;}
@@ -539,11 +560,13 @@ function dpSLRenderDate(dte){
  const display=date?(dpSLRenderDate.formatter??=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})).format(new Date(date+'T00:00:00Z')):null;
  dpSetUI(label,'textContent',display||'Choose date');
  if(nlabel){dpSetUI(nlabel,'textContent',display?n+' DTE':'');dpSetUI(nlabel,'hidden',!display);}
- b.title=display?'Target date '+date+' · calendar days, not a verified listed expiration':'Choose a valid expiration date';
+ dpSetUI(b,'title',display?'Target date '+date+' · calendar days, not a verified listed expiration':'Choose a valid expiration date');
 }
-function dpSLSyncCalendar(){
+function dpSLSyncCalendar(base=dpSLToday(),origin=dpSLModelOrigin()){
  const b=$('dpSLCalendar'),label=$('dpSLCalendarLabel'),input=$('dpDte');if(!b||!label)return;
- const base=dpSLToday(),origin=dpSLModelOrigin();
+ const key=JSON.stringify([base,origin,dpSLSelectedDate,dpSLPreset,input.value]);
+ if(dpSLSyncCalendar.last===key)return;
+ dpSLSyncCalendar.last=key;
  for(const preset of $('dpStrikeLevels').querySelectorAll('[data-sl-preset]')){
   const d=dpSLPresetDte(preset.dataset.slPreset,base,origin),enabled=d!==null;
   if(preset.disabled===enabled)preset.disabled=!enabled;

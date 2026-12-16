@@ -67,7 +67,38 @@ def measure(browser,ROOT):
     })()""")
     page.goto('https://dewey999.github.io/dp-capital/')
     page.wait_for_function('times.alpaca && times.finn && times.claude && document.body.classList.contains("dashboard-ready")',timeout=6000)
-    result=page.evaluate("""async()=>{
+    page.wait_for_function('finnRelayReady',timeout=6000)
+    result=page.evaluate("""async simulate=>{
+      // Optional 25-row replay through the production socket handler and DOM.
+      let tickerTimer, seq=0, last=0, finished;
+      const starts=[],costs=[];
+      const latency=[], base=Date.now();
+      const tickers=['SPY','QQQ','SPCX',...Array.from({length:22},(_,i)=>'T'+i)];
+      if(simulate){
+        document.documentElement.dataset.watch='on';
+        watchlist=tickers;
+        dpStreamTick();
+        const orig=paintWatchlist;
+        paintWatchlist=function(){
+          const before=performance.now();
+          orig();
+          const q=watchRows.get('SPY');
+          if(q?.quote?.updatedAt>base&&q.quote.updatedAt>last){
+            last=q.quote.updatedAt;
+            latency.push(performance.now()-starts[last-base]);
+            costs.push(performance.now()-before);
+            if(q.price.textContent!==fmtPrice(q.quote.price))throw Error('Price mismatch');
+          }
+        };
+        const send=()=>{
+          seq++;starts[seq]=performance.now();
+          if(seq===80){clearInterval(tickerTimer);finished();}
+          const t=base+seq;
+          finnSocket.onmessage({data:JSON.stringify({type:'trade',data:tickers.map((s,i)=>({s,t,p:100+i+seq/100}))})});
+        };
+        var complete=new Promise(resolve=>{finished=resolve});
+        send();tickerTimer=setInterval(send,32);
+      }
       const rows=dpExchange.expectedCompleted(Date.now(),210).map((date,i)=>{
         const p=100+.03*i+5*Math.sin(i/5)+1.5*Math.sin(i*1.7);
         return {date,open:p,high:p+1,low:p-1,close:p,volume:1e6};
@@ -75,6 +106,10 @@ def measure(browser,ROOT):
       const price=rows.at(-1).close, calls=[];
       dpMarket=async (path,body,signal)=>{
         const ticker=body.target||body.symbols?.[0];
+        if(simulate&&path==='finn-search'){
+          await new Promise(resolve=>setTimeout(resolve,120));
+          return {candidates:[{ticker,company:ticker+' Synthetic'}]};
+        }
         if(path!=='market'&&path!=='finn-quotes')return {};
         calls.push([path,ticker]);
         await new Promise((resolve,reject)=>{
@@ -111,8 +146,18 @@ def measure(browser,ROOT):
         if(calls.filter(([n,t])=>n===name&&t===ticker).length!==1)throw Error(JSON.stringify(calls));
       }
       if(document.querySelector('#paTarget').value!=='WXYZ')throw Error('Stale selection');
-      return {requests:calls.length,vaultStart:times['vault-status'],finn:times.finn,alpaca:times.alpaca,claude:times.claude,first,switchMs};
-    }""")
+      let metrics={};
+      if(simulate){
+        await complete;
+        clearInterval(tickerTimer);
+        await new Promise(resolve=>setTimeout(resolve,100));
+        if(!latency.length||tickers.some(s=>watchRows.get(s)?.quote?.updatedAt!==base+seq))throw Error('Lost last trade');
+        if(!document.getElementById('dpStockTitle').textContent.includes('WXYZ Synthetic'))throw Error('Late name overwrote selection');
+        latency.sort((a,b)=>a-b);costs.sort((a,b)=>a-b);
+        metrics={rowWorkMs:costs[Math.floor(costs.length/2)],paintMedian:latency[Math.floor(latency.length/2)],paintP95:latency[Math.floor(latency.length*.95)],updates:latency.length,emitted:seq};
+      }
+      return {...metrics,requests:calls.length,vaultStart:times['vault-status'],finn:times.finn,alpaca:times.alpaca,claude:times.claude,first,switchMs};
+    }""", "--traffic" in sys.argv)
     assert not errors,errors
     assert sum(n=='vault-status' for n,b in requests)==1
     assert not any(n=='advanced-research' for n,b in requests)

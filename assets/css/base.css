@@ -479,8 +479,11 @@ html[data-watch=off] #watchPanel .watch-head{height:100%!important;min-height:48
 .chart-wrap .tip{transform:none!important;max-width:calc(100% - 8px);white-space:normal;overflow-wrap:anywhere;border-radius:8px;padding:8px 10px;line-height:1.45;box-shadow:0 4px 14px #0002;background:var(--card);font-variant-numeric:tabular-nums}
 .chart-wrap .tip .d{margin-bottom:3px}
 #watchPanel .quote-row .q-price{border-radius:5px;justify-self:end;max-width:100%;padding:2px 3px;margin:-2px -3px;white-space:nowrap}
-#watchPanel .q-price.dp-price-up{animation:dpPriceUp 750ms ease-out both}
-#watchPanel .q-price.dp-price-dn{animation:dpPriceDown 750ms ease-out both}
+#watchPanel .q-price.dp-price-up{animation:var(--dp-flash-up,dpPriceUp) 750ms ease-out both}
+#watchPanel .q-price.dp-price-dn{animation:var(--dp-flash-dn,dpPriceDown) 750ms ease-out both}
+@keyframes dpPriceUpAlt{0%,14%{background:var(--green-soft);color:var(--green-text)}100%{background:transparent;color:var(--text)}}
+@keyframes dpPriceDownAlt{0%,14%{background:var(--red-soft);color:var(--red-text)}100%{background:transparent;color:var(--text)}}
+.dp-flash-alt{--dp-flash-up:dpPriceUpAlt;--dp-flash-dn:dpPriceDownAlt}
 @keyframes dpPriceUp{0%,14%{background:var(--green-soft);color:var(--green-text)}100%{background:transparent;color:var(--text)}}
 @keyframes dpPriceDown{0%,14%{background:var(--red-soft);color:var(--red-text)}100%{background:transparent;color:var(--text)}}
 @media(prefers-reduced-motion:reduce){#watchPanel .q-price.dp-price-up,#watchPanel .q-price.dp-price-dn{animation:none}}

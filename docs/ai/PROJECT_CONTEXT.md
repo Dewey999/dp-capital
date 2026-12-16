@@ -68,3 +68,6 @@ An active price without its previous close remains eligible for a batched snapsh
 
 ## 2026-12-16 Header alignment
 For stocks shared with the visible watchlist, the market overview cards use the watchlist price, source, timestamp, baseline and percentage. Repaint affected cards during row updates and resolve the same display choice on Finnhub callbacks. Analytical quotes, selected-stock research, chart and crypto contracts remain independent.
+
+## 2026-12-16 Dashboard startup and interaction performance
+Keep baseline/dashboard-2026-12-16 at 802ea1c599d01baf768eb37c1a0c8882ec75d157 as the owner-selected comparison and rollback point. The auth observer registers during journal script execution. Only the latest queued notification is delivered once the workspace is initialized. Preloads preserve CSS order. Valid ticker selections overlap optional company search with existing quote/history requests. Identity, generation and selection guards reject obsolete labels. Non-symbol search still resolves first. Reuse calendar controls for unchanged date, session origin and selection. Alternate identical price animation keyframes to avoid synchronous layout reads. Preserve per-trade timestamps and existing quote and chart schedules.

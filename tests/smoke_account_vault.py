@@ -134,6 +134,22 @@ with sync_playwright() as pw:
             r.change.textContent===(i?'-1.98%':'+1.98%') && r.row.title.includes('Finnhub stock trade');
     })''',timeout=4000)
     assert page.evaluate("dpSharedQuote('AMZN').previousClose===null && watchPrice('AMZN').price===103")
+    # Two consecutive increases must both restart the flash, with no extra tick.
+    animations=page.evaluate('''()=>{
+        const el=watchRows.get('META').price;
+        const run=dir=>{
+            dpPriceFlash('META',dir);
+            paintWatchlist();
+            const style=getComputedStyle(el);
+            return [style.animationName,style.animationDuration];
+        };
+        return [run('up'),run('up'),run('dn')];
+    }''')
+    assert {a[0] for a in animations[:2]}=={'dpPriceUp','dpPriceUpAlt'},animations
+    assert animations[2][0].startswith('dpPriceDown') and all(a[1]=='0.75s' for a in animations)
+    page.emulate_media(reduced_motion='reduce')
+    assert page.evaluate("getComputedStyle(watchRows.get('META').price).animationName==='none'")
+    page.emulate_media(reduced_motion='no-preference')
     state['alpaca']['feed']='sip'
     # Long provider details must stay readable and inside the viewport.
     for width in (1440, 768, 390):

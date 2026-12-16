@@ -2115,7 +2115,15 @@ function dpLogo(symbol){
 }
 function dpSetLogo(host,symbol){const current=host.querySelector(':scope > .v908-logo');if(current?.dataset.symbol===symbol)return;current?.remove();if(symbol)host.prepend(dpLogo(symbol));}
 const dpPriceStates=new WeakMap();
-function dpAnimateQuote(el,symbol,value,stamp,fresh=true){const old=dpPriceStates.get(el);if(!Number.isFinite(value)||!Number.isFinite(stamp)||!symbol){dpPriceStates.delete(el);el.classList.remove('dp-price-up','dp-price-dn');return;}if(old?.symbol===symbol&&stamp<old.stamp)return;dpPriceStates.set(el,{symbol,value,stamp});if(!fresh||!old||old.symbol!==symbol){el.classList.remove('dp-price-up','dp-price-dn');return;}if(stamp<=old.stamp||Math.round(old.value*100)===Math.round(value*100))return;el.classList.remove('dp-price-up','dp-price-dn');void el.offsetWidth;el.classList.add(value>old.value?'dp-price-up':'dp-price-dn');}
+function dpAnimateQuote(el,symbol,value,stamp,fresh=true){const old=dpPriceStates.get(el);if(!Number.isFinite(value)||!Number.isFinite(stamp)||!symbol){dpPriceStates.delete(el);el.classList.remove('dp-price-up','dp-price-dn');return;}if(old?.symbol===symbol&&stamp<old.stamp)return;dpPriceStates.set(el,{symbol,value,stamp});if(!fresh||!old||old.symbol!==symbol){el.classList.remove('dp-price-up','dp-price-dn');return;}if(stamp<=old.stamp||Math.round(old.value*100)===Math.round(value*100))return;el.classList.remove('dp-price-up','dp-price-dn');
+ dpStartPriceFlash(el,value>old.value?'dp-price-up':'dp-price-dn');
+}
+// Alternate identical keyframes on consecutive flashes so the browser can
+// restart the animation without a synchronous layout read.
+function dpStartPriceFlash(el,cls){
+ el.classList.toggle('dp-flash-alt');
+ el.classList.add(cls);
+}
 const watchRows = new Map();
 const watchRowTemplate = document.createElement('template');
 watchRowTemplate.innerHTML = `<div class="quote-row" tabindex="0" data-stale="true">
@@ -2207,7 +2215,7 @@ function paintWatchlist() {
     syncWatchRows(host,symbols,editing);
     host._watchKey = key;
   }
-  const now = Date.now(), restarting = [], cachedQuotes=dpWatchCacheRead();
+  const now = Date.now(), cachedQuotes=dpWatchCacheRead();
   watchNeedsPrices = false;
   for (const symbol of symbols) {
     const nodes = watchRows.get(symbol);
@@ -2233,8 +2241,15 @@ function paintWatchlist() {
 
     const change = hasPrice ? q.change : NaN, pct = hasPrice ? q.pct : NaN;
     const direction = !Number.isFinite(change) ? 'muted' : change >= 0 ? 'positive' : 'negative';
+    // Tooltip resolution is one second. Keep full trade timestamps in the
+    // quote and avoid reformatting the same second on every incoming tick.
+    const second=hasPrice?Math.floor(q.updatedAt/1000):null;
+    if(hasPrice&&nodes.stampSecond!==second){
+      nodes.stampSecond=second;
+      nodes.stampText=v106WatchStamp.format(q.updatedAt);
+    }
     const title = (saved ? saved+' · ' : '')+(hasPrice ?
-      `${q.cached?'Cached last-reported price · ':''}${q.source} · ${v106WatchStamp.format(q.updatedAt)} · ${minutes} min old${q.prevClose?` · Prev $${q.prevClose.toFixed(2)}`:''}` : 'Waiting for quote')+(alpacaNote?' · '+alpacaNote:'');
+      `${q.cached?'Cached last-reported price · ':''}${q.source} · ${nodes.stampText} · ${minutes} min old${q.prevClose?` · Prev $${q.prevClose.toFixed(2)}`:''}` : 'Waiting for quote')+(alpacaNote?' · '+alpacaNote:'');
     const priceText = hasPrice ? fmtPrice(q.price) : '--';
     const changeText = Number.isFinite(pct) ? (pct >= 0 ? '+' : '')+pct.toFixed(2)+'%' : '—';
     const deltaText = Number.isFinite(change) ? (change >= 0 ? '+' : '')+change.toFixed(2) : '';
@@ -2247,14 +2262,10 @@ function paintWatchlist() {
     if (nodes.delta.className !== 'q-sub '+direction) nodes.delta.className = 'q-sub '+direction;
     const id = flash ? String(flash.id) : '';
     if (nodes.price.dataset.flash !== id) {
-      nodes.price.className = 'q-price';
+      nodes.price.classList.remove('dp-price-up','dp-price-dn');
       nodes.price.dataset.flash = id;
-      if (flash) restarting.push([nodes.price,'dp-price-'+flash.dir]);
+      if (flash) dpStartPriceFlash(nodes.price,'dp-price-'+flash.dir);
     }
-  }
-  if (restarting.length) {
-    void host.offsetWidth;
-    for (const [price, cls] of restarting) price.classList.add(cls);
   }
 }
 document.addEventListener('dpDashboardVisibility',() => {
@@ -2358,10 +2369,23 @@ function lockDashboard() {
   subscribedSyms.clear();
   setStatus("Signed out");
 }
+// Start listening while the remaining UI scripts load. Only the latest
+// notification may run once the account and market handlers are installed.
+let dpAuthReady=false,dpPendingAuth=null;
 function dpStartAuth(){
-if(window.dpStartup.failed)return;
-window.dpStartup.arm("Restoring authentication");
-auth.onAuthStateChanged(user => {
+ if(window.dpStartup.failed||dpAuthReady)return;
+ window.dpStartup.arm("Restoring authentication");
+ dpAuthReady=true;
+ const pending=dpPendingAuth;
+ dpPendingAuth=null;
+ pending?.();
+}
+function dpDeliverAuth(callback){
+ if(window.dpStartup.failed)return;
+ if(dpAuthReady)callback();
+ else dpPendingAuth=callback;
+}
+if(!window.dpStartup.failed)auth.onAuthStateChanged(user=>dpDeliverAuth(()=>{
   if(window.dpStartup.failed)return;
   const uid = user?.uid || null;
   // A fresh document on account changes clears all forms, chart caches and pending callbacks.
@@ -2396,14 +2420,13 @@ auth.onAuthStateChanged(user => {
   db.goOnline();
   dataRef.on("value", loadFromCloud, cloudError);
   document.dispatchEvent(new Event("dpAuthAccountChanged"));
-}, () => {
+}),()=>dpDeliverAuth(()=>{
   lockDashboard();
   document.body.classList.add("auth-resolved");
   authMessage.textContent = "Authentication unavailable. Reload and check your connection.";
   setAuthControls(false);
   window.dpStartup.done();
-});
-}
+}));
 function authError(err) {
   const messages = {
     "auth/network-request-failed": "Network error. Check your connection.",
