@@ -156,7 +156,7 @@ with sync_playwright() as pw:
         page.locator('[data-pc-period="'+period+'"]').click()
         page.wait_for_timeout(80)
         labels=page.evaluate('axisLabels')
-        assert len(labels)>=1, (width,period,labels)
+        assert (1 if period=='1D' else 3)<=len(labels)<=6, (width,period,labels)
         assert all(float(r['text'][1:])*100%1<1e-7 or abs(float(r['text'][1:])*100%1-1)<1e-7 for r in labels),labels
         assert len({r['text'] for r in labels})==len(labels),labels
         assert all(b['y']-a['y']>=17 for a,b in zip(labels,labels[1:])),labels
@@ -221,20 +221,31 @@ with sync_playwright() as pw:
  page.evaluate('testRangeQuote(NaN)')
  assert page.locator('#dpPrYearTrack').is_visible()
  assert page.locator('#dpPrYearTrack').get_attribute('data-marker')=='unavailable'
- # Recreate the sparse monthly price axis using synthetic $110–$150 bars.
+ # Exercise progressively wider price ranges across periods using independent synthetic bars.
  page.locator('[data-pc-period="1M"]').click()
  page.evaluate("""()=>{
-  const dates=dpExchange.expectedCompleted(Date.now(),20);
-  const history=dates.map((date,i)=>{const price=116+i*1.6;return {date,open:price,close:price+1,low:price-2,high:price+3,volume:1000};});
+  const dates=dpExchange.expectedCompleted(Date.now(),210);
+  const history=dates.map((date,i)=>{const price=i<80?160+60*Math.sin(i/7):i<189?145+32*Math.sin(i/7):116+(i-189)*1.6;return {date,open:price,close:price+1,low:price-2,high:price+3,volume:1000};});
   DPPriceChart.sync({scope:'monthly-axis-test',ticker:'TEST',history,quote:null,canLoad:false});
  }""")
  for width in (1920,390):
     page.set_viewport_size({'width':width,'height':900})
-    page.mouse.move(2,2)
-    page.wait_for_timeout(250)
-    labels=page.evaluate('axisLabels')
-    assert len(labels)>=3,(width,labels)
-    assert all(b['y']-a['y']>=17 for a,b in zip(labels,labels[1:])),labels
+    for period in ('1M','3M','6M','YTD','1Y','MAX'):
+        page.locator('[data-pc-period="'+period+'"]').click()
+        page.mouse.move(2,2)
+        page.wait_for_timeout(120)
+        labels=page.evaluate('axisLabels')
+        assert 4<=len(labels)<=6,(width,period,labels)
+        assert all(b['y']-a['y']>=17.9 for a,b in zip(labels,labels[1:])),labels
+    # Hover at a static tick's vertical coordinate. Static grid labels must stay.
+    before=page.evaluate('axisLabels')
+    box=page.locator('#dpPcCanvas').bounding_box()
+    page.locator('#dpPcCanvas').hover(position={'x':box['width']*.3,'y':before[1]['y']})
+    page.locator('#dpPcHoverPrice').wait_for(state='visible')
+    page.wait_for_timeout(100)
+    assert page.evaluate('axisLabels')==before
+    tag=page.locator('#dpPcHoverPrice').bounding_box()
+    assert tag['x']+tag['width']<=box['x']+box['width']-72+1
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed')
  browser.close()

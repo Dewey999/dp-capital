@@ -48,6 +48,16 @@ const volumeFmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:4});
 function fullVolume(v){return Number.isFinite(v)&&v>=0?volumeFmt.format(v):'—';}
 function rangeMarker(r,p){if(!r||!Number.isFinite(r.low)||!Number.isFinite(r.high)||r.low<=0||r.high<r.low)return null;if(!Number.isFinite(p)||p<=0)return {position:null,status:'unavailable'};return {position:p<r.low?0:p>r.high?100:r.high===r.low?50:Math.max(0,Math.min(100,(p-r.low)/(r.high-r.low)*100)),status:p<r.low?'below':p>r.high?'above':'within'};}
 const AXIS=72,TAG_H=18;
+// Reserve the cursor/live-price column on wider layouts, between the
+// structural captions and the static grid scale. Small charts overlay it
+// inside the plot, leaving the structural and static axis labels intact.
+function priceRails(w,hasZones){
+ const axisLeft=w-AXIS,rail=w>=500?AXIS:0;
+ const gutter=hasZones?Math.min(72,Math.floor((axisLeft-rail)*.22)):0;
+ const pw=axisLeft-rail-gutter,tagWidth=Math.max(1,Math.min(AXIS-2,rail?rail-2:pw-2));
+ const tagLeft=rail?axisLeft-rail+1:Math.max(0,pw-tagWidth-1);
+ return {axisLeft,gutter,pw,tagLeft,tagWidth};
+}
 function viewWindow(total,width,limit=Infinity,offset=0){const normal=Math.min(total,Math.max(1,Math.floor((width-AXIS)/3))),count=Math.min(total,Number.isFinite(limit)?Math.max(1,limit):normal),back=Math.min(Math.max(0,offset),Math.max(0,total-count));return {normal,count,back,changed:count!==normal||back!==0};}
 function axisPrice(p){return Number.isFinite(p)?'$'+p.toFixed(Math.abs(p)<1?4:Math.abs(p)<10?3:2):'—';}
 // Round only the grid interval. Keep the chart bounds, quote tags and
@@ -55,24 +65,25 @@ function axisPrice(p){return Number.isFinite(p)?'$'+p.toFixed(Math.abs(p)<1?4:Ma
 function priceTicks(lo,hi,height){
  const span=hi-lo;
  if(!Number.isFinite(span)||span<=0||!Number.isFinite(height)||height<=0)return [];
- const intervals=Math.max(2,Math.min(12,Math.floor(height/36)));
- const raw=span/intervals,exponent=Math.floor(Math.log10(raw)),unit=10**exponent;
- const factors=[.1,.2,.25,.5,1,2,2.5,5,10];
- let index=factors.findIndex(x=>x*unit>=raw*(1-1e-12));
- if(index<0)return [];
- // A coarse rounded interval can leave only two ticks inside the bounds.
- // Prefer a finer natural interval when the extra labels fit vertically.
- const tickCount=step=>Math.floor(hi/step+1e-10)-Math.ceil(Math.max(0,lo)/step-1e-10)+1;
- if(tickCount(factors[index]*unit)<3){
-  for(let j=index-1;j>=0;j--){
-   const finer=factors[j]*unit;
-   if(!Number.isFinite(finer)||finer<=0||height*(finer/span)<TAG_H+4)break;
-   if(tickCount(finer)>=3){index=j;break;}
-  }
+ // Prefer the same density on every timeframe. Short charts may fit fewer
+ // labels; keep their text clear and choose natural decimal intervals.
+ const spacing=TAG_H,target=Math.max(1,Math.min(5,Math.floor(height/spacing)+1));
+ const raw=span/Math.max(1,target-1),exponent=Math.floor(Math.log10(raw)),unit=10**exponent;
+ const factors=[.1,.2,.25,.5,1,2,2.5,5,10,20];
+ let best=null;
+ for(const factor of factors){
+  const step=factor*unit;
+  if(!Number.isFinite(step)||step<=0)continue;
+  const first=Math.ceil(Math.max(0,lo)/step-1e-10),last=Math.floor(hi/step+1e-10);
+  const count=last-first+1;
+  if(count<1||count>13||(count>1&&height*(step/span)<spacing))continue;
+  const distance=Math.abs(count-target),intervalDistance=Math.abs(Math.log(step/raw));
+  if(!best||distance<best.distance||(distance===best.distance&&intervalDistance<best.intervalDistance))
+   best={factor,step,distance,intervalDistance};
  }
- const factor=factors[index],step=factor*unit;
- if(!Number.isFinite(step)||step<=0)return [];
- const decimals=factor===.25?2:factor<1||factor===2.5?1:factor===10?-1:0;
+ if(!best)return [];
+ const {factor,step}=best;
+ const decimals=factor===.25?2:factor<1||factor===2.5?1:factor>=10?-1:0;
  const digits=Math.max(0,Math.min(100,-exponent+decimals));
  const first=Math.ceil(Math.max(0,lo)/step-1e-10),last=Math.floor(hi/step+1e-10),ticks=[];
  for(let i=0;i<14&&first+i<=last;i++){
@@ -134,7 +145,7 @@ function developingQuote(bars,observed,q,hours,now){
  if(!last||!observed||!hours||now<hours.open||now>=hours.close||t!==observed.asOf||q?.price!==observed.close||now-t>QUOTE_FRESH||t>now||observed.t<last.t+QUOTE_INTERVAL||last.t<hours.open||last.t>=hours.close)return null;
  return observed;
 }
-if(typeof module==='object'&&module.exports){module.exports={weekRows,intraday,dailyRows,range,select,cursorPrice,rangeMarker,viewWindow,axisPrice,priceTicks,timeTag,candleWidth,plotSlots,slotAt,zoneDistance,fullVolume,structuralBounds,chartZones,chartLabelRows,observedQuote,developingQuote};return;}
+if(typeof module==='object'&&module.exports){module.exports={weekRows,intraday,dailyRows,range,select,cursorPrice,rangeMarker,viewWindow,axisPrice,priceTicks,priceRails,timeTag,candleWidth,plotSlots,slotAt,zoneDistance,fullVolume,structuralBounds,chartZones,chartLabelRows,observedQuote,developingQuote};return;}
 const $=id=>document.getElementById(id),c=$('dpPcCanvas');if(!c)return;
 const host=$('dpPriceChart'),ctx=c.getContext('2d'),fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}),tf=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
 const money=v=>Number.isFinite(v)&&v>0?fmt.format(v):'—',vol=v=>Number.isFinite(v)&&v>=0?compact.format(v):'—',set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v;};
@@ -173,10 +184,10 @@ function draw(){if(!visible())return;const w=c.clientWidth,h=c.clientHeight;if(w
  set('dpPcDeveloping',isWeek?(multi?'30m ET':weekFlight?'Loading 30m…':rows.length?'Daily fallback':'Unavailable'):'Developing');
  $('dpPcEmpty').hidden=!!rows.length;set('dpPcSource',period==='1D'?(source||'Alpaca intraday'):multi?'30m ET · completed regular-session bars · split basis':'Daily history · split basis');$('dpPcStamp').title=$('dpPcSource').textContent;set('dpPcStamp',period==='1D'?(day?day+' ET · completed bars'+(rows.at(-1)?.quoteOnly?' + quote-only':'')+(failed?' · refresh unavailable':''):''):(rows.length?rows[0].date+' – '+rows.at(-1).date:''));if(!rows.length){set('dpPcEmpty',period==='1D'?(flight?'Loading session bars…':s.canLoad?'Intraday bars unavailable':'Connect Alpaca'):'Historical bars unavailable');set('dpPcReadout','');geometry=null;hideHover();$('dpPcLivePrice').hidden=true;return;}
 const st=getComputedStyle(host),color=(k,f)=>st.getPropertyValue(k).trim()||f,muted=color('--muted','#888'),border=color('--border','#888'),text=color('--text','#888'),green=color('--green','#008c55'),red=color('--red','#d22');
-const axisLeft=w-AXIS,ph=h-22,v=$('dpPcVolume').checked,priceH=v?ph*.79:ph,r=range(rows.filter(b=>!b.quoteOnly))||{low:rows[0].low,high:rows[0].high},pad=Math.max((r.high-r.low)*.09,r.high*.0005,.01);let lo=r.low-pad,hi=r.high+pad;
+const ph=h-22,v=$('dpPcVolume').checked,priceH=v?ph*.79:ph,r=range(rows.filter(b=>!b.quoteOnly))||{low:rows[0].low,high:rows[0].high},pad=Math.max((r.high-r.low)*.09,r.high*.0005,.01);let lo=r.low-pad,hi=r.high+pad;
 const q=s.quote,cal=root.dpExchange,session=cal.state(Date.now()),hours=cal.hours(session.day),qt=Date.parse(q?.asOf),live=period==='1D'&&day===session.day&&hours&&qt>=hours.open&&qt<hours.close&&qt<=Date.now()&&Number.isFinite(q?.price)&&q.price>0&&offset===0;
-if(live){lo=Math.min(lo,q.price-pad);hi=Math.max(hi,q.price+pad);}for(const b of rows)if(b.quoteOnly){lo=Math.min(lo,b.low-pad);hi=Math.max(hi,b.high+pad);}const showSR=$('dpPcSR').checked;if(showSR&&offset===0)({lo,hi}=structuralBounds(lo,hi,s.levels,pad));const zones=showSR?chartZones(s.levels,lo,hi):[];const gutter=zones.some(z=>z.boundary!==null)?Math.min(72,Math.floor(axisLeft*.22)):0;const pw=axisLeft-gutter;const weekly=isWeek&&!multi&&!line,{step,left,width:cw}=plotSlots(pw,rows.length,weekly);const y=p=>PRICE_PAD+(hi-p)/(hi-lo)*(priceH-2*PRICE_PAD),x=i=>left+(i+.5)*step;const i=hover<0?rows.length-1:Math.min(hover,rows.length-1),b=rows[i],hy=hover>=0?(Number.isFinite(hoverY)?hoverY:y(b.close)):NaN,hp=cursorPrice(hy,lo,hi,priceH),ly=live?y(q.price):NaN,showLive=live&&(hp===null||Math.abs(hy-ly)>=TAG_H+2),volumeHover=v&&hover>=0&&Number.isFinite(hoverY)&&hoverY>=priceH&&hoverY<=ph;ctx.font='11px system-ui';ctx.textBaseline='middle';
-for(const {price:p,label} of priceTicks(lo,hi,priceH-2*PRICE_PAD)){const yy=y(p);ctx.strokeStyle=border;ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=muted;if((hp===null||Math.abs(yy-hy)>=TAG_H)&&(!showLive||Math.abs(yy-ly)>=TAG_H)){ctx.textAlign='right';ctx.fillText(label,w-6,yy);ctx.textAlign='left';}}
+if(live){lo=Math.min(lo,q.price-pad);hi=Math.max(hi,q.price+pad);}for(const b of rows)if(b.quoteOnly){lo=Math.min(lo,b.low-pad);hi=Math.max(hi,b.high+pad);}const showSR=$('dpPcSR').checked;if(showSR&&offset===0)({lo,hi}=structuralBounds(lo,hi,s.levels,pad));const zones=showSR?chartZones(s.levels,lo,hi):[];const {axisLeft,gutter,pw,tagLeft,tagWidth}=priceRails(w,zones.some(z=>z.boundary!==null));const weekly=isWeek&&!multi&&!line,{step,left,width:cw}=plotSlots(pw,rows.length,weekly);const y=p=>PRICE_PAD+(hi-p)/(hi-lo)*(priceH-2*PRICE_PAD),x=i=>left+(i+.5)*step;const i=hover<0?rows.length-1:Math.min(hover,rows.length-1),b=rows[i],hy=hover>=0?(Number.isFinite(hoverY)?hoverY:y(b.close)):NaN,hp=cursorPrice(hy,lo,hi,priceH),ly=live?y(q.price):NaN,showLive=live&&(hp===null||Math.abs(hy-ly)>=TAG_H+2),volumeHover=v&&hover>=0&&Number.isFinite(hoverY)&&hoverY>=priceH&&hoverY<=ph;ctx.font='11px system-ui';ctx.textBaseline='middle';
+for(const {price:p,label} of priceTicks(lo,hi,priceH-2*PRICE_PAD)){const yy=y(p);ctx.strokeStyle=border;ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=muted;ctx.textAlign='right';ctx.fillText(label,w-6,yy);ctx.textAlign='left';}
 for(const z of zones){const top=y(z.high),bottom=y(z.low);ctx.fillStyle=z.side==='support'?red:green;ctx.globalAlpha=z.recovered?.035:.06;if(!z.estimated)ctx.fillRect(0,top,pw,Math.max(1,bottom-top));if(z.boundary!==null){const yy=y(z.boundary);ctx.lineWidth=.75;ctx.globalAlpha=z.estimated?.45:z.recovered?.36:.55;ctx.strokeStyle=z.estimated?muted:z.side==='support'?red:green;ctx.setLineDash(z.estimated?[2,5]:[4,4]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;}ctx.globalAlpha=1;}
 const maxV=Math.max(1,...rows.filter(b=>!b.quoteOnly).map(b=>b.volume));if(line){ctx.strokeStyle=text;ctx.lineWidth=1.5;ctx.beginPath();rows.forEach((b,i)=>i?ctx.lineTo(x(i),y(b.close)):ctx.moveTo(x(i),y(b.close)));ctx.stroke();ctx.lineWidth=1;}
 rows.forEach((b,i)=>{const xx=x(i),cc=b.close>=b.open?green:red;ctx.fillStyle=cc;ctx.strokeStyle=cc;if(!line){ctx.globalAlpha=b.quoteOnly?.65:1;ctx.beginPath();ctx.moveTo(xx,y(b.high));ctx.lineTo(xx,y(b.low));ctx.stroke();ctx.fillRect(xx-cw/2,Math.min(y(b.open),y(b.close)),cw,Math.max(1,Math.abs(y(b.open)-y(b.close))));ctx.globalAlpha=1;}if(v&&!b.quoteOnly){const vh=b.volume/maxV*(ph-priceH-3);ctx.globalAlpha=volumeHover&&i===hover?.95:.40;ctx.fillRect(xx-cw/2,ph-vh,cw,vh);ctx.globalAlpha=1;}});
@@ -192,7 +203,7 @@ for(const z of chartLabelRows(zones,y,priceH)){
 }
 ctx.font='11px system-ui';ctx.textBaseline='middle';
 if(live){ctx.strokeStyle=muted;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(pw+1,ly);ctx.stroke();ctx.setLineDash([]);}
-const placePrice=(id,p,yy,show)=>{const e=$(id);e.hidden=!show;if(show){set(id,axisPrice(p));e.style.left=(axisLeft+1)+'px';e.style.width=(AXIS-2)+'px';e.style.top=yy+'px';}};
+const placePrice=(id,p,yy,show)=>{const e=$(id);e.hidden=!show;if(show){set(id,axisPrice(p));e.style.left=tagLeft+'px';e.style.width=tagWidth+'px';e.style.top=yy+'px';}};
 placePrice('dpPcLivePrice',q?.price,ly,showLive);$('dpPcLivePrice').dataset.direction=Number.isFinite(q?.previousClose)&&q.previousClose>0?q.price<q.previousClose?'down':q.price>q.previousClose?'up':'flat':'flat';
 const label=b=>period==='1D'?tf.format(new Date(b.quoteOnly?b.asOf:b.t)):multi?b.date.slice(5)+' '+tf.format(new Date(b.t))+' ET':b.date,first=label(rows[0]),last=label(rows.at(-1)),timeY=h-11;
 let tag=null;

@@ -36,3 +36,6 @@ Authentication registration precedes the workspace stylesheet. The first authori
 
 ## 2026-12-16 rounded chart price axis
 The chart grid uses adaptive 1/2/2.5/5 decade multiples based on visible price span and plot height. Trailing decimal zeros are omitted. Price bounds, candle coordinates, crosshair/quote precision and structural engine inputs are unchanged. No backend changes.
+
+## 2026-12-16 consistent price grid and quote/cursor column
+The shared chart grid chooses natural intervals targeting five labels where space allows, based on actual price span and minimum vertical label separation. Wide layouts reserve a stable separate tag column between structural captions and static prices; narrow layouts overlay the cursor/live tags inside the plot to preserve width. Static price labels remain visible during hover. No changes to price bounds, quote precision, data requests or engine.

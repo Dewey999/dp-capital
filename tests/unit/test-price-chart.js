@@ -126,10 +126,10 @@ const {priceTicks}=require('../../assets/js/price-chart.js');
 test('rounded grid prices use natural steps without changing chart bounds or exact price tags',()=>{
  const labels=(lo,hi,h)=>priceTicks(lo,hi,h).map(t=>t.label);
  assert.deepEqual(labels(335.78,438.32,270),['$420','$400','$380','$360','$340']);
- assert.deepEqual(labels(99.6,100.6,180),['$100.6','$100.4','$100.2','$100','$99.8','$99.6']);
- assert.deepEqual(labels(.075,.133,180),['$0.12','$0.1','$0.08']);
+ assert.deepEqual(labels(99.6,100.6,180),['$100.5','$100.25','$100','$99.75']);
+ assert.deepEqual(labels(.075,.133,180),['$0.13','$0.12','$0.11','$0.1','$0.09','$0.08']);
  assert.deepEqual(labels(10,10.04,180),['$10.04','$10.03','$10.02','$10.01','$10']);
- assert.deepEqual(labels(100,110,180),['$110','$108','$106','$104','$102','$100']);
+ assert.deepEqual(labels(100,110,180),['$110','$107.5','$105','$102.5','$100']);
  assert.equal(axisPrice(100.123),'$100.12');
 });
 test('price ticks are unique, bounded, evenly spaced and adapt to height',()=>{
@@ -137,7 +137,7 @@ test('price ticks are unique, bounded, evenly spaced and adapt to height',()=>{
   for(const span of [low*.0001,low*.03,low*.9]){
    for(const height of [50,100,180,400,900]){
     const high=low+span,rows=priceTicks(low,high,height);
-    assert.ok(rows.length>=1&&rows.length<=13,JSON.stringify({low,high,height,rows}));
+    assert.ok(rows.length>=1&&rows.length<=6,JSON.stringify({low,high,height,rows}));
     assert.equal(new Set(rows.map(t=>t.label)).size,rows.length);
     for(const t of rows){assert.ok(t.price>=low&&t.price<=high);assert.equal(Number(t.label.slice(1)),t.price);}
     if(rows.length>2){const step=rows[0].price-rows[1].price;
@@ -146,14 +146,41 @@ test('price ticks are unique, bounded, evenly spaced and adapt to height',()=>{
    }
   }
  }
- assert.ok(priceTicks(335,438,400).length>priceTicks(335,438,100).length);
+ assert.ok(priceTicks(335,438,400).length>priceTicks(335,438,60).length);
  for(const args of [[10,10,180],[NaN,20,100],[10,20,0],[20,10,100]])assert.deepEqual(priceTicks(...args),[]);
 });
 
 test('compact monthly chart retains rounded labels when a coarse step leaves only two',()=>{
  assert.deepEqual(priceTicks(110.3,153.6,125).map(t=>t.price),[150,140,130,120]);
- assert.deepEqual(priceTicks(110.3,153.6,50).map(t=>t.price),[150,125]);
- assert.deepEqual(priceTicks(128.2,152.6,125).map(t=>t.price),[150,140,130]);
+ assert.deepEqual(priceTicks(110.3,153.6,50).map(t=>t.price),[140,120]);
+ assert.deepEqual(priceTicks(128.2,152.6,125).map(t=>t.price),[150,145,140,135,130]);
  const tiny=priceTicks(.001103,.001536,125);
  assert.deepEqual(tiny.map(t=>t.label),['$0.0015','$0.0014','$0.0013','$0.0012']);
+});
+
+test('all common chart ranges aim for the same readable tick density',()=>{
+ for(const [lo,hi] of [[148,152],[128,153],[108,154],[108,191],[96,232],[.04,.08],[24,31],[330,439],[1700,3000]]){
+  for(const height of [125,160,260]){
+   const rows=priceTicks(lo,hi,height);
+   assert.ok(rows.length>=4&&rows.length<=6,JSON.stringify({lo,hi,height,rows}));
+   for(let i=1;i<rows.length;i++)assert.ok((rows[i-1].price-rows[i].price)/(hi-lo)*height>=18-1e-8);
+  }
+ }
+});
+
+const {priceRails}=require('../../assets/js/price-chart.js');
+test('separate price tag rail keeps static labels visible with and without S/R',()=>{
+ for(const zones of [true,false]){
+  for(const w of [500,1000,1600]){
+   const r=priceRails(w,zones);
+   assert.ok(r.tagLeft>=r.pw+r.gutter);
+   assert.ok(r.tagLeft+r.tagWidth<=r.axisLeft);
+   assert.equal(r.tagWidth,70);
+  }
+  for(const w of [220,295,390,499]){
+   const r=priceRails(w,zones);
+   assert.ok(r.tagLeft>=0&&r.tagLeft+r.tagWidth<=r.pw);
+   assert.equal(r.axisLeft,w-72);
+  }
+ }
 });
