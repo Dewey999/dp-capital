@@ -82,3 +82,42 @@ test('developing overlay is separate, reconciles with provider bars, rejects sta
  assert.equal(developingQuote(completed,o,q,hours,hours.close),null);
  assert.equal(developingQuote([],o,q,hours,now),null);
 });
+
+const {weekRows,plotSlots,slotAt}=require('../../assets/js/price-chart.js');
+const exchange=require('../../assets/js/exchange-calendar.js');
+function weeklyFixture(now){
+ const bars=exchange.expectedCompleted(now,5).flatMap(date=>{
+  const {open}=exchange.hours(date);
+  return Array.from({length:15},(_,i)=>({...b,date:new Date(open+(i-1)*1800000).toISOString()}));
+ });
+ return {ticker:'TEST',intervalMinutes:30,chartVersion:'week-v1',adjustment:'split',feed:'iex',bars};
+}
+test('1W uses regular completed half hours and exact exchange sessions',()=>{
+ const now=Date.parse('2026-12-11T23:00Z'),r=weeklyFixture(now);
+ const get=x=>weekRows(x,'TEST','iex',exchange,now);
+ r.bars.reverse();r.bars.push(r.bars[2]);
+ const rows=get(r);
+ assert.equal(rows.length,65);
+ assert.equal(rows[0].date,'2026-12-07');
+ assert.equal(rows.at(-1).t,Date.parse('2026-12-11T20:30Z'));
+ for(const bad of [{ticker:'OTHER'},{feed:'sip'},{intervalMinutes:5},{chartVersion:null},{adjustment:'raw'},{bars:r.bars.slice(15,70)}]){
+  assert.deepEqual(get({...r,...bad}),[]);
+ }
+ const early=Date.parse('2026-11-27T23:00Z');
+ assert.equal(weekRows(weeklyFixture(early),'TEST','iex',exchange,early).length,59);
+});
+test('1W adds the current session only after a completed interval and drops the oldest',()=>{
+ const now=Date.parse('2026-12-14T15:01Z'),r=weeklyFixture(now);
+ r.bars.push({...b,date:'2026-12-14T14:30Z'},{...b,date:'2026-12-14T15:00Z'});
+ const rows=weekRows(r,'TEST','iex',exchange,now);
+ assert.equal(rows.length,53);
+ assert.equal(rows[0].date,'2026-12-08');
+ assert.equal(rows.at(-1).t,Date.parse('2026-12-14T14:30Z'));
+});
+test('1W daily fallback keeps candles compact and hover aligned',()=>{
+ const g={...plotSlots(1200,5,true),count:5};
+ assert.equal(g.width,20);
+ assert.equal(slotAt(0,g),-1);
+ assert.equal(slotAt(600,g),2);
+ assert.equal(slotAt(1200,g),-1);
+});

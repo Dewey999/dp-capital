@@ -155,3 +155,6 @@ Engine build check, 67/67 unit tests and all three mocked Chromium smoke scripts
 - Mock quote 120 ms and history 180 ms, selection to chart frame with quote and 210 daily bars 360.4 to 230.9. Replacement selection 45 ms into prior load 431.5 to 211.7. One quote and one history per completed ticker. Five to six request starts across three selections because the abandoned ticker starts both requests. Browser cancellation cannot guarantee server cancellation.
 
 Pending authenticated live verification, including provider timing, slow CSS, rapid switching, session changes and Safari. No production deployment. Obtain owner approval before release.
+
+## 2026-12-16 weekly chart review
+Branch fix/weekly-chart from 40f6091a0c2f4e21b263170636081e9759e9d688. On-demand half-hour bars for 1W, session dates and ET hover, compact daily fallback. No engine changes. Engine build check, 70 unit tests and all three mocked Chromium suites passed. Synthetic full week 65 bars, Thanksgiving week 59, current session 53 after first interval. Checked 1920 and 390 px. Mock backend routing/cache test passed against a patched copy of the saved staging source. Live service sources, authorized provider checks and both releases pending. See integrations/README.md.

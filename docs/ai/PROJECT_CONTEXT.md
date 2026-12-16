@@ -30,3 +30,6 @@ Frontend-only candidate from `28a1e0241dcee53e1d5c6202850329653c550be3`. Saved F
 
 ## 2026-12-16 Phase II candidate
 Authentication registration precedes the workspace stylesheet. The first authorized snapshot reveals the UI on the next animation frame. Uncached selected-symbol history starts alongside quotes and still passes through the existing history resolver after the quote wait. Changing input aborts the selection's own requests and releases its wait on shared quotes. Keep shared watchlist operations independent. No provider, engine or chart contract changes. See HANDOFF_LOG.md for the synthetic results and outstanding checks.
+
+## 2026-12-16 weekly chart candidate
+1W requests chartVersion week-v1 on the existing intraday route only while visible. Five regular sessions of completed 30-minute split-adjusted bars are chart-only. Browser session rules filter holidays, early closes and unfinished intervals. If unavailable the chart labels the daily fallback. Other timeframes and engine inputs retain existing data. See integrations/README.md for the paired backend change.

@@ -108,6 +108,37 @@ with sync_playwright() as pw:
  assert page.locator('#dpPcHoverVolume').is_hidden()
  assert page.locator('#dpPcSource').is_hidden()
  assert page.locator('#dpPrDayLow').evaluate('(el)=>getComputedStyle(el).color')!=page.locator('#dpPrDayHigh').evaluate('(el)=>getComputedStyle(el).color')
+ # The mock omits the newly opened session and returns five full prior sessions.
+ page.evaluate("""()=>{
+  window.weekCalls=0;
+  const original=dpMarket;
+  dpMarket=async function(name,body,...rest){
+   if(name!=='intraday'||body.chartVersion!=='week-v1')return original(name,body,...rest);
+   window.weekCalls++;
+   const bars=dpExchange.expectedCompleted(Date.now(),5).flatMap((day,j)=>
+    Array.from({length:13},(_,k)=>{
+     const i=j*13+k,open=102+Math.sin(i/3)+.05*i,close=open+.35*Math.sin(i);
+     return {date:new Date(dpExchange.hours(day).open+k*1800000).toISOString(),open,close,
+       high:Math.max(open,close)+.2,low:Math.min(open,close)-.2,volume:1000+500*Math.cos(i)};
+    }));
+   return {ticker:'TEST',chartVersion:'week-v1',intervalMinutes:30,feed:dpCredentials().feed,adjustment:'split',bars};
+  };
+ }""")
+ page.locator('[data-pc-period="1W"]').click()
+ page.wait_for_function("document.querySelector('#dpPcDeveloping').textContent==='30m ET'",timeout=3000)
+ for width in (1920,390):
+    page.set_viewport_size({'width':width,'height':900})
+    page.mouse.move(2,2)
+    page.wait_for_timeout(200)
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2")
+    assert '2026-12-07 – 2026-12-11' in page.locator('#dpPcStamp').text_content()
+    page.locator('#dpPcCanvas').focus()
+    page.keyboard.press('ArrowLeft')
+    page.wait_for_function("document.querySelector('#dpPcHoverTime').textContent.includes(' ET')",timeout=2000)
+    page.locator('#dpPcType').hover()
+    page.locator('[data-pc-period="1W"]').click()
+ assert page.evaluate("weekCalls===1")
+ page.set_viewport_size({'width':1920,'height':1080})
  page.locator('[data-pc-period="1M"]').click()
  page.wait_for_function("document.querySelector('#dpPcSource').textContent.includes('Daily history')")
  assert page.locator('#dpPcReset').is_disabled()

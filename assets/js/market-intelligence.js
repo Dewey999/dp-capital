@@ -470,7 +470,7 @@ function dpSyncPriceChart(s){
  if(!window.DPPriceChart)return;
  const ticker=authorized&&researchUid===activeUid&&marketContext?.ticker===val('paTarget').toUpperCase()?marketContext.ticker:'';
  const snapshot=s||((dpLastPainted?.uid===activeUid&&dpLastPainted?.s?.ticker===ticker)?dpLastPainted.s:null);
- window.DPPriceChart.sync({ticker,scope:ticker?[activeUid,dpCredentialGeneration,dpAlpacaGeneration,ticker].join('|'):'',history:ticker&&historyTicker===ticker?bars:null,quote:ticker?marketContext.quote:null,levels:snapshot?.ticker===ticker?dpPresentationLevels(snapshot):null,canLoad:!!ticker&&dpHasKeys(),load:signal=>dpMarket('intraday',{target:ticker},signal)});
+ window.DPPriceChart.sync({ticker,scope:ticker?[activeUid,dpCredentialGeneration,dpAlpacaGeneration,ticker].join('|'):'',history:ticker&&historyTicker===ticker?bars:null,quote:ticker?marketContext.quote:null,levels:snapshot?.ticker===ticker?dpPresentationLevels(snapshot):null,canLoad:!!ticker&&dpHasKeys(),feed:dpCredentials().feed,load:signal=>dpMarket('intraday',{target:ticker},signal),loadWeek:signal=>dpMarket('intraday',{target:ticker,chartVersion:'week-v1'},signal)});
 }
 var dpQuoteDeadline;
 function dpPresentationLevels(s){
