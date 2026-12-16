@@ -62,3 +62,6 @@ Watchlist row tooltips include the most recent snapshot check, including age at 
 
 ## 2026-12-16 IEX watchlist backup
 When the verified Alpaca feed is IEX, a visible watchlist with Finnhub connected can now fill missing or quiet prices with authenticated IEX snapshots during regular weekday hours. Skip Finnhub prices under 3 seconds old and recheck on arrival. Require strictly newer IEX trades no more than 15 seconds old. Finnhub wins ties and its same-day baseline takes precedence. IEX is a single exchange. No changes to saved settings, SIP selection, analysis, charts or crypto. The Alpaca panel and hover text report the selected feed and row source.
+
+## 2026-12-16 Watchlist change values
+An active price without its previous close remains eligible for a batched snapshot. A validated Alpaca snapshot with a same-day New York trade can supply its previous daily close independently of trade freshness. The displayed price still follows existing freshness rules. The display-only fallback resets with the watch session. Finnhub's own close takes precedence for Finnhub and IEX rows. Leave change unavailable if no valid close exists.

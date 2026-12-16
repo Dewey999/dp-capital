@@ -1795,7 +1795,7 @@ function dpProviderToken(user){
 }
 async function dpApi(path,options={}){const u=auth.currentUser;if(!authorized||!u||u.uid!==activeUid)throw Error('Sign in to your account first.');const token=await dpProviderToken(u);if(!authorized||auth.currentUser?.uid!==u.uid||activeUid!==u.uid)throw Error('Account changed.');const body=typeof options.body==='string'?JSON.parse(options.body):null;const saved=body?.useSavedCredentials===true;if(saved&&!dpVaultUsing(dpVaultProvider(path)))throw Error('Saved connection unavailable for this account.');const vaultRoute=['vault-status','vault-save','vault-forget'].includes(path);if(vaultRoute&&path!=='vault-status'&&!dpVaultEligible())throw Error('Account storage unavailable.');const endpoint=(saved||(dpVaultPreview&&vaultRoute))?dpVaultApi:dpProductionApi;return fetch(endpoint+'/'+path,{...options,cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});}
 async function dpMarket(path,data,signal){const generation=dpCredentialGeneration,alpacaGeneration=dpAlpacaGeneration,isFinn=path.startsWith('finn-'),uid=activeUid,r=await dpApi(path,{method:'POST',body:JSON.stringify({...(dpVaultUsing(dpVaultProvider(path))?{useSavedCredentials:true}:((path.startsWith('finn-'))?{finnhubKey:dpCredentials().finnhubKey}:(({finnhubKey,...rest})=>rest)(dpCredentials()))),...data}),signal});let d;try{d=await r.json()}catch{const e=Error('Market data backend unavailable. Check the live backend configuration.');if(!r.ok)e.httpStatus=r.status;throw e;}if(!authorized||auth.currentUser?.uid!==uid||uid!==activeUid||generation!==dpCredentialGeneration||(!isFinn&&alpacaGeneration!==dpAlpacaGeneration))throw Error('Account or credentials changed.');if(!r.ok){const e=Error(typeof d?.error==='string'&&d.error?d.error:'Market data unavailable.');e.httpStatus=r.status;throw e;}if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Market data backend returned an invalid response.');return d;}
-const dpQuoteDayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});function dpQuoteDay(){return dpQuoteDayFormat.format(new Date());}
+const dpQuoteDayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});function dpQuoteDay(stamp=Date.now()){return dpQuoteDayFormat.format(stamp);}
 // Account-scoped, display-only last-reported prices, kept across tabs until sign-out. Never imported into the quote or research engine.
 const dpWatchCacheMaxAge=7*86400000;
 let dpWatchCacheUid=null,dpWatchCache=Object.create(null);
@@ -1840,11 +1840,21 @@ function stopWatchAlpaca(){
 }
 function watchPrice(sym){
  const finn=quotes[sym],row=alpacaRows.get(sym);
- if(!row||finn?.updatedAt>row.updatedAt)return finn;
- const iex=watchSession?.feed==='iex';
- if(iex&&finn?.updatedAt===row.updatedAt)return finn;
- const baseline=finn?.baselineDay===row.day?finn.prevClose:null;
- const pc=iex?(baseline??row.previousClose):(row.previousClose??baseline);
+ const iex=watchSession?.feed==='iex',close=watchSession?.closes.get(sym);
+ const baseline=finn&&finn.baselineDay===watchSession?.day&&finn.prevClose>0?finn.prevClose:null;
+ // A trade can outrun its baseline. Keep the winning price and only enrich
+ // the watchlist view, never the shared analytical quote.
+ if(!row||finn?.updatedAt>row.updatedAt||(iex&&finn?.updatedAt===row.updatedAt)){
+  if(!finn||baseline||!close||finn.baselineDay!==watchSession.day)return finn;
+  if(close.trade!==finn){
+   const change=finn.price-close.value;
+   close.trade=finn;
+   close.view={...finn,prevClose:close.value,change,pct:100*change/close.value};
+  }
+  return close.view;
+ }
+ const alpacaClose=close?.value??row.previousClose;
+ const pc=iex?(baseline??alpacaClose):(alpacaClose??baseline);
  if(pc!==row.prevClose){
   row.prevClose=pc;
   row.change=pc>0?row.price-pc:NaN;
@@ -1862,10 +1872,10 @@ function syncWatchAlpaca(){
  if(!symbols.length){stopWatchAlpaca();return;}
  const vault=dpVaultUsing('alpaca'),uid=activeUid,generation=dpAlpacaGeneration;
  const label=iex?'IEX':'SIP',expected=iex?'Alpaca IEX (single exchange)':'Alpaca SIP';
- const id=JSON.stringify([uid,generation,vault,feed,symbols]);
+ const day=dpQuoteDay(),id=JSON.stringify([uid,generation,vault,feed,day,symbols]);
  if(watchSession?.id!==id){
   stopWatchAlpaca();
-  watchSession={id,feed,notes:new Map(),day:dpQuoteDay(),stream:vault||iex?null:DPV9.createStream(),retry:0};
+  watchSession={id,feed,notes:new Map(),closes:new Map(),day,stream:vault||iex?null:DPV9.createStream(),retry:0};
  }
  const session=watchSession,now=Date.now();
  const active=()=>session===watchSession&&authorized&&uid===activeUid&&auth.currentUser?.uid===uid&&
@@ -1904,6 +1914,8 @@ function syncWatchAlpaca(){
  // snapshots for 3 seconds from receipt, not from the browser's request.
  const needed=symbols.filter(s=>{
   const q=quotes[s];
+  // Include active trades without a previous close in the same batch.
+  if(!(q?.baselineDay===day&&q.prevClose>0)&&!session.closes.has(s))return true;
   if(q&&(iex||q.source==='Finnhub stock trade')&&now-q.updatedAt>=-1000&&now-q.updatedAt<3000){
    session.notes.set(s,label+' check skipped · recent Finnhub price');
    return false;
@@ -1918,7 +1930,7 @@ function syncWatchAlpaca(){
  const timer=setTimeout(()=>controller.abort(),8000);
  session.status??=`Checking ${label} snapshots`;
  dpMarket('quotes',{symbols:needed},controller.signal).then(data=>{
-  if(!active()||controller.signal.aborted)return;
+  if(!active()||controller.signal.aborted||dpQuoteDay()!==session.day)return;
   let valid=0,fresh=0;
   for(const s of needed){
    const q=data.quotes?.[s];
@@ -1927,7 +1939,13 @@ function syncWatchAlpaca(){
     session.notes.set(s,`Invalid ${label} snapshot`);continue;
    }
    valid++;
-   const age=Date.now()-Date.parse(q.asOf);
+   const stamp=Date.parse(q.asOf),age=Date.now()-stamp;
+   // A quiet exchange may have an older last trade and a valid previous
+   // daily close. Never promote its stale trade to the current price.
+   if(age>=0&&Number.isFinite(q.previousClose)&&q.previousClose>0&&
+      session.closes.get(s)?.value!==q.previousClose&&dpQuoteDay(stamp)===session.day){
+    session.closes.set(s,{value:q.previousClose});
+   }
    if(age>=0&&age<=15000)fresh++;
    session.notes.set(s,age<0?`${label} timestamp ahead of device clock`:
     `Last ${label} snapshot · trade age at receipt `+(age/1000).toFixed(1)+' s'+

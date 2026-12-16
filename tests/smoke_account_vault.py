@@ -108,6 +108,18 @@ with sync_playwright() as pw:
     assert page.evaluate("watchPrice('SPY').change===12 && dpSharedQuote('SPY').price===104 && watchPrice('QQQ').price===110")
     page.evaluate('dpStreamTick()')
     page.wait_for_function("document.getElementById('dpAlpacaTop').title.includes('2/3 rows on IEX')",timeout=3000)
+    page.evaluate('''()=>{
+        watchlist=['AMZN','META'];
+        dpPublishQuotes(Object.fromEntries(watchlist.map((s,i)=>[s,{price:i?99:103,previousClose:null,
+            asOf:new Date(Date.now()).toISOString(),source:'Finnhub stock trade'}])),true);
+        dpStreamTick();
+    }''')
+    page.wait_for_function('''()=>['AMZN','META'].every((s,i)=>{
+        const r=watchRows.get(s);
+        return r?.delta.textContent===(i?'-2.00':'+2.00') &&
+            r.change.textContent===(i?'-1.98%':'+1.98%') && r.row.title.includes('Finnhub stock trade');
+    })''',timeout=4000)
+    assert page.evaluate("dpSharedQuote('AMZN').previousClose===null && watchPrice('AMZN').price===103")
     state['alpaca']['feed']='sip'
     # Long provider details must stay readable and inside the viewport.
     for width in (1440, 768, 390):
