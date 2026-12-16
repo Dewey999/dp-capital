@@ -145,3 +145,13 @@ Rollback commit 493714b3a6890e36b5bc3c0edfb1baff94960c9a. The price chart reserv
 - Engine source, generated bundle, worker, chart code and client services byte-identical. No provider API changes, no paid model generation or new cloud configuration.
 - Verified: `node engine-src/build.cjs --check`; `DP_STARTUP_BASELINE=../baseline node --test tests/unit/*.js` 66 passed, 0 failed. Deterministic mock with REST 800 ms and saved relay 400 ms: connected 1200 ms -> 800 ms, same socket and quote request counts. Not measured live latency. Browser smoke could not launch: Chromium executable absent; browser download blocked. Python smoke syntax compiled. Live authentication, Safari/Edge and responsive visual checks remain pending.
 - Deployment: candidate only; no production changes. Run all browser smoke tests and authenticated checks before release; use existing deployment process. If startup remains slow, profile backend vault-status secret resolution, Alpaca SPY history verification, Claude model verification and relay cold starts separately before any backend changes. Do not bypass verification or add billable warm instances without explicit cost approval.
+
+## 2026-12-16 Phase II frontend candidate
+Baseline and rollback 08a90178a4879b8deded2b858d4ae7e7017bdc33. Pages HTML, journal and market-intelligence matched baseline bytes. Branch perf/phase-ii only. Earlier auth registration, single-frame authenticated reveal, concurrent ordinary history and quote retrieval, superseded selection cancellation and latest-selection queue. No backend changes.
+
+Engine build check, 67/67 unit tests and all three mocked Chromium smoke scripts passed. Compare against a worktree at baseline with python tests/benchmark_startup.py ../base --runs 9 and python tests/benchmark_selection.py ../base 9. Alternating paired medians in ms, synthetic data only.
+- 2,000 trades, dashboard ready 222 to 206.3, auth to vault 3.7 to 3.8, identical summary and no hidden renders.
+- Mock 80 ms fetch delay, vault start 168 to 165.9, Finnhub REST 348.3 to 352.1, Alpaca 355.7 to 353.4, Claude 356 to 353.6. No clear provider gain.
+- Mock quote 120 ms and history 180 ms, selection to chart frame with quote and 210 daily bars 360.4 to 230.9. Replacement selection 45 ms into prior load 431.5 to 211.7. One quote and one history per completed ticker. Five to six request starts across three selections because the abandoned ticker starts both requests. Browser cancellation cannot guarantee server cancellation.
+
+Pending authenticated live verification, including provider timing, slow CSS, rapid switching, session changes and Safari. No production deployment. Obtain owner approval before release.

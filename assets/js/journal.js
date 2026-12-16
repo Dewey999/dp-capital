@@ -2097,14 +2097,14 @@ let revealPending = false;
 function revealDashboard() {
   if (!authorized || revealPending || document.body.classList.contains("dashboard-ready")) return;
   revealPending = true;
+  // The authorized snapshot has already been applied. Reveal on the next paint.
+  const uid = activeUid;
   requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      revealPending = false;
-      if (authorized) {
-        document.body.classList.add("dashboard-ready");
-        document.dispatchEvent(new Event('dpDashboardVisibility'));
-      }
-    });
+    revealPending = false;
+    if (authorized && uid === activeUid && auth.currentUser?.uid === uid) {
+      document.body.classList.add("dashboard-ready");
+      document.dispatchEvent(new Event('dpDashboardVisibility'));
+    }
   });
 }
 function cloudError(err) {
