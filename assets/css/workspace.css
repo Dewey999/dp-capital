@@ -471,7 +471,9 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 #dpNotesMount{min-width:0}
 .dp-notes-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .dp-notes-toolbar h2{margin:0 auto 0 0!important}
-.dp-notes-toolbar select{width:auto!important;min-width:0;max-width:100%;margin:0!important}
+.dp-notes-toolbar select{box-sizing:border-box;min-width:0;max-width:100%;margin:0!important;height:36px;min-height:0!important;padding:6px 23px 6px 10px;font-size:13px;background-position:right 8px center}
+.dp-notes-toolbar .dp-notes-month{width:116px!important}
+.dp-notes-toolbar .dp-notes-year{width:76px!important}
 .dp-notes-list{max-height:min(65vh,720px);min-height:120px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:5px;display:grid;gap:10px;align-content:start}
 .dp-note{padding:12px;border:1px solid var(--border);border-radius:10px;min-width:0}
 .dp-note-top,.dp-note-foot,.dp-note-tools{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
@@ -482,6 +484,7 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 .dp-note-foot{border-top:1px solid var(--border);padding-top:8px;justify-content:space-between}
 .dp-note-tools{margin-left:auto}
 .dp-note-tools button,.dp-note-expand,.dp-notes-toolbar .icon-btn{width:auto!important;min-width:0!important;margin:0!important;padding:5px 8px!important;font-size:12px!important;min-height:30px}
+.dp-notes-toolbar .icon-btn{width:36px!important;height:36px!important;padding:0!important;display:grid;place-items:center}
 .dp-note-pin[aria-pressed=true]{color:var(--text)!important;background:var(--row-hover)!important}
 #dpNoteEditor{width:min(540px,calc(100% - 24px));max-height:90vh;overflow:auto;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
 #dpNoteEditor::backdrop{background:rgba(0,0,0,.65)}

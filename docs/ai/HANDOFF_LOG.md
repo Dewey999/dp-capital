@@ -240,3 +240,9 @@ Final synthetic Chromium medians, seven alternating pairs against the saved base
 ## 2026-12-16 — Persist price chart type
 - Extend pending Notes year selector candidate: save the last Line/Candles choice in existing per-user preferences, restore during the existing authenticated snapshot, default to Candles for missing or invalid values, reset UI on sign-out without writing. Only a changed user selection writes; applying a snapshot does not write or repaint an unchanged/hidden chart. No price requests, chart calculations, engine or watchlist changes.
 - Full 109 unit tests passed (105 existing, two Notes year and two chart preference tests). Engine bundle and syntax checks passed. Browser and actual account-sync verification still pending (Chromium unavailable). Candidate awaiting owner release approval.
+
+## 2026-12-16 — Compact Notes year selector and removal
+- Baseline deployed `8b1dacd8fdf206ce942979c2f882d3c9f9814c2e`.
+- Compact year select to 76 CSS px, month select to 116 px, and align toolbar controls at 36 px height. Preserve native select, existing theming and keyboard behavior.
+- Add Remove year… command, confirmation, and synchronized removal from existing manualYears registry only. Protect current year, nonmanual years, and years with notes, trades, expenses or open-position records across journal accounts. No record deletion or new permissions. On removal (including remote removal) Notes falls back to current year. P&L year selection remains independent.
+- 112 unit tests passed including three additional removal/remote-sync cases; engine bundle and JS syntax checks passed. Browser smoke updated (not executed, Chromium missing). Await explicit release approval.

@@ -7,7 +7,7 @@
   const dateFmt=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'});
   const timeFmt=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'});
   let scope='',limit=pageSize,year='',month='',fingerprint='',expanded=new Set(),editor=null,timer=null,busy=false,addingYear=false;
-  const addYearValue='add-year';
+  const addYearValue='add-year',removeYearValue='remove-year';
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const btn=(text,fn,cls='secondary')=>{const e=node('button',cls,text);e.type='button';e.onclick=fn;return e};
   const svg=(path)=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
@@ -17,13 +17,17 @@
   const rows=()=>Object.entries(dpNotesByAccount[currentAccount]||{}).filter(([id,n])=>n&&typeof n.title==='string'&&typeof n.body==='string'&&Number.isFinite(n.updatedAt)).map(([id,n])=>({...n,id}));
   const toolbar=node('div','dp-notes-toolbar'), heading=node('h2','','Notes');
   const compose=btn('',()=>openEditor(null),'icon-btn');compose.innerHTML=svg('M13 5H5v14h14v-8M15 4l5 5M11 13l-1 4 4-1 7-7-3-3-7 7');compose.title='New Note';compose.setAttribute('aria-label','New Note');
-  const months=node('select'),years=node('select');months.setAttribute('aria-label','Notes month');years.setAttribute('aria-label','Notes year');
+  const months=node('select','dp-notes-month'),years=node('select','dp-notes-year');months.setAttribute('aria-label','Notes month');years.setAttribute('aria-label','Notes year');
   months.append(new Option('All months','all'));for(let m=1;m<=12;m++)months.append(new Option(monthFmt.format(new Date(2020,m-1,1)),String(m)));
   const list=node('div','dp-notes-list');list.tabIndex=0;list.setAttribute('aria-label','Notes list');
   toolbar.append(heading,months,years,compose);mount.removeAttribute('aria-live');mount.replaceChildren(toolbar,list);
   const changeFilter=()=>{year=years.value;month=months.value;limit=pageSize;expanded.clear();list.scrollTop=0;fingerprint='';refresh()};
   months.onchange=changeFilter;
-  years.onchange=()=>{if(years.value===addYearValue){years.value=year;addNoteYear()}else changeFilter()};
+  years.onchange=()=>{
+    const action=years.value;
+    if(action===addYearValue||action===removeYearValue){years.value=year;action===addYearValue?addNoteYear():removeNoteYear()}
+    else changeFilter();
+  };
   async function addNoteYear(){
     if(!visible()||addingYear)return;
     const uid=activeUid,ref=dataRef,origin=identity();
@@ -42,13 +46,39 @@
       manualYears.add(value);year=value;limit=pageSize;expanded.clear();list.scrollTop=0;fingerprint='';refresh();
     }finally{addingYear=false;years.disabled=false}
   }
+  // The registry is shared across journal accounts. Never delete records;
+  // protect any period used by notes, trades, expenses or positions.
+  function yearHasRecords(value){
+    const matches=v=>typeof v==='string'&&v.slice(0,4)===value;
+    const hasTimestamp=v=>Number.isFinite(v)&&String(new Date(v).getFullYear())===value;
+    return Object.values(dpNotesByAccount).some(notes=>Object.values(notes||{}).some(n=>n&&(hasTimestamp(n.updatedAt)||hasTimestamp(n.createdAt))))||
+      Object.values(accounts).some(a=>(a.trades||[]).some(t=>matches(t.date)||matches(t.openDate)||matches(t.expiration))||
+        (a.interest||[]).some(i=>matches(i.month))||(a.openJournal||[]).some(p=>matches(p.openDate)||matches(p.expiration)));
+  }
+  async function removeNoteYear(){
+    if(!visible()||addingYear)return;
+    const value=year,uid=activeUid,ref=dataRef,origin=identity(),current=String(new Date().getFullYear());
+    const stillHere=()=>allowed()&&activeUid===uid&&dataRef===ref&&identity()===origin;
+    const removable=()=>value!==current&&manualYears.has(value)&&!yearHasRecords(value);
+    if(!removable()){toast('Only empty, manually added years other than the current year can be removed.');return}
+    addingYear=true;years.disabled=true;
+    try{
+      if(!await dpDialog('Remove '+value+' from the year list? No notes or trading records will be deleted.')||!stillHere())return;
+      if(!removable()){toast('This year is no longer empty or available to remove.');return}
+      const result=await mutateYears(set=>set.delete(value));
+      if(!stillHere())return;
+      if(!result?.committed){toast('Unable to remove year. Please try again.');return}
+      manualYears.delete(value);year=current;limit=pageSize;expanded.clear();list.scrollTop=0;fingerprint='';refresh();
+    }finally{addingYear=false;years.disabled=false}
+  }
   const reset=()=>{clearTimeout(timer);timer=null;editor=null;scope='';fingerprint='';list.replaceChildren();expanded.clear();if(dialog.open)dialog.close();title.value=body.value=category.value=ticker.value='';status.textContent=''};
   function refresh(){
     if(!allowed()){reset();return}
     if(!visible())return;
     if(scope!==identity()){reset();scope=identity();const now=new Date();year=String(now.getFullYear());month=String(now.getMonth()+1);limit=pageSize}
-    const all=rows(),ys=[...new Set([year,String(new Date().getFullYear()),...manualYears,...all.map(n=>String(new Date(n.updatedAt).getFullYear()))])].filter(y=>/^\d{4}$/.test(y)).sort((a,b)=>Number(b)-Number(a));
-    if([...years.options].map(o=>o.value).join(',')!==[...ys,addYearValue].join(','))years.replaceChildren(...ys.map(y=>new Option(y,y)),new Option('Add year…',addYearValue));
+    const all=rows(),current=String(new Date().getFullYear()),ys=[...new Set([current,...manualYears,...all.map(n=>String(new Date(n.updatedAt).getFullYear()))])].filter(y=>/^\d{4}$/.test(y)).sort((a,b)=>Number(b)-Number(a));
+    if(!ys.includes(year)){year=current;limit=pageSize;expanded.clear();list.scrollTop=0}
+    if([...years.options].map(o=>o.value).join(',')!==[...ys,addYearValue,removeYearValue].join(','))years.replaceChildren(...ys.map(y=>new Option(y,y)),new Option('Add year…',addYearValue),new Option('Remove year…',removeYearValue));
     years.value=year;months.value=month;
     const selected=all.filter(n=>{const d=new Date(n.updatedAt);return String(d.getFullYear())===year&&(month==='all'||String(d.getMonth()+1)===month)}).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.updatedAt-a.updatedAt||a.id.localeCompare(b.id));
     const shown=selected.slice(0,limit), key=JSON.stringify([scope,year,month,limit,shown,selected.length,[...expanded]]);

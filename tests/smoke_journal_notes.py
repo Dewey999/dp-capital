@@ -53,7 +53,11 @@ with sync_playwright() as pw:
     page.wait_for_function("(year)=>document.querySelector('[aria-label=\"Notes year\"]').value===year",arg=future)
     assert page.locator('.dp-note').count()==0
     assert page.evaluate("(year)=>mockData().manualYears.includes(year)",future)
-    year_select.select_option(original_year)
+    assert year_select.bounding_box()['width']<=80
+    year_select.select_option('remove-year')
+    page.locator('#dpDialogOK').click()
+    page.wait_for_function("(year)=>!Array.from(document.querySelector('[aria-label=\"Notes year\"]').options).some(o=>o.value===year)",arg=future)
+    assert year_select.input_value()==original_year
     assert page.locator('.dp-note').count()==20
     page.get_by_role('button',name='Load more').click()
     assert page.locator('.dp-note').count()==25
