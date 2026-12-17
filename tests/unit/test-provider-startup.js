@@ -17,7 +17,7 @@ test('concurrent provider auth shares only an in-flight lookup for the same user
 });
 // Exercise the actual stream tick and connection test handlers, with deterministic
 // network delays and no live API calls. Real browser/layout smoke is separate.
-function scenario(source,script,{restOK=true,saved=true}={}){
+function scenario(source,script,{restOK=true,saved=true,symbols=['SPY'],slowBatch=false}={}){
  let clock=0,events=[],network=[],tasks=[],sockets=[];
  const schedule=(ms,fn)=>tasks.push({at:clock+ms,fn});
  const harness=new Function('api',`
@@ -27,7 +27,7 @@ function scenario(source,script,{restOK=true,saved=true}={}){
  let finnCryptoFlight={},finnCryptoAt={},finnBtcBaseline={},finnBtcBaselineAt={};
  const Date={now:()=>api.now()},auth={currentUser:{uid:'u',getIdToken:async()=> 'mock'}};
  const dpProviderToken=user=>user.getIdToken(),dpVaultUsing=()=>api.saved,dpVaultRelay='wss://relay.test',dpCredentials=()=>({finnhubKey:'mock'});
- const dpHasFinn=()=>v105FinnEnabled,dpPollingSymbols=()=>['SPY'],getWatchSymbols=()=>['SPY'],watchIsOn=()=>true,dpOverviewCryptoPairs=()=>[];
+ const dpHasFinn=()=>v105FinnEnabled,dpPollingSymbols=()=>api.symbols,getWatchSymbols=()=>api.symbols,watchIsOn=()=>true,dpOverviewCryptoPairs=()=>[];
  const document={hidden:false,querySelector:()=>({hidden:false}),getElementById:()=>({hidden:false,querySelector:()=>({hidden:false})})};
  const DPV9={watchHealth:()=>({fresh:0,recent:0,severe:false,mode:'stream',label:'Live'})};
  const v105Regular=()=>true,renderWatchlist=()=>{},setLiveBadge=()=>{},finnCrypto=()=>{},refreshQuotes=()=>{},saveDevice=()=>{},dpPublishQuotes=()=>{},dpWatchCacheSave=()=>{};
@@ -36,8 +36,8 @@ function scenario(source,script,{restOK=true,saved=true}={}){
  `+section(source,'let finnRelayReady=false','function dpInvalidateTrade(')+section(source,'function dpStreamTick(){','function dpKeysChanged(){')+
  section(script,"$('dpFinnTest').onclick=", "$('dpAlpacaTest').onclick=")+
  'return {start:el.onclick,enabled:()=>v105FinnEnabled,stop:dpStopStreams,ready:()=>finnRelayReady};')({
-  saved,now:()=>clock,event:(state,msg)=>events.push({at:clock,state,msg}),
-  rest:(route,data)=>new Promise(resolve=>{network.push({at:clock,route,data});schedule(800,()=>resolve({quotes:restOK?{SPY:{price:100}}:{}}));}),
+  saved,symbols,now:()=>clock,event:(state,msg)=>events.push({at:clock,state,msg}),
+  rest:(route,data)=>new Promise(resolve=>{network.push({at:clock,route,data});schedule(slowBatch&&data.symbols.includes('NVDA')?1800:800,()=>resolve({quotes:restOK?Object.fromEntries(data.symbols.map(s=>[s,{price:100}])):{}}));}),
   Socket:class {
    constructor(){this.readyState=0;sockets.push(this);events.push({at:clock,state:'socket-start'});schedule(300,()=>{if(this.readyState===3)return;this.readyState=1;this.onopen?.();});}
    send(s){const x=JSON.parse(s);events.push({at:clock,state:x.type});if(x.type==='auth')schedule(100,()=>{if(this.readyState===1)this.onmessage?.({data:JSON.stringify({type:'ready'})});});}
@@ -70,14 +70,51 @@ test('device/session keys do not open their direct WebSocket before REST verific
  assert.equal(s.events.find(e=>e.state==='socket-start').at,800);
  assert.equal(s.events.find(e=>e.state==='on').at,1100);
 });
-if(process.env.DP_STARTUP_BASELINE)test('compare frozen baseline against candidate with identical synthetic delays',async()=>{
- const base=process.env.DP_STARTUP_BASELINE;
- const b=scenario(read(base,'assets/js/journal.js'),read(base,'assets/js/market-intelligence.js')),c=scenario(journal,market);
- await b.run();await c.run();
- const when=(s,state)=>s.events.find(e=>e.state===state)?.at;
- assert.equal(when(b,'on'),1200);assert.equal(when(c,'on'),800);
- assert.equal(b.network.length,c.network.length);assert.equal(b.sockets.length,c.sockets.length);
- console.log('Synthetic baseline/candidate: verified Finnhub connection 1200 -> 800 ms; same REST and socket counts.');
+test('saved startup verifies SPY separately while requesting every ticker once',async()=>{
+ const symbols=['SPY','NVDA','QQQ','TSLA','MSFT','AAPL','META','AMZN','GOOGL','AMD','AVGO','IWM','DIA','NFLX','BAC','JPM','SOFI','PLTR'];
+ const c=scenario(journal,market,{symbols,slowBatch:true});await c.run();
+ assert.equal(c.events.find(e=>e.state==='on').at,800);
+ assert.deepEqual(c.network.map(e=>e.data.symbols).flat(),symbols);
+ assert.ok(c.network.every(e=>e.at===0&&e.data.symbols.length<=12));
+ assert.equal(c.sockets.length,1);
+ if(process.env.DP_STARTUP_BASELINE){
+  const base=process.env.DP_STARTUP_BASELINE;
+  for(const slowBatch of [true,false]){
+   const b=scenario(read(base,'assets/js/journal.js'),read(base,'assets/js/market-intelligence.js'),{symbols,slowBatch});
+   const c=scenario(journal,market,{symbols,slowBatch});
+   await b.run();await c.run();
+   const when=s=>s.events.find(e=>e.state==='on').at;
+   assert.equal(when(b),slowBatch?1800:800);assert.equal(when(c),800);
+   assert.equal(b.network.flatMap(e=>e.data.symbols).length,c.network.flatMap(e=>e.data.symbols).length);
+   assert.equal(b.sockets.length,c.sockets.length);
+   console.log('Synthetic '+(slowBatch?'slow sibling':'uniform')+': Finnhub '+when(b)+' -> '+when(c)+' ms; REST batches '+b.network.length+' -> '+c.network.length+'; '+symbols.length+' quote symbols each.');
+  }
+ }
+});
+test('saved startup preserves all thirty ticker slots and device mode keeps existing batching',async()=>{
+ const symbols=['SPY',...Array.from({length:29},(_,i)=>'T'+i)];
+ for(const saved of [true,false]){
+  const c=scenario(journal,market,{symbols,saved});await c.run();
+  assert.deepEqual(c.network.flatMap(e=>e.data.symbols),symbols);
+  assert.equal(c.network.length,saved?4:3);
+  assert.ok(c.network.every(e=>e.data.symbols.length<=12));
+  assert.equal(c.sockets.length,1);
+ }
+});
+test('verified Alpaca starts snapshot scheduler immediately, never before Finnhub or on failed validation',async()=>{
+ const handler=source=>new Function('api',`
+ let activeUid='u',dpAlpacaGeneration=1,v105AlpacaEnabled=false,marketBusy=false;
+ const el={},$=()=>el,val=()=>'',setAlpaca=()=>{},dpMarket=async()=>({bars:api.ok?[{}]:[]}),
+ dpHasFinn=()=>api.finn,dpStreamTick=()=>api.ticks++,saveDevice=()=>{};
+ `+section(source,"$('dpAlpacaTest').onclick=",'/* v902 local vault below */')+'return el.onclick;');
+ for(const finn of [true,false])for(const ok of [true,false]){
+  const api={finn,ok,ticks:0};await handler(market)(api)();assert.equal(api.ticks,Number(finn&&ok));
+ }
+ if(process.env.DP_STARTUP_BASELINE){
+  const base={finn:true,ok:true,ticks:0};await handler(read(process.env.DP_STARTUP_BASELINE,'assets/js/market-intelligence.js'))(base)();
+  assert.equal(base.ticks,0);
+  console.log('Synthetic scheduler: immediate after historical verification vs waiting up to 3000 ms for the next tick.');
+ }
 });
 test('connection descriptions are separate from status-pulse pseudo-elements',()=>{
  const html=read(root,'index.html'),css=read(root,'assets/css/market-layout.css');
