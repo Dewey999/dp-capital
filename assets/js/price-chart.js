@@ -314,7 +314,18 @@ if(rows.length>1&&pw>=fw+lw+12&&(!tag||tag.left+tag.width<=pw-lw-5)){ctx.textAli
 set('dpPcReadout',label(b)+(b.quoteOnly?' · Developing quote-only · observed O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' · V unavailable':' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume))+(live?' · Quote '+axisPrice(q.price)+' · '+tf.format(new Date(qt))+' ET'+(Date.now()-qt>120000?' (last reported)':''):''));const readout=$('dpPcHoverReadout');readout.hidden=hover<0;if(hover>=0)set('dpPcHoverReadout',label(b)+(b.quoteOnly?' · Developing':'')+' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume));geometry={pw,step,ph,left,positions,count:rows.length};}
 function zoom(f){const n=all().length;if(!n)return;const viewWidth=period==='1W'?Math.max(c.clientWidth,AXIS+3*n):c.clientWidth,v=viewWindow(n,viewWidth,limit,offset),current=v.count;let next=Math.min(n,Math.max(Math.min(8,n),Math.round(current*f)));if(next===current)return;offset=Math.min(offset,Math.max(0,n-next));limit=next===v.normal?Infinity:next;hover=-1;hoverY=NaN;hideHover();$('dpPcReset').disabled=!viewWindow(n,viewWidth,limit,offset).changed;paint();}
 host.querySelectorAll('[data-pc-period]').forEach(b=>b.onclick=()=>{period=b.dataset.pcPeriod;host.querySelectorAll('[data-pc-period]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));resetView();load();});
-host.querySelectorAll('[data-pc-type]').forEach(b=>b.onclick=()=>{line=b.dataset.pcType==='line';host.querySelectorAll('[data-pc-type]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));paint();});
+function setType(value){
+ const next=value==='line';
+ if(line===next)return false;
+ line=next;
+ host.querySelectorAll('[data-pc-type]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.pcType===(line?'line':'candles'))));
+ if(visible())paint();
+ return true;
+}
+host.querySelectorAll('[data-pc-type]').forEach(b=>b.onclick=()=>{
+ const value=b.dataset.pcType;
+ if(setType(value)&&typeof authorized!=='undefined'&&authorized&&typeof savePref==='function')savePref('priceChartType',value);
+});
 $('dpPcExpand').onclick=()=>{if(host.classList.contains('dp-pc-expanded'))collapse();else{host.classList.add('dp-pc-expanded');$('dpPcExpand').setAttribute('aria-label','Collapse chart');}paint();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){collapse();paint();}});
 $('dpPcSR').onchange=paint;$('dpPcVolume').onchange=paint;$('dpPcReset').onclick=resetView;
@@ -325,5 +336,5 @@ c.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault
 c.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();zoom(.8);}else if(e.key==='-'){e.preventDefault();zoom(1.25);}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();hoverY=NaN;hover=Math.max(0,Math.min(shown.length-1,(hover<0?shown.length-1:hover)+(e.key==='ArrowLeft'?-1:1)));paint();}});
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(!visible())collapse();paint();load();}).observe(c);
 document.addEventListener('dpAppearanceChanged',paint);document.addEventListener('visibilitychange',()=>{paint();load();});
-root.DPPriceChart={sync};
+root.DPPriceChart={sync,setType};
 })(typeof window==='undefined'?globalThis:window);

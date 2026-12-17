@@ -121,7 +121,7 @@ function loadFromCloud(snapshot) {
     manualYears = new Set(toArray(data.manualYears).map(String));
   }
   watchlist = data.watchlist?.empty ? [] : toArray(data.watchlist).map(String);
-  prefs=data.preferences||{}; window.dpApplyOverviewPrefs?.(); applyPrefs();
+  prefs=data.preferences||{}; window.DPPriceChart?.setType?.(prefs.priceChartType); window.dpApplyOverviewPrefs?.(); applyPrefs();
 
   if (Object.keys(accounts).length === 0) accounts["Main"] = normalizeAccount();
   if (!accounts[currentAccount]) {
@@ -2352,6 +2352,7 @@ function lockDashboard() {
   if(authorized&&activeUid){try{sessionStorage.removeItem('dpWorkspace:'+activeUid)}catch{}}
   dpWatchCacheClear();
   authorized = false;
+  window.DPPriceChart?.setType?.('candles');
   dpNotesByAccount = Object.create(null);
   window.dpNotesReset?.();
   dpVaultState=null;dpTokenFlight=null;
