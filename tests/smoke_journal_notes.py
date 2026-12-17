@@ -44,6 +44,17 @@ with sync_playwright() as pw:
     page.get_by_role('button',name='New Note').wait_for()
     assert page.locator('.dp-note').count()==20
     assert page.locator('.dp-note strong').first.text_content()=='Note 24'
+    year_select=page.get_by_role('combobox',name='Notes year')
+    original_year=year_select.input_value()
+    future=str(int(original_year)+1)
+    year_select.select_option('add-year')
+    page.locator('#dpDialogInput').fill(future)
+    page.locator('#dpDialogOK').click()
+    page.wait_for_function("(year)=>document.querySelector('[aria-label=\"Notes year\"]').value===year",arg=future)
+    assert page.locator('.dp-note').count()==0
+    assert page.evaluate("(year)=>mockData().manualYears.includes(year)",future)
+    year_select.select_option(original_year)
+    assert page.locator('.dp-note').count()==20
     page.get_by_role('button',name='Load more').click()
     assert page.locator('.dp-note').count()==25
     page.get_by_role('button',name='New Note').click()

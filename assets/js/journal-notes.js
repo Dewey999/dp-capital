@@ -6,7 +6,8 @@
   const monthFmt=new Intl.DateTimeFormat('en-US',{month:'long'});
   const dateFmt=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'});
   const timeFmt=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'});
-  let scope='',limit=pageSize,year='',month='',fingerprint='',expanded=new Set(),editor=null,timer=null,busy=false;
+  let scope='',limit=pageSize,year='',month='',fingerprint='',expanded=new Set(),editor=null,timer=null,busy=false,addingYear=false;
+  const addYearValue='add-year';
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const btn=(text,fn,cls='secondary')=>{const e=node('button',cls,text);e.type='button';e.onclick=fn;return e};
   const svg=(path)=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
@@ -21,14 +22,33 @@
   const list=node('div','dp-notes-list');list.tabIndex=0;list.setAttribute('aria-label','Notes list');
   toolbar.append(heading,months,years,compose);mount.removeAttribute('aria-live');mount.replaceChildren(toolbar,list);
   const changeFilter=()=>{year=years.value;month=months.value;limit=pageSize;expanded.clear();list.scrollTop=0;fingerprint='';refresh()};
-  months.onchange=years.onchange=changeFilter;
+  months.onchange=changeFilter;
+  years.onchange=()=>{if(years.value===addYearValue){years.value=year;addNoteYear()}else changeFilter()};
+  async function addNoteYear(){
+    if(!visible()||addingYear)return;
+    const uid=activeUid,ref=dataRef,origin=identity();
+    const stillHere=()=>allowed()&&activeUid===uid&&dataRef===ref&&identity()===origin;
+    addingYear=true;years.disabled=true;
+    try{
+      const input=await dpPrompt('Enter the year to add (2000–2100):');
+      if(input==null||!stillHere())return;
+      const value=String(input).trim();
+      if(!/^\d{4}$/.test(value)||Number(value)<2000||Number(value)>2100){toast('Please enter a valid year (2000–2100).');return}
+      // Reuse the existing synchronized journal year registry; the note filter
+      // remains independent of the selected P&L year.
+      const result=await mutateYears(set=>set.add(value));
+      if(!stillHere())return;
+      if(!result?.committed){toast('Unable to save year. Please try again.');return}
+      manualYears.add(value);year=value;limit=pageSize;expanded.clear();list.scrollTop=0;fingerprint='';refresh();
+    }finally{addingYear=false;years.disabled=false}
+  }
   const reset=()=>{clearTimeout(timer);timer=null;editor=null;scope='';fingerprint='';list.replaceChildren();expanded.clear();if(dialog.open)dialog.close();title.value=body.value=category.value=ticker.value='';status.textContent=''};
   function refresh(){
     if(!allowed()){reset();return}
     if(!visible())return;
     if(scope!==identity()){reset();scope=identity();const now=new Date();year=String(now.getFullYear());month=String(now.getMonth()+1);limit=pageSize}
-    const all=rows(),ys=[...new Set([year,String(new Date().getFullYear()),...all.map(n=>String(new Date(n.updatedAt).getFullYear()))])].sort((a,b)=>Number(b)-Number(a));
-    if([...years.options].map(o=>o.value).join(',')!==ys.join(','))years.replaceChildren(...ys.map(y=>new Option(y,y)));
+    const all=rows(),ys=[...new Set([year,String(new Date().getFullYear()),...manualYears,...all.map(n=>String(new Date(n.updatedAt).getFullYear()))])].filter(y=>/^\d{4}$/.test(y)).sort((a,b)=>Number(b)-Number(a));
+    if([...years.options].map(o=>o.value).join(',')!==[...ys,addYearValue].join(','))years.replaceChildren(...ys.map(y=>new Option(y,y)),new Option('Add year…',addYearValue));
     years.value=year;months.value=month;
     const selected=all.filter(n=>{const d=new Date(n.updatedAt);return String(d.getFullYear())===year&&(month==='all'||String(d.getMonth()+1)===month)}).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.updatedAt-a.updatedAt||a.id.localeCompare(b.id));
     const shown=selected.slice(0,limit), key=JSON.stringify([scope,year,month,limit,shown,selected.length,[...expanded]]);

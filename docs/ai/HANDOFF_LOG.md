@@ -231,3 +231,8 @@ Final synthetic Chromium medians, seven alternating pairs against the saved base
 - Validation: engine bundle check and all 105 existing unit tests passed. JS syntax and diff whitespace checks passed. Browser smoke attempted but Chromium executable is missing; a dedicated mocked Firebase Notes smoke is provided, not yet executed. Production auth/permission, responsive UI and cross-device checks pending.
 - Limitation: notes data still arrives in the existing whole-journal snapshot; only rendering is lazy and batched. No new startup requests or market API calls, but large notebooks can increase snapshot size. Do not claim server-side pagination or measured startup parity.
 - Release: candidate branch only; do not merge until browser checks and authenticated rules/isolation are verified. Rollback is the unchanged main baseline.
+
+## 2026-12-16 — Notes year selector candidate
+- Baseline: deployed `4b3d8d43f7412842b4cc15462669762621e86ef7`.
+- Add “Add year…” to the Notes year filter. Strict 2000–2100 validation; reuse the existing synced manualYears registry but keep the Notes selection independent of the selected P&L year. Existing years containing notes remain discoverable. Notes still filter by last edited timestamp; this does not backdate or future-date notes.
+- 105 existing unit tests and 2 focused VM year-selector tests passed; engine bundle and syntax checks passed. Browser smoke updated; Chromium unavailable, so browser/Firebase live checks remain pending. No engine, watchlist, chart or provider changes. Candidate only: await owner release approval.

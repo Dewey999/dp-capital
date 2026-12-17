@@ -362,7 +362,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
  const tabs=['positionsTab','tradesTab','expensesTab','calendarTab','notesTab'].map(id=>document.getElementById(id));
  const panels=['openPositionsPanel','closedTradesView','expensesPanel','calendarView','notesView'].map(id=>document.getElementById(id));
  let notesLoading=false;
- function showNotes(){if(!authorized||panels[4].closest('[hidden]'))return;if(window.dpNotesRefresh){window.dpNotesRefresh();return;}if(notesLoading)return;notesLoading=true;const script=document.createElement('script');script.src='assets/js/journal-notes.js?v=1';script.onload=()=>{notesLoading=false;window.dpNotesRefresh?.()};script.onerror=()=>{notesLoading=false;document.getElementById('dpNotesMount').textContent='Notes could not load. Reopen the tab to retry.';script.remove()};document.head.append(script)}
+ function showNotes(){if(!authorized||panels[4].closest('[hidden]'))return;if(window.dpNotesRefresh){window.dpNotesRefresh();return;}if(notesLoading)return;notesLoading=true;const script=document.createElement('script');script.src='assets/js/journal-notes.js?v=2';script.onload=()=>{notesLoading=false;window.dpNotesRefresh?.()};script.onerror=()=>{notesLoading=false;document.getElementById('dpNotesMount').textContent='Notes could not load. Reopen the tab to retry.';script.remove()};document.head.append(script)}
  document.addEventListener('dpDashboardVisibility',showNotes);
  
  const workspace=document.getElementById('journalWorkspace');
