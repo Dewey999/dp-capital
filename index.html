@@ -30,8 +30,8 @@
 <link rel="preload" as="style" href="assets/css/observation-panel.css?v=startup2">
 <link rel="preload" as="style" href="assets/css/workspace.css?v=notes2">
 <link rel="preload" as="style" href="assets/css/desktop-layout.css?v=unified1">
-<link rel="preload" as="style" href="assets/css/market-layout.css?v=provider-start1">
-<link rel="preload" as="style" href="assets/css/market-final.css?v=watch-cards5">
+<link rel="preload" as="style" href="assets/css/market-layout.css?v=provider-start2">
+<link rel="preload" as="style" href="assets/css/market-final.css?v=watch-cards6">
 <link rel="preload" as="style" href="assets/css/price-chart.css?v=10">
 </head>
 <body>
@@ -526,7 +526,7 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 (()=>{let pending=false;const fit=()=>{pending=false;const grid=document.querySelector('#proApp .v909-research-grid');if(!grid||!grid.getClientRects().length||innerWidth<1000)return;const card=grid.closest('.pro-card');if(!card)return;const cs=getComputedStyle(card);const inset=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderBottomWidth)||0);const h=Math.max(160,Math.floor(document.documentElement.clientHeight-(grid.getBoundingClientRect().top+window.scrollY)-inset-20));const v=h+'px';if(grid.style.getPropertyValue('--dp-grid-fit')!==v)grid.style.setProperty('--dp-grid-fit',v);};const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(fit);}};const start=()=>{const grid=document.querySelector('#proApp .v909-research-grid');if(!grid)return;const ro=new ResizeObserver(schedule);ro.observe(grid);for(const el of document.querySelectorAll('.topbar,#dpOverview,#proApp'))ro.observe(el);const mo=new MutationObserver(schedule);for(let el=grid;el;el=el.parentElement)mo.observe(el,{attributes:true,attributeFilter:['hidden','class']});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);schedule();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();
 </script>
 
-<link rel="stylesheet" href="assets/css/market-layout.css?v=provider-start1">
+<link rel="stylesheet" href="assets/css/market-layout.css?v=provider-start2">
 <script id="dp-connection-summary">
 (()=>{
  const menu=document.getElementById('dpConnectionMenu'),summary=document.getElementById('dpConnectionSummary');
@@ -554,7 +554,7 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
  menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;summary.focus();}});
 })();
 </script>
-<link rel="stylesheet" href="assets/css/market-final.css?v=watch-cards5"><link rel="stylesheet" href="assets/css/price-chart.css?v=10">
+<link rel="stylesheet" href="assets/css/market-final.css?v=watch-cards6"><link rel="stylesheet" href="assets/css/price-chart.css?v=10">
 <script id="dp-final-search-shortcut">
 (()=>{
  const input=document.getElementById('paTarget'),hint=document.getElementById('dpSearchShortcut'),market=document.querySelector('#proApp [data-page=market]');

@@ -36,36 +36,18 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 #proApp #dpStrikeLevels #dpSLDateApply:disabled{opacity:.45}
 
 
-/* dp-immediate-range-style */
+/* Structural support and resistance cards. */
 
 #proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);align-items:stretch;gap:8px}
 #proApp #v122Tech>.v902-range-results>div{padding:12px!important;gap:5px;min-width:0;align-content:start}
-#proApp #v122Tech .dp-ir-support .v103-range-head small,#proApp #dpIRLow,#proApp #dpIRSupportPct{color:var(--red)}
-#proApp #v122Tech .dp-ir-resistance .v103-range-head small,#proApp #dpIRHigh,#proApp #dpIRResistancePct{color:var(--green)}
+#proApp #v122Tech .dp-ir-support .v103-range-head small{color:var(--red)}
+#proApp #v122Tech .dp-ir-resistance .v103-range-head small{color:var(--green)}
 #proApp #v122Tech .dp-ir-support .v103-range-head small,#proApp #v122Tech .dp-ir-resistance .v103-range-head small{font-size:13px;font-weight:650}
 #proApp #v122Tech .dp-ir-level{display:flex;justify-content:space-between;align-items:baseline;gap:3px 8px;flex-wrap:wrap;min-width:0}
 #proApp #v122Tech .dp-ir-level strong{font-size:19px;font-variant-numeric:tabular-nums}
 #proApp #v122Tech .dp-ir-level b{font-variant-numeric:tabular-nums}
-#proApp #dpImmediateRangeBody[hidden],#proApp #dpImmediateRangeEmpty[hidden]{display:none!important}
-#proApp #v122Tech #dpImmediateRange{display:flex;flex-direction:column;justify-content:flex-start;gap:8px}
-#proApp #dpImmediateRange .dp-ir-heading{font-size:13px;font-weight:650;color:var(--text)}
-#proApp #dpImmediateRangeBody{display:grid;gap:8px;min-width:0}
-#proApp #dpImmediateRange .dp-ir-spot{display:grid;gap:1px;text-align:center}
-#proApp #dpIRSpot{font-size:21px;font-variant-numeric:tabular-nums}
-#proApp #dpImmediateRange .dp-ir-track{height:8px;border-radius:8px;margin:3px 6px;background:linear-gradient(90deg,var(--red) 0%,var(--border) 50%,var(--green) 100%);position:relative}
-#proApp #dpIRMarker{position:absolute;top:50%;left:var(--dp-ir-position,50%);width:13px;height:13px;border-radius:50%;border:2px solid var(--card);background:var(--text);box-shadow:0 0 0 1px var(--text);transform:translate(-50%,-50%)}
-#proApp #dpImmediateRange .dp-ir-endpoints{display:flex;justify-content:space-between;gap:6px}
-#proApp #dpImmediateRange .dp-ir-endpoints>div{display:grid;gap:1px;min-width:0}
-#proApp #dpImmediateRange .dp-ir-endpoints>div:last-child{text-align:right}
-#proApp #dpImmediateRange .dp-ir-endpoints b{font-size:14px;font-variant-numeric:tabular-nums}
-#proApp #dpImmediateRange .dp-ir-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--border);padding-top:8px;text-align:center;gap:5px}
-#proApp #dpImmediateRange .dp-ir-metrics>div{display:grid;gap:2px;align-content:start;min-width:0}
-#proApp #dpImmediateRange .dp-ir-metrics>div+div{border-left:1px solid var(--border)}
-#proApp #dpImmediateRange .dp-ir-metrics b{font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#proApp #dpImmediateRange small{font-size:10px;line-height:1.35;overflow-wrap:anywhere;color:var(--muted)}
-#proApp #dpImmediateRangeEmpty{flex:1;display:grid;place-items:center;color:var(--muted);text-align:center;padding:24px 4px;font-size:12px}
-@container(max-width:760px){#proApp #v122Tech>.v902-range-results{grid-template-columns:repeat(2,minmax(0,1fr))}#proApp #v122Tech #dpImmediateRange{grid-column:1/-1;grid-row:2}}
-@container(max-width:420px){#proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,1fr)}#proApp #v122Tech #dpImmediateRange{grid-row:2}}
+@container(max-width:760px){#proApp #v122Tech>.v902-range-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:420px){#proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,1fr)}}
 
 
 /* dp-strike-indicator-polish */
@@ -163,7 +145,6 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 #proApp #dpConnectionSummary[data-state=limited]{color:var(--v103-amber)!important}
 #proApp #dpConnectionSummary[data-state=limited]::before{background:var(--v103-amber)}
 #proApp .v905-overview-actions #dpResearchWatchToggle{flex:none}
-#proApp #dpImmediateRange .dp-ir-spot{padding-top:3px}
 #proApp #v122Tech{padding-bottom:0!important}
 @media(min-width:1000px){
 #proApp .v909-research-grid:has(.v909-research-content>#dpStockIdentity:not([hidden])){min-height:0}
