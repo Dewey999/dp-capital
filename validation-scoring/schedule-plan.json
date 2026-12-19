@@ -1,0 +1,35 @@
+{
+  "status": "proposal-only-do-not-apply",
+  "pilotSessionCutoff": "2026-12-31",
+  "timezone": "America/New_York",
+  "existingCapture": {"unchanged": true, "schedule": "10 9 * * 1-5"},
+  "evidence": {
+    "job": "dp-observation-evidence-pilot",
+    "entry": "evidence.cjs",
+    "schedule": "15 21 * * 1-5",
+    "target": "https://run.googleapis.com/v2/projects/PROJECT_ID/locations/REGION/jobs/dp-observation-evidence-pilot:run",
+    "method": "POST",
+    "auth": "OAuth scoped to cloud-platform; dedicated scheduler identity with job invocation only",
+    "writesEnabledByDefault": false,
+    "timeoutSeconds": 3600,
+    "maxRetries": 0
+  },
+  "scoring": {
+    "job": "dp-observation-score-pilot",
+    "entry": "cloud-runner.cjs",
+    "schedule": "30 22 * * 1-5",
+    "target": "https://run.googleapis.com/v2/projects/PROJECT_ID/locations/REGION/jobs/dp-observation-score-pilot:run",
+    "method": "POST",
+    "auth": "OAuth scoped to cloud-platform; dedicated scheduler identity with job invocation only",
+    "writesEnabledByDefault": false,
+    "timeoutSeconds": 900,
+    "maxRetries": 0
+  },
+  "controls": [
+    "No operations after December 31 Eastern: both runners exit before storage reads or provider requests.",
+    "Scorer requires current completed-session evidence revision. An incomplete/late producer leaves outcomes unverified.",
+    "Distinct private observation, evidence and report buckets. No archive mutations. No personal vault credentials.",
+    "Review live operations, provider entitlements, job cost, IAM, scheduler status, browser UX and explicit approval before creating or enabling anything.",
+    "Pause/delete pilot schedules after cutoff; no 2027 access or scoring without a distinct approved holdout protocol."
+  ]
+}

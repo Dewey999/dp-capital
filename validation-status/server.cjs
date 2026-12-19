@@ -76,13 +76,17 @@ if(require.main===module){
  const {initializeApp,applicationDefault}=require('firebase-admin/app');
  const {getAuth}=require('firebase-admin/auth');
  const {Storage}=require('@google-cloud/storage');
- const {OWNER_UID,OBSERVATION_BUCKET,FIREBASE_PROJECT_ID,PORT='8080'}=process.env;
+ const {OWNER_UID,OBSERVATION_BUCKET,FIREBASE_PROJECT_ID,VALIDATION_REPORT_BUCKET,PORT='8080'}=process.env;
  if(!OWNER_UID||!OBSERVATION_BUCKET||!FIREBASE_PROJECT_ID)throw Error('missing configuration');
  const app=initializeApp({credential:applicationDefault(),projectId:FIREBASE_PROJECT_ID});
  const bucket=new Storage().bucket(OBSERVATION_BUCKET);
  const list=async prefix=>(await bucket.getFiles({prefix}))[0].map(f=>f.name),download=async name=>(await bucket.file(name).download({decompress:false}))[0];
  // Enable only after explicit release approval and verified private reports.
- const read=()=>readStatus({list,download,reportReader:process.env.ENABLE_VALIDATION_REPORTS==='true'?()=>latestReport({list,download,now:Date.now()}):null});
+ const reportsEnabled=process.env.ENABLE_VALIDATION_REPORTS==='true';
+ if(reportsEnabled&&(!VALIDATION_REPORT_BUCKET||VALIDATION_REPORT_BUCKET===OBSERVATION_BUCKET))throw Error('separate validation report bucket required');
+ const reportBucket=reportsEnabled?new Storage().bucket(VALIDATION_REPORT_BUCKET):null;
+ const reportReader=reportBucket?()=>latestReport({list:async prefix=>(await reportBucket.getFiles({prefix}))[0].map(f=>f.name),download:async name=>(await reportBucket.file(name).download({decompress:false}))[0],now:Date.now()}):null;
+ const read=()=>readStatus({list,download,reportReader});
  require('node:http').createServer(makeHandler({ownerUid:OWNER_UID,origin:'https://dewey999.github.io',verify:t=>getAuth(app).verifyIdToken(t,true),read})).listen(Number(PORT),'0.0.0.0');
 }
 module.exports={sessionNames,summarizeBatch,readStatus,makeHandler,ENGINE,PREFIX,REPORT_PREFIX,summarizeReport,latestReport};

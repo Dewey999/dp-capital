@@ -41,8 +41,9 @@ test('corrupted archive and duplicate archive sessions rejected',()=>{
  f.x.record.results[1].ticker='NOPE';assert.throws(()=>run(f),/invalid or sealed archive/);
 });
 test('cloud runner reads only pilot archives and writes separate aggregate reports',async()=>{
- const {run,OBS,EVID,REPORT}=require('./cloud-runner.cjs'),f=fixture(),writes=[],reads=[];
- const storage={list:async(b,p)=>{assert.equal(p,OBS);return [OBS+'15.json.gz','observations/v1/'+S.ENGINE+'/2027-01-04.json.gz'];},read:async(b,n)=>{reads.push(n);return f.bytes();},readOptional:async(b,n)=>{assert.equal(n,EVID+issue+'/'+f.x.sha256+'.json');return Buffer.from(JSON.stringify([f.evidence]));},create:async(b,n,body)=>{writes.push(n);const r=JSON.parse(body).record;assert.equal(r.evaluatedSessions,1);assert.equal(r.history,undefined);}};
- const r=await run({storage,observationBucket:'private-observation',evidenceBucket:'private-evidence',reportBucket:'private-observation',universe,E,C,asOf:Date.parse('2026-12-18T22:00:00Z')});
- assert.equal(reads.length,1);assert.equal(writes.length,1);assert.ok(r.name.startsWith(REPORT));assert.equal(r.evaluatedSessions,1);
+ const {run,OBS,EVID,REPORT}=require('./cloud-runner.cjs'),{evidenceName}=require('./evidence.cjs'),f=fixture(),writes=[],reads=[];
+ const at=Date.parse('2026-12-19T03:00:00Z'),e={...f.evidence,actionReview:{...f.evidence.actionReview,checkedThrough:'2026-12-18'}},rec={schema:1,producer:'dual-provider-v1',engineCommit:S.ENGINE,issueSession:issue,batchSha256:f.x.sha256,asOf:new Date(at).toISOString(),through:'2026-12-18',captured:1,unavailable:0,rows:[e]},name=evidenceName(f.x,rec);
+ const storage={list:async(b,p)=>p===OBS?[OBS+'15.json.gz','observations/v1/'+S.ENGINE+'/2027-01-04.json.gz']:[name],read:async(b,n)=>{reads.push(n);return n===name?Buffer.from(JSON.stringify({record:rec,sha256:S.hash(rec)})):f.bytes();},create:async(b,n,body)=>{writes.push(n);const r=JSON.parse(body).record;assert.equal(r.evaluatedSessions,1);assert.equal(r.history,undefined);}};
+ const r=await run({storage,observationBucket:'private-observation',evidenceBucket:'private-evidence',reportBucket:'private-report',universe,E,C,asOf:at,dryRun:false});
+ assert.equal(reads.length,2);assert.equal(writes.length,1);assert.ok(r.name.startsWith(REPORT));assert.equal(r.evaluatedSessions,1);
 });
