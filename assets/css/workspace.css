@@ -1,7 +1,7 @@
 /* v905-round4 */
 
-#proApp .v905-overview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;min-height:38px}#proApp .v905-overview-head>strong{font-size:15px;font-weight:650}#proApp .v905-overview-actions{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}#proApp .v905-overview-actions .v902-icon{height:36px!important;width:36px!important}#proApp .v905-options{border-top:1px solid var(--border);padding-top:14px;margin-top:12px;display:grid;gap:10px}#proApp .v905-options-head{display:flex;align-items:center;justify-content:space-between;gap:8px}#proApp .v905-options-head h3{font-size:15px;margin:0}#proApp .v905-underlying{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--input);min-width:0}#proApp .v905-underlying>div{display:grid;gap:4px;min-width:0}#proApp .v905-underlying small,#proApp .v905-quick-metrics small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}#proApp #dpOptionPrice{font-size:23px;font-variant-numeric:tabular-nums}#proApp .v905-price-right{text-align:right}#proApp .v905-options .v902-range-inputs{padding:0;border:0}#proApp .v905-options .v902-range-results,#proApp .v905-options #dpExpiry,#proApp .v905-options #dpRangeStatus{margin:0}#proApp .v905-range-extra{border-top:1px solid var(--border);padding-top:7px;display:grid;gap:6px}#proApp .v905-range-extra>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}#proApp .v905-range-extra b{font-size:12px;font-weight:550;font-variant-numeric:tabular-nums}#proApp .v905-quick-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-block:1px solid var(--border);padding:10px 0}#proApp .v905-quick-metrics>div{display:grid;gap:5px;padding-inline:4px}#proApp .v905-quick-metrics strong{font-size:14px;font-variant-numeric:tabular-nums}#proApp .v905-options #dpLocalAnalysis{margin:0;padding-top:0;border-top:0}
-@media(max-width:500px){#proApp .v905-overview-actions{gap:7px}#proApp .v905-underlying{padding:9px}#proApp .v905-range-extra>div{display:grid;gap:2px}#proApp .v905-overview-head>strong{font-size:14px}}
+#proApp .v905-options{border-top:1px solid var(--border);padding-top:14px;margin-top:12px;display:grid;gap:10px}#proApp .v905-options-head{display:flex;align-items:center;justify-content:space-between;gap:8px}#proApp .v905-options-head h3{font-size:15px;margin:0}#proApp .v905-underlying{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--input);min-width:0}#proApp .v905-underlying>div{display:grid;gap:4px;min-width:0}#proApp .v905-underlying small,#proApp .v905-quick-metrics small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}#proApp #dpOptionPrice{font-size:23px;font-variant-numeric:tabular-nums}#proApp .v905-price-right{text-align:right}#proApp .v905-options .v902-range-inputs{padding:0;border:0}#proApp .v905-options .v902-range-results,#proApp .v905-options #dpExpiry,#proApp .v905-options #dpRangeStatus{margin:0}#proApp .v905-range-extra{border-top:1px solid var(--border);padding-top:7px;display:grid;gap:6px}#proApp .v905-range-extra>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}#proApp .v905-range-extra b{font-size:12px;font-weight:550;font-variant-numeric:tabular-nums}#proApp .v905-quick-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-block:1px solid var(--border);padding:10px 0}#proApp .v905-quick-metrics>div{display:grid;gap:5px;padding-inline:4px}#proApp .v905-quick-metrics strong{font-size:14px;font-variant-numeric:tabular-nums}#proApp .v905-options #dpLocalAnalysis{margin:0;padding-top:0;border-top:0}
+@media(max-width:500px){#proApp .v905-underlying{padding:9px}#proApp .v905-range-extra>div{display:grid;gap:2px}}
 
 
 /* v906-round5 */
@@ -91,8 +91,8 @@ html body:not(.v904-pointer) #proApp .v902-search:has(#paTarget:focus-visible){o
 html[data-watch=on] #watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]){width:var(--v907-control)!important;height:var(--v907-control)!important;min-width:var(--v907-control)!important;flex-basis:var(--v907-control)!important;border-radius:var(--v907-radius)!important}
 html[data-watch=on] #watchPanel .watch-head :is(.dp-add,#watchBtn,#watchKeyBtn,button[aria-label="Refresh quotes now"]) svg{width:18px;height:18px}
 html[data-watch=on] #watchPanel .watch-head{gap:var(--v907-gap)!important;padding-right:14px!important}
-#proApp .v905-overview-actions{gap:var(--v907-gap)!important;margin-right:14px}#proApp .v905-overview-actions .v902-icon{border-radius:var(--v907-radius)!important;background:var(--card)}
-@media(max-width:450px){#proApp .v907-panel-head{gap:5px}#proApp .v907-panel-head h2{font-size:14px!important}#proApp #dpStockConnection{font-size:10px;gap:7px}#proApp .dp-periods button{padding:4px 5px!important}#proApp .v902-toggle{padding:0 7px!important}#proApp .v905-overview-actions{margin-right:0} .topbar{padding-right:10px!important}}
+
+@media(max-width:450px){#proApp .v907-panel-head{gap:5px}#proApp .v907-panel-head h2{font-size:14px!important}#proApp #dpStockConnection{font-size:10px;gap:7px}#proApp .dp-periods button{padding:4px 5px!important}#proApp .v902-toggle{padding:0 7px!important} .topbar{padding-right:10px!important}}
 @media(prefers-reduced-motion:reduce){.v902-provider::after{animation:none!important;display:none!important}:is(#addTradePanel,#tradesPanel)>.dp-panel-title{transition:none!important}}
 
 
@@ -237,7 +237,7 @@ html[data-watch=on] #proApp #v908MarketWatch #watchPanel{padding:12px!important;
 #proApp .v911-heading{display:flex;margin:0!important;color:var(--text)}
 #proApp .v911-heading svg,#proApp .v907-panel-head h2 svg,.card .dp-panel-title h2 svg,#pnlAnalytics>summary strong svg,#calendarView #dpTradingCalendar>summary strong svg,#watchPanel .watch-head h2 svg{width:var(--v911-header-icon)!important;height:var(--v911-header-icon)!important;stroke-width:1.7!important;color:var(--muted)!important;flex:none}
 #proApp .v907-panel-head{min-height:var(--v911-header-height)!important;gap:var(--v911-header-gap)!important;padding:9px 16px!important;border-bottom:1px solid var(--border)!important}
-#proApp .v905-overview-head{min-height:var(--v911-header-height);margin-bottom:8px;gap:var(--v911-header-gap)}
+
 #proApp .v905-options-head{min-height:36px;gap:var(--v911-header-gap)!important}
 #proApp :is(.v902-provider,.v903-quality){font-size:11px!important;gap:8px!important;align-items:center}
 
@@ -282,9 +282,8 @@ html body .topbar{padding-inline:10px!important}
 html body>.container,html[data-watch] body>.container{width:100%!important;max-width:none!important;margin-inline:auto!important;padding-inline:var(--dp-workspace-margin)!important;box-sizing:border-box!important}
 .container .shell,#proApp [data-page=market]>.pro-layout{gap:var(--dp-workspace-gap)!important;min-width:0}
 #proApp #dpOverview{gap:var(--dp-workspace-gap);margin-top:0!important;margin-bottom:var(--dp-workspace-gap)!important}
-/* No redundant overview heading or tall placeholder; preserve the controls and accessible section label. */
-#proApp .v905-overview-head{min-height:36px!important;height:auto;margin:0 0 5px!important;justify-content:flex-end;padding:0!important}
-#proApp .v905-overview-actions{margin:0 0 0 auto!important;gap:8px!important;min-width:0}
+
+
 #proApp #dpSettingsOpen svg,#watchPanel #watchKeyBtn svg{width:21px!important;height:21px!important;stroke-width:1.5!important;flex:none}
 /* Seamless composer; outer composer alone owns the outline. */
 
@@ -332,11 +331,11 @@ html[data-watch=off] body #watchPanel .watch-head:hover{background:transparent!i
 /* Appearance is the existing reference: --card, --border, --row-hover, --border-hover.
    Use the same tokens for comparable neutral icon controls and quick prompts.
    Do not change the send button, destructive actions, or selected toggle colors. */
-html body :is(#proApp .v902-icon,.top-actions .header-icon-group .icon-btn,#watchPanel .icon-btn:not(.danger),#watchPanel .watch-result-add,#watchPanel .watch-remove,#pnlAnalytics .dp-eye,#dpTradingCalendar .dp-eye,#dpTradingCalendar .icon-btn,.main .dp-section-toggle,#tradesPanel .dp-trades-actions button,.management-popover-trigger,.management-controls .management-menu>summary):not(:disabled){
+html body :is(#proApp .v902-icon,.top-actions .dp-header-market-controls .v902-icon,.top-actions .header-icon-group .icon-btn,#watchPanel .icon-btn:not(.danger),#watchPanel .watch-result-add,#watchPanel .watch-remove,#pnlAnalytics .dp-eye,#dpTradingCalendar .dp-eye,#dpTradingCalendar .icon-btn,.main .dp-section-toggle,#tradesPanel .dp-trades-actions button,.management-popover-trigger,.management-controls .management-menu>summary):not(:disabled){
   border-color:var(--border)!important;box-shadow:none!important;
   transition:background-color .18s ease,border-color .18s ease,color .18s ease;
 }
-html body :is(#proApp .v902-icon,.top-actions .header-icon-group .icon-btn,#watchPanel .icon-btn:not(.danger),#watchPanel .watch-result-add,#watchPanel .watch-remove,#pnlAnalytics .dp-eye,#dpTradingCalendar .dp-eye,#dpTradingCalendar .icon-btn,.main .dp-section-toggle,#tradesPanel .dp-trades-actions button,.management-popover-trigger,.management-controls .management-menu>summary):hover:not(:disabled){
+html body :is(#proApp .v902-icon,.top-actions .dp-header-market-controls .v902-icon,.top-actions .header-icon-group .icon-btn,#watchPanel .icon-btn:not(.danger),#watchPanel .watch-result-add,#watchPanel .watch-remove,#pnlAnalytics .dp-eye,#dpTradingCalendar .dp-eye,#dpTradingCalendar .icon-btn,.main .dp-section-toggle,#tradesPanel .dp-trades-actions button,.management-popover-trigger,.management-controls .management-menu>summary):hover:not(:disabled){
   background:var(--row-hover)!important;border-color:var(--border-hover)!important;box-shadow:none!important;filter:none!important;
 }
 /* The integrated watch header has a higher-specificity layout rule. Match it explicitly. */
@@ -494,3 +493,16 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 #dpNoteEditorStatus{margin-right:auto;font-size:12px;color:var(--muted)}
 html[data-privacy=on] #dpNotesMount{visibility:hidden;position:relative}
 html[data-privacy=on] #dpNotesMount::after{content:"Private values hidden";visibility:visible;position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+
+/* Market-only controls join the existing account group without shifting the clock. */
+.topbar .dp-header-market-controls{display:none}
+.topbar:has(#proNav [data-pro=market][aria-selected=true]) .dp-header-market-controls{display:flex;align-items:center;gap:8px;min-width:0}
+.topbar:has(#proNav [data-pro=market][aria-selected=true])>.top-actions{max-width:100%}
+.topbar .header-icon-group:has(.dp-header-market-controls){max-width:100%}
+.topbar .dp-header-market-controls>.v902-icon{display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:36px;height:36px;padding:0;border:1px solid var(--border);border-radius:var(--v907-radius);background:var(--card);color:var(--text);cursor:pointer}
+.topbar .dp-header-market-controls>.v902-icon:focus-visible{outline:2px solid var(--v904-focus);outline-offset:2px}
+.topbar .dp-header-market-controls>.v902-icon[aria-expanded=true]{color:var(--accent)}
+.topbar .dp-header-market-controls>.v902-icon:disabled{opacity:.6;cursor:default}
+@media(max-width:820px){
+ html body .topbar:has(#proNav [data-pro=market][aria-selected=true])>.top-actions{grid-column:1/-1!important;grid-row:3!important;max-width:100%}
+}
