@@ -16,7 +16,7 @@
   const identity=()=>JSON.stringify([activeUid,currentAccount]);
   const rows=()=>Object.entries(dpNotesByAccount[currentAccount]||{}).filter(([id,n])=>n&&typeof n.title==='string'&&typeof n.body==='string'&&Number.isFinite(n.updatedAt)).map(([id,n])=>({...n,id}));
   const toolbar=node('div','dp-notes-toolbar'), heading=node('h2','','Notes');
-  const compose=btn('',()=>openEditor(null),'icon-btn');compose.innerHTML=svg('M13 5H5v14h14v-8M15 4l5 5M11 13l-1 4 4-1 7-7-3-3-7 7');compose.title='New Note';compose.setAttribute('aria-label','New Note');
+  const compose=btn('',()=>openEditor(null),'icon-btn');compose.innerHTML=svg('M12 5v14M5 12h14');compose.title='New Note';compose.setAttribute('aria-label','New Note');
   const months=node('select','dp-notes-month'),years=node('select','dp-notes-year');months.setAttribute('aria-label','Notes month');years.setAttribute('aria-label','Notes year');
   months.append(new Option('All months','all'));for(let m=1;m<=12;m++)months.append(new Option(monthFmt.format(new Date(2020,m-1,1)),String(m)));
   const list=node('div','dp-notes-list');list.tabIndex=0;list.setAttribute('aria-label','Notes list');
