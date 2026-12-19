@@ -506,3 +506,6 @@ html[data-privacy=on] #dpNotesMount::after{content:"Private values hidden";visib
 @media(max-width:820px){
  html body .topbar:has(#proNav [data-pro=market][aria-selected=true])>.top-actions{grid-column:1/-1!important;grid-row:3!important;max-width:100%}
 }
+
+/* The header already provides access to settings and the Market watchlist toggle. */
+html[data-watch] #proApp #v908MarketWatch #watchPanel .watch-head :is(#watchKeyBtn,#watchBtn){display:none!important}
