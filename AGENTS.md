@@ -20,8 +20,6 @@ Start here, regardless of vendor (ChatGPT/Codex, Claude, Gemini, Grok, or anothe
 
 If an agent lacks write, terminal, cloud, or data access, explain the limitation and supply a reproducible procedure rather than inventing results. Explicit current owner instructions supersede stale preferences in these documents; record approved changes in the handoff log.
 
-## Observational validation and owner dashboard
-- Maintain the independent prospective collection workflow and owner-only Engine Validation panel. Read [observational validation operations](docs/ai/OBSERVATIONAL_VALIDATION.md) before modifying either.
-- Keep the collector and read-only status service separate from production calculations, journal data, provider-account vault and retired continuous learning. Never add training, tuning, auto-promotion, or trade execution. Preserve the 127-symbol manifest, real premarket timestamps, immutable create-only archive and explicit data failures.
-- Enforce owner identity on the server using verified Firebase ID tokens and private runtime configuration; hiding the panel in the UI is not an authorization control. Return only aggregate status, never raw historical arrays, credentials or personal data. Do not publish archive contents to GitHub.
-- Never treat scheduled, captured, available or corroborated as scored or accurate. Missing/unverified metrics remain unavailable until independent price-basis verification and an approved evaluation protocol. No backdated observations or fabricated scores. Do not change collection schedules, cloud identities, permissions, costs or engine versions without explicit approval.
+## Retired observational validation research
+- Owner retired the independent prospective validation program on 2026-12-19. Do not resume collection, independent scoring, or the owner-only Engine Validation panel without a new explicit decision. Preserve existing archives, research refs and the sealed 2027 holdout.
+- Keep ordinary on-demand descriptive Historical Validation in Technical Indicators, V5.1, provider data-quality safeguards, and Advanced Research unchanged. Do not delete original archives, credentials, or cloud infrastructure as part of the frontend cleanup. Cloud pause must be separately verified; do not imply past observations were scored.

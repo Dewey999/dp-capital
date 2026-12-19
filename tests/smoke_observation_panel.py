@@ -1,4 +1,4 @@
-"""Owner visibility, authenticated refresh, stale clearing; mock only."""
+"""Retired panel is absent for both owner and nonowner; mock only."""
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -44,16 +44,13 @@ window.firebase={initializeApp(){},auth:()=>testAuth,database:()=>({ref(){return
   assert not errors,errors
   assert not requests
   assert page.locator('#dpObservationPanel').count()==0
-  assert page.locator('#dpObservationOpen').evaluate('(e)=>e.hidden') == (not is_owner)
-  if is_owner:
-   page.locator('#dpObservationOpen').evaluate('(e)=>{e.closest("details").open=true;e.click()}')
-   page.locator('#dpObservationPanel').wait_for(state='visible')
-   page.wait_for_function('document.querySelector("#dpObservationPanel [data-field=sessions]").textContent==="0"')
-   assert 'GET' in requests
-   assert page.locator('#dpObservationPanel [data-status]').text_content()=='No observations archived yet'
-   page.locator('#dpObservationPanel [data-close]').click()
-   page.wait_for_function('document.querySelector("#dpObservationPanel [data-field=sessions]").textContent==="—"')
+  assert page.locator('#dpObservationOpen').count()==0
+  assert page.evaluate("typeof window.dpObservationCompanyName")=='undefined'
+  assert not requests
+  assert page.locator('#dpBacktestSummary').count()==1
+  assert page.locator('#arRun').count()==1
+  assert page.locator('#dpStrikeLevels').count()==1
   assert not errors,errors
   page.close()
  browser.close()
-print('Owner observation panel mock browser smoke passed')
+print('Retired observation panel mock browser smoke passed')
