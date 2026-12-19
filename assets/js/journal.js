@@ -1745,7 +1745,7 @@ function toggleWatch() {
   if (!authorized) return;
   const on=!watchIsOn();
   if(!on&&watchEditing())toggleWatchEdit();
-  const returnFocus=!on&&document.getElementById("v908MarketWatch").contains(document.activeElement);
+  const returnFocus=!on&&document.getElementById("watchPanel").contains(document.activeElement);
   setWatch(on);
   if(returnFocus)document.getElementById("dpResearchWatchToggle").focus();
   savePref(document.getElementById('proApp').hidden?'watchOpen':'marketWatchOpen',on);

@@ -331,11 +331,11 @@ html[data-watch=off] body #watchPanel .watch-head:hover{background:transparent!i
 /* Appearance is the existing reference: --card, --border, --row-hover, --border-hover.
    Use the same tokens for comparable neutral icon controls and quick prompts.
    Do not change the send button, destructive actions, or selected toggle colors. */
-html body :is(#proApp .v902-icon,.top-actions .dp-header-market-controls .v902-icon,.top-actions .header-icon-group .icon-btn,#watchPanel .icon-btn:not(.danger),#watchPanel .watch-result-add,#watchPanel .watch-remove,#pnlAnalytics .dp-eye,#dpTradingCalendar .dp-eye,#dpTradingCalendar .icon-btn,.main .dp-section-toggle,#tradesPanel .dp-trades-actions button,.management-popover-trigger,.management-controls .management-menu>summary):not(:disabled){
+html body :is(#proApp .v902-icon,.top-actions .dp-header-market-controls .v902-icon,.top-actions .dp-header-watch-toggle,.top-actions .header-icon-group .icon-btn,#watchPanel .icon-btn:not(.danger),#watchPanel .watch-result-add,#watchPanel .watch-remove,#pnlAnalytics .dp-eye,#dpTradingCalendar .dp-eye,#dpTradingCalendar .icon-btn,.main .dp-section-toggle,#tradesPanel .dp-trades-actions button,.management-popover-trigger,.management-controls .management-menu>summary):not(:disabled){
   border-color:var(--border)!important;box-shadow:none!important;
   transition:background-color .18s ease,border-color .18s ease,color .18s ease;
 }
-html body :is(#proApp .v902-icon,.top-actions .dp-header-market-controls .v902-icon,.top-actions .header-icon-group .icon-btn,#watchPanel .icon-btn:not(.danger),#watchPanel .watch-result-add,#watchPanel .watch-remove,#pnlAnalytics .dp-eye,#dpTradingCalendar .dp-eye,#dpTradingCalendar .icon-btn,.main .dp-section-toggle,#tradesPanel .dp-trades-actions button,.management-popover-trigger,.management-controls .management-menu>summary):hover:not(:disabled){
+html body :is(#proApp .v902-icon,.top-actions .dp-header-market-controls .v902-icon,.top-actions .dp-header-watch-toggle,.top-actions .header-icon-group .icon-btn,#watchPanel .icon-btn:not(.danger),#watchPanel .watch-result-add,#watchPanel .watch-remove,#pnlAnalytics .dp-eye,#dpTradingCalendar .dp-eye,#dpTradingCalendar .icon-btn,.main .dp-section-toggle,#tradesPanel .dp-trades-actions button,.management-popover-trigger,.management-controls .management-menu>summary):hover:not(:disabled){
   background:var(--row-hover)!important;border-color:var(--border-hover)!important;box-shadow:none!important;filter:none!important;
 }
 /* The integrated watch header has a higher-specificity layout rule. Match it explicitly. */
@@ -499,13 +499,18 @@ html[data-privacy=on] #dpNotesMount::after{content:"Private values hidden";visib
 .topbar:has(#proNav [data-pro=market][aria-selected=true]) .dp-header-market-controls{display:flex;align-items:center;gap:8px;min-width:0}
 .topbar:has(#proNav [data-pro=market][aria-selected=true])>.top-actions{max-width:100%}
 .topbar .header-icon-group:has(.dp-header-market-controls){max-width:100%}
-.topbar .dp-header-market-controls>.v902-icon{display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:36px;height:36px;padding:0;border:1px solid var(--border);border-radius:var(--v907-radius);background:var(--card);color:var(--text);cursor:pointer}
-.topbar .dp-header-market-controls>.v902-icon:focus-visible{outline:2px solid var(--v904-focus);outline-offset:2px}
-.topbar .dp-header-market-controls>.v902-icon[aria-expanded=true]{color:var(--accent)}
-.topbar .dp-header-market-controls>.v902-icon:disabled{opacity:.6;cursor:default}
+.topbar :is(.dp-header-market-controls>.v902-icon,.dp-header-watch-toggle){display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:36px;height:36px;padding:0;border:1px solid var(--border);border-radius:var(--v907-radius);background:var(--card);color:var(--text);cursor:pointer}
+.topbar :is(.dp-header-market-controls>.v902-icon,.dp-header-watch-toggle):focus-visible{outline:2px solid var(--v904-focus);outline-offset:2px}
+.topbar :is(.dp-header-market-controls>.v902-icon,.dp-header-watch-toggle)[aria-expanded=true]{color:var(--accent)}
+.topbar :is(.dp-header-market-controls>.v902-icon,.dp-header-watch-toggle):disabled{opacity:.6;cursor:default}
 @media(max-width:820px){
  html body .topbar:has(#proNav [data-pro=market][aria-selected=true])>.top-actions{grid-column:1/-1!important;grid-row:3!important;max-width:100%}
 }
 
 /* The header already provides access to settings and the Market watchlist toggle. */
-html[data-watch] #proApp #v908MarketWatch #watchPanel .watch-head :is(#watchKeyBtn,#watchBtn){display:none!important}
+html[data-watch] #proApp #v908MarketWatch #watchPanel .watch-head :is(#watchKeyBtn,#watchBtn),
+html[data-watch] .shell>#watchPanel .watch-head :is(#watchKeyBtn,#watchBtn){display:none!important}
+html[data-watch=off] .shell>#watchPanel{display:none!important}
+@media(min-width:1051px){
+ html[data-watch=off] body>.container>.shell{grid-template-columns:var(--left) minmax(0,1fr)!important}
+}
