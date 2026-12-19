@@ -36,3 +36,19 @@ test('authentication and exact owner check precede any archive access',async()=>
  assert.equal(reads,0);
  const ok=await send({token:'owner'});assert.equal(ok.statusCode,200);assert.equal(ok.headers['Cache-Control'],'no-store, private');assert.equal(reads,1);
 });
+test('report reader verifies immutable report identity and strips nonaggregate content',async()=>{
+ const {REPORT_PREFIX,latestReport,summarizeReport}=require('./server.cjs');
+ const b={opportunities:127,unavailable:126,pending:0,unverified:0,sealed:0,evaluated:1,contact:1,gapThrough:0,held:1,reaction:1,reactionKnown:1,otm:1,atm:0,touched:0,distanceSum:.05};
+ const r={schema:1,engineCommit:ENGINE,protocol:'v1-2026-pilot',cutoff:'2026-12-31',asOf:'2026-12-18T22:00:00.000Z',sessions:1,evaluatedSessions:1,captured:1,missing:126,zones:{},strikes:{},private:'must not escape'};
+ for(const t of ['Immediate','Intermediate','Intermediate 2','Major structural'])for(const side of ['support','resistance'])r.zones[t+'/'+side]={...b};
+ for(const d of [1,4,7,14,30])for(const side of ['put','call'])for(let i=0;i<3;i++)r.strikes[d+'/'+side+'/'+i]={...b};
+ const sha256=hash(r),bytes=Buffer.from(JSON.stringify({record:r,sha256})),name=REPORT_PREFIX+r.asOf.replace(/:/g,'-')+'-'+sha256+'.json',now=Date.parse(r.asOf)+1;
+ const out=await latestReport({list:async()=>[name],download:async()=>bytes,now});
+ assert.equal(out.strikes['4/put/0'].otm,1);assert.equal(out.private,undefined);
+ assert.throws(()=>summarizeReport(Buffer.from(JSON.stringify({record:{...r,missing:1},sha256})),now),/invalid report/);
+ assert.equal(await latestReport({list:async()=>[],download:async()=>{throw Error('should not read')},now}),null);
+ const status=await readStatus({list:async()=>[],download:async()=>{throw Error('should not read')},reportReader:async()=>out});
+ assert.equal(status.scoring,'verified-pilot-report');
+ const failed=await readStatus({list:async()=>[],download:async()=>{throw Error('should not read')},reportReader:async()=>{throw Error('private report failed')}});
+ assert.equal(failed.scoring,'report-unavailable');assert.equal(failed.report,null);
+});
