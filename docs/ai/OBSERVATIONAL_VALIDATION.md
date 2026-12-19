@@ -1,5 +1,7 @@
 # Observational validation and owner dashboard
 
+**Retired by owner decision (2026-12-19).** This document preserves historical deployment and research context, not active operating instructions. The frontend cleanup removes the owner panel and its assets; the scheduler is to be paused separately and confirmed in Cloud Shell. Keep all archives, research branches, sealed holdout, and dedicated credentials intact. Do not activate independent scoring or deploy the Massive candidate.
+
 ## Verified checkpoint (2026-12-14 Mountain Time)
 Owner-provided Cloud Shell evidence: the independent Cloud Run collector was deployed from the observational research branch at `2efb3122149422e9f227f5fa7576c9c46f3a8071`. All 39 collector/engine regression tests passed. Its cloud smoke verified three full-history SIP symbols, create-only archive writes (HTTP 200), duplicate rejection (412), and denied reads (403). The new weekday scheduler was enabled at 09:10 America/New_York; the retired evaluator remains paused. The first prospective execution is not yet verified. No engine changes were made.
 
