@@ -1,0 +1,67 @@
+/* Scoped, on-demand Decision Intelligence preview. No external fonts or assets. */
+.dpdp-shell {
+  --pp-border: var(--border, #262933); --pp-text: var(--text, #e8ebf0); --pp-muted: var(--muted, #a1a9b7);
+  --pp-card: var(--card, #0d0f13); --pp-back: var(--bg, #000);
+  --pp-blue: var(--green, #22c55e); --pp-gold: var(--red, #ef4444);
+  color: var(--pp-text); background: var(--pp-back); border: 1px solid var(--pp-border);
+  border-radius: 12px; padding: 16px; min-width: 0; overflow-wrap: anywhere;
+  font: 13px/1.47 var(--sans, system-ui, sans-serif);
+}
+.dpdp-shell * { box-sizing: border-box }
+.dpdp-shell .dpdp-header {
+  display: flex; gap: 8px 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+}
+.dpdp-shell h3 { margin: 0; font: 650 17px/1.25 var(--sans, system-ui, sans-serif); letter-spacing: -.015em; }
+.dpdp-shell .dpdp-pill {
+  border: 1px solid var(--pp-border); border-radius: 999px; padding: 2px 8px;
+  color: var(--pp-muted); font-size: 11px; white-space: nowrap;
+}
+.dpdp-shell .dpdp-caption { color: var(--pp-muted); font-size: 12px; margin: 5px 0 12px; font-variant-numeric: tabular-nums }
+.dpdp-shell .dpdp-grid {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-top: 9px;
+}
+.dpdp-shell .dpdp-card {
+  min-width: 0; background: var(--pp-card); border: 1px solid var(--pp-border); border-radius: 9px; padding: 11px 12px;
+}
+.dpdp-shell .dpdp-head { margin: 0 0 7px; font: 650 13px/1.3 var(--sans,system-ui,sans-serif); letter-spacing: 0; }
+.dpdp-shell .dpdp-call .dpdp-head { color: var(--pp-blue); }
+.dpdp-shell .dpdp-put .dpdp-head { color: var(--pp-gold); }
+.dpdp-shell .dpdp-scenario { margin: 2px 0 8px; font-weight: 600; }
+.dpdp-shell .dpdp-metrics {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 10px; margin: 0 0 7px;
+}
+.dpdp-shell .dpdp-metric { min-width: 0; }
+.dpdp-shell .dpdp-metric dt { color: var(--pp-muted); font-size: 11px; line-height: 1.25; }
+.dpdp-shell .dpdp-metric dd { margin: 2px 0 0; font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+.dpdp-shell .dpdp-basis,.dpdp-shell .dpdp-muted { color: var(--pp-muted); font-size: 12px; margin: 5px 0 0; }
+.dpdp-shell .dpdp-basis strong { font-weight: 600; color: var(--pp-text); }
+.dpdp-shell .dpdp-refs { display: flex; flex-wrap: wrap; list-style: none; gap: 4px 6px; margin: 0 0 6px; padding: 0; }
+.dpdp-shell .dpdp-ref {
+  display: inline-flex; flex-wrap: wrap; gap: 2px 6px; border: 1px solid var(--pp-border);
+  padding: 2px 7px; border-radius: 6px; color: var(--pp-muted); font-size: 11px;
+}
+.dpdp-shell .dpdp-ref strong { color: var(--pp-text); font-variant-numeric: tabular-nums; }
+.dpdp-shell .dpdp-notes { margin: 5px 0; padding-inline-start: 17px; }
+.dpdp-shell .dpdp-notes li + li { margin-top: 3px; }
+.dpdp-shell .dpdp-more {
+  border-top: 1px solid var(--pp-border); margin-top: 8px; padding-top: 6px; color: var(--pp-muted); font-size: 12px;
+}
+.dpdp-shell .dpdp-more summary { cursor: pointer; color: var(--pp-text); font-weight: 600; }
+.dpdp-shell .dpdp-more summary:focus-visible { outline: 2px solid var(--accent,#8bbaff); outline-offset: 3px; border-radius: 2px; }
+.dpdp-shell .dpdp-zone + .dpdp-zone { border-top: 1px solid var(--pp-border); margin-top: 6px; }
+.dpdp-shell .dpdp-state { color: var(--pp-muted); margin: 8px 0 0; }
+.dpdp-shell .dpdp-banner {
+  border: 1px solid var(--pp-border); border-radius: 7px; background: var(--pp-card); color: var(--pp-muted);
+  margin: 0 0 8px; padding: 7px 8px;
+}
+.dpdp-shell .dpdp-foot { margin: 9px 0 0; color: var(--pp-muted); font-size: 11px; }
+@media (max-width: 720px) { .dpdp-shell .dpdp-grid { grid-template-columns: minmax(0,1fr); } }
+.dpdp-shell .dpdp-section-label {
+  margin: 12px 0 0; color: var(--pp-muted); font: 650 11px/1.3 var(--sans,system-ui,sans-serif);
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.dpdp-shell .dpdp-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr)); }
+.dpdp-shell .dpdp-native { margin: 0 0 8px; }
+@media (max-width: 590px) { .dpdp-shell .dpdp-grid { grid-template-columns: minmax(0,1fr); } }
+
+#proApp #v122Di{min-width:0;padding:8px 0 0;}
