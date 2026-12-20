@@ -658,6 +658,15 @@ html[data-privacy=on] .dp-trades-actions{visibility:hidden!important}
 @media(max-width:360px){#proApp #dpStrikeLevels .dp-sl-choice,#proApp #arContent .arStrikeLevels .dp-sl-choice{padding:2px}#proApp #dpStrikeLevels .dp-sl-tag,#proApp #arContent .arStrikeLevels .dp-sl-tag{padding:2px 3px;font-size:9px}}
 
 
-#arContent .arStrikeLevels{min-width:0;display:grid;gap:8px}
+#arContent .arStrikeLevels{min-width:0;display:grid;gap:8px;border:1px solid var(--border);border-radius:10px;padding:9px}
+#arContent .arStrikeHeader{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 #arContent .arStrikeLevels .dp-sl-tag{max-width:100%;overflow-wrap:anywhere}
 #arContent .arStrikeLevels .dp-sl-choice strong{overflow-wrap:anywhere;max-width:100%}
+
+#proApp #arContent .arLevelsCard{gap:8px;padding:12px}
+#proApp #arContent .arLevelRow{display:grid;gap:4px;min-width:0;padding:9px 0;border-top:1px solid var(--border)}
+#proApp #arContent .arLevelRow.arLevelImmediate{padding-top:2px;border-top:0}
+#proApp #arContent .arLevelValue{display:grid;gap:2px;justify-items:start;min-width:0}
+#proApp #arContent .arLevelRow .arIndependentPrice{font-size:14px;line-height:1.35}
+#proApp #arContent .arLevelImmediate .arIndependentPrice{font-size:20px}
+#proApp #arContent .arLevelRow a{font-size:11px;overflow-wrap:anywhere}

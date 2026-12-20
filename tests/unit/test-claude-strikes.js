@@ -15,13 +15,15 @@ test('Claude strike cards show six exact prices and signed reference distances',
  assert.deepEqual(prices(card,1),['$110.00','$105.00','$102.00']);
  assert.equal(cells(card,0)[0].children[2].text,'-10.00%');
  assert.equal(cells(card,1)[0].children[2].text,'+10.00%');
- assert.match(card.children[2].text,/2026-12-24 · 4 DTE · Reference \$100.00/);
- assert.match(source,/host.append\(more\);\s+const strikeCard=arStrikeCard\(s,r\);if\(strikeCard\)host.append\(strikeCard\);\s+const digest=/);
+ assert.equal(card.children[0].children[1].text,'2026-12-24 · 4 DTE');
+ assert.match(card.children[2].text,/Reference \$100.00/);
+ assert.match(source,/host.append\(arLevelCards\(levels,modelDisplay,q,levelLink,modelLabel\)\)/);
+ assert.match(source,/const strikeCard=arStrikeCard\(s,r\);if\(strikeCard\)host.append\(strikeCard\);\s+const digest=/);
 });
 test('legacy saved, partial and mismatched-expiry reports retain original rendering',()=>{
- assert.equal(render(snap,{quote:{price:100}}),null);
- assert.equal(render(snap,{...report(),partial:true}),null);
- assert.equal(render({...snap,expiration:'2026-12-31'},report()),null);
+ assert.match(render(snap,{quote:{price:100}}).children[2].text,/No strike prices were saved/);
+ assert.deepEqual(prices(render(snap,{...report(),partial:true}),0),['—','—','—']);
+ assert.deepEqual(prices(render({...snap,expiration:'2026-12-31'},report()),0),['—','—','—']);
  assert.equal(render({...snap,dte:null},report()),null);
 });
 test('bad, duplicate and unordered prices are not silently fixed',()=>{
@@ -34,4 +36,22 @@ test('bad, duplicate and unordered prices are not silently fixed',()=>{
  r.strikeLevels.put={conservative:90,aggressive:90};
  assert.deepEqual(prices(render(snap,r),0),['—','—','—']);
  assert.deepEqual(prices(render(snap,{...r,quote:null}),1),['—','—','—']);
+});
+
+test('V2 renders six prices even without a selected reference or with a model-only reference',()=>{
+ const r=report();r.strikeLevels.version=2;r.quote=null;
+ assert.deepEqual(prices(render(snap,r),0),['$90.00','$95.00','$98.00']);
+ assert.match(render(snap,r).children[2].text,/no reference price verified/);
+ r.strikeLevels.referencePrice=101;r.strikeLevels.referenceSource='claude-estimate';
+ assert.match(render(snap,r).children[2].text,/Claude reference \$101.00/);
+});
+test('all four tiers and multiple levels remain inside support and resistance panels',()=>{
+ const a=source.indexOf('function arLevelCards(');
+ const cards=new Function('arE','arRange',source.slice(a,start)+';return arLevelCards;')(node,z=>z.low+' – '+z.high);
+ const levels=[{side:'support',tier:'Immediate',low:90,high:91,sourceLinked:true},{side:'support',tier:'Intermediate',low:85,high:86,sourceLinked:true},{side:'support',tier:'Intermediate',low:82,high:83,sourceLinked:false},{side:'resistance',tier:'Major structural',low:110,high:112,sourceLinked:true}];
+ const out=cards(levels,true,{price:100},()=>node('a','Evidence'),z=>z.sourceLinked?'Source linked':'No verified source');
+ for(const card of out.children)assert.deepEqual(card.children.slice(1).map(x=>x.children[0].text),['Immediate','Intermediate','Intermediate 2','Major structural']);
+ assert.equal(out.children[0].children[2].children.length,3);
+ assert.equal(out.children[1].children[1].children[1].text,'—');
+ assert.doesNotMatch(source,/arE\('summary','All price levels'\)/);
 });
