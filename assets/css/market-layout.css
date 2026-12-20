@@ -90,7 +90,7 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 
 /* dp-oled-dark-surfaces */
 
-:root[data-theme=mono][data-mode=dark] #proApp #dpStrikeLevels .dp-sl-card{background:#000}
+:root[data-theme=mono][data-mode=dark] #proApp #dpStrikeLevels .dp-sl-card,:root[data-theme=mono][data-mode=dark] #proApp #arContent .arStrikeLevels .dp-sl-card{background:#000}
 
 
 /* dp-overview-strength-header-polish */
