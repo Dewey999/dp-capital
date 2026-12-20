@@ -283,3 +283,8 @@ Production rollback baseline: `f38e8a6dcbfd00eddf459489c1616a1699647938`. Remove
 - Owner observed successful HTTP 200 research responses around 138–140 seconds and two HTTP 504 responses around 150 seconds (before the latest endpoint deployment). This frontend change does not accelerate upstream inference.
 - Render the returned report before waiting for Firebase history, bound the history wait to eight seconds, preserve the existing asynchronous transaction and partial-report messaging, and invalidate the changed script cache. No prompt, engine, provider routing, credentials or history schema changes.
 - Verification: JavaScript syntax check and focused mocked delayed-history regression passed locally. Authenticated research and Pages delivery remain to be verified; rollback by reverting this frontend commit. No cloud configuration changed by this frontend patch.
+
+
+## 2026-12-20 — Owner-directed Claude rollback
+- Owner canceled Grok integration and requested the previous Claude release. Restore exact frontend and test blobs from pre-Grok main `e1c8026a11f66da2026cfc6310f6db281da3f787` onto current main without rewriting Git history or changing engine files.
+- Preserve existing report history and server credential slots. Cloud rollback requires owner Cloud Shell: Vault `dpcapitalvaultpilot-00003-nog` and API `dpcapitalv1api-00027-zuk`; traffic restoration not yet independently verified. Do not deploy the abandoned Grok auto-reconnect branch.
