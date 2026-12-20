@@ -674,3 +674,20 @@ html[data-privacy=on] .dp-trades-actions{visibility:hidden!important}
 #proApp #arContent .arLevelImmediate .arIndependentPrice{font-size:21px;line-height:1.3;font-weight:700}
 #proApp #arContent .arLevelValue>.arBad,#proApp #arContent .arLevelValue>.arGood{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
 @container(max-width:420px){#proApp #arContent .arIndependentCard.arLevelsCard{grid-template-rows:auto;align-self:start}#proApp #arContent .arLevelImmediate .arIndependentPrice{font-size:19px}}
+
+/* Compact, theme-aware research report metadata; research action remains independent. */
+#proApp #v122ArHead{align-items:flex-start;gap:8px;margin-bottom:9px}
+#proApp #v122ArHead .ar-summary{flex:1 1 350px;min-width:0;display:grid;gap:6px;border:1px solid var(--border);border-radius:9px;background:var(--card);padding:9px 12px;font-variant-numeric:tabular-nums}
+#proApp #v122ArHead .ar-summary[hidden]{display:none!important}
+#proApp .ar-summary-top,#proApp .ar-summary-meta,#proApp .ar-summary-bottom{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;min-width:0}
+#proApp .ar-summary-top,#proApp .ar-summary-bottom{justify-content:space-between}
+#proApp .ar-summary-top{border-bottom:1px solid var(--border);padding-bottom:6px}
+#proApp .ar-summary-sentiment{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+#proApp .ar-summary-sentiment strong[data-tone=positive],#proApp .ar-risk[data-tone=positive]{color:var(--green)}
+#proApp .ar-summary-sentiment strong[data-tone=negative]{color:var(--red)}
+#proApp .ar-risk{border:1px solid var(--border);border-radius:12px;padding:2px 7px;font-size:11px;color:var(--text);background:var(--row-hover)}
+#proApp .ar-risk[data-tone=warning]{color:var(--text);background:var(--accent-soft)}
+#proApp #arFresh:not(:empty){margin:0}
+#proApp .ar-summary-meta .pro-note,#proApp .ar-summary-bottom .pro-note{overflow-wrap:anywhere}
+#proApp #arPanel #arMessage:not(:empty){margin:4px 0 8px}
+@media(max-width:560px){#proApp #v122ArHead .ar-summary{flex-basis:100%}#proApp .ar-summary-sentiment{margin-left:0}}
