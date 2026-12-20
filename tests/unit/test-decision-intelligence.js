@@ -55,3 +55,39 @@ test('verified IEX history uses the same formulas without mislabeling its feed o
  assert.equal((await run({...f,feed:'unknown'})).ok,false);
  assert.equal((await run({...f,feed:'iex',rows:f.rows.map((r,i)=>i===0?{...r,feed:'sip'}:r)})).ok,false);
 });
+
+test('price panels keep native and completed-close strikes distinct, preserve empty slots and show level bands', async()=>{
+ class Element{
+  constructor(name){this.name=name;this.childNodes=[];this.className='';this.value='';}
+  set textContent(v){this.value=String(v);}
+  get textContent(){return this.value+this.childNodes.map(x=>x.textContent??String(x)).join(' ');}
+  append(...nodes){this.childNodes.push(...nodes);}
+  replaceChildren(...nodes){this.childNodes=nodes;}
+  setAttribute(){}
+ }
+ const doc={createElement:n=>new Element(n),createTextNode:v=>String(v)};
+ const target=new Element('div');target.ownerDocument=doc;
+ const mod=await import('data:text/javascript;base64,'+Buffer.from(read('assets/js/decision-panel-v1.js')).toString('base64'));
+ const f=fixture('2026-12-18','2026-12-24'),m=await run(f);assert.equal(m.ok,true);
+ const q=m.result.decision.quantitativeReading;
+ const expiry=f.expiry;
+ const native={matched:true,canEvaluate:true,ticker:'TEST',spot:100,priceBasis:'Live Finnhub price',inputs:{dte:6,expiration:expiry},strikes:{put:[{price:95,tier:'Major structural'},null,{price:99,tier:'Immediate'}],call:[null,{price:107,tier:'Intermediate'},null]}};
+ mod.showDecisionPanel(target,m.result,{nativeSnapshot:native,expiry});
+ function find(node,cls){if(typeof node!=='object')return [];return [...(node.className.split(' ').includes(cls)?[node]:[]),...node.childNodes.flatMap(n=>find(n,cls))];}
+ const rails=find(target,'dpdp-strike-rail');assert.equal(rails.length,4);
+ assert.deepEqual(rails[0].childNodes.map(x=>x.childNodes[0].textContent),['Conservative','Balanced','Aggressive']);
+ assert.match(rails[0].childNodes[0].textContent,/\$95\.00.*−5\.00%/);
+ assert.match(rails[0].childNodes[1].textContent,/Unavailable/);
+ assert.match(rails[0].childNodes[2].textContent,/\$99\.00/);
+ for(const [index,side] of [[2,'put'],[3,'call']]){
+  for(const [i,slot] of rails[index].childNodes.entries()){
+   const r=m.result.decision.optionContext[side].references[i];
+   assert.equal(slot.childNodes[1].textContent,r?'$'+r.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—');
+  }
+ }
+ assert.equal(find(target,'dpdp-level-block').length,2);
+ assert.equal(find(target,'dpdp-zone-price').length,Object.values(m.result.decision.structuralAttention).flat().filter(z=>Number.isFinite(z.low)&&Number.isFinite(z.high)).length);
+ assert.match(target.textContent,/Completed-close analysis/);
+ assert.match(target.textContent,/not evaluated by the completed-close technical context/);
+ assert(Number.isFinite(q.spot));
+});
