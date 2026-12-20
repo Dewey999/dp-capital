@@ -908,7 +908,7 @@ function arContext(){const ticker=val('paTarget').trim().toUpperCase(),{dte,expi
 function arRange(z){return z?money(z.low)+(z.low===z.high?'':' – '+money(z.high)):'—';}
 function arNewsTime(value,asOf){if(!value)return 'Publication time unavailable';if(!/T.*(?:Z|[+-]\d{2}:?\d{2})$/.test(value))return 'Published '+value;const delta=Date.parse(asOf)-Date.parse(value);if(!Number.isFinite(delta)||delta<0)return 'Published '+value;const minutes=Math.floor(delta/60000);return (minutes<60?minutes+' min ago':minutes<1440?Math.floor(minutes/60)+' hr ago':Math.floor(minutes/1440)+' days ago')+' at research time · '+new Date(value).toLocaleString();}
 // The research layout mirrors Market Intelligence, but never reads Shelf Lean prices.
-function arLevelCards(levels,modelDisplay,quote,levelLink,modelLabel){
+function arLevelCards(levels,modelDisplay,quote){
  const cards=arE('div',null,'arIndependentGrid'),spot=quote?.price;
  for(const side of ['support','resistance']){
   const card=arE('div',null,'arIndependentCard arLevelsCard');
@@ -917,7 +917,7 @@ function arLevelCards(levels,modelDisplay,quote,levelLink,modelLabel){
    const row=arE('div',null,'arLevelRow'+(tier==='Immediate'?' arLevelImmediate':''));
    row.append(arE('small',tier,'pro-note'));
    const matches=levels.filter(z=>z.side===side&&z.tier===tier);
-   if(!matches.length)row.append(arE('strong','—','arIndependentPrice'),arE('small','Unavailable','pro-note'));
+   if(!matches.length)row.append(arE('strong','—','arIndependentPrice'));
    for(const z of matches){
     const group=arE('div',null,'arLevelValue');
     group.append(arE('strong',arRange(z),'arIndependentPrice'));
@@ -925,9 +925,8 @@ function arLevelCards(levels,modelDisplay,quote,levelLink,modelLabel){
     if(Number.isFinite(spot)&&spot>0&&Number.isFinite(edge)&&(side==='support'?edge<spot:edge>spot)){
      const pct=(edge/spot-1)*100;group.append(arE('small',(pct>0?'+':'')+pct.toFixed(2)+'%',side==='support'?'arBad':'arGood'));
     }
-    const meta=arE('small',modelDisplay?modelLabel(z):'Source linked','pro-note');group.append(meta);
-    if(z.asOf)group.append(arE('small','Evidence '+z.asOf,'pro-note'));
-    if(!modelDisplay||z.sourceLinked===true)group.append(Object.assign(levelLink(z,'Price evidence'),{title:z.evidence||'Price evidence'}));
+    // Full source URLs, dates and evidence remain in the Price Evidence section below.
+    if(modelDisplay&&z.sourceLinked!==true)group.append(arE('small','No verified source','pro-note'));
     row.append(group);
    }
    card.append(row);
@@ -976,8 +975,8 @@ function arDraw(){const host=$('arContent');host.replaceChildren();const p=arRep
  const usageTable=arE('table',null,'arIndependentTable'),usageBody=usageTable.createTBody();for(const [label,value] of usageFields){const row=usageBody.insertRow();row.insertCell().textContent=label;row.insertCell().textContent=value;}
  usagePanel.append(usageTable,arE('small','Actual reported API usage. Source links are not a count of searches. Older saved reports may not record their original limits.','pro-note'));evidence.append(usagePanel);
  const diag=r.levelDiagnostics;if(modelDisplay)evidence.append(arE('p',`${levels.length} Claude levels displayed${diag?' · '+diag.accepted+' passed the existing learning screen':''}${diag?.quoteConflict?' · Conflicting reference quotes':''} · Model estimates, not independently verified prices.`,'pro-note'));else if(diag)evidence.append(arE('p',`${diag.accepted} accepted · ${diag.rejected} rejected${diag.quoteConflict?' · Conflicting reference quotes':''} · Source-linked estimates, not independently verified prices.`,'pro-note'));else evidence.append(arE('p','Sourced estimates, not guaranteed outcomes.','pro-note'));
- if(Number.isFinite(q?.price)&&q.price>0)host.append(arE('small','Claude reference price: '+money(q.price),'pro-note'));
- host.append(arLevelCards(levels,modelDisplay,q,levelLink,modelLabel));
+ host.append(arE('small',Number.isFinite(q?.price)&&q.price>0?'Claude reference price: '+money(q.price)+' · Claude estimates':'Claude estimates · reference price unavailable','pro-note'));
+ host.append(arLevelCards(levels,modelDisplay,q));
  const priceEvidence=arE('details',null,'arFold arEvidence');
  priceEvidence.append(arE('summary','Price Evidence'));
  const evidenceList=arE('ul');
