@@ -15,12 +15,12 @@
 <link rel="preconnect" href="https://dp-capital-vault-relay-pilot-yb2ljno5wq-uc.a.run.app" crossorigin>
 <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
 <link rel="dns-prefetch" href="//tracker-807d7-default-rtdb.firebaseio.com">
-<link rel="stylesheet" href="assets/css/base.css?v=fastload1">
+<link rel="stylesheet" href="assets/css/base.css?v=claude-strikes-1">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js">
 <link rel="preload" as="script" href="assets/js/journal.js?v=watch-toolbar2">
-<link rel="preload" as="script" href="assets/js/market-intelligence.js?v=market-load-1">
+<link rel="preload" as="script" href="assets/js/market-intelligence.js?v=claude-strikes-1">
 <link rel="preload" as="script" href="assets/js/account-and-watchlist.js?v=retire-validation1">
 <link rel="preload" as="script" href="assets/js/price-chart.js?v=22">
 <link rel="preload" as="script" href="assets/js/exchange-calendar.js?v=2">
@@ -29,7 +29,7 @@
 <link rel="preload" as="style" href="assets/css/workspace-initial.css?v=header-controls1">
 <link rel="preload" as="style" href="assets/css/workspace.css?v=watch-toolbar2">
 <link rel="preload" as="style" href="assets/css/desktop-layout.css?v=unified1">
-<link rel="preload" as="style" href="assets/css/market-layout.css?v=header-controls1">
+<link rel="preload" as="style" href="assets/css/market-layout.css?v=claude-strikes-1">
 <link rel="preload" as="style" href="assets/css/market-final.css?v=watch-cards6">
 <link rel="preload" as="style" href="assets/css/price-chart.css?v=10">
 </head>
@@ -520,14 +520,14 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 </script>
 
 
-<script src="assets/js/price-chart.js?v=22"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=market-load-1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/price-chart.js?v=22"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=claude-strikes-1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 <script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/workspace-initial.css?v=header-controls1"><link rel="stylesheet" href="assets/css/workspace.css?v=watch-toolbar2"></body>
 <link rel="stylesheet" href="assets/css/desktop-layout.css?v=unified1">
 <script id="dp-desktop-fit-measure">
 (()=>{let pending=false;const fit=()=>{pending=false;const grid=document.querySelector('#proApp .v909-research-grid');if(!grid||!grid.getClientRects().length||innerWidth<1000)return;const card=grid.closest('.pro-card');if(!card)return;const cs=getComputedStyle(card);const inset=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderBottomWidth)||0);const h=Math.max(160,Math.floor(document.documentElement.clientHeight-(grid.getBoundingClientRect().top+window.scrollY)-inset-20));const v=h+'px';if(grid.style.getPropertyValue('--dp-grid-fit')!==v)grid.style.setProperty('--dp-grid-fit',v);};const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(fit);}};const start=()=>{const grid=document.querySelector('#proApp .v909-research-grid');if(!grid)return;const ro=new ResizeObserver(schedule);ro.observe(grid);for(const el of document.querySelectorAll('.topbar,#dpOverview,#proApp'))ro.observe(el);const mo=new MutationObserver(schedule);for(let el=grid;el;el=el.parentElement)mo.observe(el,{attributes:true,attributeFilter:['hidden','class']});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);schedule();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();
 </script>
 
-<link rel="stylesheet" href="assets/css/market-layout.css?v=header-controls1">
+<link rel="stylesheet" href="assets/css/market-layout.css?v=claude-strikes-1">
 <script id="dp-connection-summary">
 (()=>{
  const menu=document.getElementById('dpConnectionMenu'),summary=document.getElementById('dpConnectionSummary');

@@ -630,8 +630,8 @@ html[data-privacy=on] .dp-trades-actions{visibility:hidden!important}
 #proApp #dpStrikeLevels{margin:10px 0 5px;border:1px solid var(--border);border-radius:10px;padding:9px;min-width:0}
 #proApp #dpStrikeLevels[hidden]{display:none!important}
 #proApp #dpStrikeLevels .dp-sl-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 8px}
-#proApp #dpStrikeLevels .dp-sl-title{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text);font-weight:650;margin:0}
-#proApp #dpStrikeLevels .dp-sl-title svg{color:var(--accent);flex:none}
+#proApp #dpStrikeLevels .dp-sl-title,#proApp #arContent .arStrikeLevels .dp-sl-title{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text);font-weight:650;margin:0}
+#proApp #dpStrikeLevels .dp-sl-title svg,#proApp #arContent .arStrikeLevels .dp-sl-title svg{color:var(--accent);flex:none}
 #proApp #dpStrikeLevels .dp-sl-dte{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;color:var(--muted)}
 #proApp #dpStrikeLevels .dp-sl-dte button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:16px;padding:4px 10px;min-width:35px;font-size:11px;line-height:1.3;cursor:pointer}
 #proApp #dpStrikeLevels .dp-sl-dte button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
@@ -639,21 +639,25 @@ html[data-privacy=on] .dp-trades-actions{visibility:hidden!important}
 #proApp #dpStrikeLevels #dpDte{width:52px!important;min-width:0;height:26px!important;padding:3px 5px!important;margin:0!important;border:1px solid var(--border);border-radius:7px;background:var(--card);color:var(--text);box-sizing:border-box;font-size:11px;line-height:1.3}
 #proApp #dpStrikeLevels #dpDte:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 #proApp #dpStrikeLevels button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#proApp #dpStrikeLevels .dp-sl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#proApp #dpStrikeLevels .dp-sl-card{--sl-color:var(--red);--sl-soft:var(--red-soft);min-width:0;border:1px solid var(--sl-color);border-radius:9px;padding:9px;background:var(--card);background:color-mix(in srgb,var(--sl-color) 5%,var(--card))}
-#proApp #dpStrikeLevels .dp-sl-call{--sl-color:var(--green);--sl-soft:var(--green-soft)}
-#proApp #dpStrikeLevels .dp-sl-card h4{display:flex;align-items:center;gap:6px;margin:0 0 9px;font-size:12px;color:var(--text);font-weight:650}
-#proApp #dpStrikeLevels .dp-sl-card h4 svg{color:var(--sl-color);flex:none}
-#proApp #dpStrikeLevels .dp-sl-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-#proApp #dpStrikeLevels .dp-sl-choice{min-width:0;padding:2px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
-#proApp #dpStrikeLevels .dp-sl-choice+.dp-sl-choice{border-left:1px solid var(--border)}
-#proApp #dpStrikeLevels .dp-sl-choice small{font-size:10px;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
-#proApp #dpStrikeLevels .dp-sl-tag{font-size:10px;font-weight:600;border-radius:12px;padding:2px 6px;background:var(--row-hover);color:var(--text)}
-#proApp #dpStrikeLevels .dp-sl-choice:nth-child(2) .dp-sl-tag{background:var(--sl-soft);color:var(--sl-color)}
-#proApp #dpStrikeLevels .dp-sl-choice strong{font-size:clamp(15px,1.2vw,20px);line-height:1.2;font-variant-numeric:tabular-nums;color:var(--sl-color)}
-#proApp #dpStrikeLevels .dp-sl-otm{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text)}
-#proApp #dpStrikeLevels .dp-sl-choice .dp-sl-pct{font-size:12px;color:var(--sl-color);font-variant-numeric:tabular-nums}
-#proApp #dpStrikeLevels .dp-sl-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 10px;margin:7px 0 0;color:var(--muted);font-size:10px;line-height:1.35}
-@media(max-width:740px){#proApp #dpStrikeLevels .dp-sl-grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:360px){#proApp #dpStrikeLevels .dp-sl-choice{padding:2px}#proApp #dpStrikeLevels .dp-sl-tag{padding:2px 3px;font-size:9px}}
+#proApp #dpStrikeLevels .dp-sl-grid,#proApp #arContent .arStrikeLevels .dp-sl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#proApp #dpStrikeLevels .dp-sl-card,#proApp #arContent .arStrikeLevels .dp-sl-card{--sl-color:var(--red);--sl-soft:var(--red-soft);min-width:0;border:1px solid var(--sl-color);border-radius:9px;padding:9px;background:var(--card);background:color-mix(in srgb,var(--sl-color) 5%,var(--card))}
+#proApp #dpStrikeLevels .dp-sl-call,#proApp #arContent .arStrikeLevels .dp-sl-call{--sl-color:var(--green);--sl-soft:var(--green-soft)}
+#proApp #dpStrikeLevels .dp-sl-card h4,#proApp #arContent .arStrikeLevels .dp-sl-card h4{display:flex;align-items:center;gap:6px;margin:0 0 9px;font-size:12px;color:var(--text);font-weight:650}
+#proApp #dpStrikeLevels .dp-sl-card h4 svg,#proApp #arContent .arStrikeLevels .dp-sl-card h4 svg{color:var(--sl-color);flex:none}
+#proApp #dpStrikeLevels .dp-sl-choices,#proApp #arContent .arStrikeLevels .dp-sl-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#proApp #dpStrikeLevels .dp-sl-choice,#proApp #arContent .arStrikeLevels .dp-sl-choice{min-width:0;padding:2px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+#proApp #dpStrikeLevels .dp-sl-choice+.dp-sl-choice,#proApp #arContent .arStrikeLevels .dp-sl-choice+.dp-sl-choice{border-left:1px solid var(--border)}
+#proApp #dpStrikeLevels .dp-sl-choice small,#proApp #arContent .arStrikeLevels .dp-sl-choice small{font-size:10px;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+#proApp #dpStrikeLevels .dp-sl-tag,#proApp #arContent .arStrikeLevels .dp-sl-tag{font-size:10px;font-weight:600;border-radius:12px;padding:2px 6px;background:var(--row-hover);color:var(--text)}
+#proApp #dpStrikeLevels .dp-sl-choice:nth-child(2) .dp-sl-tag,#proApp #arContent .arStrikeLevels .dp-sl-choice:nth-child(2) .dp-sl-tag{background:var(--sl-soft);color:var(--sl-color)}
+#proApp #dpStrikeLevels .dp-sl-choice strong,#proApp #arContent .arStrikeLevels .dp-sl-choice strong{font-size:clamp(15px,1.2vw,20px);line-height:1.2;font-variant-numeric:tabular-nums;color:var(--sl-color)}
+#proApp #dpStrikeLevels .dp-sl-otm,#proApp #arContent .arStrikeLevels .dp-sl-otm{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text)}
+#proApp #dpStrikeLevels .dp-sl-choice .dp-sl-pct,#proApp #arContent .arStrikeLevels .dp-sl-choice .dp-sl-pct{font-size:12px;color:var(--sl-color);font-variant-numeric:tabular-nums}
+#proApp #dpStrikeLevels .dp-sl-foot,#proApp #arContent .arStrikeLevels .dp-sl-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 10px;margin:7px 0 0;color:var(--muted);font-size:10px;line-height:1.35}
+@media(max-width:740px){#proApp #dpStrikeLevels .dp-sl-grid,#proApp #arContent .arStrikeLevels .dp-sl-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:360px){#proApp #dpStrikeLevels .dp-sl-choice,#proApp #arContent .arStrikeLevels .dp-sl-choice{padding:2px}#proApp #dpStrikeLevels .dp-sl-tag,#proApp #arContent .arStrikeLevels .dp-sl-tag{padding:2px 3px;font-size:9px}}
 
+
+#arContent .arStrikeLevels{min-width:0;display:grid;gap:8px}
+#arContent .arStrikeLevels .dp-sl-tag{max-width:100%;overflow-wrap:anywhere}
+#arContent .arStrikeLevels .dp-sl-choice strong{overflow-wrap:anywhere;max-width:100%}
