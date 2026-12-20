@@ -842,8 +842,8 @@ function dpDISelectionChanged(input){
  if(dpDIJob&&(dpDIJob.uid!==activeUid||dpDIJob.ticker!==input.ticker||dpDIJob.rows!==input.bars||dpDIJob.expiry!==(input.inputs.expiration||null)||dpDIJob.gen!==dpCredentialGeneration||dpDIJob.alpacaGen!==dpAlpacaGeneration))dpDIReset();
 }
 function dpDILoadAssets(){
- if(!dpDICss){dpDICss=document.createElement('link');dpDICss.rel='stylesheet';dpDICss.href='assets/css/decision-intelligence.css?v=1';document.head.append(dpDICss);}
- return dpDIAssets??=(import('./decision-panel-v1.js?v=2').catch(e=>{dpDIAssets=null;throw e;}));
+ if(!dpDICss){dpDICss=document.createElement('link');dpDICss.rel='stylesheet';dpDICss.href='assets/css/decision-intelligence.css?v=2';document.head.append(dpDICss);}
+ return dpDIAssets??=(import('./decision-panel-v1.js?v=3').catch(e=>{dpDIAssets=null;throw e;}));
 }
 function dpDISafeRefresh(snapshot){try{dpDIRefresh(snapshot);}catch{dpDIReset();const host=$('dpDiContent');if(host)host.textContent='Decision Intelligence unavailable. Existing Market Intelligence is unchanged.';}}
 function dpDIRefresh(snapshot){

@@ -59,6 +59,32 @@ function basisLine(doc, parent, label, value) {
 function priceBand(lo, hi) {
   return num(lo) && num(hi) ? lo === hi ? usd(lo) : usd(lo) + ' – ' + usd(hi) : 'Unavailable';
 }
+// Preserve native slot positions, including missing references. Percentages are
+// display-only distances from the explicit price basis of the enclosing card.
+const strikeLabels = ['Conservative', 'Balanced', 'Aggressive'];
+function distance(price, spot) {
+  if (!num(price) || !num(spot) || spot <= 0) return '';
+  const pct = (price / spot - 1) * 100;
+  return (pct > 0 ? '+' : pct < 0 ? '−' : '') + nf.format(Math.abs(pct)) + '%';
+}
+function strikeRail(doc, side, slots, spot, title) {
+  const rail = elt(doc, 'ul', 'dpdp-strike-rail dpdp-tone-' + side);
+  rail.setAttribute('aria-label', title);
+  for (const [i, label] of strikeLabels.entries()) {
+    const r = slots[i];
+    const item = elt(doc, 'li', 'dpdp-strike-slot');
+    item.append(elt(doc, 'span', 'dpdp-strike-label', label),
+      elt(doc, 'strong', 'dpdp-strike-price', num(r?.price) ? usd(r.price) : '—'));
+    if (num(r?.price)) {
+      const pct = distance(r.price, spot);
+      if (pct) item.append(elt(doc, 'span', 'dpdp-distance', pct));
+      const tier = asText(r.tier ?? r.label);
+      if (tier) item.append(elt(doc, 'span', 'dpdp-strike-source', tier));
+    } else item.append(elt(doc, 'span', 'dpdp-strike-source', 'Unavailable'));
+    rail.append(item);
+  }
+  return rail;
+}
 function header(doc, title, chip = 'TAI V2') {
   const head = elt(doc, 'header', 'dpdp-header');
   head.append(elt(doc, 'h3', null, title), elt(doc, 'span', 'dpdp-pill', chip));
@@ -85,10 +111,13 @@ function nativeReading(doc, snapshot, options) {
     const captured = new Date(options.capturedAt).toISOString();
     basisLine(doc, native, 'Captured:', captured.slice(0, 10) + ' ' + captured.slice(11, 19) + ' UTC');
   }
-  const sideList = side => arr(nativeStrikes?.[side]).flatMap(z => num(z?.price) ? [usd(z.price)] : []).join(' · ') || 'Unavailable';
-  const rail = elt(doc, 'dl', 'dpdp-metrics');
-  rail.append(row(doc, useRecovery ? 'Call recovery references' : 'Call references', sideList('call')),
-    row(doc, useRecovery ? 'Put recovery references' : 'Put references', sideList('put')));
+  const rail = elt(doc, 'div', 'dpdp-paired');
+  for (const [side, title] of [['put', 'Put references'], ['call', 'Call references']]) {
+    const block = elt(doc, 'div', 'dpdp-strike-block dpdp-tone-' + side);
+    block.append(elt(doc, 'h5', 'dpdp-side-head', useRecovery ? title.replace('references', 'recovery references') : title),
+      strikeRail(doc, side, arr(nativeStrikes?.[side]), view?.spot, title));
+    rail.append(block);
+  }
   native.append(rail);
   if (s?.quote && typeof s.quote.asOf==='string') basisLine(doc,native,'Validated quote:',s.quote.asOf);
   if (asText(s?.reason)) native.append(elt(doc, 'p', 'dpdp-muted', s.reason));
@@ -200,7 +229,7 @@ export function showDecisionPanel(container, decision, options = {}) {
   panel.append(grid);
 
   const optionsGrid = elt(doc, 'div', 'dpdp-grid');
-  for (const [side, title] of [['call', 'Covered calls'], ['put', 'Cash-secured puts']]) {
+  for (const [side, title] of [['put', 'Cash-secured puts'], ['call', 'Covered calls']]) {
     const context = decision.optionContext?.[side];
     const role = section(doc, title, side);
     if (!context) {
@@ -209,16 +238,8 @@ export function showDecisionPanel(container, decision, options = {}) {
       const relation = context.relation;
       role.append(elt(doc, 'p', 'dpdp-scenario', tag(relation)));
       const references = arr(context.references).filter(r => num(r?.price));
-      if (references.length) {
-        const rail = elt(doc, 'ul', 'dpdp-refs');
-        rail.setAttribute('aria-label', title + ' native strike references');
-        for (const r of references) {
-          const item = elt(doc, 'li', 'dpdp-ref');
-          item.append(elt(doc, 'span', null, asText(r.tier, 'Native')), elt(doc, 'strong', null, usd(r.price)));
-          rail.append(item);
-        }
-        role.append(rail);
-      }
+      const slots = strikeLabels.map((_, i) => references.find(r => r.row === i));
+      role.append(strikeRail(doc, side, slots, q.spot, title + ' completed-close strike references'));
       messages(doc, role, [context.explanation, context.adverseMove]);
       if (references.some(r => arr(r.interveningNativeZones).length)) {
         const more = details(doc, 'Intervening native levels');
@@ -230,28 +251,32 @@ export function showDecisionPanel(container, decision, options = {}) {
     optionsGrid.append(role);
   }
   panel.append(optionsGrid);
-  const lower = elt(doc, 'div', 'dpdp-grid');
-  const structure = section(doc, 'Structural levels', 'structure');
+  const structure = section(doc, 'Structural levels · completed close', 'structure');
+  const levels = elt(doc, 'div', 'dpdp-paired');
   for (const [side, title] of [['support','Support'], ['resistance','Resistance']]) {
     const zones = arr(decision.structuralAttention?.[side]).filter(z => num(z?.low) && num(z?.high));
-    if (!zones.length) { basisLine(doc, structure, title + ':', 'Unavailable'); continue; }
-    const d = details(doc, title + ' · ' + zones.map(z => priceBand(z.low, z.high)).at(0));
+    const block = elt(doc, 'div', 'dpdp-level-block dpdp-tone-' + (side === 'support' ? 'put' : 'call'));
+    block.append(elt(doc, 'h5', 'dpdp-side-head', title));
+    if (!zones.length) block.append(elt(doc, 'p', 'dpdp-muted', 'Unavailable'));
     for (const z of zones) {
       const box = elt(doc, 'div', 'dpdp-zone');
-      box.append(elt(doc, 'p', 'dpdp-basis', [
-        asText(z.tier, 'Native tier'), priceBand(z.low, z.high),
-        z.nativeEvidence && tag(z.nativeEvidence) + ' evidence'
-      ].filter(Boolean).join(' · ')));
+      box.append(elt(doc, 'span', 'dpdp-zone-label', asText(z.tier, 'Native tier')),
+        elt(doc, 'strong', 'dpdp-zone-price', priceBand(z.low, z.high)));
+      const pct = distance(side === 'support' ? z.high : z.low, q.spot);
+      if (pct) box.append(elt(doc, 'span', 'dpdp-distance', pct));
       const invalidate = z.invalidation;
-      messages(doc, box, [...arr(z.attention),
+      const extra = details(doc, z.nativeEvidence ? tag(z.nativeEvidence) + ' evidence' : 'Level context');
+      messages(doc, extra, [...arr(z.attention),
         invalidate && num(invalidate.price) ? 'Reassess on a completed close ' + asText(invalidate.reviewOnCompletedClose, 'beyond') + ' ' + usd(invalidate.price) + '.' : null,
       ]);
-      d.append(box);
+      if (extra.childNodes.length > 1) box.append(extra);
+      else if (z.nativeEvidence) box.append(elt(doc, 'span', 'dpdp-strike-source', tag(z.nativeEvidence) + ' evidence'));
+      block.append(box);
     }
-    structure.append(d);
+    levels.append(block);
   }
-  structure.append(elt(doc, 'p', 'dpdp-muted', 'Evidence describes how a level formed or held. It is not a probability that the level will hold again.'));
-  lower.append(structure);
+  structure.append(levels, elt(doc, 'p', 'dpdp-muted', 'Evidence describes how a level formed or held. It is not a probability that the level will hold again.'));
+  panel.append(structure);
   const context = section(doc, 'Conflicts & uncertainty', 'uncertainty');
   const conflicts = arr(decision.conflicts);
   if (conflicts.length) messages(doc, context, conflicts);
@@ -265,8 +290,7 @@ export function showDecisionPanel(container, decision, options = {}) {
     const more = details(doc, 'Data and interpretation limits');
     messages(doc, more, decision.uncertainty); context.append(more);
   }
-  lower.append(context);
-  panel.append(lower);
+  panel.append(context);
   panel.append(elt(doc, 'p', 'dpdp-foot',
     'Completed-close interpretation. Native prices and probabilities are unchanged. Not a trade recommendation or an assignment estimate.'));
   container.setAttribute('aria-busy', 'false');
