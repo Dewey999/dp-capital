@@ -17,7 +17,7 @@ test('Claude strike cards show six exact prices and signed reference distances',
  assert.equal(cells(card,1)[0].children[2].text,'+10.00%');
  assert.equal(card.children[0].children[1].text,'2026-12-24 · 4 DTE');
  assert.match(card.children[2].text,/Reference \$100.00/);
- assert.match(source,/host.append\(arLevelCards\(levels,modelDisplay,q,levelLink,modelLabel\)\)/);
+ assert.match(source,/host.append\(arLevelCards\(levels,modelDisplay,q\)\)/);
  assert.match(source,/const strikeCard=arStrikeCard\(s,r\);if\(strikeCard\)host.append\(strikeCard\);\s+const digest=/);
 });
 test('legacy saved, partial and mismatched-expiry reports retain original rendering',()=>{
@@ -54,4 +54,14 @@ test('all four tiers and multiple levels remain inside support and resistance pa
  assert.equal(out.children[0].children[2].children.length,3);
  assert.equal(out.children[1].children[1].children[1].text,'—');
  assert.doesNotMatch(source,/arE\('summary','All price levels'\)/);
+});
+
+test('compact level cards do not repeat source dates and links; full evidence is retained below',()=>{
+ const a=source.indexOf('function arLevelCards(');
+ const cards=new Function('arE','arRange',source.slice(a,start)+';return arLevelCards;')(node,z=>z.low+' – '+z.high);
+ const out=cards([{side:'support',tier:'Immediate',low:90,high:91,sourceLinked:true,asOf:'2026-12-18',url:'https://example.test'}],true,{price:100});
+ const row=out.children[0].children[1].children[1];
+ assert.deepEqual(row.children.map(x=>x.text),['90 – 91','-9.00%']);
+ assert.match(source,/priceEvidence.append\(arE\('summary','Price Evidence'\)\)/);
+ assert.match(source,/Evidence through '\+level.asOf/);
 });
