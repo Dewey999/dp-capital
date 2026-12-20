@@ -276,3 +276,10 @@ Final synthetic Chromium medians, seven alternating pairs against the saved base
 
 ## 2026-12-20 — TAI and Decision Intelligence retirement candidate
 Production rollback baseline: `f38e8a6dcbfd00eddf459489c1616a1699647938`. Removed the dedicated tab and its isolated browser assets/hooks, worker builder and obsolete feature test. Kept existing Market Intelligence and Advanced Research navigation, engine and worker, chart, Journal, watchlist, provider routing and Account Vault. Added a regression test that rejects a remaining Decision Intelligence runtime reference. Shelf Lean remains sole quantitative engine. Node engine consistency and retained regression suite form the offline gate, not live approval. Do not deploy until real Windows Edge and macOS Safari/authenticated provider checks pass. Existing staging resources and shared infrastructure are not modified by this patch.
+
+
+## 2026-12-20 — Grok report delivery hotfix
+- Baseline: `c839deb515fa61a4ab34a0cf09b8beced28b94aa`; current owner-reported Cloud revision `dpcapitalvaultpilot-00006-kib`.
+- Owner observed successful HTTP 200 research responses around 138–140 seconds and two HTTP 504 responses around 150 seconds (before the latest endpoint deployment). This frontend change does not accelerate upstream inference.
+- Render the returned report before waiting for Firebase history, bound the history wait to eight seconds, preserve the existing asynchronous transaction and partial-report messaging, and invalidate the changed script cache. No prompt, engine, provider routing, credentials or history schema changes.
+- Verification: JavaScript syntax check and focused mocked delayed-history regression passed locally. Authenticated research and Pages delivery remain to be verified; rollback by reverting this frontend commit. No cloud configuration changed by this frontend patch.
