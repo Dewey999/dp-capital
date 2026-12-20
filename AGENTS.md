@@ -23,3 +23,7 @@ If an agent lacks write, terminal, cloud, or data access, explain the limitation
 ## Retired observational validation research
 - Owner retired the independent prospective validation program on 2026-12-19. Do not resume collection, independent scoring, or the owner-only Engine Validation panel without a new explicit decision. Preserve existing archives, research refs and the sealed 2027 holdout.
 - Keep ordinary on-demand descriptive Historical Validation in Technical Indicators, V5.1, provider data-quality safeguards, and Advanced Research unchanged. Do not delete original archives, credentials, or cloud infrastructure as part of the frontend cleanup. Cloud pause must be separately verified; do not imply past observations were scored.
+
+## Retired TAI and Decision Intelligence
+- Owner retired both on 2026-12-20. Do not resume research, schedule jobs, restore the tab, or reintroduce the worker, panel, or integrations. Preserve frozen archives and the sealed 2027 holdout.
+- Shelf Lean V5.1 remains the sole production quantitative engine. Preserve Market Intelligence, Strike Levels, Advanced Research, Trading Journal, Account Vault, charts, watchlist, routing and provider contracts.
