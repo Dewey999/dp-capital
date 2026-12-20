@@ -575,7 +575,8 @@ html[data-privacy=on] .dp-trades-actions{visibility:hidden!important}
 #proApp #v122Empty #arRun{margin:0;min-height:36px;padding:9px 14px;align-self:center}
 #proApp #v122ArHead[hidden],#proApp #v122Empty[hidden]{display:none!important}
 #proApp #v122ArHead>div:has(.arMeta:has(span:empty+span:empty)){display:none}
-#proApp #v122ArHead #arRun{margin-left:auto}
+#proApp #v122ArHead>#arRun{margin-left:auto}
+#proApp #arSummaryTop #arRun{flex:none;margin-left:0}
 #profileMenu .dp-account-menu{max-height:calc(100dvh - 72px);overflow-y:auto;width:min(300px,calc(100vw - 24px));padding:12px;gap:10px;border-radius:12px;box-sizing:border-box}
 #profileMenu .dp-account-identity{padding:2px 3px 11px;align-items:center;border-bottom:1px solid var(--border)}
 #profileMenu .dp-account-avatar{width:40px;height:40px}
