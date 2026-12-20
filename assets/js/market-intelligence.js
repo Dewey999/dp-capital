@@ -710,7 +710,7 @@ function dpVaultActivate(n,alreadyCleared=false){
  if(!alreadyCleared)dpVaultClearConnection(n,true);
  if(n==='Alpaca'){$('dpFeed').value=dpVaultState.providers[p].feed;$('dpEnv').value=dpVaultState.providers[p].environment;}
  $('v105Remember'+n).checked=true;dpVaultRender();
- if(n==='Grok'){arKey=dpVaultMarker;arKeyStatus();arRefresh();}else $(dpVaultTests[n]).click();
+ if(n==='Grok'){arKey=dpVaultMarker;arKeyStatus();arRefresh();if(alreadyCleared)$(dpVaultTests[n]).click();}else $(dpVaultTests[n]).click();
 }
 function dpVaultPayload(n){
  const c=dpCredentials();
@@ -780,14 +780,14 @@ for(const n of v105Tabs){
  const provider=dpVaultNames[n];
  for(const id of dpVaultInputs[n])$(id).addEventListener('input',()=>{
   if(!dpVaultEligible()||dpVaultBusy||!dpVaultUsing(provider))return;
-  dpVaultState.selected[provider]=false;$('v105Remember'+n).checked=false;dpVaultRender();
+  dpVaultState.selected[provider]=false;$('v105Remember'+n).checked=n==='Grok';dpVaultRender();
   dpVaultNote('Editing a session key. Select Save to my account and test connection to replace the saved key.');
  },true);
  $('v105Remember'+n).onchange=()=>{
   if(dpVaultMode==='device')return saveLocalDevice(n);
   if(!dpVaultEligible()||dpVaultBusy)return;
   if(!$('v105Remember'+n).checked){if(dpVaultUsing(provider))dpVaultDisconnect(n);return;}
-  if(dpVaultState.providers[provider].saved&&dpVaultInputs[n].every(id=>!$(id).value.trim())){dpVaultActivate(n);if(n==='Grok')dpVaultNote('Saved Grok key selected for this session.');return;}
+  if(dpVaultState.providers[provider].saved&&dpVaultInputs[n].every(id=>!$(id).value.trim())){dpVaultActivate(n);if(n==='Grok'){dpVaultNote('Saved Grok key selected for this session.');$(dpVaultTests[n]).click();}return;}
   if(dpVaultVerified(n))return saveDevice(n);
   dpVaultNote('Enter the provider credentials and test the connection to save to your account.');
  };
@@ -825,6 +825,7 @@ async function restoreDevice(uid){
   for(const n of v105Tabs){dpVaultClearConnection(n,providers.finnhub.saved===true);$('v105Remember'+n).checked=false;}
   dpVaultRender();
   for(const n of v105Tabs)if(providers[dpVaultNames[n]].saved)dpVaultActivate(n,true);
+  if(!providers.grok.saved)$('v105RememberGrok').checked=true;
   dpVaultNote('Saved API keys remain on the server. Sign in on any device to reconnect. Unchecked keys are session-only.');
  }catch{
   if(guard()){dpVaultState=null;dpVaultMode='unavailable';dpVaultRender();dpVaultNote('Account storage could not be checked. Retry, or use session-only connections. No saved credentials were deleted.');}
@@ -882,7 +883,7 @@ const arE=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.t
 const arLink=(url,label)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return arE('span','Source unavailable','pro-note');const a=arE('a',label||u.hostname);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return arE('span','Source unavailable','pro-note');}};
 function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){arOwner=uid;$('v122Model').value=arProductionModel;arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paGrokKey').value='';$('v105RememberGrok').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
 window.dpResearchReset=arSyncOwner;
-function arKeyStatus(){const saved=dpVaultUsing('grok'),verified=saved&&arVerifiedKey===dpVaultMarker&&arVerifiedModel===arModel();const message=arChecking?'Checking Grok model access…':verified?'Connected · '+arModelName(arModel())+' verified.':saved?'Key saved in Account Vault · check on demand.':'Account Vault key not configured.';txt('dpGrokStatus',message);const top=$('dpGrokTop');top.dataset.state=arChecking?'busy':verified?'on':saved?'configured':'off';$('dpGrokConnect').disabled=arChecking||dpVaultBusy||!dpVaultEligible();$('v122Model').disabled=arBusy;top.title='Grok: '+message;top.setAttribute('aria-label',top.title);}
+function arKeyStatus(){const saved=dpVaultUsing('grok'),verified=saved&&arVerifiedKey===dpVaultMarker&&arVerifiedModel===arModel();const message=arChecking?'Checking Grok model access…':verified?'Connected · '+arModelName(arModel())+' verified.':saved?'Key saved in Account Vault · awaiting verification.':'Account Vault key not configured.';txt('dpGrokStatus',message);const top=$('dpGrokTop');top.dataset.state=arChecking?'busy':verified?'on':saved?'configured':'off';$('dpGrokConnect').disabled=arChecking||dpVaultBusy||!dpVaultEligible();$('v122Model').disabled=arBusy;top.title='Grok: '+message;top.setAttribute('aria-label',top.title);}
 function arContext(){const ticker=val('paTarget').trim().toUpperCase(),{dte,expiration}=optionInputs();return {ticker,dte,expiration};}
 function arRange(z){return z?money(z.low)+(z.low===z.high?'':' – '+money(z.high)):'—';}
 function arNewsTime(value,asOf){if(!value)return 'Publication time unavailable';if(!/T.*(?:Z|[+-]\d{2}:?\d{2})$/.test(value))return 'Published '+value;const delta=Date.parse(asOf)-Date.parse(value);if(!Number.isFinite(delta)||delta<0)return 'Published '+value;const minutes=Math.floor(delta/60000);return (minutes<60?minutes+' min ago':minutes<1440?Math.floor(minutes/60)+' hr ago':Math.floor(minutes/1440)+' days ago')+' at research time · '+new Date(value).toLocaleString();}
@@ -952,7 +953,7 @@ finally{if(sameUser(uid)&&epoch===arCheckEpoch){arChecking=false;arKeyStatus();i
 $('dpGrokConnect').onclick=arConnect;
 $('v105GrokDisconnect').onclick=()=>dpVaultDisconnect('Grok');
 $('paGrokKey').oninput=()=>{++arCheckEpoch;arChecking=false;arKey='';arVerifiedKey='';arKeyStatus();};
-$('dpSettings').addEventListener('close',()=>{if(!$('paGrokKey').value)return;const reconnect=dpVaultUsing('grok');dpVaultClearConnection('Grok');if(reconnect)arKey=dpVaultMarker;arKeyStatus();arRefresh();});
+$('dpSettings').addEventListener('close',()=>{if(arChecking||dpVaultBusy||!$('paGrokKey').value)return;const reconnect=dpVaultUsing('grok');dpVaultClearConnection('Grok');if(reconnect)arKey=dpVaultMarker;arKeyStatus();arRefresh();});
 // Saved-report age is minute-granular; avoid rebuilding hidden research UI twice per second.
 setInterval(()=>{if(authorized&&!document.hidden&&!app.hidden&&v122Mode==='research')arRefresh();},5000);
 

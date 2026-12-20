@@ -283,3 +283,10 @@ Production rollback baseline: `f38e8a6dcbfd00eddf459489c1616a1699647938`. Remove
 - Owner observed successful HTTP 200 research responses around 138–140 seconds and two HTTP 504 responses around 150 seconds (before the latest endpoint deployment). This frontend change does not accelerate upstream inference.
 - Render the returned report before waiting for Firebase history, bound the history wait to eight seconds, preserve the existing asynchronous transaction and partial-report messaging, and invalidate the changed script cache. No prompt, engine, provider routing, credentials or history schema changes.
 - Verification: JavaScript syntax check and focused mocked delayed-history regression passed locally. Authenticated research and Pages delivery remain to be verified; rollback by reverting this frontend commit. No cloud configuration changed by this frontend patch.
+
+
+## 2026-12-20 — Grok account auto-reconnect
+- Baseline `a85128a6722e14c5b45a00b732b59c09bf29bdbd`. Owner requests saved Grok credentials reconnect automatically on browser refresh/sign-in, without requiring raw-key re-entry.
+- On restored Vault state, automatically invoke one existing Grok model-catalog verification using saved credentials; no paid research request. Explicit re-selection of a saved Grok key also verifies. Newly entered/replacement Grok keys default to the existing account-save selection, retain verification and replacement confirmation gates, and avoid clearing keys while verification/save is in flight.
+- Raw key is never restored to browser input; account Vault credentials remain server-side. No engine, research prompt, backend, other providers, or history changes. Cache version updated.
+- Local syntax check and all 14 mocked Vault lifecycle checks passed; authenticated browser/provider verification remains owner-side. Rollback by reverting this commit.
