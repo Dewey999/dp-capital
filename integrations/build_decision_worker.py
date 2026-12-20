@@ -31,6 +31,19 @@ for f in files:
   for cut in ["&&x<'2027-01-01'","&&d<'2027-01-01'","||d>='2027-01-01'","||d>='2027'","||s>='2027'","||b.date>='2027-01-01'","||opts.asOf>='2027-01-01'"]:
    s=s.replace(cut,'')
   s=s.replace('pre-2027','calendar-supported')
+ # Production-only feed admission: recognize verified IEX independently;
+ # retain the SIP-only dated research path and the archived input contracts.
+ if f=='dpdi-work/input.cjs':
+  s=s.replace("feed!=='sip'","!['sip','iex'].includes(feed)").replace('completed split-consistent SIP market-session data','completed split-consistent SIP or IEX market-session data')
+ if f=='dpdi-work/quantitative.cjs':
+  s=s.replace("historySource:'Alpaca SIP daily'","historySource:'Alpaca '+feed.toUpperCase()+' daily'")
+ if f=='dpv52-tai/tai/engine.cjs':
+  s=s.replace("s.feed!=='sip'","(dated?s.feed!=='sip':!['sip','iex'].includes(s.feed))")
+  s=s.replace('split-consistent SIP series','split-consistent verified provider series')
+  s=s.replace("source='Alpaca SIP daily',reason=E.historyProblem(b,now,s.ticker,'SIP',null)","source='Alpaca '+s.feed.toUpperCase()+' daily',reason=E.historyProblem(b,now,s.ticker,s.feed.toUpperCase(),null)")
+ if f=='dpv2-work/integration/engine.cjs':
+  s=s.replace("issue:s.issue, source, frozenProduction","issue:s.issue, source:s.feed==='sip'?source:'completed split-IEX daily OHLC, single exchange', frozenProduction")
+  s=s.replace("E.historyProblem(bars, now, s.ticker, 'SIP', null)","E.historyProblem(bars, now, s.ticker, s.feed.toUpperCase(), null)")
  data['/'+f]=s
 header="""/* Decision Intelligence V1 — browser-only isolated worker.
  * Frozen approved 2026-12-19 package: SHA256SUMS verified before packaging.
@@ -64,14 +77,15 @@ const {runQuantitative}=load('/dpdi-work/quantitative.cjs');
 const {runTechnical}=load('/dpdi-work/technical.cjs');
 const {combine}=load('/dpdi-work/decision.cjs');
 async function evaluateLive(payload){
- const {ticker,issue,expiry,rows,now}=payload;
+ const {ticker,issue,expiry,rows,now,feed}=payload;
+ if(!['sip','iex'].includes(feed))throw Error('Verified Alpaca SIP or IEX history is required.');
  if(!Number.isSafeInteger(now)||Math.abs(Date.now()-now)>120000||calendar.session(calendar.state(now)?.day)===null)throw Error('Current exchange calendar coverage or capture freshness unavailable.');
  if(!Array.isArray(rows)||rows.length<61||rows.length>750||issue!==calendar.expectedCompleted(now,1)?.[0]||now-calendar.closeTime(issue)<60000||!calendar.inspectRecent(rows,now,rows.length).ok)throw Error('Latest completed exchange history unavailable.');
- const input={ticker,issue,expiry,feed:'sip',adjustment:'split',atCompletedClose:true,bars:rows};
+ const input={ticker,issue,expiry,feed,adjustment:'split',atCompletedClose:true,bars:rows};
  const tuple=rows.map(b=>[b.date,b.open,b.high,b.low,b.close,b.volume??null,b.symbol??null,b.ticker??null,b.feed??null,b.adjustment??null,b.basisId??null]);
- fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([ticker,issue,'sip','split',tuple])))),b=>b.toString(16).padStart(2,'0')).join('');
+ fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([ticker,issue,feed,'split',tuple])))),b=>b.toString(16).padStart(2,'0')).join('');
  const q=runQuantitative(input),t=runTechnical(input),decision=combine(q,t);
- return {decision,meta:{expiry,source:'Alpaca SIP daily · completed close'}};
+ return {decision,meta:{expiry,feed,source:'Alpaca '+feed.toUpperCase()+' daily · completed close'+(feed==='iex'?' · single exchange':'')}};
 }
 let started=false;
 globalThis.onmessage=async ({data})=>{

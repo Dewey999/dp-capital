@@ -6,7 +6,7 @@ const worker=read('assets/js/decision-worker-v1.js');
 function fixture(issue,expiry,n=250){
  const now=calendar.closeTime(issue)+60000;let prev=100;
  const rows=calendar.expectedCompleted(now,n).slice(-n).map((date,i)=>{const open=prev+0.16*Math.cos(i*2.7),close=open+0.5*Math.sin(i*2.3)+0.25*Math.cos(i*.45)+.045;prev=close;return {date,open,high:Math.max(open,close)+.56,low:Math.min(open,close)-.49,close,volume:Math.floor(1e6*(1+.3*Math.sin(i*1.1)))}});
- return {ticker:'TEST',issue,expiry,rows,now};
+ return {ticker:'TEST',issue,expiry,rows,now,feed:'sip'};
 }
 async function run(input,actualNow=input.now){
  class CurrentDate extends Date{static now(){return actualNow;}}
@@ -40,5 +40,18 @@ test('separate, lazy and cache-versioned tab; no initial worker or provider init
  assert(html.indexOf('id="v122TechTab"')<html.indexOf('id="v122DiTab"'));assert(html.indexOf('id="v122DiTab"')<html.indexOf('id="v122ArTab"'));
  assert.match(html,/id="v122Di" role="tabpanel" aria-labelledby="v122DiTab" hidden/);
  assert(!html.includes('decision-worker-v1.js'));assert(!html.includes('decision-intelligence.css'));
- assert.match(js,/if\(mode==="decision"\)dpDISafeRefresh/);assert.match(js,/new Worker\('assets\/js\/decision-worker-v1.js\?v=1'\)/);assert.match(js,/dpDIJob\.worker\?\.terminate/);
+ assert.match(js,/if\(mode==="decision"\)dpDISafeRefresh/);assert.match(js,/new Worker\('assets\/js\/decision-worker-v1.js\?v=2'\)/);assert.match(js,/dpDIJob\.worker\?\.terminate/);
+});
+
+test('verified IEX history uses the same formulas without mislabeling its feed or claiming probabilities',async()=>{
+ const f=fixture('2026-12-18','2026-12-24'),m=await run({...f,feed:'iex'});
+ assert.equal(m.ok,true,m.reason);assert.equal(m.result.decision.status,'combined');
+ assert.equal(m.result.meta.feed,'iex');assert.match(m.result.meta.source,/IEX.*single exchange/);
+ assert.equal(m.result.decision.quantitativeReading.probabilities,'not-supplied');
+ const E=require('../../v9-engine-refactor.js'),dte=(Date.parse(f.expiry)-Date.parse(f.issue))/864e5;
+ const native=E.technicalSnapshot({ticker:f.ticker,bars:f.rows,quote:null,historySource:'Alpaca IEX daily',inputs:{dte,expiration:f.expiry},includeBacktest:false},f.now);
+ assert.equal(m.result.decision.quantitativeReading.spot,native.spot);
+ for(const side of ['put','call'])assert.deepEqual(Array.from(m.result.decision.optionContext[side].references,r=>r?.price??null),Array.from(native.strikes[side],r=>r?.price??null));
+ assert.equal((await run({...f,feed:'unknown'})).ok,false);
+ assert.equal((await run({...f,feed:'iex',rows:f.rows.map((r,i)=>i===0?{...r,feed:'sip'}:r)})).ok,false);
 });

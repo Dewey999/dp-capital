@@ -211,7 +211,7 @@ function research(s,q,stamp){
 function runQuantitative(input){
   const admitted=envelope(input),{ticker,issue,feed,adjustment,bars}=admitted,{expiry,dte}=quantitativeDates(input);
   const snapshot=withFrozenGlobals(()=>E.technicalSnapshot({
-    ticker, bars:bars.slice(-750), quote:null, historySource:'Alpaca SIP daily',
+    ticker, bars:bars.slice(-750), quote:null, historySource:'Alpaca '+feed.toUpperCase()+' daily',
     inputs:expiry?{dte,expiration:expiry}:{}, includeBacktest:false
   },calendar.closeTime(issue)+60000));
   let researchProbabilities;
@@ -238,8 +238,8 @@ function envelope(input) {
   if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Expected the completed-close input envelope');
   const {ticker,issue,atCompletedClose,feed,adjustment,bars}=input;
   date(issue);
-  if(typeof ticker!=='string'||!/^[A-Z][A-Z0-9.-]{0,12}$/.test(ticker)||feed!=='sip'||adjustment!=='split'||atCompletedClose!==true||calendar.session(issue)!==true)
-    throw Error('Require one ticker and completed split-consistent SIP market-session data');
+  if(typeof ticker!=='string'||!/^[A-Z][A-Z0-9.-]{0,12}$/.test(ticker)||!['sip','iex'].includes(feed)||adjustment!=='split'||atCompletedClose!==true||calendar.session(issue)!==true)
+    throw Error('Require one ticker and completed split-consistent SIP or IEX market-session data');
   if(!Array.isArray(bars)||!bars.length||bars.at(-1)?.date!==issue)throw Error('Expected last bar to be the completed issue close');
   let previous='';
   for(const b of bars){
@@ -558,8 +558,8 @@ const notice = 'Offline technical interpretation. Not a calibrated probability, 
 function prepare(s, dated) {
   const dte = V1.validate(s, dated);
   const bars = s.bars.slice(-750), now = calendar.closeTime(s.issue) + 60000;
-  const head = { ticker:s.ticker, issue:s.issue, source, frozenProduction, dte:dated ? dte : undefined, expiry: dated ? s.expiry : undefined };
-  const reason = E.historyProblem(bars, now, s.ticker, 'SIP', null);
+  const head = { ticker:s.ticker, issue:s.issue, source:s.feed==='sip'?source:'completed split-IEX daily OHLC, single exchange', frozenProduction, dte:dated ? dte : undefined, expiry: dated ? s.expiry : undefined };
+  const reason = E.historyProblem(bars, now, s.ticker, s.feed.toUpperCase(), null);
   if (reason) return { original: { ...head, status:'withheld', reason } };
   const ind = E.indicators(bars, now);
   if (!ind.quality?.ok || !(ind.atr > 0) || ind.price !== bars.at(-1).close) {
@@ -2043,7 +2043,7 @@ function asDate(s){
  const d=Date.parse(s+'T00:00:00Z');if(!finite(d)||new Date(d).toISOString().slice(0,10)!==s)throw Error('Invalid ISO market date');return d;
 }
 function validate(s,dated=false){
- const tm=asDate(s.issue);if(!/^[A-Z][A-Z0-9.-]{0,12}$/.test(s.ticker??'')||s.adjustment!=='split'||s.feed!=='sip'||s.atCompletedClose!==true||!C.session(s.issue))throw Error('A declared completed close, matching symbol identity, split-consistent SIP series and real exchange date are required.');
+ const tm=asDate(s.issue);if(!/^[A-Z][A-Z0-9.-]{0,12}$/.test(s.ticker??'')||s.adjustment!=='split'||(dated?s.feed!=='sip':!['sip','iex'].includes(s.feed))||s.atCompletedClose!==true||!C.session(s.issue))throw Error('A declared completed close, matching symbol identity, split-consistent verified provider series and real exchange date are required.');
  const bars=s.bars;
  if(!Array.isArray(bars)||!bars.length||bars.at(-1)?.date!==s.issue)throw Error('Only bars through the completed issue close are allowed');
  bars.forEach((b,i)=>{
@@ -2076,7 +2076,7 @@ function technicalFrom({ticker,issue},bars,states,map,atr,volContext=null){
  return {status:'ok',ticker,issue,spot:bars.at(-1).close,technical,structure,baselineGeometry:map.levels,indicatorEvidence:t?.evidence??[]};
 }
 function prepare(s,dated=false){
- const h=validate(s,dated),now=C.closeTime(s.issue)+60000,b=s.bars.slice(-750),source='Alpaca SIP daily',reason=E.historyProblem(b,now,s.ticker,'SIP',null);
+ const h=validate(s,dated),now=C.closeTime(s.issue)+60000,b=s.bars.slice(-750),source='Alpaca '+s.feed.toUpperCase()+' daily',reason=E.historyProblem(b,now,s.ticker,s.feed.toUpperCase(),null);
  const base={schema:'dp-tai-v1-offline',ticker:s.ticker,issue:s.issue,source:'completed split-SIP daily OHLC, retrospective',liveApproved:false,frozenProduction:pin};
  if(reason)return {base:{...base,status:'withheld',reason},h};
  const ind=E.indicators(b,now);
@@ -2613,14 +2613,15 @@ const {runQuantitative}=load('/dpdi-work/quantitative.cjs');
 const {runTechnical}=load('/dpdi-work/technical.cjs');
 const {combine}=load('/dpdi-work/decision.cjs');
 async function evaluateLive(payload){
- const {ticker,issue,expiry,rows,now}=payload;
+ const {ticker,issue,expiry,rows,now,feed}=payload;
+ if(!['sip','iex'].includes(feed))throw Error('Verified Alpaca SIP or IEX history is required.');
  if(!Number.isSafeInteger(now)||Math.abs(Date.now()-now)>120000||calendar.session(calendar.state(now)?.day)===null)throw Error('Current exchange calendar coverage or capture freshness unavailable.');
  if(!Array.isArray(rows)||rows.length<61||rows.length>750||issue!==calendar.expectedCompleted(now,1)?.[0]||now-calendar.closeTime(issue)<60000||!calendar.inspectRecent(rows,now,rows.length).ok)throw Error('Latest completed exchange history unavailable.');
- const input={ticker,issue,expiry,feed:'sip',adjustment:'split',atCompletedClose:true,bars:rows};
+ const input={ticker,issue,expiry,feed,adjustment:'split',atCompletedClose:true,bars:rows};
  const tuple=rows.map(b=>[b.date,b.open,b.high,b.low,b.close,b.volume??null,b.symbol??null,b.ticker??null,b.feed??null,b.adjustment??null,b.basisId??null]);
- fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([ticker,issue,'sip','split',tuple])))),b=>b.toString(16).padStart(2,'0')).join('');
+ fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([ticker,issue,feed,'split',tuple])))),b=>b.toString(16).padStart(2,'0')).join('');
  const q=runQuantitative(input),t=runTechnical(input),decision=combine(q,t);
- return {decision,meta:{expiry,source:'Alpaca SIP daily · completed close'}};
+ return {decision,meta:{expiry,feed,source:'Alpaca '+feed.toUpperCase()+' daily · completed close'+(feed==='iex'?' · single exchange':'')}};
 }
 let started=false;
 globalThis.onmessage=async ({data})=>{
