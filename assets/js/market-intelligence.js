@@ -843,7 +843,7 @@ function dpDISelectionChanged(input){
 }
 function dpDILoadAssets(){
  if(!dpDICss){dpDICss=document.createElement('link');dpDICss.rel='stylesheet';dpDICss.href='assets/css/decision-intelligence.css?v=1';document.head.append(dpDICss);}
- return dpDIAssets??=(import('./decision-panel-v1.js?v=1').catch(e=>{dpDIAssets=null;throw e;}));
+ return dpDIAssets??=(import('./decision-panel-v1.js?v=2').catch(e=>{dpDIAssets=null;throw e;}));
 }
 function dpDISafeRefresh(snapshot){try{dpDIRefresh(snapshot);}catch{dpDIReset();const host=$('dpDiContent');if(host)host.textContent='Decision Intelligence unavailable. Existing Market Intelligence is unchanged.';}}
 function dpDIRefresh(snapshot){
@@ -852,15 +852,15 @@ function dpDIRefresh(snapshot){
  dpDISelectionChanged(input);
  if(!ticker||!input.bars.length){if(!dpDIJob)host.textContent=ticker?'Awaiting validated completed daily history.':'Select a stock to begin.';return;}
  if(!snapshot?.matched||snapshot.ticker!==ticker||dpLastPainted?.uid!==activeUid||dpLastPainted.historyRows!==bars||snapshot.inputs?.expiration!==expiry)return;
- const now=Date.now(),issue=input.bars.at(-1)?.date;
+ const now=Date.now(),issue=input.bars.at(-1)?.date,feed=input.historySource.match(/Alpaca (SIP|IEX)\b/i)?.[1]?.toLowerCase()??null;
  const reason=dpExchange.session(dpExchange.state(now)?.day)===null?'Current exchange calendar coverage unavailable.':
-  !/Alpaca SIP\b/i.test(input.historySource)?'Verified Alpaca SIP daily history is required by frozen TAI V2. The configured feed is not substituted.':
-  DPV9.historyProblem(input.bars,now,ticker,'SIP',input.provenance??null)||
+  !feed?'Verified Alpaca SIP or IEX daily history is required. The configured feed is not substituted.':
+  DPV9.historyProblem(input.bars,now,ticker,feed.toUpperCase(),input.provenance??null)||
   (expiry&&dpExchange.session(expiry)!==true?'The selected expiration is outside verified exchange calendar coverage.':null);
  const job=dpDIJob;
- if(job&&job.reason===reason){job.native=snapshot;if(job.done)dpDIRender(job);return;}
+ if(job&&job.reason===reason&&job.feed===feed){job.native=snapshot;if(job.done)dpDIRender(job);return;}
  if(job)dpDIReset();
- const j=dpDIJob={uid:activeUid,ticker,expiry,rows:input.bars,gen:dpCredentialGeneration,alpacaGen:dpAlpacaGeneration,reason,native:snapshot};
+ const j=dpDIJob={uid:activeUid,ticker,expiry,feed,rows:input.bars,gen:dpCredentialGeneration,alpacaGen:dpAlpacaGeneration,reason,native:snapshot};
  host.textContent='Analyzing completed daily history…';host.setAttribute('aria-busy','true');
  dpDILoadAssets().then(ui=>{
   if(!dpDIJobCurrent(j))return;
@@ -868,13 +868,13 @@ function dpDIRefresh(snapshot){
   if(reason){j.done=true;dpDIRender(j);return;}
   const fail=message=>{if(!dpDIJobCurrent(j))return;j.worker?.terminate();clearTimeout(j.timer);j.worker=null;j.error=message;j.done=true;dpDIRender(j);};
   try{
-   const worker=j.worker=new Worker('assets/js/decision-worker-v1.js?v=1');
+   const worker=j.worker=new Worker('assets/js/decision-worker-v1.js?v=2');
    worker.onmessage=({data:m})=>{if(!dpDIJobCurrent(j)||m?.id!==1)return;worker.terminate();clearTimeout(j.timer);j.worker=null;j.done=true;if(m.ok)j.result=m.result;else j.error=m.reason;dpDIRender(j);};
    worker.onerror=()=>fail('Decision Intelligence worker could not load.');
    worker.onmessageerror=()=>fail('Decision Intelligence response unavailable.');
    j.timer=setTimeout(()=>fail('Decision Intelligence timed out.'),20000);
    // Match the reviewed adapter: pass only admitted completed market OHLCV, never keys, user IDs or quotes.
-   worker.postMessage({id:1,input:{ticker,issue,expiry,now,rows:input.bars.map(({date,open,high,low,close,volume})=>({date,open,high,low,close,volume}))}});
+   worker.postMessage({id:1,input:{ticker,issue,expiry,now,feed,rows:input.bars.map(({date,open,high,low,close,volume})=>({date,open,high,low,close,volume}))}});
   }catch{fail('Decision Intelligence could not start.');}
  }).catch(()=>{if(dpDIJobCurrent(j)){host.textContent='Decision Intelligence assets unavailable. Reopen the tab to retry.';host.removeAttribute('aria-busy');dpDIJob=null;}});
 }
@@ -887,7 +887,7 @@ function dpDIRender(j){
  if(j.lastPaint&&delay>0){if(!j.paintTimer)j.paintTimer=setTimeout(()=>{j.paintTimer=null;dpDIRender(j);},delay);return;}
  j.shown=shown;j.lastPaint=Date.now();
  // Preserve native quote/strike basis as a separate read-only display.
- try{j.ui.showDecisionPanel($('dpDiContent'),j.result??{reason:j.error||j.reason},{nativeSnapshot:j.native,ticker:j.ticker,expiry:j.expiry,source:'Alpaca SIP daily · completed close'});}catch{const host=$('dpDiContent');host.textContent='Decision Intelligence unavailable.';host.removeAttribute('aria-busy');}
+ try{j.ui.showDecisionPanel($('dpDiContent'),j.result??{reason:j.error||j.reason},{nativeSnapshot:j.native,ticker:j.ticker,expiry:j.expiry,source:j.result?.meta?.source??(j.feed?'Alpaca '+j.feed.toUpperCase()+' daily · completed close':''),feed:j.feed});}catch{const host=$('dpDiContent');host.textContent='Decision Intelligence unavailable.';host.removeAttribute('aria-busy');}
 }
 let v122Mode="tech";
 const v122ResearchTabs=[["v122TechTab","tech","v122Tech"],["v122DiTab","decision","v122Di"],["v122ArTab","research","arPanel"]];

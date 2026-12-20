@@ -154,6 +154,7 @@ export function showDecisionPanel(container, decision, options = {}) {
   panel.append(note);
   if (options.nativeSnapshot) panel.append(nativeReading(doc, options.nativeSnapshot, options));
   panel.append(elt(doc, 'h4', 'dpdp-section-label', 'Completed-close analysis' + (issue ? ' · ' + issue : '')));
+  if (options.feed === 'iex' || meta.feed === 'iex') panel.append(elt(doc, 'p', 'dpdp-banner', 'IEX single-exchange history: price and volume may differ from consolidated SIP. Relative volume, participation and anchored VWAP describe IEX observations only; predictive reliability is not established.'));
   if (!t) {
     const alert = elt(doc, 'p', 'dpdp-banner',
       'Technical context unavailable. ' + asText(decision.join?.reason, 'Native market references remain visible where available.'));
