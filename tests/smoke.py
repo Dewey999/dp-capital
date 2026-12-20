@@ -152,8 +152,15 @@ with sync_playwright() as pw:
  page.evaluate("""()=>{
    const canvas=document.querySelector('#dpPcCanvas'),ctx=canvas.getContext('2d');
    window.axisLabels=[];
+   window.axisFrame={id:0};
    const clear=ctx.clearRect,fill=ctx.fillText;
-   ctx.clearRect=function(...args){axisLabels=[];return clear.apply(this,args)};
+   ctx.clearRect=function(...args){
+    axisLabels=[];
+    axisFrame={id:axisFrame.id+1,width:canvas.clientWidth,height:canvas.clientHeight,viewport:innerWidth,
+      period:document.querySelector('[data-pc-period][aria-pressed=true]')?.dataset.pcPeriod,
+      scope:window.axisChartScope??null};
+    return clear.apply(this,args);
+   };
    ctx.fillText=function(text,x,y,...args){
     if(typeof text==='string'&&text.startsWith('$')&&x===canvas.clientWidth-6)axisLabels.push({text,y});
     return fill.call(this,text,x,y,...args);
@@ -230,28 +237,52 @@ with sync_playwright() as pw:
  page.evaluate('testRangeQuote(NaN)')
  assert page.locator('#dpPrYearTrack').is_visible()
  assert page.locator('#dpPrYearTrack').get_attribute('data-marker')=='unavailable'
- # Exercise progressively wider price ranges across periods using independent synthetic bars.
- page.locator('[data-pc-period="1M"]').click()
+ # Exercise progressively wider price ranges using independent synthetic bars.
+ # While this subtest owns the chart scope, the ordinary 15s workspace/Worker
+ # refresh may not replace its synthetic history. Integration above is untouched.
  page.evaluate("""()=>{
+  const fixtureScope='monthly-axis-test',sync=DPPriceChart.sync;
+  window.axisChartInterference=[];
+  const wrapped=function(input){
+   if(input.scope!==fixtureScope){
+    axisChartInterference.push({scope:input.scope,rows:input.history?.length??0});
+    return;
+   }
+   window.axisChartScope=input.scope;
+   return sync.call(this,input);
+  };
+  DPPriceChart.sync=wrapped;
   const dates=dpExchange.expectedCompleted(Date.now(),210);
   const history=dates.map((date,i)=>{const price=i<80?160+60*Math.sin(i/7):i<189?145+32*Math.sin(i/7):116+(i-189)*1.6;return {date,open:price,close:price+1,low:price-2,high:price+3,volume:1000};});
-  DPPriceChart.sync({scope:'monthly-axis-test',ticker:'TEST',history,quote:null,canLoad:false});
+  DPPriceChart.sync({scope:fixtureScope,ticker:'TEST',history,quote:null,canLoad:false});
  }""")
+ def wait_axis(previous,width,period):
+    page.wait_for_function("""
+      ({previous,width,period})=>{
+       const frame=window.axisFrame,c=document.querySelector('#dpPcCanvas');
+       return frame.id>previous && frame.scope==='monthly-axis-test' && frame.period===period &&
+              frame.viewport===width && frame.width===c.clientWidth && frame.height===c.clientHeight &&
+              frame.width>100 && frame.height>=180 &&
+              document.querySelector('#dpPcSource').textContent.includes('Daily history') &&
+              document.querySelector('#dpPcReadout').textContent.includes('O ');
+      }""",arg={'previous':previous,'width':width,'period':period},timeout=5000)
  for width in (1920,390):
     page.set_viewport_size({'width':width,'height':900})
     for period in ('1M','3M','6M','YTD','1Y','MAX'):
+        previous=page.evaluate('axisFrame.id')
         page.locator('[data-pc-period="'+period+'"]').click()
         page.mouse.move(2,2)
-        page.wait_for_timeout(120)
+        wait_axis(previous,width,period)
         labels=page.evaluate('axisLabels')
         assert 4<=len(labels)<=6,(width,period,labels)
         assert all(b['y']-a['y']>=17.9 for a,b in zip(labels,labels[1:])),labels
     # Hover at a static tick's vertical coordinate. Static grid labels must stay.
     before=page.evaluate('axisLabels')
+    previous=page.evaluate('axisFrame.id')
     box=page.locator('#dpPcCanvas').bounding_box()
     page.locator('#dpPcCanvas').hover(position={'x':box['width']*.3,'y':before[1]['y']})
     page.locator('#dpPcHoverPrice').wait_for(state='visible')
-    page.wait_for_timeout(100)
+    wait_axis(previous,width,'MAX')
     assert page.evaluate('axisLabels')==before
     tag=page.locator('#dpPcHoverPrice').bounding_box()
     grid_left=page.evaluate("""()=>{const c=document.querySelector('#dpPcCanvas'),ctx=c.getContext('2d');ctx.save();ctx.font='11px system-ui';const width=Math.max(...axisLabels.map(t=>ctx.measureText(t.text).width));ctx.restore();return c.getBoundingClientRect().right-6-width;}""")

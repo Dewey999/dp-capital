@@ -629,14 +629,21 @@ function referenceGrid(spot,atr,historical){
  function historicalCheck(ind,bars,factor,policy){const key=policy.id+"/"+factor,existing=backtestCache.get(ind);if(existing?.has(key))return existing.get(key);
   // The 5, 10 and 20 session windows share many identical issue dates.
   // Retain only the inputs needed to score each prefix across those horizons.
+  // For a wholly valid ordered tape, every historical origin has >=60 bars
+  // and age equal to the validated next interbar gap (<=7 days).
+  // Wilder's left recurrence at end-1 is exactly the isolated prefix ATR.
+  function historicalAtrTimeline(bars){let sum=0,atr=null;return bars.map((b,i)=>{if(!i)return null;const prev=bars[i-1].close,tr=Math.max(b.high-b.low,Math.abs(b.high-prev),Math.abs(b.low-prev));if(i<=14){sum+=tr;if(i===14)atr=sum/14;}else atr=(atr*13+tr)/14;return atr;});}
+  const validated=E.quality(bars,Date.parse(bars.at(-1).date)+864e5).ok;
+  const prefixAtr=validated?historicalAtrTimeline(bars):null;
   const origins=new Map();
   const results={};for(const h of [5,10,20]){const bucket=()=>({eligible:0,gap:0,unresolved:0,touch:0,hold:0,reject:0,break:0,reclaim:0,followup:0});const out={windows:0,support:bucket(),resistance:bucket(),coverage:{eligible:0,terminal:0,path:0},byType:{},byTouches:{}};
    for(let end=60;end+h<=bars.length;end+=h){
     const future=bars.slice(end,end+h);
     if(!origins.has(end)){
      const past=bars.slice(0,end),asof=Date.parse(future[0].date+'T00:00:00Z');
-     const indicators=E.indicators(past,asof),spot=past.at(-1).close;
-     if(!indicators.quality?.ok||!num(indicators.atr)||indicators.atr<=0)continue;
+     // The historical shelf uses only the validated prefix ATR and completed close.
+     const indicators={atr:prefixAtr?prefixAtr[end-1]:historicalAtrTimeline(past).at(-1)},spot=past.at(-1).close;
+     if((!validated&&!E.quality(past,asof).ok)||!num(indicators.atr)||indicators.atr<=0)continue;
      const levels=leanMap(indicators,past,spot,asof).levels;
      origins.set(end,{levels,spot,atr:indicators.atr,profile:volProfile(past)});
     }
