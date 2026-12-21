@@ -9,13 +9,14 @@
 #proApp .dp-pr-track{height:4px;border-radius:4px;background:var(--border);position:relative;margin:5px 3px}
 #proApp .dp-pr-track[hidden]{display:none}
 #proApp .dp-pr-track i{position:absolute;top:50%;left:var(--pos,50%);width:9px;height:9px;transform:translate(-50%,-50%);border:1px solid var(--card);border-radius:50%;background:var(--text)}
-#proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,1fr);align-items:start}
-#proApp #v122Tech #dpPriceChart{display:flex;flex-direction:column;min-width:0;gap:5px;padding:9px!important}
+#proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,.92fr) minmax(0,3.25fr) minmax(0,.92fr);align-items:start}
+#proApp #v122Tech #dpPriceChart{display:flex;flex-direction:column;min-width:0;gap:5px;padding:10px!important}
 #proApp .dp-pc-head,#proApp .dp-pc-footer,#proApp .dp-pc-periods{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
 #proApp .dp-pc-head strong{font-size:13px}
 #proApp #dpPcSource,#proApp #dpPcStamp{color:var(--muted);font-size:10px;margin-left:auto;min-width:0;overflow-wrap:anywhere}
-#proApp #dpPriceChart button{font:inherit;font-size:11px;color:var(--muted);background:transparent;border:1px solid transparent;padding:3px 6px;border-radius:5px;cursor:pointer}
-#proApp #dpPriceChart button:hover,#proApp #dpPriceChart button[aria-pressed=true]{color:var(--text);background:var(--border)}
+#proApp #dpPriceChart button{font:inherit;font-size:11px;color:var(--muted);background:transparent;border:1px solid transparent;padding:3px 7px;border-radius:6px;cursor:pointer}
+#proApp #dpPriceChart button:hover{color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}
+#proApp #dpPriceChart button[aria-pressed=true]{color:var(--text);background:var(--card);border-color:var(--border);box-shadow:0 1px 2px rgba(0,0,0,.06);font-weight:600}
 #proApp .dp-pc-plot{height:clamp(190px,22vh,280px);min-height:0;flex:0 0 auto;position:relative;overflow:hidden;min-width:0}
 #proApp #dpPcCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}
 #proApp #dpPcEmpty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:12px;pointer-events:none}
