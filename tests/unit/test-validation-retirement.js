@@ -7,7 +7,7 @@ test('retired prospective panel has no active frontend asset or company-name hoo
  for(const s of scripts)assert.doesNotMatch(s,/dpObservation|dp-observation-status/);
  assert.equal(fs.existsSync(path.join(root,'assets/css/observation-panel.css')),false);
  assert.equal(fs.existsSync(path.join(root,'assets/js/observation-panel.js')),false);
- assert.equal((html.match(/account-and-watchlist\.js\?v=retire-validation1/g)||[]).length,2);
+ assert.equal((html.match(/account-and-watchlist\.js\?v=google-login-1/g)||[]).length,2);
 });
 test('ordinary technical historical validation, strike levels and independent research remain present',()=>{
  const html=read('index.html');
