@@ -1,7 +1,7 @@
 #proApp #dpStockIdentity{align-items:center;flex-wrap:nowrap;gap:8px}
 #proApp #dpStockIdentity>.v102-stock-details{flex:0 1 auto;min-width:0}
 #proApp #dpStockIdentity #dpHeaderEarnings{flex:0 0 auto;max-width:24%;margin-left:0;padding-left:12px}
-#proApp #dpPriceRefs{display:grid;grid-template-columns:minmax(90px,.48fr) minmax(120px,1.25fr) minmax(120px,1.25fr) minmax(100px,.55fr);flex:1 1 0;min-width:0;align-items:center}
+#proApp #dpPriceRefs{display:grid;grid-template-columns:minmax(84px,.52fr) minmax(120px,1.25fr) minmax(120px,1.25fr) minmax(190px,1.18fr);flex:1 1 0;min-width:0;align-items:center}
 #proApp .dp-pr-cell{min-width:0;display:grid;gap:2px;border-left:1px solid var(--border);padding:0 8px;font-variant-numeric:tabular-nums}
 #proApp .dp-pr-cell small{font-size:10px;color:var(--muted);line-height:1.2}
 #proApp .dp-pr-cell b{font-size:12px;white-space:nowrap;line-height:1.2}
@@ -25,9 +25,10 @@
 #proApp .dp-pc-footer input{width:13px;height:13px;margin:0;accent-color:var(--text)}
 #proApp #dpPriceChart.dp-pc-expanded{position:fixed;inset:4vh 4vw;z-index:10000;background:var(--card);border:1px solid var(--border);box-shadow:0 0 0 100vmax #0008;max-width:none}
 #proApp #dpPriceChart.dp-pc-expanded .dp-pc-plot{height:0;min-height:0;flex:1 1 0}
-@container(max-width:1200px){#proApp #dpStockIdentity{flex-wrap:wrap}#proApp #dpPriceRefs{flex:1 0 100%;grid-template-columns:repeat(4,minmax(0,1fr))}#proApp .dp-pr-cell:first-child{border-left:0;padding-left:0}}
+@container(max-width:1200px){#proApp #dpStockIdentity{flex-wrap:wrap}#proApp #dpPriceRefs{flex:1 0 100%;grid-template-columns:minmax(84px,.52fr) minmax(120px,1.25fr) minmax(120px,1.25fr) minmax(190px,1.18fr)}#proApp .dp-pr-cell:first-child{border-left:0;padding-left:0}}
 @container(max-width:760px){#proApp #v122Tech>.v902-range-results{grid-template-columns:repeat(2,minmax(0,1fr))}#proApp #v122Tech #dpPriceChart{grid-column:1/-1;grid-row:2}#proApp .dp-pc-plot{height:210px}}
-@container(max-width:500px){#proApp #dpStockIdentity #dpHeaderEarnings{max-width:none;flex:1 1 auto;border-top:0;padding-top:0}#proApp #dpPriceRefs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px}#proApp .dp-pr-cell:nth-child(odd){border-left:0;padding-left:0}}
+@container(max-width:620px){#proApp #dpPriceRefs{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);row-gap:9px}#proApp .dp-pr-cell:nth-child(odd){border-left:0;padding-left:0}}
+@container(max-width:500px){#proApp #dpStockIdentity #dpHeaderEarnings{max-width:none;flex:1 1 auto;border-top:0;padding-top:0}#proApp .dp-pr-summary b{white-space:normal;overflow-wrap:anywhere}}
 @container(max-width:420px){#proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,1fr)}#proApp #v122Tech #dpPriceChart{grid-row:2}}
 #proApp #dpPrDayLow,#proApp #dpPrYearLow{color:var(--red)}
 #proApp #dpPrDayHigh,#proApp #dpPrYearHigh{color:var(--green)}
@@ -112,10 +113,7 @@
 #proApp #dpStrikeLevels .dp-sl-info .dp-sl-foot{margin:0;font-size:11px}
 #proApp #dpStrikeLevels .dp-sl-info .dp-sl-foot[hidden]{display:none}
 
-/* Display-only valuation strip: stable height, compact at every viewport. */
-#proApp #dpValuation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 8px;padding:5px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+/* Compact selected-stock header: valuation left, ranges center, prices and volume right. */
 #proApp #dpValuation[hidden]{display:none!important}
-#proApp #dpValuation>div{min-width:0;display:grid;gap:2px;padding:0 8px;border-left:1px solid var(--border)}
-#proApp #dpValuation>div:first-child{border:0;padding-left:0}
-#proApp #dpValuation small{color:var(--muted);font-size:10px;line-height:1.2}
-#proApp #dpValuation b{font-size:13px;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#proApp .dp-pr-summary{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-items:start}
+#proApp .dp-pr-pair{min-width:0;display:grid;gap:2px}

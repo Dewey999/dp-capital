@@ -83,7 +83,9 @@ with sync_playwright() as pw:
  assert page.locator('#dpPrYearTrack').is_visible()
  page.wait_for_function("document.getElementById('dpValCap').textContent==='$3.47T'")
  assert page.locator('#dpValTrailing').text_content()=='32.5×'
- assert page.locator('#dpValForward').text_content()!='N/A'
+ assert page.locator('#dpValForward').count()==0
+ assert page.locator('#dpPriceRefs > .dp-pr-cell').count()==4
+ assert page.locator('#dpPriceRefs > #dpValuation').count()==1
  assert page.evaluate('window.valuationRequests===1')
  for viewport in ({'width':1920,'height':1080},{'width':390,'height':844}):
     page.set_viewport_size(viewport)
@@ -97,7 +99,11 @@ with sync_playwright() as pw:
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+2")
     assert page.locator('#dpValuation').is_visible()
     assert page.locator('#dpValuation').evaluate("el=>el.scrollWidth<=el.clientWidth+1")
-    assert page.locator('#dpValuation').bounding_box()['y']>page.locator('#dpStockPrice').bounding_box()['y']
+    assert page.locator('#dpPriceRefs').evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    assert page.locator('.dp-pr-summary').evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    if viewport['width']==1920:
+        boxes=[e.bounding_box() for e in page.locator('#dpPriceRefs > .dp-pr-cell').all()]
+        assert all(a['x']+a['width']<=b['x']+1 for a,b in zip(boxes,boxes[1:]))
     assert page.locator('#dpValuation').bounding_box()['y']<page.locator('#dpPcCanvas').bounding_box()['y']
  page.set_viewport_size({'width':1920,'height':1080})
  page.wait_for_timeout(200)
