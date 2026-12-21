@@ -30,7 +30,9 @@ test('four compact top-header cells: valuation, both ranges, then combined price
  assert.equal((refs.match(/class="dp-pr-cell(?: |")/g)||[]).length,4);
  assert.doesNotMatch(html,/id="dpValForward"|Forward P\/E/);
  assert.doesNotMatch(js,/dpValForward/);
- for(const asset of ['market-intelligence.js','price-chart.css'])assert.equal(html.split(asset+'?v=valuation-header-1').length-1,2);
+ const scriptVersions=[...html.matchAll(/market-intelligence\.js\?v=([^"]+)/g)].map(m=>m[1]);
+ assert.equal(scriptVersions.length,2);assert.equal(scriptVersions[0],scriptVersions[1]);
+ assert.equal(html.split('price-chart.css?v=valuation-header-1').length-1,2);
  const css=fs.readFileSync('assets/css/price-chart.css','utf8');
  assert.match(css,/\.dp-pr-summary\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });

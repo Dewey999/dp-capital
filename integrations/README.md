@@ -26,3 +26,22 @@ python tests/test_valuation.py
 Market capitalization uses Finnhub profile2's USD millions converted to dollars. No market-cap currency guess. Trailing P/E uses peTTM preferentially; if missing, the provider's trailing P/E excluding extraordinary items is explicitly identified in the tooltip. Negative/zero/invalid ratios are unavailable. Forward P/E uses the selected stock's last reported Finnhub quote divided by the sum of four consecutive upcoming fiscal-quarter consensus EPS estimates for matching US/USD profiles only, requiring analyst counts and valid periods. Finnhub EPS estimates require premium access; unavailable values are N/A, not invented. Provider lookups are isolated by UID and credential digest in the existing bounded cache (30 minutes), with no storage changes or new dependency. The browser uses the existing dpMarket POST route, only after selected history completes and a 750 ms delay; it does not request fundamentals for watchlist symbols. The browser cache is in-memory, bounded, generation/account scoped, and cancels superseded requests. No chart/engine calculations read valuation values.
 
 References: https://finnhub.io/docs/api (Basic Financials, Company Profile 2, Earnings Estimates). Live entitlement, actual response field coverage/units, and responsive browser checks are pending. No deployments, credential reads, or new subscriptions authorized. If approved, export actual active revisions and retain rollback; apply and validate in authorized staging first, then deploy both APIs before the frontend. All existing routes and configuration must be retained. An old backend simply yields N/A. Roll back the frontend to the captured previous commit and restore prior service revisions if required.
+
+## Claude 5.6 model upgrade (review candidate)
+
+The picker offers Sonnet 5.6 and Opus 5.6 at the same published standard token rates as the 5.5 versions; Haiku 5.5 and existing saved model choices remain selectable. No automatic switching, paid requests, or retries. Older report model labels and cost estimates are preserved. Opus 5.6 requires 30-day retention unless an organization qualifies for zero data retention; the picker discloses this, and Opus 5.5 remains available. Do not alter any organization's retention setup on its behalf.
+
+The backend is hosted independently in two Gen2 functions. Export fresh **actual serving** sources, verify the rollback revisions and verify each research.py matches the reviewed reconstructed event-aware source hash before modifying it. The allowlist-only installer refuses any other source rather than guessing; if a hash differs, stop for review.
+
+```sh
+python tests/test_claude_56_model_patch.py "$BACKEND/research.py"
+python integrations/claude_56_model_patch.py "$BACKEND/research.py"
+python -m py_compile "$BACKEND/research.py"
+```
+
+Repeat for both session-key and managed-vault service sources before deploying either. Inspect the one-line diff and run existing backend tests. Existing request structure (one explicit request, adaptive model behavior/low effort, existing web-search tool, existing caps, no retries, no dashboard data) stays byte-identical. The reconstructed archive's actual limits are 8 target searches, 15 max, 32,000 output tokens; do not change them during this model-only release. Verify the actual serving configuration independently. Existing 5.5 clients continue to work after the backend upgrade. In authorized staging, verify GET model access for both 5.6 models and both credential modes, then a separately authorized paid research smoke for each model, including sources, strikes, usage, refusal/timeout handling and exact model ID. No provider settings changes. Promote both APIs before merging the frontend; rollback frontend first, then restore captured backend revisions if needed.
+
+Official docs:
+- https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide
+- https://platform.claude.com/docs/en/models/opus-5-6/migration-guide
+- https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6
