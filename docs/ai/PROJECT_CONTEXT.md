@@ -101,3 +101,7 @@ Owner explicitly requested restoring functional Google sign-in alongside email/p
 
 ## 2026-12-21 — Compact selected-stock header (review candidate)
 Owner requested moving Market Cap and P/E (TTM) into the original left reference cell, keeping Day Range and 52-week Range in the center, and combining Previous Close/Open and Session Volume/Avg Volume 20D in the far-right cell. The separate strip and Forward P/E display are removed. Existing Finnhub route, data formatting/basis, account-scoped cache, deferred fetch, stale-response guards, authentication, chart and Shelf Lean V5.1.1 remain unchanged. Backend contract intentionally unchanged. Responsive grid wraps on narrow containers and uses existing theme tokens. Review only; browser visual verification and owner release approval pending.
+
+## 2026-12-21 — Claude 5.6 model upgrade candidate
+
+Advanced Research adds selectable Sonnet 5.6 and Opus 5.6 while retaining Haiku 5.5, legacy 5.5 selections, existing cost estimates, BYOK and saved-report identities. New standard rates match the 5.5 models. Opus 5.6 retention requirement is disclosed on selection; no automatic model migration or changes to provider retention settings. Both backend allowlists must be patched before frontend promotion. The exact reconstructed event-aware backend source uses 8/15 searches and 32k tokens; earlier project notes stated 3/5 and 16k, so verify live source instead of assuming those limits. This change leaves all live caps/prompt/engine behavior unchanged. No deployment or live API access performed.
