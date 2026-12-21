@@ -57,6 +57,7 @@ with sync_playwright() as pw:
    if(name==='finn-search')return new Promise(resolve=>{window.nameRequests=(window.nameRequests||0)+1;window.finishName=()=>resolve({candidates:[{ticker:'TEST',company:'Synthetic Company'}]})});
    if(name==='market')return {bars:data,ticker:'TEST',historySource:'Alpaca SIP daily',fetchedAt:new Date(Date.now()).toISOString()};
    if(name==='intraday')return {ticker:'TEST',day:'2026-12-14',source:'Alpaca SIP',bars:Array.from({length:6},(_,i)=>({time:new Date(Date.parse('2026-12-14T14:30Z')+i*300000).toISOString(),open:price+i*.1,high:price+i*.1+1,low:price+i*.1-1,close:price+i*.1+.2,volume:1000}))};
+   if(name==='finn-valuation')return {ticker:'TEST',marketCapUSD:12340000000,peTTM:24.5,forwardPE:19.3};
    if(name==='finn-quotes')return {quotes:{TEST:{source:'Finnhub stock quote',price,previousClose:price,asOf:new Date(Date.now()).toISOString()}}};
    return {};
   };
@@ -70,6 +71,9 @@ with sync_playwright() as pw:
  page.wait_for_function("document.getElementById('dpStockTitle').textContent==='TEST · Synthetic Company'",timeout=2000)
  assert not errors,errors
  assert page.evaluate('window.nameRequests===1')
+ assert page.locator('#dpCap').inner_text()=='$12.34B'
+ assert page.locator('#dpPE').inner_text()=='24.50×'
+ assert page.locator('#dpForwardPE').inner_text()=='19.30×'
  # Stock selection automatically opens the earnings details overlay.
  # Dismiss it with the actual user control before exercising the strike presets.
  page.locator('#earnPanel').wait_for(state='visible',timeout=5000)

@@ -320,3 +320,6 @@ Production rollback baseline: `f38e8a6dcbfd00eddf459489c1616a1699647938`. Remove
 - 132/132 Node tests, engine bundle and JS syntax checks passed; 4/4 Python tests passed against each reconstructed exact V2 source, including prompt-only byte parity, parsed result equivalence and one mocked request. Actual live provider behavior and visual browser smoke remain untested (Chromium executable absent). Owner Cloud Shell deployment is required for both independently hosted functions; verify successful output before final frontend publication. No paid research invoked.
 
 - Owner Cloud Shell deployment confirmation (2026-12-20): pinned event-aware Claude patch and test SHA-256 checks passed, four tests passed against each serving function source, and both functions deployed successfully with 100% latest-revision traffic reported: `dpcapitalv1api-00032-xeh`, `dpcapitalvaultpilot-00013-fab`. Previous revisions: `dpcapitalv1api-00031-wiz`, `dpcapitalvaultpilot-00012-geh`. No paid live research request or private dashboard access was performed.
+
+## 2026-12-21 stock valuation candidate
+From de90708, added selected-stock valuation fields and a Finnhub adapter. All 128 Node tests, three Python adapter tests and Chromium mock smoke passed. No deployment. Wire and verify both authenticated backend routes before release. Restore frontend de90708 first for rollback.

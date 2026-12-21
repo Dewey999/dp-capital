@@ -92,3 +92,6 @@ The two integration notes immediately above are historical and superseded by the
 
 ## 2026-12-20 — Claude Advanced Research strike estimates candidate
 The existing explicit research call can optionally return six independent estimated USD strike prices for its saved expiration and DTE. No Shelf Lean inputs or calculations, new requests, provider settings, history migration or extra search budget. Existing report fields are preserved; mismatched expiry, absent/conflicted reference quote, incomplete reports and invalid/duplicate tiers do not receive invented substitute prices. The frontend shares Market Intelligence card styling, labels the independent quote and horizon, and leaves old reports unchanged. The backend patch requires the reviewed Claude research.py hash and is not a deployment tool. Coordinate both independently hosted Cloud functions with the frontend, verify live serving revisions, and retain the previous release as rollback. Candidate only.
+
+## 2026-12-21 stock valuation candidate
+Selected-stock header shows market cap, P/E (TTM) and forward P/E independently of technical analysis. Requires the separate finn-valuation integration described in integrations/README.md. No production rollout yet.
