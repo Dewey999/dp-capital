@@ -1,0 +1,48 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('assets/js/market-intelligence.js','utf8');
+const code=js.split('// BEGIN display-only Finnhub valuation')[1].split('// END display-only Finnhub valuation.')[0].replace(/^.*\n/,'');
+function fixture(){
+ let now=1000,uid='one',gen=0,selected='AAA',ctx={ticker:selected,quote:null},busy=false,allowed=true;
+ const nodes={},requests=[],timers=new Map();let seq=0;
+ const el=id=>nodes[id]??=( {hidden:false,textContent:'',title:''});
+ const quote=(ticker='AAA',price=120)=>({symbol:ticker,price,source:'Finnhub stock quote',asOf:'2026-12-20T15:00:00Z'});
+ const api=new Function('env',`const {$,txt,validTicker,sameUser,dpHasFinn,dpMarket,val,app,setTimeout,clearTimeout,Date}=env;
+ let authorized=true,activeUid='one',dpCredentialGeneration=0,marketBusy=false,marketContext={ticker:'AAA',quote:null};
+ ${code}
+ return {paint(t,q){marketContext={ticker:t,quote:q};dpRenderValuation(t,q)}, setBusy(v){marketBusy=v},owner(v){activeUid=v},generation(v){dpCredentialGeneration=v}};`)({
+ $:el,txt:(k,v)=>el(k).textContent=v,validTicker:t=>/^[A-Z]+$/.test(t),sameUser:()=>allowed,dpHasFinn:()=>allowed,
+ dpMarket:(path,data,signal)=>new Promise((resolve,reject)=>requests.push({path,data,signal,resolve,reject})),val:()=>selected,app:{hidden:false},
+ setTimeout:fn=>{timers.set(++seq,fn);return seq;},clearTimeout:id=>timers.delete(id),Date:class extends Date{static now(){return now;}}
+ });
+ return {nodes,requests,quote,api,el,select:(t,q=quote(t))=>{selected=t;api.paint(t,q)},advance:ms=>now+=ms,flush:()=>{for(const [id,fn] of [...timers]){timers.delete(id);void fn()}},allow:v=>allowed=v};
+}
+const tick=()=>new Promise(r=>setImmediate(r));
+const data=(ticker='AAA')=>({ticker,source:'Finnhub',marketCapUsd:3.47e12,peTtm:32.5,peBasis:'peTTM',forwardEps:4});
+test('valuation strip is immediately below identity and before chart; cache bust preload matches',()=>{
+ assert.match(html,/<\/div><\/div><div id="dpValuation"/);
+ assert.ok(html.indexOf('id="dpStockPrice"')<html.indexOf('id="dpValuation"'));
+ assert.ok(html.indexOf('id="dpValuation"')<html.indexOf('id="dpPriceChart"'));
+ assert.equal((html.match(/market-intelligence\.js\?v=valuation-1/g)||[]).length,2);
+});
+test('deferred, one selected-symbol request; cache reuse and quote-only forward P/E refresh',async()=>{
+ const f=fixture();f.api.setBusy(true);f.select('AAA');f.flush();assert.equal(f.requests.length,0);
+ f.api.setBusy(false);f.select('AAA');f.select('AAA');assert.equal(f.el('dpValCap').textContent,'N/A');f.flush();
+ assert.equal(f.requests.length,1);assert.equal(f.requests[0].path,'finn-valuation');assert.deepEqual(f.requests[0].data,{target:'AAA'});
+ f.requests[0].resolve(data());await tick();assert.equal(f.el('dpValCap').textContent,'$3.47T');assert.equal(f.el('dpValTrailing').textContent,'32.5×');assert.equal(f.el('dpValForward').textContent,'30×');
+ f.select('AAA',f.quote('AAA',140));f.flush();assert.equal(f.el('dpValForward').textContent,'35×');assert.equal(f.requests.length,1);
+});
+test('obsolete symbol and account results cannot paint; mismatched and nonpositive values unavailable',async()=>{
+ const f=fixture();f.select('AAA');f.flush();f.select('BBB');assert.equal(f.requests[0].signal.aborted,true);f.flush();
+ f.requests[0].resolve(data());await tick();assert.equal(f.el('dpValCap').textContent,'N/A');
+ f.requests[1].resolve({...data('BBB'),marketCapUsd:-1,peTtm:0,forwardEps:null});await tick();
+ assert.equal(f.el('dpValCap').textContent,'N/A');assert.equal(f.el('dpValTrailing').textContent,'N/A');assert.equal(f.el('dpValForward').textContent,'N/A');
+ f.select('CCC');f.flush();f.api.owner('two');f.select('CCC');f.flush();assert.equal(f.requests[2].signal.aborted,true);
+ f.requests[2].resolve(data('CCC'));await tick();assert.equal(f.el('dpValCap').textContent,'N/A');
+ f.select('');assert.equal(f.el('dpValuation').hidden,true);
+});
+test('failed backend is negatively cached, retries after five minutes, sign-out clears',async()=>{
+ const f=fixture();f.select('AAA');f.flush();f.requests[0].reject(Error('unavailable'));await tick();
+ f.select('AAA');f.flush();assert.equal(f.requests.length,1);
+ f.advance(300001);f.select('AAA');f.flush();assert.equal(f.requests.length,2);
+ f.allow(false);f.select('AAA');assert.equal(f.requests[1].signal.aborted,true);
+});

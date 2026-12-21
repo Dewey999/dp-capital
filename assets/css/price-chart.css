@@ -111,3 +111,11 @@
 #proApp #dpStrikeLevels .dp-sl-info .dp-compact-info-body{left:0;right:auto;top:calc(100% + 5px);bottom:auto}
 #proApp #dpStrikeLevels .dp-sl-info .dp-sl-foot{margin:0;font-size:11px}
 #proApp #dpStrikeLevels .dp-sl-info .dp-sl-foot[hidden]{display:none}
+
+/* Display-only valuation strip: stable height, compact at every viewport. */
+#proApp #dpValuation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 8px;padding:5px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+#proApp #dpValuation[hidden]{display:none!important}
+#proApp #dpValuation>div{min-width:0;display:grid;gap:2px;padding:0 8px;border-left:1px solid var(--border)}
+#proApp #dpValuation>div:first-child{border:0;padding-left:0}
+#proApp #dpValuation small{color:var(--muted);font-size:10px;line-height:1.2}
+#proApp #dpValuation b{font-size:13px;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

@@ -10,6 +10,7 @@ function page(p,remember=true){p=p==='journal'&&shell?'journal':'market';if(reme
   requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
 }else{
   if(p==='market'&&!$('earnPanel').hidden)scheduleEarningsLayout();
+  if(marketContext?.ticker)dpRenderValuation(marketContext.ticker,marketContext.quote);
   if(arReady&&v122Mode==='research')arRefresh();
   window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }}
@@ -250,7 +251,57 @@ function dpHighlightSelectedTicker(ticker){
  const host=document.getElementById('watchList');if(!host)return;
  for(const row of host.querySelectorAll('.quote-row[data-symbol]')){const selected=String(!!ticker&&row.dataset.symbol===ticker);if(row.dataset.selected!==selected)row.dataset.selected=selected;}
 }
-function renderWorkspace(){const target=val('paTarget').toUpperCase(),matched=marketContext?.ticker===target?marketContext:null,hasBars=target&&historyTicker===target,q=matched?.quote,headerTarget=matched||hasBars?target:'';txt('dpStockTitle',headerTarget?(headerTarget+(matched?.company?' · '+matched.company:'')):'');dpSetUI($('dpStockIdentity'),'hidden',!headerTarget);dpHighlightSelectedTicker(headerTarget);dpRenderHeaderEarnings(headerTarget);dpSetLogo($('dpStockIdentity'),headerTarget);$('dpSearchClear').hidden=!val('paTarget');const validPrice=Number.isFinite(q?.price)&&q.price>0&&Number.isFinite(Date.parse(q.asOf));const priceEl=$('dpStockPrice');priceEl.hidden=!headerTarget;priceEl.classList.toggle('v904-price-unavailable',!validPrice);txt('dpStockPrice',!headerTarget?'':validPrice?money(q.price):'Price unavailable');priceEl.title=validPrice?quoteText(q):'Finnhub price unavailable';txt('v104StockAge',validPrice?(Date.now()-Date.parse(q.asOf)>120000?'Last reported · ':'Finnhub · ')+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'):'');dpAnimateQuote(priceEl,headerTarget,validPrice?q.price:NaN,Date.parse(q?.asOf),Date.now()-Date.parse(q?.asOf)<60000);const ch=validPrice&&q.previousClose>0?(q.price/q.previousClose-1):NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();renderOptions();}
+// BEGIN display-only Finnhub valuation (no engine, history or chart dependencies).
+const dpValNumbers={cap:new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2}),pe:new Intl.NumberFormat('en-US',{maximumFractionDigits:2})};
+const dpValPositive=n=>Number.isFinite(n)&&n>0;
+const dpValCache=new Map();
+let dpValScope='',dpValFlight=null;
+function dpValCancel(){
+ if(dpValFlight){clearTimeout(dpValFlight.timer);dpValFlight.controller.abort();dpValFlight=null;}
+}
+function dpValPaint(data,quote){
+ const cap=dpValPositive(data?.marketCapUsd)?dpValNumbers.cap.format(data.marketCapUsd):'N/A';
+ const basis={peTTM:'Trailing 12-month P/E',peExclExtraTTM:'Trailing P/E excluding extraordinary items',peBasicExclExtraTTM:'Basic trailing P/E excluding extraordinary items'}[data?.peBasis];
+ const trailing=basis&&dpValPositive(data?.peTtm)?dpValNumbers.pe.format(data.peTtm)+'×':'N/A';
+ const ratio=quote?.symbol===data?.ticker&&/^Finnhub stock (quote|trade)$/.test(quote?.source||'')&&dpValPositive(quote?.price)&&Number.isFinite(Date.parse(quote.asOf))&&dpValPositive(data?.forwardEps)?quote.price/data.forwardEps:null;
+ const forward=dpValPositive(ratio)?dpValNumbers.pe.format(ratio)+'×':'N/A';
+ txt('dpValCap',cap);txt('dpValTrailing',trailing);txt('dpValForward',forward);
+ $('dpValCap').title=cap==='N/A'?'Finnhub market capitalization unavailable':'Finnhub USD market capitalization · cached provider snapshot';
+ $('dpValTrailing').title=trailing==='N/A'?'Positive trailing P/E unavailable':'Finnhub · '+basis+' · cached provider snapshot';
+ $('dpValForward').title=forward==='N/A'?'Positive forward EPS estimates or matching quote unavailable':'Last reported Finnhub price ÷ consensus EPS for next four fiscal quarter ends (estimate)';
+}
+function dpRenderValuation(ticker,quote){
+ const host=$('dpValuation');if(!host)return;
+ const scope=authorized&&sameUser(activeUid)&&dpHasFinn()?JSON.stringify([activeUid,dpCredentialGeneration]):'';
+ if(scope!==dpValScope){dpValCancel();dpValCache.clear();dpValScope=scope;}
+ host.hidden=!ticker;
+ if(!ticker||!scope||!validTicker(ticker)){
+  dpValCancel();dpValPaint(null,null);return;
+ }
+ if(dpValFlight&&dpValFlight.ticker!==ticker)dpValCancel();
+ const old=dpValCache.get(ticker),now=Date.now();
+ if(old&&now-old.at<old.ttl){dpValPaint(old.data,quote);return;}
+ dpValPaint(null,null);
+ if(dpValFlight||marketBusy||app.hidden)return;
+ const controller=new AbortController(),flight={ticker,controller,timer:null};
+ dpValFlight=flight;
+ const active=()=>dpValFlight===flight&&!controller.signal.aborted&&authorized&&sameUser(activeUid)&&dpHasFinn()&&scope===JSON.stringify([activeUid,dpCredentialGeneration])&&marketContext?.ticker===ticker&&val('paTarget').toUpperCase()===ticker;
+ // Selection completes first, so fundamentals never delay quote/history or chart loading.
+ flight.timer=setTimeout(async()=>{
+  if(!active()||app.hidden){if(dpValFlight===flight)dpValFlight=null;return;}
+  let data=null,ttl=300000;
+  try{
+   const r=await dpMarket('finn-valuation',{target:ticker},controller.signal);
+   if(r.ticker===ticker&&r.source==='Finnhub'){data=r;ttl=1800000;}
+  }catch{}
+  if(!active())return;
+  dpValFlight=null;dpValCache.delete(ticker);dpValCache.set(ticker,{data,ttl,at:Date.now()});
+  while(dpValCache.size>32)dpValCache.delete(dpValCache.keys().next().value);
+  dpValPaint(data,marketContext.quote);
+ },750);
+}
+ // END display-only Finnhub valuation.
+function renderWorkspace(){const target=val('paTarget').toUpperCase(),matched=marketContext?.ticker===target?marketContext:null,hasBars=target&&historyTicker===target,q=matched?.quote,headerTarget=matched||hasBars?target:'';txt('dpStockTitle',headerTarget?(headerTarget+(matched?.company?' · '+matched.company:'')):'');dpSetUI($('dpStockIdentity'),'hidden',!headerTarget);dpHighlightSelectedTicker(headerTarget);dpRenderHeaderEarnings(headerTarget);dpRenderValuation(headerTarget,q);dpSetLogo($('dpStockIdentity'),headerTarget);$('dpSearchClear').hidden=!val('paTarget');const validPrice=Number.isFinite(q?.price)&&q.price>0&&Number.isFinite(Date.parse(q.asOf));const priceEl=$('dpStockPrice');priceEl.hidden=!headerTarget;priceEl.classList.toggle('v904-price-unavailable',!validPrice);txt('dpStockPrice',!headerTarget?'':validPrice?money(q.price):'Price unavailable');priceEl.title=validPrice?quoteText(q):'Finnhub price unavailable';txt('v104StockAge',validPrice?(Date.now()-Date.parse(q.asOf)>120000?'Last reported · ':'Finnhub · ')+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'):'');dpAnimateQuote(priceEl,headerTarget,validPrice?q.price:NaN,Date.parse(q?.asOf),Date.now()-Date.parse(q?.asOf)<60000);const ch=validPrice&&q.previousClose>0?(q.price/q.previousClose-1):NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();renderOptions();}
 let overviewSymbols=dpOverviewSelection();let overviewGen=0,overviewLast=0,overviewFlight=false,overviewCredential=-1,overviewTimes={};
 let overviewQuotes={};
 function dpOverviewStamp(){
@@ -865,6 +916,7 @@ async function restoreDevice(uid){
 $('dpVaultRetry').onclick=()=>{if(sameUser(activeUid)&&dpVaultMode==='unavailable')void restoreDevice(activeUid);};
 function dpSyncVaultAccount(){const uid=authorized?activeUid:null;if(uid===vaultUid)return;vaultUid=uid;dpVaultState=null;dpVaultBusy=false;dpVaultMode='checking';++vaultEpoch;++v105VaultSession;$('dpRemember').checked=false;for(const n of v105Tabs)$('v105Remember'+n).checked=false;if(uid)void restoreDevice(uid);else dpVaultRender();}
 document.addEventListener('dpAuthAccountChanged',dpSyncVaultAccount);
+document.addEventListener('dpAuthAccountChanged',()=>{dpValCancel();dpValCache.clear();dpValScope='';dpValPaint(null,null);});
 document.addEventListener('dpDashboardVisibility',dpSyncVaultAccount);
 for(const id of ['dpFeed','dpEnv'])$(id).addEventListener('change',()=>{if(dpVaultMode==='device')saveLocalDevice('Alpaca');});
 // Independent V1.0.20 on-demand research layer. No calls except explicit button activation.

@@ -57,6 +57,7 @@ with sync_playwright() as pw:
    if(name==='finn-search')return new Promise(resolve=>{window.nameRequests=(window.nameRequests||0)+1;window.finishName=()=>resolve({candidates:[{ticker:'TEST',company:'Synthetic Company'}]})});
    if(name==='market')return {bars:data,ticker:'TEST',historySource:'Alpaca SIP daily',fetchedAt:new Date(Date.now()).toISOString()};
    if(name==='intraday')return {ticker:'TEST',day:'2026-12-14',source:'Alpaca SIP',bars:Array.from({length:6},(_,i)=>({time:new Date(Date.parse('2026-12-14T14:30Z')+i*300000).toISOString(),open:price+i*.1,high:price+i*.1+1,low:price+i*.1-1,close:price+i*.1+.2,volume:1000}))};
+   if(name==='finn-valuation'){window.valuationRequests=(window.valuationRequests||0)+1;return {ticker:'TEST',source:'Finnhub',marketCapUsd:3470000000000,peTtm:32.5,peBasis:'peTTM',forwardEps:4};}
    if(name==='finn-quotes')return {quotes:{TEST:{source:'Finnhub stock quote',price,previousClose:price,asOf:new Date(Date.now()).toISOString()}}};
    return {};
   };
@@ -80,6 +81,10 @@ with sync_playwright() as pw:
  assert page.locator('#dpPrPrev').text_content()!='—'
  assert page.locator('#dpPrDayHigh').text_content()!='—'
  assert page.locator('#dpPrYearTrack').is_visible()
+ page.wait_for_function("document.getElementById('dpValCap').textContent==='$3.47T'")
+ assert page.locator('#dpValTrailing').text_content()=='32.5×'
+ assert page.locator('#dpValForward').text_content()!='N/A'
+ assert page.evaluate('window.valuationRequests===1')
  for viewport in ({'width':1920,'height':1080},{'width':390,'height':844}):
     page.set_viewport_size(viewport)
     page.wait_for_timeout(200)
@@ -90,6 +95,10 @@ with sync_playwright() as pw:
         assert abs(page.locator('.dp-ir-resistance').bounding_box()['height']-page.locator('#dpPriceChart').bounding_box()['height'])<2
         assert page.locator('.dp-struct-distance').count()==8
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+2")
+    assert page.locator('#dpValuation').is_visible()
+    assert page.locator('#dpValuation').evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    assert page.locator('#dpValuation').bounding_box()['y']>page.locator('#dpStockPrice').bounding_box()['y']
+    assert page.locator('#dpValuation').bounding_box()['y']<page.locator('#dpPcCanvas').bounding_box()['y']
  page.set_viewport_size({'width':1920,'height':1080})
  page.wait_for_timeout(200)
  box=page.locator('#dpPcCanvas').bounding_box()
