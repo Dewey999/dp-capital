@@ -2315,9 +2315,10 @@ const authPassword = document.getElementById("authPassword");
 const authRegister = document.getElementById("authRegister");
 const authReset = document.getElementById("authReset");
 const authExit = document.getElementById("authExit");
+const googleLogin = document.getElementById("googleLogin");
 let authBusy = false;
 function setAuthControls(enabled) {
-  authSubmit.disabled = authRegister.disabled = authReset.disabled = !enabled;
+  authSubmit.disabled = authRegister.disabled = authReset.disabled = googleLogin.disabled = !enabled;
 }
 let revealPending = false;
 function revealDashboard() {
@@ -2449,6 +2450,11 @@ function authError(err) {
     "auth/too-many-requests": "Too many attempts. Try again later.",
     "auth/invalid-email": "Enter a valid email address.",
     "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase.",
+    "auth/popup-closed-by-user": "Google sign-in cancelled. You can try again.",
+    "auth/popup-blocked": "Your browser blocked the Google sign-in popup. Allow popups for DP Capital and try again.",
+    "auth/cancelled-popup-request": "Google sign-in cancelled. You can try again.",
+    "auth/unauthorized-domain": "Google sign-in is not configured for this website.",
+    "auth/account-exists-with-different-credential": "An account already exists with another sign-in method. Use your existing sign-in method.",
     "auth/password-does-not-meet-requirements": "Choose a password that meets the password policy."
   };
   return messages[err.code] || "Unable to complete the request. Check your details and try again.";
@@ -2478,6 +2484,26 @@ async function submitAuth(mode) {
   } catch (err) { authMessage.textContent = authError(err); }
   finally { authPassword.value = ""; setPasswordVisible(false); authBusy = false; if (!activeUid) setAuthControls(true); }
 }
+// Google uses Firebase's same authenticated UID/session path as email/password.
+// Never link credentials, migrate journals, or handle OAuth tokens ourselves.
+async function submitGoogleAuth() {
+  if (authBusy || activeUid || auth.currentUser || googleLogin.disabled || authMode !== "signin") return;
+  authBusy = true;
+  setAuthControls(false);
+  authMessage.textContent = "Opening Google sign-in…";
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt: "select_account"});
+    await auth.setPersistence(document.getElementById("remember").checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
+    await auth.signInWithPopup(provider);
+  } catch (err) {
+    authMessage.textContent = authError(err);
+  } finally {
+    authBusy = false;
+    if (!activeUid && !auth.currentUser) setAuthControls(true);
+  }
+}
+googleLogin.addEventListener("click", submitGoogleAuth);
 document.getElementById("authForm").addEventListener("submit", e => { e.preventDefault(); submitAuth(authMode); });
 authRegister.addEventListener("click", () => setAuthMode(authMode==="signin"?"register":"signin"));
 authReset.addEventListener("click", () => setAuthMode(authMode==="reset"?"signin":"reset"));
