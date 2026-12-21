@@ -250,7 +250,42 @@ function dpHighlightSelectedTicker(ticker){
  const host=document.getElementById('watchList');if(!host)return;
  for(const row of host.querySelectorAll('.quote-row[data-symbol]')){const selected=String(!!ticker&&row.dataset.symbol===ticker);if(row.dataset.selected!==selected)row.dataset.selected=selected;}
 }
-function renderWorkspace(){const target=val('paTarget').toUpperCase(),matched=marketContext?.ticker===target?marketContext:null,hasBars=target&&historyTicker===target,q=matched?.quote,headerTarget=matched||hasBars?target:'';txt('dpStockTitle',headerTarget?(headerTarget+(matched?.company?' · '+matched.company:'')):'');dpSetUI($('dpStockIdentity'),'hidden',!headerTarget);dpHighlightSelectedTicker(headerTarget);dpRenderHeaderEarnings(headerTarget);dpSetLogo($('dpStockIdentity'),headerTarget);$('dpSearchClear').hidden=!val('paTarget');const validPrice=Number.isFinite(q?.price)&&q.price>0&&Number.isFinite(Date.parse(q.asOf));const priceEl=$('dpStockPrice');priceEl.hidden=!headerTarget;priceEl.classList.toggle('v904-price-unavailable',!validPrice);txt('dpStockPrice',!headerTarget?'':validPrice?money(q.price):'Price unavailable');priceEl.title=validPrice?quoteText(q):'Finnhub price unavailable';txt('v104StockAge',validPrice?(Date.now()-Date.parse(q.asOf)>120000?'Last reported · ':'Finnhub · ')+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'):'');dpAnimateQuote(priceEl,headerTarget,validPrice?q.price:NaN,Date.parse(q?.asOf),Date.now()-Date.parse(q?.asOf)<60000);const ch=validPrice&&q.previousClose>0?(q.price/q.previousClose-1):NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();renderOptions();}
+const valuationCache=new Map();
+let valuationRequest;
+const capFormat=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
+function renderValuation(ticker){
+ const host=$('dpValuation');
+ const key=ticker&&authorized&&sameUser(activeUid)&&dpHasFinn()
+   ?JSON.stringify([activeUid,dpCredentialGeneration,ticker]):'';
+ if(valuationRequest?.key===key&&valuationRequest.until>Date.now())return;
+ valuationRequest?.controller.abort();
+ const request=valuationRequest={key,controller:new AbortController(),until:Infinity};
+ function show(data){
+  const cap=data?.marketCapUSD;
+  txt('dpCap',Number.isFinite(cap)&&cap>0?capFormat.format(cap):'—');
+  const ratio=pe=>Number.isFinite(pe)?(pe>0?pe.toFixed(2)+'×':'N/M'):'—';
+  txt('dpPE',ratio(data?.peTTM));
+  txt('dpForwardPE',ratio(data?.forwardPE));
+ }
+ show(null);
+ host.hidden=!ticker;
+ if(!key)return;
+ const cached=valuationCache.get(key);
+ if(cached?.until>Date.now()){request.until=cached.until;show(cached.data);return;}
+ const timeout=setTimeout(()=>request.controller.abort(),10000);
+ dpMarket('finn-valuation',{target:ticker},request.controller.signal).then(data=>{
+  if(request!==valuationRequest||request.controller.signal.aborted)return;
+  if(data.ticker!==ticker)throw Error('Unexpected valuation symbol');
+  request.until=Date.now()+3600000;
+  if(valuationCache.size>=100)valuationCache.delete(valuationCache.keys().next().value);
+  valuationCache.set(key,{data,until:request.until});
+  show(data);
+ }).catch(()=>{request.until=Date.now()+300000;}).finally(()=>{
+  clearTimeout(timeout);
+  if(request.until===Infinity)request.until=Date.now()+300000;
+ });
+}
+function renderWorkspace(){const target=val('paTarget').toUpperCase(),matched=marketContext?.ticker===target?marketContext:null,hasBars=target&&historyTicker===target,q=matched?.quote,headerTarget=matched||hasBars?target:'';txt('dpStockTitle',headerTarget?(headerTarget+(matched?.company?' · '+matched.company:'')):'');dpSetUI($('dpStockIdentity'),'hidden',!headerTarget);dpHighlightSelectedTicker(headerTarget);dpRenderHeaderEarnings(headerTarget);renderValuation(headerTarget);dpSetLogo($('dpStockIdentity'),headerTarget);$('dpSearchClear').hidden=!val('paTarget');const validPrice=Number.isFinite(q?.price)&&q.price>0&&Number.isFinite(Date.parse(q.asOf));const priceEl=$('dpStockPrice');priceEl.hidden=!headerTarget;priceEl.classList.toggle('v904-price-unavailable',!validPrice);txt('dpStockPrice',!headerTarget?'':validPrice?money(q.price):'Price unavailable');priceEl.title=validPrice?quoteText(q):'Finnhub price unavailable';txt('v104StockAge',validPrice?(Date.now()-Date.parse(q.asOf)>120000?'Last reported · ':'Finnhub · ')+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'):'');dpAnimateQuote(priceEl,headerTarget,validPrice?q.price:NaN,Date.parse(q?.asOf),Date.now()-Date.parse(q?.asOf)<60000);const ch=validPrice&&q.previousClose>0?(q.price/q.previousClose-1):NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();renderOptions();}
 let overviewSymbols=dpOverviewSelection();let overviewGen=0,overviewLast=0,overviewFlight=false,overviewCredential=-1,overviewTimes={};
 let overviewQuotes={};
 function dpOverviewStamp(){
@@ -1324,6 +1359,7 @@ document.addEventListener('dpDashboardVisibility',()=>{
   earnPanel.style.left=""; earnPanel.style.top=""; earnPanel.style.removeProperty("--earn-dock-height");
   earnCache.clear();
   if(dpUpcomingCache){for(const e of dpUpcomingCache.values())e.controller.abort();dpUpcomingCache.clear();}
+  valuationCache.clear();renderValuation('');
   dpRenderHeaderEarnings('');
   earnPanel.hidden=true;
   $('earnOpen').hidden=true;
