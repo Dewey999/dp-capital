@@ -514,3 +514,15 @@ html[data-watch=off] .shell>#watchPanel{display:none!important}
 @media(min-width:1051px){
  html[data-watch=off] body>.container>.shell{grid-template-columns:var(--left) minmax(0,1fr)!important}
 }
+
+/* Decorative only: absolute grid placement reserves the same gutter on both sides. */
+.topbar>.dp-clock-wave-slot{display:none}
+@media(min-width:1240px) and (forced-colors:none){
+ .topbar{position:relative}
+ .topbar>.dp-clock-wave-slot{position:absolute;grid-row:1/2;inset-block:0;display:grid;align-items:center;pointer-events:none;overflow:hidden;color:#cdd2db}
+ :root[data-mode=light] .topbar>.dp-clock-wave-slot{color:#5b6471}
+ .topbar>.dp-clock-wave-left{grid-column:1/2;inset-inline:0 18px;justify-items:end}
+ .topbar>.dp-clock-wave-right{grid-column:3/4;inset-inline:18px 0;justify-items:start}
+ .topbar>.dp-clock-wave-slot>svg{display:block;inline-size:min(100%,var(--dp-clock-wave-width,0px));block-size:48px}
+ .topbar>.dp-clock-wave-right>svg{transform:scaleX(-1)}
+}
