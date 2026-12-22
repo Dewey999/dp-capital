@@ -1,0 +1,35 @@
+#dpMarketCalendar{padding:12px 0;color:var(--text);min-width:0;container-type:inline-size}
+#dpMarketCalendar .mc-top,#dpMarketCalendar .mc-controls,#dpMarketCalendar .mc-filters,#dpMarketCalendar .mc-agenda-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dpMarketCalendar .mc-top,#dpMarketCalendar .mc-agenda-head{justify-content:space-between}
+#dpMarketCalendar .mc-controls h2{font-size:16px;margin:0;min-width:145px;text-align:center}
+#dpMarketCalendar .mc-zone,#dpMarketCalendar .mc-status,#dpMarketCalendar .mc-sources{color:var(--muted);font-size:11px}
+#dpMarketCalendar .mc-filters{margin:10px 0}
+#dpMarketCalendar .mc-controls button,#dpMarketCalendar .mc-filter,#dpMarketCalendar [data-clear]{font-size:12px;padding:5px 9px}
+#dpMarketCalendar .mc-filter[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+#dpMarketCalendar .mc-layout{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(210px,1fr);gap:10px;align-items:start}
+#dpMarketCalendar .mc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+#dpMarketCalendar .mc-weekday{background:var(--card);text-align:center;font-size:11px;color:var(--muted);padding:6px 0}
+#dpMarketCalendar .mc-day{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;min-height:86px;padding:5px;border:0;border-radius:0;background:var(--card);color:var(--text);text-align:left;font-size:12px;box-shadow:none}
+#dpMarketCalendar .mc-day:disabled{opacity:.55;background:var(--input)}
+#dpMarketCalendar .mc-day[aria-current=date] .mc-date{color:var(--accent);font-weight:750}
+#dpMarketCalendar .mc-day[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
+#dpMarketCalendar .mc-day:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#dpMarketCalendar [data-category=macro]{--mc-tone:var(--put-fg)}
+#dpMarketCalendar [data-category=earnings]{--mc-tone:var(--call-fg)}
+#dpMarketCalendar [data-category=exchange]{--mc-tone:var(--red)}
+#dpMarketCalendar [data-category=options]{--mc-tone:var(--green)}
+#dpMarketCalendar .mc-filter[data-category]:not([data-category=all]){border-left:3px solid var(--mc-tone)}
+#dpMarketCalendar .mc-chip{font-size:10px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 3px;border-left:2px solid var(--mc-tone);background:var(--row-hover)}
+#dpMarketCalendar .mc-more{font-size:10px;color:var(--muted)}
+#dpMarketCalendar .mc-agenda{border:1px solid var(--border);border-radius:9px;background:var(--card);min-width:0;padding:10px}
+#dpMarketCalendar .mc-agenda h3{font-size:13px;margin:0}
+#dpMarketCalendar .mc-list{max-height:510px;overflow:auto}
+#dpMarketCalendar .mc-event{display:grid;grid-template-columns:65px minmax(0,1fr);gap:7px;border-bottom:1px solid var(--border);padding:9px 0;font-size:12px}
+#dpMarketCalendar .mc-event-date{color:var(--mc-tone);font-size:11px;font-weight:600}
+#dpMarketCalendar .mc-detail{display:grid;gap:3px;overflow-wrap:anywhere}
+#dpMarketCalendar .mc-detail span,#dpMarketCalendar .mc-detail a,#dpMarketCalendar .mc-empty{font-size:11px;color:var(--muted)}
+#dpMarketCalendar .mc-detail a,#dpMarketCalendar .mc-sources a{color:var(--accent)}
+#dpMarketCalendar .mc-status{margin:10px 0 5px}
+#dpMarketCalendar .mc-sources{display:flex;flex-wrap:wrap;gap:8px}
+@container(max-width:760px){#dpMarketCalendar .mc-layout{grid-template-columns:minmax(0,1fr)}#dpMarketCalendar .mc-list{max-height:320px}}
+@container(max-width:430px){#dpMarketCalendar .mc-day{min-height:62px;padding:3px}#dpMarketCalendar .mc-chip{font-size:9px}#dpMarketCalendar .mc-controls h2{min-width:110px;font-size:14px}}

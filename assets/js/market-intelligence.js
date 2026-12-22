@@ -6,12 +6,14 @@ function dpRenderStrikeLevels(s){
 }
 
 function page(p,remember=true){p=p==='journal'&&shell?'journal':'market';if(remember&&authorized&&activeUid){try{sessionStorage.setItem('dpWorkspace:'+activeUid,p)}catch{}}const watch=$('watchPanel');if(watch&&shell){const dest=p==='journal'?shell:$('v908MarketWatch');if(watch.parentElement!==dest)dest.append(watch);const open=p==='journal'?(typeof prefs.watchOpen==='boolean'?prefs.watchOpen:true):prefs.marketWatchOpen===true;document.documentElement.dataset.watch=open?'on':'off';syncEyes();}nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pro===p)));if(shell)shell.hidden=p!=='journal';app.hidden=p!=='market';app.querySelector('[data-page="market"]').hidden=p!=='market';syncWatchlistStream();renderWatchlist();if(p==='journal'){
+  syncCalendar();
   if(!dpFlushJournalRender())paintVisibleJournalLists();
   requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
 }else{
   if(p==='market'&&!$('earnPanel').hidden)scheduleEarningsLayout();
   if(marketContext?.ticker)dpRenderValuation(marketContext.ticker);
   if(arReady&&v122Mode==='research')arRefresh();
+  syncCalendar();
   window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }}
 window.dpRestoreWorkspace=()=>{let p='market';try{p=sessionStorage.getItem('dpWorkspace:'+activeUid)||'market'}catch{}page(p,false)};nav.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(b)page(b.dataset.pro)});if(!shell){nav.querySelector('[data-pro=journal]').hidden=true;}
@@ -221,6 +223,7 @@ function dpUpcomingFor(ticker){
  entry.promise=Promise.resolve().then(()=>dpMarket('finn-earnings',{target:ticker,from:today,to:until},controller.signal)).then(result=>{
   if(result.ticker!==ticker||result.from!==today||result.to!==until)throw Error('Mismatched earnings request.');
   const events=Array.isArray(result.events)?result.events:[];
+  entry.events=Array.isArray(result.events)?events:null;
   entry.event=events.filter(e=>typeof e?.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number.isFinite(Date.parse(e.date))&&e.date>=today&&e.date<=until).sort((a,b)=>a.date.localeCompare(b.date))[0];
   entry.status='ready';entry.at=Date.now();return entry.event;
  },err=>{throw err;}).catch(err=>{entry.status='error';entry.at=Date.now();throw err;});
@@ -920,11 +923,35 @@ for(const id of ['dpFeed','dpEnv'])$(id).addEventListener('change',()=>{if(dpVau
 let arChecking=false,arCheckEpoch=0;
 let arVerifiedModel=""; const arModels={"claude-haiku-5-5":["Haiku 5.5",.1,.5],"claude-sonnet-5-5":["Sonnet 5.5",2,10],"claude-opus-5-5":["Opus 5.5",4,20],"claude-sonnet-5-6":["Sonnet 5.6",2,10],"claude-opus-5-6":["Opus 5.6",4,20]};const arModel=()=>$("v122Model").value;const arModelName=m=>arModels[m]?.[0]||m;function arModelCost(){const [name,i,o]=arModels[arModel()];txt("v122ModelCost",`Standard rates: $${i} input / $${o} output per million tokens + web search${name.startsWith("Haiku")?"; higher rates above 100k input":""}.${name==="Opus 5.6"?" Anthropic requires 30-day retention unless your organization qualifies for zero data retention. Select Opus 5.5 if that requirement is unsuitable.":""}`);} // Decision Intelligence: lazy, read-only completed-close interpretation in an independent worker.
 let v122Mode="tech";
-const v122ResearchTabs=[["v122TechTab","tech","v122Tech"],["v122ArTab","research","arPanel"]];
+const v122ResearchTabs=[["v122TechTab","tech","v122Tech"],["v122ArTab","research","arPanel"],["v122CalendarTab","calendar","dpMarketCalendar"]];
+// Calendar assets and watchlist earnings are loaded only on opening this tab.
+let calendarView=null,calendarFlight=null;
+function calendarContext(){
+ const active=authorized&&sameUser(activeUid)&&!app.hidden&&v122Mode==='calendar'&&!document.hidden;
+ return {active,connected:active&&dpHasFinn(),scope:JSON.stringify([activeUid,dpCredentialGeneration]),symbols:active?getWatchSymbols().filter(t=>/^[A-Z][A-Z0-9.\-]{0,14}$/.test(t)):[]};
+}
+function syncCalendar(){
+ if(!calendarContext().active){calendarView?.hide();return;}
+ if(calendarView){calendarView.show();return;}
+ if(calendarFlight)return;
+ const host=$('dpMarketCalendar');
+ host.textContent='Loading Market Calendar…';
+ calendarFlight=Promise.all([
+  import('./market-calendar.mjs?v=1'),
+  new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href='assets/css/market-calendar.css?v=1';link.onload=resolve;link.onerror=()=>{link.remove();reject(Error('Styles unavailable'));};document.head.append(link);})
+ ]).then(([mod])=>{
+  calendarView=mod.mount(host,{exchange:dpExchange,today:v909NYDay,context:calendarContext,upcoming:dpUpcomingFor});
+  if(calendarContext().active)calendarView.show();
+ }).catch(()=>{host.textContent='Market Calendar unavailable. Switch tabs and retry.';}).finally(()=>{calendarFlight=null;});
+}
+document.addEventListener('dpAuthAccountChanged',()=>{calendarView?.hide();syncCalendar();});
+document.addEventListener('dpDashboardVisibility',syncCalendar);
+document.addEventListener('visibilitychange',syncCalendar);
 function v122Tab(mode,focus=false){
  v122Mode=mode;
  for(const [id,m,panel] of v122ResearchTabs){const b=$(id),on=m===mode;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;$(panel).hidden=!on;if(on&&focus)b.focus();}
  if(arReady&&mode==='research')arRefresh();
+ syncCalendar();
 }
 for(const [i,[id,mode]] of v122ResearchTabs.entries()){$(id).onclick=()=>v122Tab(mode);$(id).onkeydown=e=>{const n=v122ResearchTabs.length,next=e.key==="Home"?0:e.key==="End"?n-1:e.key==="ArrowRight"?(i+1)%n:e.key==="ArrowLeft"?(i+n-1)%n:-1;if(next>=0){e.preventDefault();v122Tab(v122ResearchTabs[next][1],true);}};}
  $("v122Model").onchange=()=>{if(arOwner)try{localStorage.setItem("dp-research-model:"+arOwner,arModel());}catch{}++arCheckEpoch;arChecking=false;arVerifiedKey="";arVerifiedModel="";arModelCost();arKeyStatus();if(arKey)void arConnect(true);arRefresh();};arModelCost();
