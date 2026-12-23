@@ -45,6 +45,8 @@ class Phase4Accounting(unittest.TestCase):
             rs.extend([fact("2025-09-01","2026-05-10",330,"0000000042-26-000002",filed="2026-06-01"),
                        fact("2025-09-01","2026-08-30",480,"0000000042-26-000003","10-K",filed="2026-10-01")])
             facts[tag]={"units":{unit:rs}}
+        rec=s["filings"]["recent"];rec["reportDate"]=[None]*len(rec["form"])
+        for key,value in (("form","10-K"),("accessionNumber","0000000042-26-000003"),("filingDate","2026-10-01"),("reportDate","2026-08-30")):rec[key].append(value)
         x=normalize(f,s,"LONGQ4",CIK,asof=ASOF)
         q=next(r for r in x["quarterly"] if r["end"]=="2026-08-30")
         self.assertEqual(q["start"],"2026-05-11");self.assertEqual(q["revenue"],150);self.assertIsNone(q["dilutedEps"])

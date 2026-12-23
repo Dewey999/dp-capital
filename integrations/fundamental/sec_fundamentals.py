@@ -241,21 +241,78 @@ def discrete(rows,start,end,anchor,derive,cik):
             return cur[6]-prev[6],{"method":"cumulative_difference","facts":[proof(cur,cik),proof(prev,cik)]}
     return None,None
 
-def period_rows(rows,quarterly,limit,cik):
+def _annual_fact_form(row):
+    """Actual reporting-form witness, including same-accession derived facts."""
+    if len(row)>9 and row[9] in FORMS|REGISTRATION_FORMS|{"40-F"}:
+        return row[9]
+    parts=row[7] if len(row)>7 else ()
+    if not parts:return None
+    forms={_annual_fact_form(p) for p in parts}
+    return next(iter(forms)) if len(forms)==1 else None
+
+
+def fiscal_annual_anchors(anchor_rows,submissions=None,asof=None,*,historical_40f=False):
+    """Distinguish actual fiscal years from 12-month rolling 10-Q facts.
+
+    Original annual filing metadata anchors the fiscal end. Comparative
+    annual-form facts may extend a unique adjacent fiscal-year chain when
+    SEC recent submissions omit older original filings. 10-Q/10-Q/A facts
+    never anchor an annual period or derive a fiscal fourth-quarter boundary.
+    """
+    permitted={"40-F"} if historical_40f else {"10-K","10-K/A"}|REGISTRATION_FORMS
+    eligible=[r for r in anchor_rows if 350<=duration(r)<=380 and _annual_fact_form(r) in permitted]
+    if not eligible:return []
+    if not isinstance(submissions,dict):return eligible
+    rec=submissions.get("filings",{}).get("recent",{})
+    if not isinstance(rec,dict):return eligible
+    meta={};known=set()
+    for fo,acc,end,filed in zip(*(rec.get(k,[]) for k in ("form","accessionNumber","reportDate","filingDate"))):
+        if fo not in permitted or not isinstance(acc,str) or not ACC.fullmatch(acc):continue
+        e,f=day(end),day(filed)
+        if not e or not f or e>f or (asof and f>asof):continue
+        val=(fo,e,f)
+        if acc in meta and meta[acc]!=val:return []
+        meta[acc]=val
+        if fo in ({"40-F"} if historical_40f else {"10-K"}):known.add(e)
+    # Current and comparative fiscal periods of an identified annual source
+    # cannot end after that filing's report date or have mismatched metadata.
+    eligible=[r for r in eligible if r[3] not in meta or
+              (_annual_fact_form(r)==meta[r[3]][0] and r[2]==meta[r[3]][2] and r[1]<=meta[r[3]][1])]
+    if not known:
+        # Preserve explicit registration-statement annual history if no
+        # original annual filing is available yet. Ordinary annual-form
+        # facts still require fiscal provenance when metadata is unavailable.
+        return [r for r in eligible if _annual_fact_form(r) in REGISTRATION_FORMS] if not historical_40f else eligible
+    pairs={}
+    for r in eligible:pairs.setdefault(r[1],set()).add(r[0])
+    admitted={(next(iter(starts)),end) for end,starts in pairs.items() if end in known and len(starts)==1}
+    # Comparative periods not independently indexed as original 10-K may
+    # be retained only in an unambiguous adjacent annual-form chain.
+    frontier=list(admitted)
+    while frontier:
+        start,_=frontier.pop()
+        pred=start-dt.timedelta(days=1);starts=pairs.get(pred,set())
+        if len(starts)!=1:continue
+        pair=(next(iter(starts)),pred)
+        if pair not in admitted:admitted.add(pair);frontier.append(pair)
+    return [r for r in eligible if r[:2] in admitted]
+
+
+def period_rows(rows,quarterly,limit,cik,*,submissions=None,asof=None,historical_40f=False):
     revenue=rows["revenue"]
     covered={(r[0],r[1]) for r in revenue}
     anchor_rows=revenue+[r for r in rows["netIncome"] if (r[0],r[1]) not in covered]
+    annual_anchors=fiscal_annual_anchors(anchor_rows,submissions,asof,historical_40f=historical_40f)
     low,high=(70,110) if quarterly else (350,380)
     groups={}
-    for r in anchor_rows:
+    for r in anchor_rows if quarterly else annual_anchors:
         if low<=duration(r)<=high:
             groups.setdefault(r[1],set()).add(r[0])
     # Fiscal Q4 may not be published as a standalone quarterly fact. Derive an
     # actual quarter boundary from reported FY and nine-month same-tag facts,
     # never from a guessed 90-day interval.
     if quarterly:
-        for fy in anchor_rows:
-            if not 350<=duration(fy)<=380: continue
+        for fy in annual_anchors:
             nine=[r for r in anchor_rows if r[0]==fy[0] and r[5]==fy[5] and
                   240<=duration(r)<=290 and 70<=(fy[1]-r[1]).days<=125 and r[2]<=fy[2]]
             boundaries={r[1] for r in nine if stable(anchor_rows,fy[0],r[1],fy[5],fy)}
@@ -265,9 +322,9 @@ def period_rows(rows,quarterly,limit,cik):
     for end in sorted(groups,reverse=True):
         if len(groups[end])!=1: continue
         start=next(iter(groups[end]))
-        anchor=pick(anchor_rows,start,end)
+        anchor=pick(anchor_rows if quarterly else annual_anchors,start,end)
         if not anchor and quarterly:
-            fy=[r for r in anchor_rows if r[1]==end and 350<=duration(r)<=380 and
+            fy=[r for r in annual_anchors if r[1]==end and
                 stable(anchor_rows,r[0],start-dt.timedelta(days=1),r[5],r)]
             if fy:
                 starts={r[0] for r in fy}
@@ -479,7 +536,7 @@ def historical_40f_annual(facts,submissions,annual,cik,asof):
     for field,tags in METRICS.items():
         rr=records(facts,tags,"USD/shares" if field=="dilutedEps" else "USD",asof,historical_40f=True)
         pool[field]=[r for r in rr if r[9]=="40-F" and r[3] in metadata and r[2]==metadata[r[3]][1] and r[1]<=metadata[r[3]][0] and 0<=(metadata[r[3]][0]-r[1]).days<=760]
-    old=period_rows(pool,False,8,cik)
+    old=period_rows(pool,False,8,cik,submissions=submissions,asof=asof,historical_40f=True)
     fields=("revenue","netIncome","dilutedEps","fcf")
     def complete(row):
         return all(number(row.get(k)) for k in fields)
@@ -647,7 +704,7 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
         # Cash flow of a lending business is not directly comparable with industrial
         # operating free cash flow. Avoid publishing an industrial-style FCF on loans.
         for key in ("grossProfit","operatingIncome","ocf","capex"): rows[key]=[]
-    q = period_rows(rows,True,12,cik)[:8]; a = period_rows(rows,False,6,cik)[:5]
+    q = period_rows(rows,True,12,cik,submissions=submissions if valid_submissions else None,asof=asof)[:8]; a = period_rows(rows,False,6,cik,submissions=submissions if valid_submissions else None,asof=asof)[:5]
     if empty.get("identityVerified") is True and not financial and not insurance and valid_submissions:
         old,evidence=historical_40f_annual(facts,submissions,a,cik,asof)
         if old:

@@ -64,6 +64,10 @@ class Test(unittest.TestCase):
             # Comparison periods share exact FY start.
             rows.extend([fact("2025-01-01","2025-09-30",3*base,"0000000042-25-000006",filed="2025-11-01"),
                          fact("2025-01-01","2025-12-31",4*base,"0000000042-26-000006","10-K",filed="2026-02-01")])
+        # Anchor the synthetic audited FY to its exact original annual
+        # filing metadata (rather than an unrelated reportDate-less 10-K).
+        rec=s["filings"]["recent"];rec["reportDate"]=[None]*len(rec["form"])
+        for key,value in (("form","10-K"),("accessionNumber","0000000042-26-000006"),("filingDate","2026-02-01"),("reportDate","2025-12-31")):rec[key].append(value)
         x=self.run_normal(f,s); q=x["quarterly"][-1]
         self.assertEqual(q["start"],"2025-10-01")
         self.assertEqual(q["revenue"],100)

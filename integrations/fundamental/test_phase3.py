@@ -25,6 +25,8 @@ class Phase3(unittest.TestCase):
         self.assertEqual(x["annual"][0]["provenance"]["revenue"]["facts"][0]["form"],"S-1/A")
         self.assertNotIn("2025-09-30",[row["end"] for row in x["quarterly"]])
         revenue.append(fact("2025-01-01","2025-12-31",123,"0000000042-26-000059","10-K",filed="2026-02-01"))
+        rec=s["filings"]["recent"];rec["reportDate"]=[None]*len(rec["form"])
+        for key,value in (("form","10-K"),("accessionNumber","0000000042-26-000059"),("filingDate","2026-02-01"),("reportDate","2025-12-31")):rec[key].append(value)
         self.assertEqual(normalize(f,s,"EXAMPLE",CIK,asof=ASOF)["annual"][0]["revenue"],123)
     def test_eps_yoy_requires_same_statement_comparative(self):
         f,s=fixture(); facts=f["facts"]["us-gaap"]

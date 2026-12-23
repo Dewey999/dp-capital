@@ -1400,6 +1400,13 @@ function fiYoyText(r,k){
  }
  return fiNum(r.yoy?.[k])?' (comparable reported YoY '+fiFmt(r.yoy[k],'pct')+(c?.sourceBasis==='same reported earnings exhibit'?' · same earnings exhibit':'')+')':'';
 }
+// Preserve exact bars and hover values. Prevent the zero tick and a very small
+// positive/negative extremum from rendering overlapping axis labels.
+function fiAxisTicks(hi,lo,y){
+ const ticks=[];
+ for(const v of new Set([0,hi,lo,(hi+lo)/2]))if(ticks.every(q=>Math.abs(y(q)-y(v))>=12))ticks.push(v);
+ return ticks.sort((a,b)=>y(a)-y(b));
+}
 function fiDraw(){
  fiSelectButtons();txt('fiRevenueBasis',(fiData?.profile?.revenueBasis||(Array.isArray(fiData?.quarterly)?'Reported fiscal periods · USD':earnScopedData().sec?.quarterly?'Legacy SEC summary · period normalization not verified':'Reported financial periods · USD'))+fiPeriodNote(fiPeriod));const host=$('fiChart');
  if(fiSameRender(host,[fiCurrent(),fiPeriod,fiSeries,fiData?.quarterly,fiData?.annual,fiData?.reportedQuarterlyEps?.length?fiData.reportedQuarterlyEps:null,fiData?.reportedQuarterlyFinancials,earnScopedData().sec?.quarterly]))return;
@@ -1412,7 +1419,8 @@ function fiDraw(){
  const y=v=>top+(hi-v)*(bottom-top)/span;
  const svg=fiSVG('svg',{viewBox:'0 0 560 200',role:'group','aria-label':'Financial Performance · '+fiPeriod+' · USD'});
  series.forEach((k,i)=>{svg.append(fiSVG('circle',{cx:60+i*150,cy:12,r:4,fill:colors[i]}),fiSVG('text',{x:69+i*150,y:16},fiKeys[k]));});
- for(const v of [...new Set([hi,(hi+lo)/2,lo,0])]){svg.append(fiSVG('line',{x1:left,x2:548,y1:y(v),y2:y(v),class:'fi-gridline'}),fiSVG('text',{x:left-5,y:y(v)+3,'text-anchor':'end'},fiFmt(v)));}
+ const ticks=fiAxisTicks(hi,lo,y);
+ for(const v of ticks){svg.append(fiSVG('line',{x1:left,x2:548,y1:y(v),y2:y(v),class:'fi-gridline'}),fiSVG('text',{x:left-5,y:y(v)+3,'text-anchor':'end'},fiFmt(v)));}
  const step=w/rows.length,bw=Math.min(23,step/(series.length+1));
  rows.forEach((r,i)=>{const cx=left+step*(i+.5),g=fiSVG('g',{tabindex:0,role:'button','aria-label':r.end+' · '+series.map(k=>fiKeys[k]+' '+(fiNum(r[k])?fiExactFor(k,r[k]):'N/A')+(r.provenance?.[k]?.displayScope===fiQ4CommonScope?' · issuer common-stock basis; selected class not verified':'')).join(' · ')});
  const detail=()=>{txt('fiChartDetail',(r.start?r.start+' – ':'')+r.end+(r.filed?' · statement filed '+r.filed:'')+(typeof r.historicalBasis==='string'&&r.historicalBasis.trim()?' · '+r.historicalBasis.trim().slice(0,240):'')+' · '+series.map(k=>fiKeys[k]+': '+(fiNum(r[k])?fiExactFor(k,r[k]):'N/A')+(r.provenance?.[k]?.method==='reported_earnings_exhibit'?' · reported earnings exhibit'+(r.provenance[k].facts?.[0]?.filed?' filed '+r.provenance[k].facts[0].filed:'')+' (as reported)'+(fiNum(r.provenance[k].originalCalculated)&&r.provenance[k].originalCalculated!==r[k]?' · original derived '+fiExactFor(k,r.provenance[k].originalCalculated):''):r.provenance?.[k]?.method&&r.provenance[k].method!=='reported'?' · calculated':'')+(r.provenance?.[k]?.displayScope===fiQ4CommonScope?' · '+fiQ4CommonScope:'')+fiYoyText(r,k)).join(' · '));fiEvidence($('fiChartSources'),series.flatMap(k=>[r.provenance?.[k],r.yoyComparisons?.[k]?.priorProvenance]));};
@@ -1607,15 +1615,79 @@ function fiCashNote(h,e){
   !/^Restricted cash included in .{1,100}other assets.?$/i.test(r.noncurrent?.label||'')||/current/i.test(r.noncurrent.label)||r.noncurrent.value!==v.RestrictedCashNoncurrent)return null;
  return {cash:c,source:e.source,note:'Cash and equivalents reported in the cash reconciliation note, excluding current and noncurrent restricted cash. Not net cash.'};
 }
+function fiBalanceScope(e){
+ const d=fiData,h=d?.health,a=d?.latestHealthEvidence;
+ if(!fiCurrentHealthProof(h,e)||e.method!=='same_filing_label_and_balance_calculation_scope'||typeof e.embeddedCalculation!=='boolean'||a?.method!=='exact_latest_filing_balance_sheet'||a.status!=='supplemental_not_merged'||a.form!=='10-Q'||!['ticker','issuerCik','end','filed','accession','source','sourceSHA256'].every(k=>a[k]===e[k]))return null;
+ const stem=e.source.slice(0,-8),lab=e.labelsUrl,calc=e.calculationUrl,emb=e.embeddedCalculation;
+ const sha=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+ const link=u=>typeof u==='string'&&fiSourceInAccession(u,e.issuerCik,e.accession);
+ if(lab!==stem+(emb?'.xsd':'_lab.xml')||calc!==stem+(emb?'.xsd':'_cal.xml')||!link(lab)||!link(calc)||!sha(e.labelsSHA256)||!sha(e.calculationSHA256)||emb&&e.labelsSHA256!==e.calculationSHA256||typeof e.calculationRole!=='string'||e.calculationRole.length>256||!/^https?:\/\/[A-Za-z0-9.-]+\/(?:[A-Za-z0-9_.-]+\/)*(?:Role_Statement)?(?:Consolidated|CondensedConsolidated)(?:BalanceSheets?|Statements?ofFinancialPosition)$/i.test(e.calculationRole))return null;
+ const id=v=>typeof v==='string'&&/^[A-Za-z_][A-Za-z0-9_.-]{0,200}$/.test(v), amount=v=>Number.isSafeInteger(v)&&v>=0;
+ const facts=[],witnesses=[],actual=e.calculationWitnesses,domain=v=>v.match(/^https?:\/\/([A-Za-z0-9.-]+)\//i)?.[1]?.toLowerCase();
+ if(!Array.isArray(actual)||actual.length<1||actual.length>5)return null;
+ const fact=(v,tag,kind='standard',record=true)=>{
+  if(!v||v.tag!==tag||v.unit!=='USD'||!amount(v.value)||!id(v.contextRef)||!id(v.factId)||typeof v.decimals!=='string'||!/^(?:INF|-?[0-9]{1,2})$/.test(v.decimals))return false;
+  if(kind==='standard'&&(typeof v.namespace!=='string'||!/^https?:\/\/fasb\.org\/us-gaap\/[0-9]{4}$/.test(v.namespace)))return false;
+  if(kind==='extension'&&(typeof v.namespace!=='string'||!/^https?:\/\/[A-Za-z0-9.-]+\/[0-9]{8}$/.test(v.namespace)||domain(v.namespace)!==domain(e.calculationRole)))return false;
+  if(record)facts.push(v);return true;
+ };
+ const sameBound=(v,w,tag)=>fact(v,tag,'standard',false)&&['value','tag','unit','contextRef','factId','decimals'].every(k=>v[k]===w?.[k]);
+ const fields=e.fields;
+ if(!fields||typeof fields!=='object'||Array.isArray(fields)||!Object.keys(fields).length||Object.keys(fields).some(k=>!['cash','borrowings','reitBorrowings'].includes(k)))return null;
+ const cash=fields.cash,bor=fields.borrowings,reit=fields.reitBorrowings,rows=[],notes=[];
+ const debtUnavailable=h.debt===null&&h.reportedLongTermDebt===null&&!h.reportedBorrowingComponents&&h.debtComponents===undefined&&!d.recognizedBorrowingEvidence&&!d.longTermCarryingEvidence;
+ if(reit!==undefined&&(cash!==undefined||bor!==undefined))return null;
+ const arc=(parent,child)=>witnesses.push({parent,child,weight:1});
+ const assets=a.fields?.currentAssets,liab=a.fields?.currentLiabilities,ratio=a.fields?.currentRatio;
+ if(reit===undefined&&(!fact(assets,'AssetsCurrent','direct')||!fact(liab,'LiabilitiesCurrent','direct')||liab.value<=0||ratio?.unit!=='ratio'||ratio.method!=='reported_current_assets_divided_by_current_liabilities'||ratio.value!==assets.value/liab.value||h.currentRatio!==ratio.value))return null;
+ if(cash!==undefined){
+  if(!cash||h.cash!==null||d.cashReconciliationEvidence||d.cashNoteEvidence||cash.basis!=='As-reported balance sheet label; not standardized cash-equivalent expansion; no securities or bank funding inferred')return null;
+  const comp=cash.method==='as_reported_cash_equivalents_composite';
+  if(!comp&&cash.method!=='as_reported_cash_only')return null;
+  if(typeof cash.label!=='string'||cash.label.toLowerCase()!==(comp?'cash and cash equivalents':'cash')||!fact(cash.fact,comp?'CashCashEquivalentsAndShortTermInvestments':'Cash')||!fact(cash.aggregate,comp?'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents':'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations')||cash.fact.decimals!==cash.aggregate.decimals||cash.value!==cash.fact.value||cash.value!==cash.aggregate.value||cash.value>assets.value||!sameBound(cash.assetsCurrent,assets,'AssetsCurrent'))return null;
+  arc('AssetsCurrent',cash.fact.tag);rows.push([cash.label+' (as reported)',cash.value]);
+  notes.push('As-reported cash label only; no generic cash-equivalent expansion or net cash inferred.');
+ }
+ if(bor!==undefined){
+  if(!bor||!debtUnavailable||bor.basis!=='Sum of explicitly reported current and noncurrent borrowing lines; not comprehensive debt; excludes other obligations')return null;
+  const lease=bor.method==='reported_borrowing_and_lease_obligation_lines';
+  if(!lease&&bor.method!=='reported_short_and_long_term_borrowing_lines')return null;
+  if(typeof bor.currentLabel!=='string'||typeof bor.noncurrentLabel!=='string'||bor.currentLabel.toLowerCase()!==(lease?'current portion of long-term debt and other borrowings':'short-term borrowings and current portion of long-term debt')||bor.noncurrentLabel.toLowerCase()!==(lease?'long-term debt and other borrowings':'long-term debt'))return null;
+  if(!fact(bor.current,lease?'LongTermDebtAndCapitalLeaseObligationsCurrent':'ShortTermBorrowingsAndLongTermDebtCurrent',lease?'standard':'extension')||!fact(bor.noncurrent,lease?'LongTermDebtAndCapitalLeaseObligations':'LongTermDebtNoncurrent')||bor.current.decimals!==bor.noncurrent.decimals||bor.current.value>liab.value||!amount(bor.value)||bor.value!==bor.current.value+bor.noncurrent.value)return null;
+  const nonParent=actual.find(x=>x?.child===bor.noncurrent.tag)?.parent;
+  if(!['LiabilitiesNoncurrent','Liabilities'].includes(nonParent)||!sameBound(bor.liabilitiesCurrent,liab,'LiabilitiesCurrent')||!fact(bor.noncurrentParentFact,nonParent)||bor.noncurrentParentFact.decimals!==bor.noncurrent.decimals||bor.noncurrent.value>bor.noncurrentParentFact.value-(nonParent==='Liabilities'?liab.value:0))return null;
+  arc('LiabilitiesCurrent',bor.current.tag);arc(nonParent,bor.noncurrent.tag);if(nonParent==='Liabilities')arc('Liabilities','LiabilitiesCurrent');
+  rows.push([bor.currentLabel,bor.current.value],[bor.noncurrentLabel,bor.noncurrent.value],['Borrowing subtotal (calculated)',bor.value]);
+  notes.push('Borrowing subtotal is the sum of these reported balance-sheet lines only, excludes other obligations, and is not total debt, net cash or leverage.');
+ }
+ if(reit!==undefined){
+  if(!reit||!debtUnavailable||h.currentRatio!==null||(typeof d.profile?.industry!=='string'||d.profile.industry.toLowerCase()!=='real estate investment trusts')||reit.method!=='reported_reit_borrowing_sibling_lines'||reit.basis!=='Four disjoint reported REIT liability lines (revolving facilities and commercial paper already combined, term loans, mortgages, notes payable net); not comprehensive debt; excludes other obligations')return null;
+  if(!fact(a.fields?.cash,'CashAndCashEquivalentsAtCarryingValue','direct')||h.cash!==a.fields.cash.value||!Array.isArray(reit.components)||reit.components.length!==4||!amount(reit.value))return null;
+  const schemas=[['RevolvingCreditFacilityAndCommercialPaper','revolving credit facilities and commercial paper','extension'],['LoansPayable','term loans, net','standard'],['SecuredDebt','mortgages payable, net','standard'],['NotesPayable','notes payable, net','standard']];
+  for(const [tag,label,kind] of schemas){
+   const components=reit.components.filter(x=>x?.fact?.tag===tag);if(components.length!==1)return null;
+   const v=components[0];if(typeof v.label!=='string'||v.label.toLowerCase()!==label||!fact(v.fact,tag,kind))return null;
+   arc('Liabilities',tag);rows.push([v.label,v.fact.value]);
+  }
+  if(!fact(reit.liabilities,'Liabilities')||reit.liabilities.decimals!==reit.components[0].fact.decimals||reit.value>reit.liabilities.value||reit.components.some(x=>x.fact.decimals!==reit.components[0].fact.decimals)||reit.components.reduce((s,x)=>s+x.fact.value,0)!==reit.value)return null;
+  rows.push(['Borrowing subtotal (calculated)',reit.value]);
+  notes.push('Four separately reported REIT liability lines only. Revolving facilities and commercial paper are already combined; no double count. This is not total debt, net cash or leverage.');
+ }
+ if(!rows.length||!facts.every(v=>v.contextRef===facts[0].contextRef)||new Set(facts.map(v=>v.factId)).size!==facts.length||actual.length!==witnesses.length||!witnesses.every(x=>actual.filter(y=>y?.parent===x.parent&&y.child===x.child&&y.weight===1).length===1))return null;
+ return {heading:reit===undefined?'Separately verified balance-sheet scope':'Reported REIT borrowing lines',end:e.end,filed:e.filed,source:e.source,labelsSource:lab,calculationSource:calc,scope:'not merged with generic health or TTM.',rows,note:notes.join(' ')};
+}
 function fiSectorHealth(){
- const host=$('fiSectorHealth'),d=fiData,e=d?.sectorBalanceEvidence;if(!host)return;
- if(fiSameRender(host,[fiCurrent(),e,d?.identityVerified,d?.partial,d?.health?.end,d?.statementFreshness,d?.issuerSecurity,d?.latestHealthEvidence]))return;
+ const host=$('fiSectorHealth'),d=fiData,e=d?.sectorBalanceEvidence,b=d?.balanceScopeEvidence;if(!host)return;
+ const keys=[fiCurrent(),e,d?.identityVerified,d?.partial,d?.health?.end,d?.statementFreshness,d?.issuerSecurity,d?.latestHealthEvidence];
+ if(b)keys.push(b,d.health,d.profile,d.cashReconciliationEvidence,d.cashNoteEvidence,d.recognizedBorrowingEvidence,d.longTermCarryingEvidence);
+ if(fiSameRender(host,keys))return;
  host.replaceChildren();host.hidden=true;
- const proof=fiSectorBalance(e);if(!proof)return;
+ const proof=fiSectorBalance(e)||fiBalanceScope(b);if(!proof)return;
  host.hidden=false;
  const rows=fiNode('dl');fiStatList(rows,proof.rows.map(([label,value,kind])=>[label,fiFmt(value,kind)]));
- host.append(fiNode('strong',proof.heading+' · '+proof.end),fiNode('small','10-Q filed '+proof.filed+' · USD · not merged with historical health or TTM.'),rows,fiNode('small',proof.note),arLink(proof.source,'Official SEC filing'));
- if(proof.labelsSource)host.append(arLink(proof.labelsSource,'Official SEC label linkbase'));
+ host.append(fiNode('strong',proof.heading+' · '+proof.end),fiNode('small','10-Q filed '+proof.filed+' · USD · '+(proof.scope||'not merged with historical health or TTM.')),rows,fiNode('small',proof.note),arLink(proof.source,'Official SEC filing'));
+ if(proof.labelsSource)host.append(arLink(proof.labelsSource,proof.labelsSource===proof.calculationSource?'Official SEC label/calculation schema':'Official SEC label linkbase'));
+ if(proof.calculationSource&&proof.calculationSource!==proof.labelsSource)host.append(arLink(proof.calculationSource,'Official SEC calculation linkbase'));
 }
 function fiProfit(){
  const t=fiData?.ttm||{},h=fiData?.health||{},host=$('fiMargins');
@@ -1983,7 +2055,7 @@ async function fiFetch(){
   const trustedF=combined.identityVerified===false||f.identityVerified===false?{}:f;
   if(f.identityVerified===false)combined.filingsIdentityMismatch=true;
   combined.health=fiHealthOverlay(c.health,trustedF.financialHealthEvidence);
-  for(const field of ['segments','segmentReconciliation','segmentPeriod','segmentStructure','insiders','ownership','earningsEvents','reportedQuarterlyEps','reportedQuarterlyFinancials','reportedQuarterlyIssuerFcf','latestStatementEvidence','latestHealthEvidence','recognizedBorrowingEvidence','periodDebtEvidence','cashReconciliationEvidence','longTermCarryingEvidence','sectorBalanceEvidence','cashNoteEvidence','selectedClassAnnualEps','issuerSecurity','filingFramework'])if(Object.prototype.hasOwnProperty.call(trustedF,field))combined[field]=trustedF[field];
+  for(const field of ['segments','segmentReconciliation','segmentPeriod','segmentStructure','insiders','ownership','earningsEvents','reportedQuarterlyEps','reportedQuarterlyFinancials','reportedQuarterlyIssuerFcf','latestStatementEvidence','latestHealthEvidence','recognizedBorrowingEvidence','periodDebtEvidence','cashReconciliationEvidence','longTermCarryingEvidence','sectorBalanceEvidence','cashNoteEvidence','balanceScopeEvidence','selectedClassAnnualEps','issuerSecurity','filingFramework'])if(Object.prototype.hasOwnProperty.call(trustedF,field))combined[field]=trustedF[field];
   if(Array.isArray(trustedF.filings)&&trustedF.filings.length)combined.filings=trustedF.filings;combined.limitations=[...(Array.isArray(c.limitations)?c.limitations:[]),...(Array.isArray(f.limitations)?f.limitations:[])];
   fiData=combined;
   const label=part=>({queued:'waiting',loading:'loading…',cached:'cached',ready:'loaded',partial:'partial',failed:'unavailable',identity:'identity mismatch',skipped:'withheld',scope:'withheld (reporting source differs or unverified)'})[fiParts[part]];
