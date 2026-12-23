@@ -29,6 +29,7 @@ class _Flight:
         self.done=threading.Event()
         self.payload=None
         self.failure=None
+        self.discard=False
 
 
 class SingleFlight:
@@ -62,6 +63,17 @@ class SingleFlight:
     def stats(self):
         with self._lock:
             return {"entries":len(self._lru),"bytes":self._size,"inflight":len(self._flights)}
+
+    def invalidate(self,key):
+        """Drop exact compact key, no request/cancel/takeover of active flight.
+
+        An already active leader and followers may finish, but its result may
+        not repopulate this key. Other keys remain untouched.
+        """
+        with self._lock:
+            if key in self._lru:self._delete(key)
+            flight=self._flights.get(key)
+            if flight is not None:flight.discard=True
 
     def get(self,key,ttl,load,*,cache_if=None,cache=True):
         if not isinstance(ttl,(int,float)) or not math.isfinite(ttl) or ttl<0:
@@ -104,10 +116,11 @@ class SingleFlight:
                                ensure_ascii=False).encode("utf-8") if cache else result
             if cache and ttl>0 and len(payload)<=min(self.max_item,self.max_bytes) and (cache_if is None or cache_if(result)):
                 with self._lock:
-                    if key in self._lru:self._delete(key)
-                    self._lru[key]=(time.monotonic()+ttl,payload);self._size+=len(payload)
-                    while len(self._lru)>self.max_entries or self._size>self.max_bytes:
-                        self._delete(next(iter(self._lru)))
+                    if not flight.discard:
+                        if key in self._lru:self._delete(key)
+                        self._lru[key]=(time.monotonic()+ttl,payload);self._size+=len(payload)
+                        while len(self._lru)>self.max_entries or self._size>self.max_bytes:
+                            self._delete(next(iter(self._lru)))
             flight.payload=payload
             return json.loads(payload) if cache else result
         except BaseException as exc:
@@ -133,6 +146,10 @@ def cached(key,ttl,load,*,cache_if=None):
 
 def shared_facts(key,load):
     return _RAW.get(key,0,load,cache=False)
+
+
+def invalidate(key):
+    _CACHE.invalidate(key)
 
 
 def _retry_after(value):

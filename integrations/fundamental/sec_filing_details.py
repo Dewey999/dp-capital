@@ -5,8 +5,9 @@ import re
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
-from filing_extract import extract_segments, extract_form4, _parse, _local
+from filing_extract import extract_segments, extract_form4, segment_structure, _parse, _local
 from beneficial_extract import extract_beneficial
+from financial_health_evidence import extract_financial_health_evidence
 from html.parser import HTMLParser
 
 _ACC=re.compile(r'^\d{10}-\d{2}-\d{6}$')
@@ -49,9 +50,9 @@ def parse_labels(raw):
         if len(names)==1: labels[member]=next(iter(names))
     return labels
 
-def quarter_start(instance,report_date,issuer_cik,*,annual=False):
+def quarter_start(instance,report_date,issuer_cik,*,annual=False,_root=None):
     """Select the only 70–110-day exact revenue duration ending on the filing report date."""
-    root=_parse(instance); end=valid_date(report_date)
+    root=_root if _root is not None else _parse(instance); end=valid_date(report_date)
     if not end: return None
     ids={}
     for c in root:
@@ -121,12 +122,21 @@ def _earnings_event(raw,row,ticker,asof):
         # Stop after the explicit completed release action and period. No filing
         # acceptance or call-time assumption. Present-tense issuing a release
         # is accepted only with explicit contemporaneous published exhibit.
-        action=re.search(r'\b(?:issued|released|published|announced|reported)\b.{0,140}\b(?:financial results|earnings results|results of operations|quarterly results|results for the (?:quarter|three|nine|year))\b',sentence,re.I)
+        action=re.search(r'\b(?:issued|released|published|announced|reported)\b.{0,140}\b(?:financial results|earnings results|operating results|sales and earnings|results of operations|quarterly results|results for the (?:quarter|three|nine|year)|(?:first|second|third|fourth) quarter (?:\d{4} )?(?:results|net income))\b',sentence,re.I)
         progressive=re.search(r'\bis issuing a press release\b.{0,120}\bfinancial results\b',sentence,re.I)
         match=action or progressive
         if not match or uncertain.search(sentence[:match.end()]): continue
         if progressive and not re.search(r'press release is furnished as Exhibit 99\.1',visible,re.I): continue
+        if action and re.search(r'quarter (?:\d{4} )?net income',action.group(),re.I) and not re.search(r'earnings release.{0,80}attached.{0,50}Exhibit 99\.1',visible,re.I):continue
         candidates.append(sentence[:match.end()][:300])
+    if not candidates:
+        # Some Item 2.02 forms attest to furnishing an already-dated news
+        # release rather than beginning with "On [date]". Require explicit
+        # earnings-results phrase and included exhibit in the same clause.
+        for dm in date_pattern.finditer(visible):
+            clause=visible[max(0,dm.start()-95):dm.end()+170]
+            if re.search(r'\b(?:hereby furnishes|furnishes)\b.{0,100}\b(?:news|press|earnings) release,? dated\b',clause,re.I) and re.search(r'announcing (?:first|second|third|fourth) quarter (?:\d{4} )?results',clause,re.I) and re.search(r'included as Exhibit 99\.1',clause,re.I) and not uncertain.search(clause):
+                candidates.append(clause);break
     if not candidates: return None
     # Primary filing is not the exhibit. Use date only, never infer a
     # trading-session label from conference calls or acceptance metadata.
@@ -134,11 +144,38 @@ def _earnings_event(raw,row,ticker,asof):
     return ({'date':row['reportDate'],'filed':row['date'],'form':row['form'],'url':filing_url(row),
              'timingVerified':False,'evidence':candidates[0][:500],**(timing or {})})
 
+def _confirmed_label_missing(exc):
+    # Only explicit not-found transport status qualifies; no fallback on
+    # rate-limit, gate denial, timeouts, generic missing or parsing failures.
+    return getattr(exc,'code',None)==404 or getattr(exc,'http_status',None)==404 or str(exc)=='SEC HTTP 404.'
+
+def _schema_label_path(parsed_instance,base,stem):
+    refs=[n for n in parsed_instance if n.tag=='{http://www.xbrl.org/2003/linkbase}schemaRef']
+    if len(refs)!=1:return None
+    href=x(refs[0],'href')
+    if href!=stem+'.xsd' or not _DOC.fullmatch(href):return None
+    return base+href
+
 def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_beneficial=True):
     asof=asof or dt.datetime.now(dt.timezone.utc).date()
-    out={'ticker':ticker,'source':'SEC EDGAR','asOf':str(asof),'segments':[],'segmentPeriod':None,'segmentReconciliation':[],
+    out={'ticker':ticker,'source':'SEC EDGAR','asOf':str(asof),'identityVerified':None,'segments':[],'segmentPeriod':None,'segmentReconciliation':[],'segmentStructure':None,'financialHealthEvidence':None,
          'insiders':[],'filings':[],'earningsEvents':[],'partial':False,'ownership':{'institutionalPct':None,'insiderPct':None,'holders':[],'beneficialHolders':[],'period':None},
          'limitations':['Institutional holdings/position changes require a separately verified holdings universe; issuer filings cannot establish aggregate institutional ownership.','Form 4 reports transactions, not aggregate insider ownership. Ownership metrics remain unavailable.']}
+    # CIK alone is not sufficient after a merger/redomiciliation if SEC
+    # explicitly lists a different trading symbol. Never splice successors.
+    symbols=submissions.get('tickers')
+    norm=lambda s:str(s).strip().upper().replace('.','-')
+    if isinstance(symbols,list) and symbols:
+        out['identityVerified']=norm(ticker) in {norm(s) for s in symbols}
+    if out['identityVerified'] is False:
+        out['limitations'].append('SEC submissions ticker differs from requested symbol; issuer history not combined.')
+        return out
+    if isinstance(symbols,list) and not symbols:
+        out['identityVerified']=False
+        out['limitations'].append('SEC submissions lists no current trading symbol; verify current ticker identity before displaying.')
+        # For an archived/predecessor issuer, do not attach old financial
+        # history to today's ticker even if independently supplied CIK matches.
+        return out
     rows=filing_records(submissions,cik,asof)
     for f in ('10-K','10-Q','8-K','4','4/A','10-K/A','10-Q/A','8-K/A'):
         for row in [r for r in rows if r['form']==f][:3]:
@@ -151,18 +188,40 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
             doc=latest['doc']
             if not doc.endswith('.htm'): raise ValueError('Unexpected filing document type')
             stem=doc[:-4]
-            instance=fetch_bytes(latest['base']+stem+'_htm.xml')
-            start=quarter_start(instance,latest['reportDate'],cik)
-            labels=parse_labels(fetch_bytes(latest['base']+stem+'_lab.xml'))
-            result=extract_segments(instance,start=start,end=latest['reportDate'],reported_labels=labels,issuer_cik=cik)
+            instance_path=latest['base']+stem+'_htm.xml'
+            labels_path=latest['base']+stem+'_lab.xml'
+            instance=fetch_bytes(instance_path)
+            parsed_instance=_parse(instance)
+            out['segmentStructure']=segment_structure(instance,end=latest['reportDate'],issuer_cik=cik,_root=parsed_instance)
+            if out['segmentStructure']:
+                out['segmentStructure'].update(filed=latest['date'],url=filing_url(latest))
+            try:
+                labels_raw=fetch_bytes(labels_path)
+                label_source='filing label linkbase'
+            except (RuntimeError,urllib.error.HTTPError) as exc:
+                if not _confirmed_label_missing(exc):raise
+                schema_path=_schema_label_path(parsed_instance,latest['base'],stem)
+                if schema_path is None:raise
+                labels_raw=fetch_bytes(schema_path)
+                if not any(n.tag=='{http://www.xbrl.org/2003/linkbase}labelLink' for n in _parse(labels_raw).iter()):
+                    raise ValueError('Filing schema contains no embedded labels')
+                labels_path=schema_path;label_source='same-accession schema embedded label linkbase'
+            try:
+                out['financialHealthEvidence']=extract_financial_health_evidence(instance,labels_raw,cik=cik,end=latest['reportDate'],
+                    accession=latest['accession'],filed=latest['date'],instance_url='https://www.sec.gov'+instance_path,labels_url='https://www.sec.gov'+labels_path)
+            except (RuntimeError,ValueError,OSError,TypeError,ET.ParseError):
+                out['limitations'].append('Optional filing health evidence unavailable; no estimated debt substitute.')
+            start=quarter_start(instance,latest['reportDate'],cik,_root=parsed_instance)
+            labels=parse_labels(labels_raw)
+            result=extract_segments(instance,start=start,end=latest['reportDate'],reported_labels=labels,issuer_cik=cik,_root=parsed_instance)
             period_type='quarterly'
             if not result and latest['form'] in ('10-K','10-K/A'):
-                start=quarter_start(instance,latest['reportDate'],cik,annual=True)
-                result=extract_segments(instance,start=start,end=latest['reportDate'],reported_labels=labels,issuer_cik=cik)
+                start=quarter_start(instance,latest['reportDate'],cik,annual=True,_root=parsed_instance)
+                result=extract_segments(instance,start=start,end=latest['reportDate'],reported_labels=labels,issuer_cik=cik,_root=parsed_instance)
                 period_type='annual'
             if result:
                 out.update(result)
-                out['segmentPeriod'].update(filed=latest['date'],url=filing_url(latest),periodType=period_type)
+                out['segmentPeriod'].update(filed=latest['date'],url=filing_url(latest),periodType=period_type,instanceUrl='https://www.sec.gov'+instance_path,labelSourceUrl='https://www.sec.gov'+labels_path,labelSource=label_source)
             else: out['limitations'].append('Latest period segment dimensions or reconciliation not verified.')
         except (RuntimeError,ValueError,OSError,TypeError,ET.ParseError):
             out['partial']=True
@@ -242,8 +301,12 @@ def enrich(data,uid):
         return extract_details(profile,ticker,cik,_bytes)
     # Keep base filing data independent of optional Q4 recovery. An explicit Q4
     # request can reuse the cached base even if its exhibit fetch fails.
-    out=cached(('sec-fundamental-filings-v2',cik,ticker),1800,load,cache_if=lambda r:bool(r['filings']) and not r['partial'])
+    out=cached(('sec-fundamental-filings-v4',cik,ticker),1800,load,cache_if=lambda r:bool(r['filings']) and not r['partial'])
     q4=data.get('q4End')
+    if out.get('identityVerified') is False:
+        from sec_reliability import invalidate
+        invalidate(('sec-directory',))
+        return out
     if q4 is not None:
         from reported_q4_eps import recover_q4_eps
         if not isinstance(q4,str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',q4):

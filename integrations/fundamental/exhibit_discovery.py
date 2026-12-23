@@ -9,8 +9,9 @@ NAME=re.compile(r"^[A-Za-z0-9_.-]+$")
 class Anchors(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True);self.href=None;self.buf=[];self.links=[]
-        self.row=None;self.cell=None;self.rows=[];self.rowlinks=[]
+        self.row=None;self.cell=None;self.rows=[];self.rowlinks=[];self.blocks=[];self.block_stack=[]
     def handle_starttag(self,t,a):
+        if t in ("div","p","li"):self.block_stack.append((t,[],[]))
         if t=="tr":self.row=[];self.rowlinks=[]
         if t in ("td","th") and self.row is not None:self.cell=[]
         if t=="a":
@@ -18,12 +19,16 @@ class Anchors(HTMLParser):
     def handle_data(self,d):
         if self.href:self.buf.append(d)
         if self.cell is not None:self.cell.append(d)
+        if self.block_stack:self.block_stack[-1][1].append(d)
     def handle_endtag(self,t):
         if t=="a" and self.href:
             pair=(self.href," ".join(" ".join(self.buf).split()))
             self.links.append(pair)
             if self.row is not None:self.rowlinks.append(pair)
+            if self.block_stack:self.block_stack[-1][2].append(pair)
             self.href=None;self.buf=[]
+        if self.block_stack and self.block_stack[-1][0]==t:
+            tag,parts,links=self.block_stack.pop();self.blocks.append((" ".join(" ".join(parts).split()),links))
         if t in ("td","th") and self.row is not None and self.cell is not None:
             self.row.append(" ".join(" ".join(self.cell).split()));self.cell=None
         if t=="tr" and self.row is not None:
@@ -41,6 +46,12 @@ def official_exhibit_url(raw,cik,accession,primary):
         first=next((v.strip() for v in cells if v.strip()),"")
         if re.fullmatch(r"(?:exhibit\s*)?99[.]1",first,re.I):
             selected.extend((href,"99.1") for href,_ in links)
+    for label,links in p.blocks:
+        # Non-tabular exhibit indexes may place the number in a sibling span.
+        # Require an exact leading 99.1 label and a single local anchor, never
+        # inherit a number from a containing block or choose between links.
+        if len(links)==1 and re.match(r"^(?:exhibit\s*)?99[.]1[.]?(?:\s+|$)",label,re.I):
+            selected.append((links[0][0],"99.1"))
     for link,caption in selected+p.links:
         text=caption.strip()
         # Number must be explicit, not arbitrary "click here" URL. Many SEC

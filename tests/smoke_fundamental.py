@@ -27,7 +27,14 @@ with sync_playwright() as pw:
                 code=f.read_text()
                 anchor='window.DPProTest={parseCSV,indicators:DPV9.indicators};})();'
                 assert code.count(anchor)==1
-                hook="""window.fiTestValuation=(variant)=>{
+                hook="""window.fiTestHealth=(variant)=>{
+                  const accession='0000000001-26-000001',end='2026-09-30',filed='2026-11-01',proof=(tag)=>({accession,end,tag}),reported=(tag,value)=>({accession,end,tag,value,unit:'USD'});
+                  const h={end,filed,cash:18,debt:variant==='already-covered'?7:null,provenance:{cash:proof('Cash'),equity:proof('Equity')}};
+                  const e={end:variant==='mismatch'?'2026-06-30':end,filed,accession,currency:'USD',debt:9,reportedDebt:9,method:'sum_of_exact_reported_consolidated_balance_sheet_components',debtBasis:'Reported debt including finance leases',components:[{kind:'current',value:2},{kind:'noncurrent',value:variant==='bad-total'?8:7}],reportedCash:reported('Cash',18),reportedEquity:reported('Equity',90),
+                   source:{instanceUrl:'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/source.xml',labelsUrl:'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/labels.xml'}};
+                  return fiHealthOverlay(h,e);
+                };
+                window.fiTestValuation=(variant)=>{
                   const old=marketContext,oldScope=dpValScope,oldCache=dpValCache.get(earnStock.ticker),t=earnStock.ticker;
                   const stamp=Date.now()+(variant==='stale'?-8*86400000:variant==='future'?120000:0);
                   marketContext={...old,ticker:t,quote:{price:100,previousClose:99,asOf:new Date(stamp).toISOString()}};
@@ -42,7 +49,7 @@ with sync_playwright() as pw:
                 window.fiVerifiedReplay=(sample)=>{
                   fiClear();earnFlight?.abort();earnFlight=null;fiEnabled=false;
                   earnStock={ticker:sample.ticker,company:(sample.company||sample.ticker)+' · offline SEC replay'};
-                  earnData={};fiData=sample;fiDataKey=fiCurrent();fiParts={core:'ready',filings:'ready'};
+                  earnData={};fiData={...sample,health:fiHealthOverlay(sample.health,sample.financialHealthEvidence)};fiDataKey=fiCurrent();fiParts={core:'ready',filings:'ready'};
                   fiStatus='OFFLINE SEC FILING REPLAY · no live quote, estimates or account data';
                   fiPeriod='quarterly';fiSeries='income';earnIdentity();earnRender();
                 };"""
@@ -67,7 +74,7 @@ with sync_playwright() as pw:
     if tab=='journal':
         assert page.evaluate('dpCloudRenderPending===false'), 'Journal should render on first open'
  assert not errors,errors
- page.evaluate("""()=>{window.fiRequests=0;window.fiFilingRequests=0;window.fiFail=false;window.fiFilingFail=false;window.fiFilingDelay=0;window.fiCalendarCalls=0;window.fiReactionCalls=0;window.fiTimingMissing=false;window.fiFilingMode='normal';window.fiQ4Mode=false;window.fiQ4Requests=[];
+ page.evaluate("""()=>{window.fiRequests=0;window.fiFilingRequests=0;window.fiFail=false;window.fiFilingFail=false;window.fiFilingDelay=0;window.fiCalendarCalls=0;window.fiReactionCalls=0;window.fiTimingMissing=false;window.fiFilingMode='normal';window.fiQ4Mode=false;window.fiQ4Requests=[];window.fiIdentityFalse=false;
   const base=dpApi;
   dpApi=async(path,opts)=>{
    if(path==='sec-financials')return new Response(JSON.stringify({ticker:'TEST',quarterly:{revenue:[{end:'2026-09-30',value:40000000000}],netIncome:[{end:'2026-09-30',value:10000000000}]},filings:[]}));
@@ -84,7 +91,8 @@ with sync_playwright() as pw:
     fiRequests++;
     if(fiFail)return new Response('{}',{status:429});
     const ticker=JSON.parse(opts.body).target;
-    const quarterly=Array.from({length:8},(_,i)=>({end:new Date(Date.UTC(2024,11+3*i,31)).toISOString().slice(0,10),revenue:(20+i*6)*1e9,netIncome:(5+i*2)*1e9,dilutedEps:fiQ4Mode&&i===4?null:.5+i*.2,fcf:(3+i*1.4)*1e9,yoy:{revenue:12.5}}));
+    if(fiIdentityFalse)return new Response(JSON.stringify({ticker,source:'SEC EDGAR',identityVerified:false,quarterly:[],annual:[],ttm:{},health:{},limitations:['Issuer mismatch; withhold predecessor.']}));
+    const quarterly=Array.from({length:8},(_,i)=>({end:new Date(Date.UTC(2024,11+3*i,31)).toISOString().slice(0,10),revenue:(20+i*6)*1e9,netIncome:(5+i*2)*1e9,dilutedEps:fiQ4Mode&&i===4?null:.5+i*.2,fcf:(3+i*1.4)*1e9,yoy:{revenue:12.5},yoyComparisons:{netIncome:{status:"nonpositive_prior",prior:-1e9,changeAbsolute:(6+i*2)*1e9,percent:null}}}));
     return new Response(JSON.stringify({ticker,source:'SEC EDGAR',asOf:'SYNTHETIC FIXTURE — NOT MARKET DATA',profile:{sector:'Test technology'},quarterly,annual:[{end:'2025-12-31',revenue:100e9,netIncome:35e9,dilutedEps:4.2,fcf:25e9}],ttm:{end:'2026-09-30',revenue:160e9,netIncome:48e9,fcf:36e9,grossMargin:70,operatingMargin:-3.2,netMargin:30,fcfMargin:22.5},health:{end:'2026-09-30',cash:40e9,debt:11e9,netCash:29e9,currentRatio:2.4,debtEquity:0.2},filings:[]}));
    }return base(path,opts);
   };
@@ -127,7 +135,9 @@ with sync_playwright() as pw:
  page.locator('#fiLoad').click()
  page.wait_for_function("document.querySelector('#fiLoadStatus').textContent.includes('SEC statements: loaded')&&document.querySelector('#fiLoadStatus').textContent.includes('Filing details: loading')")
  assert page.locator('#fiOverview .fi-kpi').count()==6
+ page.evaluate("window.fiCoreChart=document.querySelector('#fiChart svg')")
  page.wait_for_function("document.querySelector('#fiLoadStatus').textContent.includes('Filing details: loaded')")
+ assert page.evaluate("window.fiCoreChart===document.querySelector('#fiChart svg')"),'Unchanged financial chart must not be rebuilt when filing details arrive'
  assert page.evaluate('fiFilingRequests')==1
  assert page.evaluate('fiRequests')==1
  assert page.locator('#fiOverview .fi-kpi').count()==6
@@ -139,6 +149,11 @@ with sync_playwright() as pw:
  assert page.evaluate("window.fiTestValuation('stale')")['values'][2]=='N/A'
  assert page.evaluate("window.fiTestValuation('future')")['price']=='N/A'
  assert page.evaluate("window.fiTestValuation('mismatch')")['values'][:3]==['N/A','N/A','N/A']
+ h=page.evaluate("window.fiTestHealth('valid')")
+ assert h['debt']==9 and h['netCash']==9 and abs(h['debtEquity']-0.1)<1e-12
+ assert page.evaluate("window.fiTestHealth('mismatch')")['debt'] is None
+ assert page.evaluate("window.fiTestHealth('bad-total')")['debt'] is None
+ assert page.evaluate("window.fiTestHealth('already-covered')")['debt']==7
  assert page.evaluate('fiCalendarCalls===0&&fiReactionCalls===0')
  page.locator('#fiReactionRun').click()
  page.wait_for_function("document.querySelector('#fiReactionStatus').textContent.includes('not issuer-verified')")
@@ -157,6 +172,7 @@ with sync_playwright() as pw:
  page.locator('[data-fi-series=income]').click()
  page.locator('#fiChart svg g[tabindex]').last.focus()
  assert 'reported YoY' in page.locator('#fiChartDetail').inner_text()
+ assert 'prior ≤0; percentage N/A' in page.locator('#fiChartDetail').inner_text()
  page.locator('#earnClose').click()
  page.locator('#earnOpen').click()
  page.wait_for_function("document.querySelector('#fiLoadStatus').textContent.includes('cached')")
@@ -233,6 +249,18 @@ with sync_playwright() as pw:
  assert 'reported earnings exhibit' in page.locator('#fiChartDetail').inner_text()
  assert page.locator('#fiChartSources a').count()==1
  page.locator('[data-fi-series=income]').click()
+ assert page.locator('#fiChart svg g[tabindex]').count()==8
+ prior_filing_calls=page.evaluate('fiFilingRequests')
+ page.evaluate("dpCredentialGeneration++;fiIdentityFalse=true;fiQ4Mode=false")
+ page.locator('#fiLoad').click()
+ page.wait_for_function("!document.querySelector('#fiLoad').disabled")
+ assert 'identity mismatch' in page.locator('#fiLoadStatus').inner_text()
+ assert page.locator('#fiChart svg g[tabindex]').count()==0,'No legacy SEC fallback on explicit issuer mismatch'
+ assert page.evaluate('fiFilingRequests')==prior_filing_calls,'No further filing request on mismatch'
+ page.evaluate('fiIdentityFalse=false')
+ page.locator('#fiLoad').click()
+ page.wait_for_function("!document.querySelector('#fiLoad').disabled")
+ assert page.locator('#fiChart svg g[tabindex]').count()==8
  assert not errors,errors
  # Optional actual SEC filing replay for owner review, never served as production data.
  verified=os.environ.get('FI_OFFICIAL_REPLAY')
@@ -242,12 +270,20 @@ with sync_playwright() as pw:
   assert paths,'No actual replay files'
   for path in paths:
    sample=json.loads(path.read_text())
-   assert sample.get('fixtureOnly') is True and sample.get('ticker') in ('NVDA','SPCX','TSLA','GOOGL','SOFI')
+   assert sample.get('fixtureOnly') is True and sample.get('ticker') in ('NVDA','SPCX','TSLA','GOOGL','SOFI','JPM','XOM','WMT','COST','MSFT','UNH','JNJ','RDDT')
    page.evaluate('(sample)=>window.fiVerifiedReplay(sample)',sample)
    assert 'OFFLINE SEC FILING REPLAY' in page.locator('#fiLoadStatus').inner_text()
    assert page.locator('#fiPrice').inner_text()=='N/A'
-   assert page.locator('#fiSegments .fi-segment-list').count()==1
-   assert page.locator('#fiSegments svg circle').count()==len(sample.get('segments',[]))
+   segments=sample.get('segments',[])
+   if segments:
+    assert page.locator('#fiSegments .fi-segment-list').count()==1
+    assert page.locator('#fiSegments svg circle').count()==(0 if sample.get('segmentPeriod',{}).get('chartType')=='table' else len(segments))
+   else:
+    assert page.locator('#fiSegments svg circle').count()==0
+    assert 'N/A' in page.locator('#fiSegments').inner_text() or 'one reportable segment' in page.locator('#fiSegments').inner_text()
+   if sample['ticker']=='TSLA':
+    assert page.locator('#fiConsensusSource a').get_attribute('href')=='https://ir.tesla.com/'
+    assert 'noopener' in page.locator('#fiConsensusSource a').get_attribute('rel')
    if sample.get('segmentReconciliation'):
     assert page.locator('.fi-segment-reconciliation').count()==1
    if sample.get('ownership',{}).get('beneficialHolders'):
@@ -262,7 +298,8 @@ with sync_playwright() as pw:
      review=page.add_style_tag(content="#proApp #earnPanel{position:absolute!important;left:8px!important;right:auto!important;top:8px!important;bottom:auto!important;max-height:none!important;width:"+("calc(100vw - 16px)" if device_label=="mobile" else "710px")+"!important} #earnBody{overflow:visible!important;max-height:none!important}")
      page.evaluate('scrollTo(0,0)')
      page.wait_for_timeout(80)
-     page.locator('#earnPanel').screenshot(path=f'{preview}/{sample["ticker"]}-offline-{device_label}-{mode}.png')
+     if mode=='dark' or sample['ticker'] in ('NVDA','TSLA','JPM','MSFT','WMT'):
+      page.locator('#earnPanel').screenshot(path=f'{preview}/{sample["ticker"]}-offline-{device_label}-{mode}.png')
      review.evaluate('(e)=>e.remove()')
      page.set_viewport_size({'width':width,'height':height})
    print(sample['ticker']+' actual SEC offline popup verified in light/dark desktop/mobile')

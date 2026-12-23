@@ -101,6 +101,15 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
         out["limitations"].append("Requested period is not the latest original SEC annual fiscal year end.")
         return out
     eligible=relevant_earnings(submissions,annual,asof)
+    # An independently identified prior original annual report establishes the
+    # exact preceding fiscal year end. Only then attempt same-exhibit EPS.
+    previous=set()
+    rec=submissions.get("filings",{}).get("recent",{})
+    for form,report,filed in zip(*(rec.get(k,[]) for k in ("form","reportDate","filingDate"))):
+        d=date(report);f=date(filed)
+        if form=="10-K" and d and f and d<=f<=asof and 350<=(requested-d).days<=380:
+            previous.add(d)
+    prior_end=next(iter(previous)) if len(previous)==1 else None
     annual_amended,earnings_amended=amendment_warnings(submissions,annual,eligible,asof)
     if annual_amended:
         out["limitations"].append("Annual report was subsequently amended; EPS is reported in the original earnings exhibit, not independently restatement-adjusted.")
@@ -120,9 +129,15 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
             exhibit=fetch_bytes(path)
             value=direct_table_eps(exhibit,requested)
             if value is None:return {"reason":"No unambiguous reported GAAP diluted EPS for exact fiscal period."}
-            return {"end":requested.isoformat(),"value":value,"method":"reported_earnings_exhibit","url":url,
+            evidence={"end":requested.isoformat(),"value":value,"method":"reported_earnings_exhibit","url":url,
                     "filed":filed.isoformat(),"accession":accession,"primaryUrl":"https://www.sec.gov"+prefix+primary,
                     "annualAccession":annual[2]}
+            if prior_end:
+                prior=direct_table_eps(exhibit,prior_end)
+                if prior is not None:
+                    evidence["priorComparable"]={"end":prior_end.isoformat(),"value":prior,
+                        "method":"same_reported_earnings_exhibit","url":url,"filed":filed.isoformat(),"accession":accession}
+            return evidence
         try:
             key=("sec-reported-q4-eps-v1",cik,accession,requested.isoformat())
             result=cache_get(key,1800,load) if cache_get else load()

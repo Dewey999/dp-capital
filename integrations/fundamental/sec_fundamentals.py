@@ -27,6 +27,7 @@ HEALTH = {
     "debtTotal": ("DebtCurrentAndNoncurrent", "DebtLongtermAndShorttermCombinedAmount", "LongTermDebtAndShortTermDebt", "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities"),
     "debtCurrent": ("DebtCurrent",),
     "debtNoncurrent": ("LongTermDebtNoncurrent",),
+    "longTermDebtTotal": ("LongTermDebt",),
     "longTermDebtCurrent": ("LongTermDebtCurrent",),
     "commercialPaper": ("CommercialPaper",),
 }
@@ -54,7 +55,7 @@ def records(facts, tags, unit, asof, instant=False):
             if instant and start is not None: continue
             if not instant and (not start or start > end): continue
             is_reg=form in REGISTRATION_FORMS and not instant and 350<=(end-start).days+1<=380
-            is_reported_eps=form in EARNINGS_FORMS and tag=="EarningsPerShareDiluted" and not instant and 70<=(end-start).days+1<=110
+            is_reported_eps=form in EARNINGS_FORMS and tag=="EarningsPerShareDiluted" and not instant and 70<=(end-start).days+1<=125
             if form not in FORMS and not is_reg and not is_reported_eps: continue
             rows.append((start, end, filed, acc, rank, tag, value, (), row.get("decimals"),form,row.get("precisionSource")))
     # For the same period, public periodic financial report is stronger than
@@ -92,33 +93,67 @@ def proof(row,cik):
     if len(row)>8 and row[8] is not None: result["decimals"]=row[8]
     if len(row)>9: result["form"]=row[9]
     if len(row)>10 and row[10] is not None: result["precisionSource"]=row[10]
+    if len(row)>11 and row[11] is not None: result["basisEquivalence"]=row[11]
     return result
 
-def is_financial(submissions):
+def industry_kind(submissions):
     sic=str(submissions.get("sic",""))
-    return sic.startswith(("60","61","62")) and len(sic)==4
+    if len(sic)!=4 or not sic.isdecimal():return "unknown"
+    if sic.startswith(("60","61","62")):return "bank_or_financial"
+    if sic.startswith("63"):return "insurance"
+    return "operating"
+
+def is_financial(submissions):
+    return industry_kind(submissions)=="bank_or_financial"
 
 def finance_revenue(facts,asof):
-    # Net interest plus noninterest income is the standard GAAP consolidated
-    # net-revenue basis for lenders; never substitute the ASC606 footnote.
+    # Prefer directly reported net revenue after interest expense when available.
+    # Reconstruct only from complete net interest and noninterest income on the
+    # same filing and period. Never use the ASC606 footnote for financial firms.
+    direct=records(facts,("RevenuesNetOfInterestExpense",),"USD",asof)
     interest=records(facts,("InterestIncomeExpenseNet",),"USD",asof)
     noninterest=records(facts,("NoninterestIncome",),"USD",asof)
     groups={}; interest_groups={}
     for row in noninterest: groups.setdefault(row[:4],[]).append(row)
     for row in interest: interest_groups.setdefault(row[:4],[]).append(row)
-    result=[]
+    direct_periods={(row[0],row[1]) for row in direct}
+    result=list(direct)
     for key,a in interest_groups.items():
         b=groups.get(key,[])
+        if (key[0],key[1]) in direct_periods:continue
         if len({r[6] for r in a})==1 and b and len({r[6] for r in b})==1:
             result.append((*key,0,"NetInterestPlusNoninterestIncome",a[0][6]+b[0][6],(a[0],b[0])))
     return result
 
-def total_revenue_rows(facts,asof):
+def total_revenue_rows(facts,asof,cik=None):
     rows=records(facts,METRICS["revenue"],"USD",asof)
     # Any consolidated total on the exact fiscal period is stronger evidence
     # than partial ASC606 contract revenue, even if the latter was filed later.
+    # A documented tag transition may preserve comparability only if ALL exact
+    # same-accession overlapping facts agree, across multiple filings/periods.
+    # No bridging on a single observation, stale evidence, partial or conflicting
+    # totals. Preserve real taxonomy names and compact exact witnesses.
+    base="Revenues";contract="RevenueFromContractWithCustomerExcludingAssessedTax"
+    bytag={t:{} for t in (base,contract)}
+    for r in rows:
+        if r[5] in bytag:bytag[r[5]].setdefault((r[0],r[1],r[3]),set()).add(r[6])
+    overlap=set(bytag[base])&set(bytag[contract])
+    valid=bool(overlap) and all(len(bytag[base][key])==1 and bytag[base][key]==bytag[contract][key] for key in overlap)
+    if valid and len({key[1] for key in overlap})>=2 and len({key[2] for key in overlap})>=2:
+        newest=max(r[1] for r in rows)
+        last=max(k[1] for k in overlap)
+        if (newest-last).days<=365:
+            witness_keys=sorted(overlap,key=lambda k:(k[1],k[0],k[2]),reverse=True)[:4]
+            equivalence={"basisKey":"consolidated_revenue_exact_historical_tag_bridge",
+                "method":"same_accession_same_period_equal_reported_values",
+                "tags":[base,contract],"matchedOverlapCount":len(overlap),
+                "witnesses":[{"start":a.isoformat(),"end":b.isoformat(),"accession":acc,
+                              "value":next(iter(bytag[base][(a,b,acc)])),"url":link(cik,acc) if cik else None}
+                             for a,b,acc in witness_keys]}
+            first=min(k[1] for k in overlap)
+            rows=[(*r,equivalence) if len(r)==11 and r[5] in (base,contract) and r[1]>=first else r for r in rows]
     totals={(r[0],r[1]) for r in rows if r[5] in ("Revenues","SalesRevenueNet")}
-    return [r for r in rows if r[5]!="RevenueFromContractWithCustomerExcludingAssessedTax" or (r[0],r[1]) not in totals]
+    return [r for r in rows if r[5]!=contract or (r[0],r[1]) not in totals]
 
 def gross_profit_rows(facts,revenue,asof,reported):
     """Recover gross profit only from explicit consolidated revenue and aggregate
@@ -130,7 +165,7 @@ def gross_profit_rows(facts,revenue,asof,reported):
     periods={(r[0],r[1]) for r in reported}
     out=list(reported)
     for r in revenue:
-        if (r[0],r[1]) in periods or r[5] not in ("Revenues","SalesRevenueNet"):continue
+        if (r[0],r[1]) in periods or (r[5] not in ("Revenues","SalesRevenueNet") and not (len(r)>11 and r[11])):continue
         selected=groups.get(r[:4],[])
         if not selected:continue
         rank=min(x[4] for x in selected)
@@ -188,7 +223,7 @@ def period_rows(rows,quarterly,limit,cik):
         for fy in anchor_rows:
             if not 350<=duration(fy)<=380: continue
             nine=[r for r in anchor_rows if r[0]==fy[0] and r[5]==fy[5] and
-                  250<=duration(r)<=290 and 70<=(fy[1]-r[1]).days<=110 and r[2]<=fy[2]]
+                  240<=duration(r)<=290 and 70<=(fy[1]-r[1]).days<=125 and r[2]<=fy[2]]
             boundaries={r[1] for r in nine if stable(anchor_rows,fy[0],r[1],fy[5],fy)}
             if len(boundaries)==1:
                 groups.setdefault(fy[1],set()).add(next(iter(boundaries))+dt.timedelta(days=1))
@@ -224,13 +259,44 @@ def period_rows(rows,quarterly,limit,cik):
         cur["yoy"]={key:ratio(cur[key]-prior[key],abs(prior[key])) if number(cur[key]) and number(prior[key]) and prior[key]>0 and
                          same_basis(cur,prior,key) else None
                     for key in ("revenue","netIncome","dilutedEps","fcf")}
+        comparisons={}
+        for key in ("revenue","netIncome","dilutedEps","fcf"):
+            current=cur[key];previous=prior[key]
+            if not number(current) or not number(previous) or not same_basis(cur,prior,key):
+                comparisons[key]={"status":"unavailable_or_not_comparable","changeAbsolute":None,"percent":None}
+            else:
+                status="comparable" if previous>0 else "nonpositive_prior"
+                comparisons[key]={"status":status,"current":current,"prior":previous,"changeAbsolute":current-previous,
+                                  "percent":cur["yoy"][key],"priorEnd":prior["end"],
+                                  "priorProvenance":prior["provenance"].get(key)}
+        # Prefer an explicitly reported comparative EPS in the CURRENT source
+        # filing. The prior displayed row may come from a different restated
+        # accession (or split basis); a same-filing direct comparison is safer.
+        # Preserve both prior proof/value and distinction from the display row.
+        eps_facts=cur.get("provenance",{}).get("dilutedEps",{}).get("facts",[])
+        if number(cur["dilutedEps"]) and len(eps_facts)==1 and eps_facts[0].get("tag")=="EarningsPerShareDiluted":
+            current_accession=eps_facts[0].get("accession")
+            prior_fact=pick(rows["dilutedEps"],day(prior["start"]),day(prior["end"]),current_accession)
+            if prior_fact and prior_fact[5]=="EarningsPerShareDiluted":
+                previous=prior_fact[6];current=cur["dilutedEps"]
+                percent=ratio(current-previous,previous)
+                cur["yoy"]["dilutedEps"]=percent
+                comparisons["dilutedEps"]={"status":"comparable" if previous>0 else "nonpositive_prior",
+                    "current":current,"prior":previous,"changeAbsolute":current-previous,
+                    "percent":percent,"priorEnd":prior["end"],
+                    "sourceBasis":"same_current_filing_reported_comparative",
+                    "priorProvenance":{"method":"reported","facts":[proof(prior_fact,cik)]}}
+        cur["yoyComparisons"]=comparisons
     return results
 
 def fact_tags(evidence):
     if not isinstance(evidence,dict): return frozenset()
     tags=set()
     for fact in evidence.get("facts",[]):
-        tags.add(fact.get("tag"))
+        basis=fact.get("basisEquivalence")
+        tags.add(basis.get("basisKey") if isinstance(basis,dict) and basis.get("basisKey") else fact.get("tag"))
+        for part in fact.get("components",[]):
+            tags.update(fact_tags({"facts":[part]}))
     components=evidence.get("components")
     if isinstance(components,dict):
         for p in components.values(): tags.update(fact_tags(p))
@@ -323,17 +389,38 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
             return empty
     if not valid_facts: companyfacts={"facts":{}}
     if not valid_submissions: submissions={}
+    # A ticker may move to a legally distinct successor CIK after redomiciliation.
+    # If official submissions list symbols, demand exact class-normalized symbol
+    # membership; never silently present predecessor statements as current issuer.
+    reported_tickers=submissions.get("tickers")
+    if isinstance(reported_tickers,list):
+        normalized=lambda v:v.upper().replace(".","-") if isinstance(v,str) else None
+        identity=normalized(ticker) in {normalized(v) for v in reported_tickers if isinstance(v,str)}
+        empty["identityVerified"]=identity
+        if not identity:
+            empty["limitations"].append("Requested ticker is not listed for this SEC issuer; predecessor or stale issuer data withheld.")
+            return empty
+    else:
+        empty["identityVerified"]=None
     facts = companyfacts.get("facts",{}).get("us-gaap",{})
     rows = {k: records(facts,t,"USD/shares" if k=="dilutedEps" else "USD",asof) for k,t in METRICS.items()}
     banking=finance_revenue(facts,asof)
-    financial=is_financial(submissions) or bool(banking)
-    rows["revenue"]=banking if financial else total_revenue_rows(facts,asof)
-    if not valid_submissions and not financial:
+    industry=industry_kind(submissions)
+    financial=industry=="bank_or_financial" or (industry=="unknown" and bool(banking))
+    insurance=industry=="insurance"
+    rows["revenue"]=banking if financial else total_revenue_rows(facts,asof,cik)
+    if (not valid_submissions or insurance) and not financial:
         rows["revenue"]=[r for r in rows["revenue"] if r[5] in ("Revenues","SalesRevenueNet")]
-        empty["limitations"].append("Industry unavailable; contract-only revenue withheld.")
-    if not financial:
+        empty["limitations"].append("Insurance revenue uses reported consolidated totals; contract-only revenue withheld." if insurance else "Industry unavailable; contract-only revenue withheld.")
+    if any(len(r)>11 and r[11] for r in rows["revenue"]):
+        empty["limitations"].append("Reported revenue tag transition reconciled using identical historical same-filing totals; original tags and matching witnesses retained.")
+    if not financial and not insurance:
         rows["grossProfit"]=gross_profit_rows(facts,rows["revenue"],asof,rows["grossProfit"])
-    empty["profile"]["revenueBasis"]="Net interest + noninterest income" if financial else "Consolidated revenue (USD)"
+        if any(r[5]=="ConsolidatedRevenueMinusCostOfRevenue" for r in rows["grossProfit"]):
+            empty["limitations"].append("Calculated gross profit uses consolidated revenue minus reported aggregate cost of goods/services; may differ from issuer-defined merchandise gross margin.")
+    empty["profile"]["revenueBasis"]="Reported net revenue or net interest + noninterest income" if financial else "Reported consolidated insurance revenue (USD)" if insurance else "Consolidated revenue (USD)"
+    if insurance:
+        empty["limitations"].append("Insurance gross margin is not reconstructed from premium/service cost subtotals; only directly reported gross profit is shown.")
     if any(r[5]=="PaymentsToAcquireProductiveAssets" for r in rows["capex"]):
         empty["limitations"].append("FCF may use issuer-reported purchases of productive assets (including intangible assets), not just PP&E; source tag is disclosed.")
     if financial:
@@ -415,7 +502,18 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
             if debt is None and not financial and number(h["longTermDebtCurrent"]) and number(h["debtNoncurrent"]) and h["commercialPaper"]==0:
                 debt=h["longTermDebtCurrent"]+h["debtNoncurrent"]; debt_basis="reported long-term debt incl current maturities; commercial paper reported zero; other obligations excluded"
             if number(debt) and debt<0: debt=None; debt_basis=None
-            empty["health"]={"end":end.isoformat(),"filed":anchor[2].isoformat(),"cash":h["cash"],"debt":debt,"debtBasis":debt_basis,
+            partial_long_debt=None; partial_long_debt_basis=None; partial_long_debt_proof=[]
+            if debt is None and not financial:
+                if number(h["longTermDebtTotal"]) and h["longTermDebtTotal"]>=0:
+                    direct=h["longTermDebtTotal"]
+                    if not (number(h["longTermDebtCurrent"]) and number(h["debtNoncurrent"])) or direct==h["longTermDebtCurrent"]+h["debtNoncurrent"]:
+                        partial_long_debt=direct; partial_long_debt_basis="Reported long-term debt including current maturities; not total debt"
+                        partial_long_debt_proof=[proof(chosen["longTermDebtTotal"],cik)]
+                elif number(h["longTermDebtCurrent"]) and number(h["debtNoncurrent"]) and min(h["longTermDebtCurrent"],h["debtNoncurrent"])>=0:
+                    partial_long_debt=h["longTermDebtCurrent"]+h["debtNoncurrent"]
+                    partial_long_debt_basis="Long-term debt current maturities plus noncurrent portion; not total debt"
+                    partial_long_debt_proof=[proof(chosen[k],cik) for k in ("longTermDebtCurrent","debtNoncurrent")]
+            empty["health"]={"reportedLongTermDebt":partial_long_debt,"reportedLongTermDebtBasis":partial_long_debt_basis,"reportedLongTermDebtProvenance":partial_long_debt_proof,"end":end.isoformat(),"filed":anchor[2].isoformat(),"cash":h["cash"],"debt":debt,"debtBasis":debt_basis,
                              "netCash":minus(h["cash"],debt),"currentRatio":ratio(h["currentAssets"],h["currentLiabilities"],1),
                              "debtEquity":ratio(debt,h["equity"],1),
                              "provenance":{k:proof(r,cik) for k,r in chosen.items() if r}}
@@ -453,6 +551,16 @@ def fundamentals(data,uid):
         try: profile=edgar._fundamental_submissions(cik)
         except RuntimeError: profile=None
         result=normalize(raw,profile,ticker,cik)
+        if result.get("identityVerified") is False:
+            # Revoke only the stale SEC symbol directory cache entry where the
+            # dedicated reliability cache exposes exact-key invalidation.
+            # No immediate network retry; next explicit manual load may refresh.
+            try:
+                from sec_reliability import invalidate
+                invalidate(("sec-directory",))
+            except (ImportError,RuntimeError):
+                pass
+            return result
         # The shared SEC transport is installed separately in the integrated
         # review bundle. Only explicit core requests with conflicts qualify.
         fetch_bytes=getattr(edgar,"_fundamental_bytes",None)
@@ -463,5 +571,5 @@ def fundamentals(data,uid):
     # Cache compact public facts only, never transient failure payloads. Stripe
     # lock ensures simultaneous calls for a ticker do not fan out within process.
     with _LOCKS[cik%len(_LOCKS)]:
-        return cached(("sec-fundamentals-v3",cik,ticker),1800,load,
-                      cache_if=lambda value:not value["partial"])
+        return cached(("sec-fundamentals-v4",cik,ticker),1800,load,
+                      cache_if=lambda value:not value["partial"] and value.get("identityVerified") is not False)

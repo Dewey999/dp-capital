@@ -68,7 +68,7 @@ def direct_table_eps(raw,quarter_end):
     month_short=month[:3]
     date_parts=(month,str(quarter_end.day),str(quarter_end.year))
     date_rx=re.compile(r"\b(?:"+re.escape(month)+r"|"+re.escape(month_short)+r")\.?\s+"+str(quarter_end.day)+r"\s*,?\s*"+str(quarter_end.year)+r"\b",re.I)
-    quarter_rx=re.compile(r"\b(?:three months ended|quarter ended|fourth quarter|q4)\b",re.I)
+    quarter_rx=re.compile(r"\b(?:three months ended|quarter ended|fourth quarter|q4|(?:12|13|14|16|17)[ -]weeks?\s+ended)\b",re.I)
     candidates=[]
     for tab in parser.tables:
         grid=[expand(r) for r in tab]
@@ -79,7 +79,7 @@ def direct_table_eps(raw,quarter_end):
                 # Common GAAP consolidated statement layout: "net income per
                 # share" parent, followed by basic and diluted rows.
                 parent_labels=[next((v for v,_ in r if v.strip()),"").lower() for r in tab[max(0,i-3):i]]
-                if any(re.fullmatch(r"(?:net income|earnings|net income \(loss\)) per share:?",v) for v in parent_labels):
+                if any(re.fullmatch(r"(?:net income|earnings|net income \(loss\)) per (?:common )?share:?",v) for v in parent_labels):
                     category="yes"
             if category=="no" and label.strip().lower()=="gaap":
                 prev=" ".join(x for x,_ in tab[i-1]) if i else ""
@@ -100,7 +100,7 @@ def direct_table_eps(raw,quarter_end):
                 # colspans, must contain exact calendar quarter-end AND quarter label.
                 evidence=" ".join(h[col] for h in headers if col<len(h))
                 if date_rx.search(evidence) and quarter_rx.search(evidence):
-                    if re.search(r"\b(?:year ended|fiscal year ended|twelve months ended)\b",evidence,re.I):continue
+                    if re.search(r"\b(?:year ended|fiscal year ended|twelve months ended|(?:52|53)[ -]weeks?\s+ended)\b",evidence,re.I):continue
                     values.append(value)
             if len(set(values))==1:candidates.append(values[0])
     # SEC-hosted investor presentations sometimes publish flattened slide text
