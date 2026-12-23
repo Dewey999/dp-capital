@@ -17,7 +17,7 @@ def validate_reference(raw, ticker, now, market_session, last_close=None, sessio
     if not isinstance(raw, dict) or raw.get('symbol') != ticker:
         raise ValueError('Reference ticker mismatch')
     price = raw.get('price')
-    if type(price) not in (int, float) or not math.isfinite(price) or not 0 < price < 1e9:
+    if type(price) not in (int, float) or not 0 < price < 1e9 or not math.isfinite(price):
         raise ValueError('Invalid reference price')
     source, stamp = raw.get('source'), raw.get('asOf')
     if not isinstance(source, str) or source not in SOURCES or not isinstance(stamp, str) or not re.fullmatch(
