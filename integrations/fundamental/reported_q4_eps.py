@@ -5,9 +5,10 @@ SEC-only cache. Client must explicitly request q4End only after core response.
 Never writes/overrides core results. No ticker-specific values or filenames.
 """
 import datetime as dt
+import hashlib,json
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
-from exhibit_discovery import official_exhibit_url,ACC,NAME
+from exhibit_discovery import official_exhibit_url,parse_primary_anchors,ACC,NAME
 from q4_exhibit_validation import direct_table_eps
 from reported_quarter_financials import direct_reported_financials,ContextTables
 
@@ -84,6 +85,49 @@ def amendment_warnings(submissions,annual,eligible,asof):
                 earnings_amended=True
     return annual_amended,earnings_amended
 
+def _q4_cache_context(core, class_evidence, submissions, ticker, requested):
+    """Fingerprint only cached public evidence that can change Q4 eligibility.
+
+    An earlier no-proof result must not suppress a later verified selected
+    class or common-basis receipt. Same proof context still deduplicates and
+    caches all current negative/positive results; this never requests data.
+    """
+    def projection(key):
+        if not isinstance(core,dict) or not isinstance(core.get(key),list):return None
+        rows=[]
+        for r in core[key]:
+            if not isinstance(r,dict):continue
+            end=date(r.get("end"))
+            if not end:continue
+            age=(requested-end).days
+            # The current/prior fiscal years can contribute to loaded-exhibit
+            # annual, quarterly and cash-flow corroboration. Exclude later
+            # periods and unrelated fields; preserve field missingness and
+            # exact provenance (including comparative/derived basis).
+            if key=="annual" and age!=0 and not 350<=age<=380:continue
+            if key=="quarterly" and not 0<=age<=780:continue
+            fields=("start","end","filed","accession","revenue","netIncome","dilutedEps","ocf","capex","fcf")
+            part={k:r[k] for k in fields if k in r}
+            provenance=r.get("provenance")
+            if isinstance(provenance,dict):
+                part["proof"]={k:provenance[k] for k in fields[4:] if k in provenance}
+            rows.append(part)
+        return rows
+    core_scope=None
+    if isinstance(core,dict):
+        profile=core.get("profile")
+        core_scope={"ticker":core.get("ticker"),"identity":core.get("identityVerified"),
+                    "partial":core.get("partial"),"standard":profile.get("accountingStandard") if isinstance(profile,dict) else None,
+                    "revenueBasis":profile.get("revenueBasis") if isinstance(profile,dict) else None,
+                    "annual":projection("annual"),"quarterly":projection("quarterly")}
+    payload={"ticker":ticker,"core":core_scope,"class":class_evidence,
+             "issuerName":submissions.get("name"),"issuerTickers":submissions.get("tickers")}
+    try:
+        raw=json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode("utf-8")
+        if len(raw)>128_000:return None
+        return hashlib.sha256(raw).hexdigest()
+    except (TypeError,ValueError,OverflowError):return None
+
 def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get=None,core_evidence=None,ticker=None,class_evidence=None):
     """Return independent filing-derived facts and partial status.
 
@@ -118,12 +162,15 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
         out["limitations"].append("Potential earnings-release amendment; original exhibit EPS withheld pending review.")
         return out
     eligible=[r for r in eligible if r[2] not in {a for f,a in zip(submissions["filings"]["recent"].get("form",[]),submissions["filings"]["recent"].get("accessionNumber",[])) if f=="8-K/A"}]
+    context=_q4_cache_context(core_evidence,class_evidence,submissions,ticker,requested) if cache_get else None
+    issuer_note_conflict=False
     for _,filed,accession,primary in eligible:
         prefix=f"/Archives/edgar/data/{cik}/{accession.replace('-','')}/"
         def load():
             raw=fetch_bytes(prefix+primary)
             if not match_primary_cik(raw,cik):return {"reason":"Unverified issuer on primary 8-K."}
-            url=official_exhibit_url(raw,cik,accession,primary)
+            anchors=parse_primary_anchors(raw)
+            url=official_exhibit_url(raw,cik,accession,primary,_parsed=anchors)
             if not url and core_evidence is not None and ticker:
                 # Explicit Exhibit 99 (not 99.1) only when original compact
                 # annual and both existing missing-quarter proofs qualify.
@@ -131,7 +178,7 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
                 from historical_q4_evidence import compact_annual_pair
                 from exhibit99_review import official_exhibit99_url
                 if compact_annual_pair(core_evidence,submissions,cik=cik,ticker=ticker,end=requested,asof=asof):
-                    url=official_exhibit99_url(raw,cik,accession,primary)
+                    url=official_exhibit99_url(raw,cik,accession,primary,_parsed=anchors)
             if not url:return {"reason":"No unique same-accession financial earnings exhibit."}
             path=urlsplit(url).path
             if not path.startswith(prefix):return {"reason":"Exhibit scope mismatch."}
@@ -151,6 +198,17 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
                     "annualAccession":annual[2],"issuerCik":cik}
             if financial:
                 financial={**financial,**common}
+            issuer_note=None
+            if core_evidence is not None and ticker and not annual_amended:
+                from issuer_fcf_reconciliation import loaded_q4_issuer_fcf_note
+                try:
+                    issuer_note=loaded_q4_issuer_fcf_note(primary=raw,exhibit=exhibit,submissions=submissions,core=core_evidence,
+                        cik=cik,ticker=ticker,end=requested,asof=asof,accession=accession,primary_name=primary,exhibit_url=url,
+                        _parsed=parsed,_primary_anchors=anchors)
+                except (ValueError,TypeError,ArithmeticError,AttributeError):issuer_note=None
+            def attach_note(result):
+                if issuer_note is not None:result["issuerFcfNote"]=issuer_note
+                return result
             if value is None:
                 # Same already-loaded exhibit only. Compact annual proof must
                 # be available and from the exact same original 10-K; never
@@ -159,25 +217,26 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
                     from historical_q4_evidence import prove_loaded_q4
                     try:
                         fallback=prove_loaded_q4(primary=raw,exhibit=exhibit,submissions=submissions,core=core_evidence,
-                            cik=cik,ticker=ticker,end=requested,asof=asof,accession=accession,primary_name=primary,exhibit_url=url)
+                            cik=cik,ticker=ticker,end=requested,asof=asof,accession=accession,primary_name=primary,exhibit_url=url,_primary_anchors=anchors)
                     except (ValueError,TypeError,ArithmeticError,AttributeError):fallback=None
-                    if fallback:return {"historicalCommonBasis":fallback,"financial":financial,"reason":"No direct generic EPS; separately verified issuer common EPS"}
+                    if fallback:return attach_note({"historicalCommonBasis":fallback,"financial":financial,"reason":"No direct generic EPS; separately verified issuer common EPS"})
                     if class_evidence is not None:
                         from class_annual_q4 import prove_loaded_class_q4
-                        try:class_q4=prove_loaded_class_q4(raw,exhibit,submissions,core_evidence,class_evidence,cik=cik,ticker=ticker,end=requested,asof=asof,accession=accession,primary_name=primary,exhibit_url=url)
+                        try:class_q4=prove_loaded_class_q4(raw,exhibit,submissions,core_evidence,class_evidence,cik=cik,ticker=ticker,end=requested,asof=asof,accession=accession,primary_name=primary,exhibit_url=url,_primary_anchors=anchors)
                         except (ValueError,TypeError,AttributeError,ArithmeticError):class_q4=None
-                        if class_q4:return {"historicalSelectedClass":class_q4,"financial":financial,"reason":"No direct generic EPS; separately verified selected class EPS"}
-                return {"reason":"No unambiguous reported GAAP diluted EPS for exact fiscal period.","financial":financial}
+                        if class_q4:return attach_note({"historicalSelectedClass":class_q4,"financial":financial,"reason":"No direct generic EPS; separately verified selected class EPS"})
+                return attach_note({"reason":"No unambiguous reported GAAP diluted EPS for exact fiscal period.","financial":financial})
             evidence={**common,"value":value,"financial":financial}
             if prior_end:
                 prior=direct_table_eps(exhibit,prior_end,_parsed=parsed)
                 if prior is not None:
                     evidence["priorComparable"]={"end":prior_end.isoformat(),"value":prior,
                         "method":"same_reported_earnings_exhibit","url":url,"filed":filed.isoformat(),"accession":accession}
-            return evidence
+            return attach_note(evidence)
         try:
-            key=("sec-reported-q4-eps-financial-v1",cik,accession,requested.isoformat())
-            result=cache_get(key,1800,load) if cache_get else load()
+            key=("sec-reported-q4-eps-financial-v3",cik,ticker,annual[2],accession,primary,filed.isoformat(),requested.isoformat(),
+                 prior_end.isoformat() if prior_end else None,annual_amended,context)
+            result=cache_get(key,1800,load) if cache_get and context is not None else load()
         except (RuntimeError,OSError,ValueError,TypeError):
             out["partial"]=True;out["limitations"].append("SEC Q4 exhibit unavailable; retry manually later.")
             return out
@@ -191,8 +250,20 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
             elif out["reportedQuarterlyFinancials"][0]!=financial:
                 out["reportedQuarterlyFinancials"]=[]
                 out["limitations"].append("Multiple earnings exhibits supplied conflicting or distinct financial evidence; withheld.")
+        note=result.get("issuerFcfNote")
+        if note is not None and core_evidence is not None and ticker and not issuer_note_conflict:
+            from issuer_fcf_reconciliation import cached_q4_fcf_valid
+            try:valid_note=cached_q4_fcf_valid(note,core_evidence,submissions,cik=cik,ticker=ticker,end=requested,asof=asof)
+            except (ValueError,TypeError,ArithmeticError,AttributeError):valid_note=False
+            if valid_note:
+                prior_notes=out.get("reportedQuarterlyIssuerFcf",[])
+                if not prior_notes:out["reportedQuarterlyIssuerFcf"]=[note]
+                elif prior_notes[0]!=note:
+                    out.pop("reportedQuarterlyIssuerFcf",None)
+                    issuer_note_conflict=True
+                    out["limitations"].append("Multiple earnings exhibits supplied distinct issuer FCF evidence; withheld.")
         if "value" in result:
-            out["reportedQuarterlyEps"].append({k:v for k,v in result.items() if k!="financial"})
+            out["reportedQuarterlyEps"].append({k:v for k,v in result.items() if k not in ("financial","issuerFcfNote")})
             return out
         if result.get("historicalCommonBasis") and core_evidence is not None and ticker:
             from historical_q4_evidence import cached_proof_valid

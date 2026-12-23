@@ -11,6 +11,8 @@ from latest_statement_evidence import extract_latest_statement_evidence
 from latest_health_evidence import extract_latest_health_evidence
 from recognized_borrowing_evidence import extract_recognized_borrowing_evidence
 from period_debt_evidence import extract_period_debt_evidence
+from cash_reconciliation_evidence import extract_cash_reconciliation
+from longterm_carrying_evidence import extract_longterm_carrying
 from financial_health_evidence import extract_financial_health_evidence
 from html.parser import HTMLParser
 
@@ -314,6 +316,16 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
             except (ValueError,TypeError,AttributeError,ArithmeticError):
                 pass
 
+            try:
+                proof=extract_cash_reconciliation(instance,parsed_instance,instance_namespaces,submissions=submissions,ticker=ticker,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path,asof=asof)
+                if proof:out['cashReconciliationEvidence']=proof
+            except (ValueError,TypeError,AttributeError,ArithmeticError):
+                pass
+            try:
+                proof=extract_longterm_carrying(instance,parsed_instance,instance_namespaces,submissions=submissions,ticker=ticker,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path,asof=asof)
+                if proof:out['longTermCarryingEvidence']=proof
+            except (ValueError,TypeError,AttributeError,ArithmeticError):
+                pass
             out['issuerSecurity']=registered_security_scope(parsed_instance,issuer_cik=cik,ticker=ticker,
                 source_url='https://www.sec.gov'+instance_path,filed=latest['date'],report_date=latest['reportDate'])
             # Separate selected-class annual source proof only for an already
@@ -475,6 +487,8 @@ def enrich(data,uid):
             extra=recover_q4_eps(profile,ticker,cik,q4,_bytes,cache_get=cached,core_evidence=core_evidence,class_evidence=out.get('selectedClassAnnualEps'))
             out['reportedQuarterlyEps']=extra['reportedQuarterlyEps']
             out['reportedQuarterlyFinancials']=extra['reportedQuarterlyFinancials']
+            if extra.get('reportedQuarterlyIssuerFcf'):
+                out['reportedQuarterlyIssuerFcf']=extra['reportedQuarterlyIssuerFcf']
             out['partial']=out['partial'] or extra['partial']
             out['limitations'].extend(extra['limitations'])
         except RuntimeError:

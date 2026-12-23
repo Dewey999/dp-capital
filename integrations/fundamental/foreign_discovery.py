@@ -7,7 +7,7 @@ import datetime as dt
 import json,re
 from urllib.parse import urlsplit
 from foreign_issuer_evidence import annual_evidence,filing,day
-from exhibit_discovery import Anchors,official_exhibit_url
+from exhibit_discovery import parse_primary_anchors,official_exhibit_url
 
 ACC=re.compile(r'\d{10}-\d{2}-\d{6}')
 DOC=re.compile(r'[A-Za-z0-9_.-]+\.(?:htm|html)',re.I)
@@ -119,11 +119,11 @@ def sixk_exhibit(primary,target,submissions,cik):
     m=re.search(r'([A-Za-z0-9&, .()-]{8,200}?)\s*\(Translation of Registrant[’\x27]s Name Into English\)',t,re.I)
     key=_namekey(submissions.get('name'))
     if not m or len(key)<8 or not _namekey(m[1]).endswith(key):return None
-    url=official_exhibit_url(primary,cik,target['accession'],target['primary'])
+    shared=parse_primary_anchors(primary,strict=True,limit=2_000_000)
+    if shared is None:return None
+    url=official_exhibit_url(primary,cik,target['accession'],target['primary'],_parsed=shared)
     if not url:return None
-    parser=Anchors()
-    try:parser.feed(primary.decode('utf-8','strict'))
-    except (ValueError,UnicodeError):return None
+    parser=shared.parser
     # Explicit semantic descriptor within exact 99.1 row/block or anchor
     # caption. No membership by filename, date or free-text elsewhere.
     from urllib.parse import urljoin

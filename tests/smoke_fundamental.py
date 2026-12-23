@@ -322,6 +322,18 @@ with sync_playwright() as pw:
     exp={'META':('$195.78B','81.0%'),'PFE':('$46.68B','73.4%')}[sample['ticker']]
     assert all(v in text for v in exp) and 'Not reported gross profit or gross margin' in text,text
     assert sample['ttm']['grossMargin'] is None
+   if sample.get('ticker')=='BRK-B' and sample.get('cashReconciliationEvidence'):
+    text=page.locator('#fiHealth').inner_text()
+    assert 'Cash excl. restricted (reconciled)' in text and '$40.7B' in text,text
+    assert sample['health']['cash'] is None
+   if sample.get('ticker') in ('AMZN','RIVN') and sample.get('longTermCarryingEvidence'):
+    text=page.locator('#fiHealth').inner_text()
+    expected={'AMZN':'$179.95B','RIVN':'$4.45B'}[sample['ticker']]
+    assert expected in text and 'Not total debt' in page.locator('#fiDebtBasis').inner_text(),text
+    assert sample['health']['debt'] is None
+   if sample.get('ticker')=='META' and sample.get('reportedQuarterlyIssuerFcf'):
+    text=page.locator('#earnSourceRows').text_content()
+    assert all(v in text for v in ('$14.077B','$14.831B','$13.152B','$13.563B','$43.585B','$46.109B','$52.103B','$54.072B','Kept separate from valuation and TTM')),text
    if sample.get('ticker')=='BRK-B':
     assert 'Other registered title' in page.locator('#fiBeneficial').inner_text()
    if sample.get('ticker')=='V':

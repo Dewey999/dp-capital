@@ -34,12 +34,32 @@ class Anchors(HTMLParser):
         if t=="tr" and self.row is not None:
             self.rows.append((self.row,self.rowlinks));self.row=None;self.cell=None;self.rowlinks=[]
 
-def official_exhibit_url(raw,cik,accession,primary):
-    if len(raw)>15_000_000 or not ACC.fullmatch(accession) or not NAME.fullmatch(primary):return None
-    base=f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-','')}/"
-    p=Anchors()
-    try:p.feed(raw.decode("utf-8",errors="replace"))
+class _PrimaryAnchors:
+    """Private same-request parse; never persisted or accepted from request data."""
+    __slots__=("raw","parser","strict")
+    def __init__(self,raw,parser,strict):
+        self.raw=raw;self.parser=parser;self.strict=strict
+
+def parse_primary_anchors(raw,*,strict=False,_parsed=None,limit=15_000_000):
+    if not isinstance(raw,bytes) or len(raw)>limit:return None
+    if isinstance(_parsed,_PrimaryAnchors) and _parsed.raw is raw:
+        return _parsed if not strict or _parsed.strict else None
+    try:
+        try:
+            text=raw.decode("utf-8","strict");valid=True
+        except UnicodeError:
+            if strict:return None
+            text=raw.decode("utf-8",errors="replace");valid=False
+        p=Anchors();p.feed(text)
     except (UnicodeError,ValueError):return None
+    return _PrimaryAnchors(raw,p,valid)
+
+def official_exhibit_url(raw,cik,accession,primary,*,_parsed=None):
+    if not isinstance(raw,bytes) or len(raw)>15_000_000 or not ACC.fullmatch(accession) or not NAME.fullmatch(primary):return None
+    shared=parse_primary_anchors(raw,_parsed=_parsed)
+    if shared is None:return None
+    base=f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-','')}/"
+    p=shared.parser
     found=set()
     selected=[]
     for cells,links in p.rows:

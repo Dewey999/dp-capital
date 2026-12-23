@@ -1,0 +1,8 @@
+# Phase 12 isolated source recovery review
+Do not merge/deploy. Phase 11 and existing core normalizer/Shelf Lean remain frozen. Source-aware progressive popup preserved.
+- Exact same-filing consolidated parent cash less restricted cash reconciled to matching operating-group carrying cash facts, separate scope only.
+- Reported long-term borrowing carrying schedule verified against note face/current/discount/noncurrent facts; current/noncurrent scope explicitly separated; no total/net/D:E inference.
+- Optional Q4 issuer non-GAAP FCF note only when existing primary and exhibit and exact core same-annual/quarter OCF/PP&E proofs corroborate both periods; issuer includes finance lease principal, standard FCF unchanged.
+- Reuse same-request primary anchor evidence; scope-aware bounded Q4 cache prevents stale negative or positive results from crossing proof context, no automatic retry. Manual native annual local cancellation settles on close/switch; complete filing metadata witness evaluated once.
+- Frozen 24 expansion issuers, 12 independent/12 development, all 24 exact source pairs plus 28 existing. No new rules after independent source evaluation. New24 P11/P12 core and captured filing outputs identical; scope gaps remain. Separate issuer-source reference panels, code and reproducible evidence in owner review ZIP; no additional APIs/dependencies.
+- No deployment, authenticated browser, paid infrastructure, real provider latency or native browser claim; holdout remains sealed. Source collector runs only by explicit user action on official public SEC endpoint; no credentials or production config read.

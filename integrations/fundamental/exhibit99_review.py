@@ -4,15 +4,14 @@ Caller still requires verified primary issuer and direct fiscal EPS proof.
 """
 import re
 from urllib.parse import urljoin,urlsplit
-from exhibit_discovery import Anchors,ACC,NAME,official_exhibit_url
+from exhibit_discovery import parse_primary_anchors,ACC,NAME,official_exhibit_url
 
-def official_exhibit99_url(raw,cik,accession,primary):
+def official_exhibit99_url(raw,cik,accession,primary,*,_parsed=None):
     if not isinstance(raw,bytes) or len(raw)>3_000_000 or not ACC.fullmatch(accession) or not NAME.fullmatch(primary):return None
     # Do not bypass any ambiguity in existing 99.1 discovery.
-    if official_exhibit_url(raw,cik,accession,primary):return None
-    p=Anchors()
-    try:p.feed(raw.decode('utf-8','strict'))
-    except (ValueError,UnicodeError):return None
+    shared=parse_primary_anchors(raw,strict=True,_parsed=_parsed,limit=3_000_000)
+    if shared is None or official_exhibit_url(raw,cik,accession,primary,_parsed=shared):return None
+    p=shared.parser
     for cells,links in p.rows:
         if any(re.match(r'^(?:exhibit\s*)?99\.1\b',x.strip(),re.I) for x in cells) or any(re.match(r'^(?:exhibit\s*)?99\.1\b',x.strip(),re.I) for _,x in links):return None
     for a,b in p.links:

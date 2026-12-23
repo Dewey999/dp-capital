@@ -303,12 +303,12 @@ def compact_annual_pair(core,submissions,*,cik,ticker,end,asof):
         if len(matched)!=1 or 'dilutedEps' not in matched[0] or matched[0]['dilutedEps'] is not None:return None
     return annual,prior[0],{k:v[0] for k,v in periods.items()}
 
-def prove_loaded_q4(*,primary,exhibit,submissions,core,cik,ticker,end,asof,accession,primary_name,exhibit_url):
+def prove_loaded_q4(*,primary,exhibit,submissions,core,cik,ticker,end,asof,accession,primary_name,exhibit_url,_primary_anchors=None):
     """Called only after ordinary Q4 parser failed on already loaded bytes."""
     meta=compact_annual_pair(core,submissions,cik=cik,ticker=ticker,end=end,asof=asof)
     if not meta:return None
     annual,prior,values=meta
-    if not match_primary_cik(primary,cik) or (official_exhibit_url(primary,cik,accession,primary_name) or official_exhibit99_url(primary,cik,accession,primary_name))!=exhibit_url:return None
+    if not match_primary_cik(primary,cik) or (official_exhibit_url(primary,cik,accession,primary_name,_parsed=_primary_anchors) or official_exhibit99_url(primary,cik,accession,primary_name,_parsed=_primary_anchors))!=exhibit_url:return None
     eligible=relevant_earnings(submissions,annual,asof)
     selected=[r for r in eligible if r[2]==accession and r[3]==primary_name]
     if len(selected)!=1 or any(amendment_warnings(submissions,annual,eligible,asof)):return None

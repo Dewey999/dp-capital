@@ -108,10 +108,10 @@ def _quarter_values(exhibit,letter,title,end,prior,annual_values):
         if set(pools)!={values[('Q',d)]}:return None
     return values[('Q',end)],values[('Q',prior)]
 
-def prove_loaded_class_q4(primary,exhibit,submissions,core,annual_proof,*,cik,ticker,end,asof,accession,primary_name,exhibit_url):
+def prove_loaded_class_q4(primary,exhibit,submissions,core,annual_proof,*,cik,ticker,end,asof,accession,primary_name,exhibit_url,_primary_anchors=None):
     if not isinstance(core,dict) or core.get('ticker')!=ticker or core.get('identityVerified') is not True or core.get('partial') is not False:return None
     if not isinstance(annual_proof,dict) or annual_proof.get('ticker')!=ticker or annual_proof.get('issuerCik')!=cik or annual_proof.get('currency')!='USD/share':return None
-    if not match_primary_cik(primary,cik) or official_exhibit_url(primary,cik,accession,primary_name)!=exhibit_url:return None
+    if not match_primary_cik(primary,cik) or official_exhibit_url(primary,cik,accession,primary_name,_parsed=_primary_anchors)!=exhibit_url:return None
     annual=latest_annual(submissions,cik,asof)
     if not annual or annual[0]!=end or annual_proof.get('annualAccession')!=annual[2] or annual_proof.get('filed')!=annual[1].isoformat():return None
     eligible=relevant_earnings(submissions,annual,asof)
