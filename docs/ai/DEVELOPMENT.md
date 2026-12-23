@@ -23,3 +23,12 @@ Engine tests should cover all four support/resistance tiers and both sides, miss
 
 ## Privacy and cloud
 Public repo: keep only non-sensitive software documentation and code here. Store credentials in approved secret management, not Markdown, source, screenshots or shell transcripts. No personal financial holdings, private observations or licensed data. Use private storage for research artifacts requiring restricted access. No automatic promotion, recurring jobs, changes to costs, cloud policies, or production resources without explicit approval. A docs-only PR should not be merged into a deployment-triggering branch until the owner authorizes it.
+
+## Software Update release metadata
+Every production frontend release must publish a new unique build identifier and concise release notes together with the matching HTML and assets. Preserve the existing convention of changing the cache query for every changed local runtime asset (including matching preload and script URLs, lazy imports and worker dependencies). Then run:
+```sh
+node scripts/prepare-release.cjs "Concise release note" "Another relevant change"
+node scripts/prepare-release.cjs --check
+node --test tests/unit/*.js
+```
+The generator updates the embedded build ID and release.json, including a fingerprint of the dashboard runtime. The release-integrity unit test rejects stale metadata. No new GitHub Pages workflow or backend service is required. Publish the HTML, manifest and assets in the same commit. Verify both live manifest and embedded HTML; fetch changed assets at their versioned URLs and compare with the release. Roll back by reverting the release changes; if the updater remains in the reverted version, generate a fresh rollback build and notes. Installed apps may need one manual reload to acquire the initial updater. A suspended iOS app checks on foreground return; no background delivery is promised.
