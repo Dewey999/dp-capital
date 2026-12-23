@@ -37,22 +37,28 @@ def day(value):
     except (TypeError, ValueError): return None
 
 def number(value):
-    return type(value) in (float, int) and math.isfinite(value)
+    return type(value) in (float, int) and abs(value)<=1e30 and math.isfinite(value)
 
 def link(cik, accession):
     return f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/{accession}-index.htm"
 
 def records(facts, tags, unit, asof, instant=False):
     rows = []
+    if not isinstance(facts,dict): return rows
     for rank, tag in enumerate(tags):
-        for row in facts.get(tag, {}).get("units", {}).get(unit, []):
+        node=facts.get(tag)
+        units=node.get("units") if isinstance(node,dict) else None
+        values=units.get(unit) if isinstance(units,dict) else None
+        if not isinstance(values,list):continue
+        for row in values:
+            if not isinstance(row,dict):continue
             end, start, filed = (day(row.get(k)) for k in ("end", "start", "filed"))
             acc, value = row.get("accn"), row.get("val")
             form=row.get("form")
             if (not end or not filed or not end <= filed <= asof or not number(value)
                 or not isinstance(acc, str) or not ACC.fullmatch(acc)):
                 continue
-            if instant and start is not None: continue
+            if instant and row.get("start") is not None: continue
             if not instant and (not start or start > end): continue
             is_reg=form in REGISTRATION_FORMS and not instant and 350<=(end-start).days+1<=380
             is_reported_eps=form in EARNINGS_FORMS and tag=="EarningsPerShareDiluted" and not instant and 70<=(end-start).days+1<=125
@@ -73,7 +79,7 @@ def pick(rows, start, end, accession=None):
     matches = [r for r in matches if r[2] == filed]
     rank = min(r[4] for r in matches)
     matches = [r for r in matches if r[4] == rank]
-    return matches[0] if len({r[6] for r in matches}) == 1 else None
+    return min(matches,key=lambda r:(r[3],r[5],str(r[8:]),str(r[7]))) if len({r[6] for r in matches}) == 1 else None
 
 def duration(row): return (row[1] - row[0]).days + 1
 
@@ -361,6 +367,8 @@ def reported_ttm(rows,q,a,cik):
         fy=stable(pool,fiscal_start,fiscal_end,now[5],now)
         if not past or not fy or fy[1]+dt.timedelta(days=1)!=current_start: continue
         if len(fy)>9 and fy[9] in REGISTRATION_FORMS and fy[3]!=now[3]: continue
+        trailing_start=past[1]+dt.timedelta(days=1)
+        if not 350<=(end-trailing_start).days+1<=380: continue
         value=fy[6]+now[6]-past[6]
         fields[field]=(value,{"method":"fiscal_year_plus_current_ytd_minus_prior_ytd",
                               "facts":[proof(fy,cik),proof(now,cik),proof(past,cik)]})
@@ -369,6 +377,55 @@ def reported_ttm(rows,q,a,cik):
                        "components":{"ocf":fields["ocf"][1],"capex":fields["capex"][1]}})
     return fields
 
+def ttm_evidence_period(provenance):
+    """Return one exact common start/end for all cumulative TTM operands."""
+    if not isinstance(provenance,dict):return None
+    if provenance.get("method")=="fiscal_year_plus_current_ytd_minus_prior_ytd":
+        facts=provenance.get("facts",[])
+        if len(facts)!=3:return None
+        past=day(facts[2].get("end"));end=day(facts[1].get("end"))
+        if not past or not end:return None
+        start=past+dt.timedelta(days=1)
+        return (start.isoformat(),end.isoformat()) if 350<=(end-start).days+1<=380 else None
+    parts=provenance.get("components")
+    if not isinstance(parts,dict) or not parts:return None
+    matches={ttm_evidence_period(p) for p in parts.values()}
+    return next(iter(matches)) if len(matches)==1 and None not in matches else None
+
+def filing_freshness(result,submissions,cik,asof):
+    """Completed-period metadata from verified issuer filings, independent of
+    coverage in CompanyFacts. Do not silently relabel stale statement values."""
+    if result.get("identityVerified") is not True:return
+    recent=submissions.get("filings",{}).get("recent",{})
+    arrays=[recent.get(k,[]) for k in ("form","reportDate","filingDate","accessionNumber")]
+    if any(not isinstance(a,list) for a in arrays):return
+    ordinary={"10-K","10-Q","20-F","40-F"}
+    entries=[]
+    for form,report,filed,acc in zip(*arrays):
+        end=day(report);when=day(filed)
+        if form not in ordinary or not end or not when or not end<=when<=asof or not isinstance(acc,str) or not ACC.fullmatch(acc):continue
+        entries.append((end,when,acc,form))
+    if not entries:return
+    latest=max(entries)
+    annual=max((r for r in entries if r[3] in {"10-K","20-F","40-F"}),default=None)
+    def compact(row):
+        return {"end":row[0].isoformat(),"filed":row[1].isoformat(),"accession":row[2],"form":row[3],"url":link(cik,row[2])} if row else None
+    refs={"quarterly":latest,"annual":annual,"ttm":latest,"health":latest}
+    periods={key:(result[key][0].get("end") if result[key] else None) for key in ("quarterly","annual")}
+    periods.update({key:result[key].get("end") for key in ("ttm","health")})
+    status={}
+    for field,ref in refs.items():
+        value=day(periods[field]);target=ref[0] if ref else None
+        if not value: state="unavailable"
+        elif target and value<target: state="older_than_latest_periodic_filing"
+        elif target and value==target: state="period_matches"
+        elif target: state="newer_than_latest_periodic_filing"
+        else: state="unverified"
+        status[field]={"periodEnd":periods[field],"latestFilingPeriodEnd":target.isoformat() if target else None,"status":state,
+                       "daysBehindFilingPeriod":(target-value).days if target and value and value<target else None}
+    result["statementFreshness"]={"latestPeriodicFiling":compact(latest),"latestAnnualFiling":compact(annual),"sections":status}
+    if any(x["status"]=="older_than_latest_periodic_filing" for x in status.values()):
+        result["limitations"].append("Some structured SEC facts predate the latest completed periodic filing; dates shown are the actual older statement periods, not current figures.")
 def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     asof = asof or dt.datetime.now(dt.timezone.utc).date()
     empty = dict(ticker=ticker,source="SEC EDGAR",asOf=asof.isoformat(),profile={"sector": None},
@@ -402,7 +459,28 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
             return empty
     else:
         empty["identityVerified"]=None
-    facts = companyfacts.get("facts",{}).get("us-gaap",{})
+    namespaces=companyfacts.get("facts",{})
+    if isinstance(namespaces,dict) and "ifrs-full" in namespaces and not namespaces.get("us-gaap"):
+        result_ifrs=namespaces.get("ifrs-full")
+        empty["profile"]["accountingStandard"]="IFRS"
+        empty["limitations"].append("IFRS reporting is present but this USD US-GAAP normalizer does not convert foreign-currency statements or ordinary-share EPS into ADR values; unsupported metrics remain unavailable.")
+    facts = namespaces.get("us-gaap",{}) if isinstance(namespaces,dict) else {}
+    if not isinstance(facts,dict):
+        empty["partial"]=True;facts={}
+    filing_recent=submissions.get("filings",{}).get("recent",{})
+    if valid_submissions and (not isinstance(filing_recent,dict) or any(not isinstance(filing_recent.get(k,[]),list) for k in ("form","filingDate","accessionNumber"))):
+        empty["partial"]=True
+        submissions={**submissions,"filings":{"recent":{}}}
+    # A malformed relevant fact node is a transient/integrity fault, never a
+    # successfully cached inherent N/A. Leave valid neighboring metrics visible.
+    relevant={t for values in (*METRICS.values(),*HEALTH.values()) for t in values}
+    relevant.update(("RevenuesNetOfInterestExpense","InterestIncomeExpenseNet","NoninterestIncome","CostOfRevenue","CostOfGoodsAndServicesSold"))
+    for tag in relevant.intersection(facts):
+        node=facts[tag];units=node.get("units") if isinstance(node,dict) else None
+        if not isinstance(units,dict) or any(not isinstance(arr,list) or any(not isinstance(row,dict) for row in arr) for arr in units.values()):
+            empty["partial"]=True
+            empty["limitations"].append("Malformed SEC fact structure; affected metrics may be incomplete.")
+            break
     rows = {k: records(facts,t,"USD/shares" if k=="dilutedEps" else "USD",asof) for k,t in METRICS.items()}
     banking=finance_revenue(facts,asof)
     industry=industry_kind(submissions)
@@ -435,7 +513,7 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
         empty["limitations"].append("Pre-IPO annual values may originate in SEC registration statements; comparability across restructurings or scope changes is not established.")
     latest = q[:4]
     # Only four contiguous actual discrete periods; never sum overlapping YTD observations.
-    if len(latest)==4 and all(day(new["start"])-dt.timedelta(days=1)==day(old["end"]) for new,old in zip(latest,latest[1:])):
+    if len(latest)==4 and 350<=(day(latest[0]["end"])-day(latest[-1]["start"])).days+1<=380 and all(day(new["start"])-dt.timedelta(days=1)==day(old["end"]) for new,old in zip(latest,latest[1:])):
         t={k:consistent_sum(latest,k) for k in ("revenue","netIncome","fcf","grossProfit","operatingIncome")}
         t.update(end=latest[0]["end"],start=latest[-1]["start"],
                  provenance={k:{"method":"four_contiguous_quarters","components":[r["provenance"].get(k) for r in latest]}
@@ -458,14 +536,18 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     if alt:
         t=empty["ttm"]
         if not t:
-            t={"end":q[0]["end"],"start":None,"provenance":{}}
-            # Use the explicit prior YTD end rather than guessed 365-day period.
-            for _,p in alt.values():
-                if p.get("method")=="fiscal_year_plus_current_ytd_minus_prior_ytd":
-                    t["start"]=(day(p["facts"][2]["end"])+dt.timedelta(days=1)).isoformat()
-                    break
+            candidates={ttm_evidence_period(p) for _,p in alt.values()}
+            candidates.discard(None)
+            if len(candidates)==1:
+                start,end=next(iter(candidates))
+                t={"end":end,"start":start,"provenance":{}}
+            else:
+                empty["limitations"].append("Cumulative trailing paths do not identify one common fiscal period.")
         for field,(value,provenance) in alt.items():
             if field in ("ocf","capex"): continue
+            if not t or ttm_evidence_period(provenance)!=(t.get("start"),t.get("end")):
+                empty["limitations"].append("Incompatible cumulative trailing period withheld.")
+                continue
             if number(t.get(field)) and t[field]!=value:
                 existing=t[field]; prior=t["provenance"].get(field)
                 b1=rounding_bound(prior); b2=rounding_bound(provenance)
@@ -480,9 +562,10 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
                     empty["limitations"].append("Conflicting reported trailing-year paths; affected value withheld.")
             elif not number(t.get(field)):
                 t[field]=value; t["provenance"][field]=provenance
-        for field,numerator in (("grossMargin","grossProfit"),("operatingMargin","operatingIncome"),("netMargin","netIncome"),("fcfMargin","fcf")):
-            t[field]=ratio(t.get(numerator),t.get("revenue"))
-        empty["ttm"]=t
+        if t:
+            for field,numerator in (("grossMargin","grossProfit"),("operatingMargin","operatingIncome"),("netMargin","netIncome"),("fcfMargin","fcf")):
+                t[field]=ratio(t.get(numerator),t.get("revenue"))
+            empty["ttm"]=t
     healthrows={k:records(facts,t,"USD",asof,True) for k,t in HEALTH.items()}
     if financial:
         healthrows["debtCurrent"]=[]; healthrows["debtNoncurrent"]=[]
@@ -513,6 +596,8 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
                     partial_long_debt=h["longTermDebtCurrent"]+h["debtNoncurrent"]
                     partial_long_debt_basis="Long-term debt current maturities plus noncurrent portion; not total debt"
                     partial_long_debt_proof=[proof(chosen[k],cik) for k in ("longTermDebtCurrent","debtNoncurrent")]
+            if number(h["equity"]) and h["equity"]<=0:
+                empty["limitations"].append("Debt-to-equity ratio is unavailable for nonpositive reported equity.")
             empty["health"]={"reportedLongTermDebt":partial_long_debt,"reportedLongTermDebtBasis":partial_long_debt_basis,"reportedLongTermDebtProvenance":partial_long_debt_proof,"end":end.isoformat(),"filed":anchor[2].isoformat(),"cash":h["cash"],"debt":debt,"debtBasis":debt_basis,
                              "netCash":minus(h["cash"],debt),"currentRatio":ratio(h["currentAssets"],h["currentLiabilities"],1),
                              "debtEquity":ratio(debt,h["equity"],1),
@@ -530,6 +615,7 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     empty["filings"]=sorted(selected,key=lambda f:f["date"],reverse=True)
     # SEC SIC description is an industry, not a standardized sector.
     empty["profile"]["industry"]=submissions.get("sicDescription") if isinstance(submissions.get("sicDescription"),str) else None
+    filing_freshness(empty,submissions,cik,asof)
     return empty
 
 def fundamentals(data,uid):
@@ -571,5 +657,5 @@ def fundamentals(data,uid):
     # Cache compact public facts only, never transient failure payloads. Stripe
     # lock ensures simultaneous calls for a ticker do not fan out within process.
     with _LOCKS[cik%len(_LOCKS)]:
-        return cached(("sec-fundamentals-v4",cik,ticker),1800,load,
+        return cached(("sec-fundamentals-v5",cik,ticker),1800,load,
                       cache_if=lambda value:not value["partial"] and value.get("identityVerified") is not False)

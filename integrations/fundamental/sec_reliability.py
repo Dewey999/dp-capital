@@ -196,8 +196,17 @@ class LocalGovernor:
                 # scheduling stalls cannot bunch up starts behind the limiter.
                 return operation()
             except urllib.error.HTTPError as exc:
-                if exc.code in (403,429):
-                    self._pause=max(self._pause,time.monotonic()+_retry_after(exc.headers.get('Retry-After') if exc.headers else None))
+                # urllib raises HTTPError with a response body/handle. Explicitly
+                # close it while still holding the local serialization lock;
+                # error responses must not rely on garbage collection.
+                deny=exc.code in (403,429)
+                quiet=_retry_after(exc.headers.get('Retry-After') if exc.headers else None) if deny else 600
+                try:exc.close()
+                except Exception:
+                    self._pause=max(self._pause,time.monotonic()+quiet)
+                    raise SECUnavailable("SEC response close failed; access paused.") from None
+                if deny:
+                    self._pause=max(self._pause,time.monotonic()+quiet)
                     raise SECUnavailable("SEC access is paused after a provider denial/rate limit.") from None
                 raise SECUnavailable("SEC HTTP "+str(exc.code)+".") from None
             except (OSError,ValueError) as exc:

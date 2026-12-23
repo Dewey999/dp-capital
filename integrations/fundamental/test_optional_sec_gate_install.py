@@ -36,7 +36,7 @@ class Installed(unittest.TestCase):
 from types import SimpleNamespace
 from unittest.mock import patch
 import sec_reliability,sec_gate_runtime,sec_rtdb_transport,edgar
-from sec_rtdb_gate import GateUnavailable,GATE_PROJECT,GATE_URL,GATE_PATH,GATE_MODE
+from sec_rtdb_gate import GateUnavailable,GATE_PROJECT,GATE_URL,GATE_PATH,GATE_MODE,GATE_AUTH_UID
 from test_sec_rtdb_gate import FakeDatabase,FakeRef,EPOCH,idle
 import sec_fundamentals as core,sec_filing_details as filings
 
@@ -44,7 +44,7 @@ import sec_fundamentals as core,sec_filing_details as filings
 db=FakeDatabase(idle());reference_calls=[];apps={};app_calls=[];http_calls=[];deny=[False]
 def initialize_app(options=None,name=None):
     assert name=='dp-capital-sec-shared-gate-v1'
-    assert options=={'projectId':GATE_PROJECT,'databaseURL':GATE_URL,'httpTimeout':2},options
+    assert options=={'projectId':GATE_PROJECT,'databaseURL':GATE_URL,'httpTimeout':2,'databaseAuthVariableOverride':{'uid':GATE_AUTH_UID}},options
     app_calls.append(name);app=SimpleNamespace(project_id=GATE_PROJECT,options=options)
     apps[name]=app;return app
 def get_app(name):

@@ -11,7 +11,7 @@ import threading
 import re
 
 from sec_rtdb_gate import (DurableGate,GateUnavailable,GATE_MODE,GATE_PROJECT,
-                           GATE_URL,make_store)
+                           GATE_URL,GATE_AUTH_UID,make_store)
 from sec_rtdb_transport import GateTransport
 from sec_reliability import _url,_contact
 
@@ -53,9 +53,11 @@ def _get_transport(mode,epoch):
                 # Credential omitted: existing runtime application default
                 # identity only. No real Firebase call in offline tests.
                 app=firebase_admin.initialize_app(options={"projectId":GATE_PROJECT,
-                    "databaseURL":GATE_URL,"httpTimeout":_HTTP_TIMEOUT},name=_APP_NAME)
+                    "databaseURL":GATE_URL,"httpTimeout":_HTTP_TIMEOUT,
+                    "databaseAuthVariableOverride":{"uid":GATE_AUTH_UID}},name=_APP_NAME)
             opts=app.options
-            if app.project_id!=GATE_PROJECT or opts.get("databaseURL")!=GATE_URL or opts.get("httpTimeout")!=_HTTP_TIMEOUT:
+            if (app.project_id!=GATE_PROJECT or opts.get("databaseURL")!=GATE_URL or opts.get("httpTimeout")!=_HTTP_TIMEOUT
+                or opts.get("databaseAuthVariableOverride")!={"uid":GATE_AUTH_UID}):
                 raise GateUnavailable("SEC shared gate is not configured.")
             store=make_store(mode=mode,epoch=epoch,db_module=db,app=app)
             tr=GateTransport(DurableGate(store,quiet_seconds=_QUIET_SECONDS))

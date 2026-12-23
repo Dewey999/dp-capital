@@ -34,5 +34,6 @@ class Institutional13F(unittest.TestCase):
         self.assertEqual(extract(header(value=1),table(row())),[])
         self.assertEqual(extract(header(kind='13F-HR/A'),table(row())),[])
     def test_separate_rows_no_aggregation(self):
-        o=extract(header(count=2,value=12483506),table(row()+row()))
+        o=extract(header(count=2,value=12483507),table(row()+row(amount=27332,value=6241754)))
         self.assertEqual(len(o),2);self.assertNotEqual(o[0]['row'],o[1]['row'])
+        self.assertEqual(extract(header(count=2,value=12483506),table(row()+row())),[])

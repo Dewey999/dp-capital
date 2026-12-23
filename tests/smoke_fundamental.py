@@ -193,8 +193,9 @@ with sync_playwright() as pw:
     # Expand the scroll area for a full design review without changing runtime files.
     page.set_viewport_size({'width':width,'height':2800})
     review=page.add_style_tag(content="#proApp #earnPanel{position:absolute!important;left:8px!important;right:auto!important;top:8px!important;bottom:auto!important;max-height:none!important;width:"+("calc(100vw - 16px)" if device_label=="mobile" else "710px")+"!important} #earnBody{overflow:visible!important;max-height:none!important}")
-    page.evaluate('scrollTo(0,0)')
-    page.wait_for_timeout(80)
+    page.evaluate('scrollTo(0,0); document.activeElement?.blur()')
+    page.mouse.move(1,1)
+    page.wait_for_timeout(160)
     page.locator('#earnPanel').screenshot(path=f'{preview}/Fundamental-{device_label}-{mode}.png')
     review.evaluate('(e)=>e.remove()')
     page.set_viewport_size({'width':width,'height':height})
@@ -270,10 +271,17 @@ with sync_playwright() as pw:
   assert paths,'No actual replay files'
   for path in paths:
    sample=json.loads(path.read_text())
-   assert sample.get('fixtureOnly') is True and sample.get('ticker') in ('NVDA','SPCX','TSLA','GOOGL','SOFI','JPM','XOM','WMT','COST','MSFT','UNH','JNJ','RDDT')
+   assert sample.get('fixtureOnly') is True and sample.get('ticker') in ('NVDA','SPCX','TSLA','GOOGL','SOFI','JPM','XOM','WMT','COST','MSFT','UNH','JNJ','RDDT','AAPL','AMZN','META','BRK-B','BAC','PFE','V','KO','CAT','NEE','PLD','TSM','SHOP','RIVN','SBUX')
    page.evaluate('(sample)=>window.fiVerifiedReplay(sample)',sample)
    assert 'OFFLINE SEC FILING REPLAY' in page.locator('#fiLoadStatus').inner_text()
    assert page.locator('#fiPrice').inner_text()=='N/A'
+   if sample.get('ticker') in ('NEE','PLD'):
+    assert 'latest filed period 2026-09-30' in page.locator('#fiFreshness').inner_text()
+    assert '2026-03-31' in page.locator('#fiTtmPeriod').inner_text()
+    assert page.locator('#fiFreshnessSources a').count()==1
+   if sample.get('ticker')=='TSM':
+    assert 'IFRS' in page.locator('#fiSector').inner_text()
+    assert page.locator('#fiChart svg g[tabindex]').count()==0
    segments=sample.get('segments',[])
    if segments:
     assert page.locator('#fiSegments .fi-segment-list').count()==1
@@ -296,9 +304,10 @@ with sync_playwright() as pw:
      assert page.locator('#earnBody').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'),(sample['ticker'],mode)
      page.set_viewport_size({'width':width,'height':3900})
      review=page.add_style_tag(content="#proApp #earnPanel{position:absolute!important;left:8px!important;right:auto!important;top:8px!important;bottom:auto!important;max-height:none!important;width:"+("calc(100vw - 16px)" if device_label=="mobile" else "710px")+"!important} #earnBody{overflow:visible!important;max-height:none!important}")
-     page.evaluate('scrollTo(0,0)')
-     page.wait_for_timeout(80)
-     if mode=='dark' or sample['ticker'] in ('NVDA','TSLA','JPM','MSFT','WMT'):
+     page.evaluate('scrollTo(0,0); document.activeElement?.blur()')
+     page.mouse.move(1,1)
+     page.wait_for_timeout(160)
+     if mode=='dark' or sample['ticker'] in ('NVDA','TSLA','JPM','MSFT','WMT','AAPL','NEE','SBUX','TSM','BAC'):
       page.locator('#earnPanel').screenshot(path=f'{preview}/{sample["ticker"]}-offline-{device_label}-{mode}.png')
      review.evaluate('(e)=>e.remove()')
      page.set_viewport_size({'width':width,'height':height})

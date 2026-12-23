@@ -20,6 +20,8 @@ GATE_URL = "https://tracker-807d7-default-rtdb.firebaseio.com"
 GATE_PROJECT = "tracker-807d7"
 GATE_PATH = "/_dpCapitalServer/secEdgarGateV1"
 GATE_MODE = "rtdb-gate-v1"
+# Deployment must prove no actual client can assume this service-only principal.
+GATE_AUTH_UID = "dp-capital-sec-gate-server-v1"
 _SCHEMA = 1
 _HEX = re.compile(r"^[a-f0-9]{32}$")
 _MAX_SAFE_SECONDS = 2**53-1  # JSON safe integer; never automatically unlock.
@@ -251,6 +253,8 @@ def make_store(*,mode,epoch,db_module,app):
     timeout=options.get("httpTimeout") if callable(getattr(options,"get",None)) else None
     if type(timeout) not in (int,float) or not math.isfinite(timeout) or not 0<timeout<=3:
         raise GateUnavailable("SEC shared gate is not configured.")
+    if options.get("databaseURL")!=GATE_URL or options.get("databaseAuthVariableOverride")!={"uid":GATE_AUTH_UID}:
+        raise GateUnavailable("SEC shared gate requires restricted authorization.")
     # This is dependency injection only; the caller would supply already-
     # authorized firebase_admin.db and app after release review.
     try:ref=db_module.reference(GATE_PATH,app=app,url=GATE_URL)

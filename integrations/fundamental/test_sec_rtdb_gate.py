@@ -15,7 +15,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from sec_rtdb_gate import (ClosedTransportError, DurableGate, GateUnavailable,
-    RtdbLeaseStore, SECNotFound, GATE_MODE, GATE_PATH, GATE_PROJECT, GATE_URL, _record,
+    RtdbLeaseStore, SECNotFound, GATE_MODE, GATE_PATH, GATE_PROJECT, GATE_URL, GATE_AUTH_UID, _record,
     _retry_after, _shape, make_store)
 
 
@@ -240,7 +240,7 @@ class StateTests(unittest.TestCase):
         class SDK:
             def reference(self,*args,**kwargs):
                 refs.append((args,kwargs));return FakeRef(FakeDatabase(idle()))
-        app=SimpleNamespace(project_id=GATE_PROJECT,options={"httpTimeout":2})
+        app=SimpleNamespace(project_id=GATE_PROJECT,options={"httpTimeout":2,"databaseURL":GATE_URL,"databaseAuthVariableOverride":{"uid":GATE_AUTH_UID}})
         for mode,epoch,target in (("off",EPOCH,app),(GATE_MODE,"invalid",app),(GATE_MODE,EPOCH,None),(GATE_MODE,EPOCH,SimpleNamespace(project_id="wrong")),
                                    (GATE_MODE,EPOCH,SimpleNamespace(project_id=GATE_PROJECT)),
                                    (GATE_MODE,EPOCH,SimpleNamespace(project_id=GATE_PROJECT,options={"httpTimeout":120}))):

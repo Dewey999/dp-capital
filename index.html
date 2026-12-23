@@ -20,7 +20,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js">
 <link rel="preload" as="script" href="assets/js/journal.js?v=google-login-1">
-<link rel="preload" as="script" href="assets/js/market-intelligence.js?v=claude56-1-market-calendar-1-fundamental-4">
+<link rel="preload" as="script" href="assets/js/market-intelligence.js?v=claude56-1-market-calendar-1-fundamental-5">
 <link rel="preload" as="script" href="assets/js/account-and-watchlist.js?v=google-login-1">
 <link rel="preload" as="script" href="assets/js/price-chart.js?v=22">
 <link rel="preload" as="script" href="assets/js/exchange-calendar.js?v=2">
@@ -28,7 +28,7 @@
 <link rel="preload" as="script" href="client-services.js?v=livequotes2">
 <link rel="preload" as="style" href="assets/css/workspace-initial.css?v=header-controls1">
 <link rel="preload" as="style" href="assets/css/workspace.css?v=watch-toolbar2">
-<link rel="preload" as="style" href="assets/css/desktop-layout.css?v=fundamental-4">
+<link rel="preload" as="style" href="assets/css/desktop-layout.css?v=fundamental-5">
 <link rel="preload" as="style" href="assets/css/market-layout.css?v=claude-strikes-1">
 <link rel="preload" as="style" href="assets/css/market-final.css?v=watch-cards6">
 <link rel="preload" as="style" href="assets/css/price-chart.css?v=valuation-header-1">
@@ -90,7 +90,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
     <section class="fi-card" aria-label="Company Overview">
       <div class="fi-identity"><div id="earnIdentity"></div><div class="fi-quote"><strong id="fiPrice">N/A</strong><small id="fiChange"></small></div></div>
       <small id="fiSector"></small><small id="fiQuoteStamp"></small>
-      <div id="fiOverview" class="fi-overview"></div><small id="fiTtmPeriod"></small><div class="fi-source-links" id="fiTtmSources"></div>
+      <div id="fiOverview" class="fi-overview"></div><small id="fiTtmPeriod"></small><div class="fi-source-links" id="fiTtmSources"></div><small id="fiFreshness"></small><div class="fi-source-links" id="fiFreshnessSources"></div>
       <div class="fi-load"><small id="fiLoadStatus" role="status">Company data available on request.</small><button id="fiLoad" type="button">Load full fundamentals</button></div>
     </section>
     <section class="fi-card"><div class="fi-heading"><h3>Financial Performance</h3><div class="fi-tabs" role="group" aria-label="Financial period"><button type="button" data-fi-period="quarterly" aria-pressed="true">Quarterly</button><button type="button" data-fi-period="annual" aria-pressed="false">Annual</button></div></div>
@@ -111,7 +111,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
     <details id="earnSources"><summary>Reported results and filings</summary><div id="earnSourceRows"></div></details>
     <h3>Historical stock reactions</h3><div class="fi-tabs" id="fiReactionControl" hidden><select id="fiReactionDate" aria-label="Verified earnings release"></select><button type="button" id="fiReactionRun">Check reaction</button></div><div id="fiReactions" class="fi-reactions"><span>1 day · N/A</span><span>3 days · N/A</span><span>5 days · N/A</span></div><small id="fiReactionStatus" role="status">Requires verified release timing and matched completed adjusted bars.</small>
     <small id="earnLoadStatus" class="pro-note" role="status"></small></section>
-    <section class="fi-card"><h3>Ownership &amp; Insider Activity</h3><div id="fiOwnership"></div><small id="fiOwnershipStamp"></small><h4 class="fi-subheading">Recent insider transactions</h4><div id="fiInsiders"></div><h4 class="fi-subheading">Reported institutional positions</h4><small>Quarterly 13F holdings are delayed and incomplete; not aggregate ownership. <a href="https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f" target="_blank" rel="noopener noreferrer">SEC guidance ↗</a></small><div id="fiHolders"></div><h4 class="fi-subheading">Disclosed beneficial owners · class-specific</h4><small>Individual filings, not total or real-time ownership.</small><div id="fiBeneficial"></div></section>
+    <section class="fi-card"><h3>Ownership &amp; Insider Activity</h3><div id="fiOwnership"></div><small id="fiOwnershipStamp"></small><h4 class="fi-subheading">Recent insider transactions</h4><div id="fiInsiders"></div><h4 class="fi-subheading">Reported institutional positions</h4><small>Quarterly 13F holdings are delayed and incomplete; not aggregate ownership. <a href="https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f" target="_blank" rel="noopener noreferrer">SEC guidance ↗</a></small><div id="fiHolders"></div><h4 class="fi-subheading">Disclosed beneficial owners · class-specific</h4><small>Individual filings, not total or real-time ownership. Disclosed class may differ from the selected ticker’s class.</small><div id="fiBeneficial"></div></section>
     <section class="fi-card"><h3>Latest SEC Filings</h3><div id="fiFilings"></div><details id="fiCoverage"><summary>Data coverage and limitations</summary><ul id="fiLimits"></ul></details></section>
   </div>
 </aside>
@@ -535,9 +535,9 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 </script>
 
 
-<script src="assets/js/price-chart.js?v=22"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=claude56-1-market-calendar-1-fundamental-4" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/price-chart.js?v=22"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=claude56-1-market-calendar-1-fundamental-5" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 <script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/workspace-initial.css?v=header-controls1"><link rel="stylesheet" href="assets/css/workspace.css?v=watch-toolbar2"></body>
-<link rel="stylesheet" href="assets/css/desktop-layout.css?v=fundamental-4">
+<link rel="stylesheet" href="assets/css/desktop-layout.css?v=fundamental-5">
 <script id="dp-desktop-fit-measure">
 (()=>{let pending=false;const fit=()=>{pending=false;const grid=document.querySelector('#proApp .v909-research-grid');if(!grid||!grid.getClientRects().length||innerWidth<1000)return;const card=grid.closest('.pro-card');if(!card)return;const cs=getComputedStyle(card);const inset=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderBottomWidth)||0);const h=Math.max(160,Math.floor(document.documentElement.clientHeight-(grid.getBoundingClientRect().top+window.scrollY)-inset-20));const v=h+'px';if(grid.style.getPropertyValue('--dp-grid-fit')!==v)grid.style.setProperty('--dp-grid-fit',v);};const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(fit);}};const start=()=>{const grid=document.querySelector('#proApp .v909-research-grid');if(!grid)return;const ro=new ResizeObserver(schedule);ro.observe(grid);for(const el of document.querySelectorAll('.topbar,#dpOverview,#proApp'))ro.observe(el);const mo=new MutationObserver(schedule);for(let el=grid;el;el=el.parentElement)mo.observe(el,{attributes:true,attributeFilter:['hidden','class']});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);schedule();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();
 </script>

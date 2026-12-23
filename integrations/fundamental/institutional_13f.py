@@ -2,7 +2,7 @@
 Caller must establish that the official accession is the current complete filing
 for the named manager and quarter; exact CUSIP and reported class required.
 """
-from filing_extract import _parse,_local,_text,_children,_num,_json_num,_iso
+from filing_extract import _parse,_local,_text,_children,_num,_json_num,_iso,_valid_cusip
 from datetime import datetime,date
 import re
 
@@ -12,14 +12,7 @@ def _date(s):
     try: return datetime.strptime(s,'%m-%d-%Y').date()
     except (TypeError,ValueError): return None
 
-def _cusip_valid(c):
-    if not isinstance(c,str) or not re.fullmatch(r'[A-Z0-9*@#]{8}[0-9]',c): return False
-    nums=[]
-    for i,x in enumerate(c[:8]):
-        n=int(x) if x.isdigit() else ord(x)-ord('A')+10 if x.isalpha() else {'*':36,'@':37,'#':38}[x]
-        if i%2:n*=2
-        nums.extend(divmod(n,10))
-    return (10-sum(nums)%10)%10==int(c[-1])
+_cusip_valid=_valid_cusip
 
 def _one(x,path):
     raw=_text(x,path); n=_num(raw)
@@ -71,4 +64,10 @@ def extract_manager_positions(header_xml,table_xml,*,manager_cik,filing_date,rep
                     'otherIncludedManagersCount':included,'votes':votes,'confidentialOmissions':confidential,
                     'row':idx+1,'filingUrl':header_url,'tableUrl':table_url,
                     'basis':'One reported holdings row; may include shared managers or confidential omissions; not institutional ownership total or real-time.'})
+    keys=[(r['managerCik'],r['cusip'],r['securityClass'],r['reportDate'],r['shares'],r['reportedMarketValueUsd'],
+           r['investmentDiscretion'],r['otherManagers'],tuple(r['votes'].items())) for r in out]
+    if len(keys)!=len(set(keys)):
+        # Identical rows may be a filing error or indistinguishable holdings.
+        # Do not duplicate or silently collapse; withhold this selected report.
+        return []
     return out

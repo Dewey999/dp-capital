@@ -5,7 +5,7 @@ import re
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
-from filing_extract import extract_segments, extract_form4, segment_structure, _parse, _local
+from filing_extract import extract_segments, extract_form4, segment_structure, parse_xbrl, _issuer_context, _parse, _local
 from beneficial_extract import extract_beneficial
 from financial_health_evidence import extract_financial_health_evidence
 from html.parser import HTMLParser
@@ -25,29 +25,38 @@ def parse_labels(raw):
     root=_parse(raw)
     result={}
     for link in root.iter():
-        if _local(link.tag)!='labelLink': continue
-        loc={x(n,'label'):x(n,'href').rsplit('#',1)[-1] for n in link if _local(n.tag)=='loc' and '#' in x(n,'href')}
+        if link.tag!='{http://www.xbrl.org/2003/linkbase}labelLink': continue
+        locs={}
+        for n in link:
+            if n.tag=='{http://www.xbrl.org/2003/linkbase}loc' and '#' in x(n,'href'):
+                locs.setdefault(x(n,'label'),set()).add(x(n,'href').rsplit('#',1)[-1])
+        loc={k:next(iter(v)) for k,v in locs.items() if len(v)==1}
         label={}
         for n in link:
-            if _local(n.tag)!='label' or n.get(_LANG,'').lower() not in ('en','en-us'): continue
+            if n.tag!='{http://www.xbrl.org/2003/linkbase}label' or n.get(_LANG,'').lower() not in ('en','en-us'): continue
             role=x(n,'role').rsplit('/',1)[-1]
-            if role not in ('label','terseLabel'): continue
+            if role not in ('label','terseLabel','documentation'): continue
             name=' '.join(''.join(n.itertext()).split())
             name=re.sub(r'\s*\[Member\]\s*$','',name,flags=re.I)
             if name and len(name)<=180:
                 label.setdefault(x(n,'label'),[]).append((role,name))
         for n in link:
-            if _local(n.tag)!='labelArc': continue
+            if n.tag!='{http://www.xbrl.org/2003/linkbase}labelArc': continue
             member=loc.get(x(n,'from'))
             if not member or '_' not in member: continue
             prefix,local=member.split('_',1)
-            if not local.endswith('Member') and local!='RevenueNotFromContractWithCustomer': continue
+            if not local.endswith('Member') and local not in ('RevenueNotFromContractWithCustomer','InterestIncomeExpenseNetFullTaxEquivalentBasisAfterTax','RevenuesNetOfInterestExpenseFullTaxEquivalentBasis','RevenueForReportableSegments'): continue
             for role,name in label.get(x(n,'to'),[]):
                 result.setdefault(prefix+':'+local,{}).setdefault(role,set()).add(name)
     labels={}
     for member,roles in result.items():
-        names=roles.get('terseLabel',roles.get('label',set()))
-        if len(names)==1: labels[member]=next(iter(names))
+        if member.rsplit(':',1)[-1] in ('InterestIncomeExpenseNetFullTaxEquivalentBasisAfterTax','RevenuesNetOfInterestExpenseFullTaxEquivalentBasis','RevenueForReportableSegments'):
+            names=roles.get('label',set())
+            docs=roles.get('documentation',set())
+            if len(names)==1 and len(docs)==1: labels[member]=next(iter(names))+' | '+next(iter(docs))
+        else:
+            names=roles.get('terseLabel',roles.get('label',set()))
+            if len(names)==1: labels[member]=next(iter(names))
     return labels
 
 def quarter_start(instance,report_date,issuer_cik,*,annual=False,_root=None):
@@ -56,18 +65,15 @@ def quarter_start(instance,report_date,issuer_cik,*,annual=False,_root=None):
     if not end: return None
     ids={}
     for c in root:
-        if _local(c.tag)!='context': continue
+        if c.tag!='{http://www.xbrl.org/2003/instance}context' or not _issuer_context(c,issuer_cik): continue
         sub={_local(n.tag):(n.text or '').strip() for n in c.iter()}
         if any(_local(n.tag) in ('explicitMember','typedMember') for n in c.iter()): continue
-        try:
-            if int(sub.get('identifier',''))!=int(issuer_cik): continue
-        except ValueError: continue
         start=valid_date(sub.get('startDate'))
         low,high=(350,380) if annual else (70,110)
         if start and sub.get('endDate')==report_date and low<=(end-start).days+1<=high:
             ids[c.get('id')]=start.isoformat()
     starts={ids[n.get('contextRef')] for n in root if _local(n.tag) in
-            ('Revenues','RevenueFromContractWithCustomerExcludingAssessedTax','SalesRevenueNet','RevenuesNetOfInterestExpense') and n.get('contextRef') in ids}
+            ('Revenues','RevenueFromContractWithCustomerExcludingAssessedTax','SalesRevenueNet','RevenuesNetOfInterestExpense','RegulatedAndUnregulatedOperatingRevenue','RevenueForReportableSegments','RevenuesNetOfInterestExpenseFullTaxEquivalentBasis') and re.match(r'^\{https?://fasb\.org/us-gaap/\d{4}\}',n.tag) and n.get('contextRef') in ids}
     return next(iter(starts)) if len(starts)==1 else None
 
 def filing_records(submissions,cik,asof):
@@ -137,6 +143,31 @@ def _earnings_event(raw,row,ticker,asof):
             clause=visible[max(0,dm.start()-95):dm.end()+170]
             if re.search(r'\b(?:hereby furnishes|furnishes)\b.{0,100}\b(?:news|press|earnings) release,? dated\b',clause,re.I) and re.search(r'announcing (?:first|second|third|fourth) quarter (?:\d{4} )?results',clause,re.I) and re.search(r'included as Exhibit 99\.1',clause,re.I) and not uncertain.search(clause):
                 candidates.append(clause);break
+    if not candidates:
+        # Narrow issuer-attested completed releases from the actual Item 2.02
+        # body only. Date must match reportDate; neither metadata alone nor a
+        # nearby investor call qualifies. Reluctant bounded clauses avoid
+        # swallowing later net-income/call statements.
+        body=re.search(r'\bItem\s+2\.02\.?\s+Results of Operations and Financial Condition\.?\s+(.{1,1800}?)(?:\bItem\s+(?:[3-9]\.\d{2})\b|\bSECTION\s+9\b|$)',visible,re.I)
+        if not body:
+            body=re.search(r'\bResults of Operations and Financial Condition\.?\s+(.{1,1800}?)(?:\bItem\s+(?:[3-9]\.\d{2})\b|\bSECTION\s+9\b|$)',visible,re.I)
+        if body:
+            section=body.group(1).strip()
+            date=r'(?:'+re.escape(date_text)+'|'+re.escape(row['reportDate'])+r')'
+            # Submission metadata can describe a multi-item event preceding the
+            # earnings release; do not infer a later date from body text.
+            on=r'^On\s+'+date+r'\s*,\s*'
+            actual_patterns=[
+                on+r'.{1,150}?\bannounced financial results for the (?:first|second|third|fourth) quarter\b',
+                on+r'.{1,150}?\bissued a press release announcing the Company[’\x27]s earnings for the (?:first|second|third|fourth) quarter\b',
+                on+r'.{1,150}?\bposted on its website a news release announcing (?:first|second|third|fourth) quarter financial results\b',
+                r'^Attached as Exhibit 99\.1 is a copy of a press release of .{1,150}?,\s*dated\s+'+date+r'\s*,\s*reporting (?:the )?[Cc]ompany[’\x27]s financial results for the (?:first|second|third|fourth) quarter\b',
+            ]
+            for index,pattern in enumerate(actual_patterns):
+                match=re.search(pattern,section,re.I)
+                if not match or uncertain.search(match.group()):continue
+                if index<3 and not re.search(r'(?:press|news) release.{0,300}?(?:attached.{0,70}?Exhibit 99(?:\.1)?\b|furnished.{0,80}?exhibit to this Form 8-K\b)',section,re.I):continue
+                candidates.append(match.group());break
     if not candidates: return None
     # Primary filing is not the exhibit. Use date only, never infer a
     # trading-session label from conference calls or acceptance metadata.
@@ -144,10 +175,28 @@ def _earnings_event(raw,row,ticker,asof):
     return ({'date':row['reportDate'],'filed':row['date'],'form':row['form'],'url':filing_url(row),
              'timingVerified':False,'evidence':candidates[0][:500],**(timing or {})})
 
+class IndexVerifiedLabelAbsent(RuntimeError):
+    """Offline/caller-provided same-accession directory witness, not HTTP 404."""
+
+def verified_index_label_absent(raw,path):
+    """Verify actual SEC directory listing shows exact label missing and same
+    stem schema present. No fetch; live route does not auto-request an index."""
+    import json
+    if not isinstance(path,str) or not re.fullmatch(r'/Archives/edgar/data/\d+/\d{18}/[A-Za-z0-9_.-]+_lab\.xml',path):return False
+    try:
+        obj=json.loads(raw); directory=obj['directory']
+        base,name=path.rsplit('/',1)
+        if directory['name']!=base:return False
+        items=directory['item']
+        names=[i['name'] for i in items]
+        if len(names)!=len(set(names)):return False
+        return name not in names and name[:-8]+'.xsd' in names
+    except (TypeError,KeyError,ValueError):return False
+
 def _confirmed_label_missing(exc):
     # Only explicit not-found transport status qualifies; no fallback on
     # rate-limit, gate denial, timeouts, generic missing or parsing failures.
-    return getattr(exc,'code',None)==404 or getattr(exc,'http_status',None)==404 or str(exc)=='SEC HTTP 404.'
+    return isinstance(exc,IndexVerifiedLabelAbsent) or getattr(exc,'code',None)==404 or getattr(exc,'http_status',None)==404 or str(exc)=='SEC HTTP 404.'
 
 def _schema_label_path(parsed_instance,base,stem):
     refs=[n for n in parsed_instance if n.tag=='{http://www.xbrl.org/2003/linkbase}schemaRef']
@@ -191,7 +240,7 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
             instance_path=latest['base']+stem+'_htm.xml'
             labels_path=latest['base']+stem+'_lab.xml'
             instance=fetch_bytes(instance_path)
-            parsed_instance=_parse(instance)
+            parsed_instance,instance_namespaces=parse_xbrl(instance)
             out['segmentStructure']=segment_structure(instance,end=latest['reportDate'],issuer_cik=cik,_root=parsed_instance)
             if out['segmentStructure']:
                 out['segmentStructure'].update(filed=latest['date'],url=filing_url(latest))
@@ -205,7 +254,7 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
                 labels_raw=fetch_bytes(schema_path)
                 if not any(n.tag=='{http://www.xbrl.org/2003/linkbase}labelLink' for n in _parse(labels_raw).iter()):
                     raise ValueError('Filing schema contains no embedded labels')
-                labels_path=schema_path;label_source='same-accession schema embedded label linkbase'
+                labels_path=schema_path;label_source='same-accession schema embedded label linkbase (verified index absence)' if isinstance(exc,IndexVerifiedLabelAbsent) else 'same-accession schema embedded label linkbase'
             try:
                 out['financialHealthEvidence']=extract_financial_health_evidence(instance,labels_raw,cik=cik,end=latest['reportDate'],
                     accession=latest['accession'],filed=latest['date'],instance_url='https://www.sec.gov'+instance_path,labels_url='https://www.sec.gov'+labels_path)
@@ -213,11 +262,11 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
                 out['limitations'].append('Optional filing health evidence unavailable; no estimated debt substitute.')
             start=quarter_start(instance,latest['reportDate'],cik,_root=parsed_instance)
             labels=parse_labels(labels_raw)
-            result=extract_segments(instance,start=start,end=latest['reportDate'],reported_labels=labels,issuer_cik=cik,_root=parsed_instance)
+            result=extract_segments(instance,start=start,end=latest['reportDate'],reported_labels=labels,issuer_cik=cik,_root=parsed_instance,_namespaces=instance_namespaces)
             period_type='quarterly'
             if not result and latest['form'] in ('10-K','10-K/A'):
                 start=quarter_start(instance,latest['reportDate'],cik,annual=True,_root=parsed_instance)
-                result=extract_segments(instance,start=start,end=latest['reportDate'],reported_labels=labels,issuer_cik=cik,_root=parsed_instance)
+                result=extract_segments(instance,start=start,end=latest['reportDate'],reported_labels=labels,issuer_cik=cik,_root=parsed_instance,_namespaces=instance_namespaces)
                 period_type='annual'
             if result:
                 out.update(result)
@@ -301,7 +350,7 @@ def enrich(data,uid):
         return extract_details(profile,ticker,cik,_bytes)
     # Keep base filing data independent of optional Q4 recovery. An explicit Q4
     # request can reuse the cached base even if its exhibit fetch fails.
-    out=cached(('sec-fundamental-filings-v4',cik,ticker),1800,load,cache_if=lambda r:bool(r['filings']) and not r['partial'])
+    out=cached(('sec-fundamental-filings-v5',cik,ticker),1800,load,cache_if=lambda r:bool(r['filings']) and not r['partial'])
     q4=data.get('q4End')
     if out.get('identityVerified') is False:
         from sec_reliability import invalidate
