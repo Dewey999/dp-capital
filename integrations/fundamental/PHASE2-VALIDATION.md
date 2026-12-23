@@ -1,5 +1,7 @@
 # Phase 2 financial data integrity and validation
 
+> Historical Phase 1/2 review checkpoint. Superseded for current decisions by [Phase 3 actual validation](../../docs/ai/FUNDAMENTAL_INTELLIGENCE_PHASE3.md) and its source-specific reports. Retained for reproducibility.
+
 ## Release scope
 
 Review-only code, no deployment, no live-dashboard login, no keys or subscriptions, and

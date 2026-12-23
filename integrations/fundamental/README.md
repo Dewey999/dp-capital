@@ -1,5 +1,7 @@
 # Fundamental Intelligence SEC review adapter (not deployed)
 
+> Historical Phase 1/2 review checkpoint. Superseded for current decisions by [Phase 3 actual validation](../../docs/ai/FUNDAMENTAL_INTELLIGENCE_PHASE3.md) and its source-specific reports. Retained for reproducibility.
+
 Pure normalization and offline installer for an explicit, authenticated POST
 `sec-fundamentals` route. Source audit used archived backend shapes; the actual
 serving source must be freshly exported and reviewed before any deployment. This

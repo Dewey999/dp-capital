@@ -9,7 +9,7 @@ def once(s,old,new):
 
 def install(root):
     root=Path(root); main=root/'main.py'
-    modules=['filing_extract.py','sec_filing_details.py']
+    modules=['filing_extract.py','sec_filing_details.py','beneficial_extract.py','reported_q4_eps.py','exhibit_discovery.py','q4_exhibit_validation.py']
     if any((root/x).exists() for x in modules): raise ValueError('Existing filing candidate; stop.')
     s=main.read_text()
     s=once(s,'import edgar\n','import edgar\nimport sec_filing_details\n')

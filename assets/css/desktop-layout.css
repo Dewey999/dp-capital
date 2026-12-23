@@ -133,6 +133,11 @@ html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{height:var(--dp-gr
 #earnBody .fi-track i{position:absolute;height:100%;border-radius:4px;background:#42b79f}
 #earnBody .fi-track .negative{background:var(--red)}
 #earnBody .fi-segments{display:grid;grid-template-columns:minmax(105px,145px) minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+#earnBody .fi-segments-table{grid-template-columns:minmax(0,1fr)}
+#earnBody .fi-segment-reconciliation{grid-column:1/-1;border-top:1px solid var(--border);padding-top:8px;margin-top:2px}
+#earnBody .fi-segment-total{font-weight:650}
+#earnBody .fi-segment-negative b{color:var(--red)}
+#earnBody .fi-subheading{font-size:12px;color:var(--muted);margin:12px 0 3px}
 #earnBody .fi-segments svg{display:block;width:100%;max-height:145px;overflow:visible}
 #earnBody .fi-segment-label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;font-size:12px;padding:4px 0}
 #earnBody .fi-segment-label i{width:8px;height:8px;border-radius:50%}
@@ -143,7 +148,10 @@ html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{height:var(--dp-gr
 #earnBody .fi-list{display:grid;gap:6px;margin:7px 0}
 #earnBody .fi-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
 #earnBody .fi-row a{color:var(--text);overflow-wrap:anywhere;text-decoration:underline}
+#earnBody .fi-row .fi-inline-source{font-size:10px;color:var(--muted);margin-left:6px;white-space:nowrap}
 #earnBody .fi-row small{text-align:right;white-space:nowrap}
+#earnBody .fi-more summary{cursor:pointer;color:var(--muted);font-size:11px;margin-top:8px}
+#earnBody .fi-more summary:hover{text-decoration:underline}
 #earnBody #fiChartDetail,#earnBody #fiSegmentDetail{display:block;min-height:1.2em;overflow-wrap:anywhere}
 #earnBody .fi-source-links{display:flex;flex-wrap:wrap;gap:4px 9px;margin-top:5px;font-size:10px}
 #earnBody .fi-source-links:empty{display:none}

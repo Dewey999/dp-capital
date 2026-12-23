@@ -1,5 +1,7 @@
 # SEC filing-level review candidate
 
+> Historical Phase 1/2 review checkpoint. Superseded for current decisions by [Phase 3 actual validation](../../docs/ai/FUNDAMENTAL_INTELLIGENCE_PHASE3.md) and its source-specific reports. Retained for reproducibility.
+
 No network calls, no dependencies, no credentials, no engine/dashboard changes. Python stdlib only. This module parses caller-supplied official SEC filing instance XML and raw Form 4 XML, and is not a production service.
 
 ## Evidence and limitations

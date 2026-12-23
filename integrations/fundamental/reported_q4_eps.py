@@ -1,0 +1,141 @@
+"""Optional filing-route Q4 reported EPS helper.
+
+No network by import; caller supplies existing authenticated SEC transport and
+SEC-only cache. Client must explicitly request q4End only after core response.
+Never writes/overrides core results. No ticker-specific values or filenames.
+"""
+import datetime as dt
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+from exhibit_discovery import official_exhibit_url,ACC,NAME
+from q4_exhibit_validation import direct_table_eps
+
+class PrimaryCIK(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True); self.active=False; self.buf=[]; self.values=[]
+    def handle_starttag(self,tag,attrs):
+        if tag=="ix:nonnumeric" and dict(attrs).get("name","").lower()=="dei:entitycentralindexkey":
+            self.active=True;self.buf=[]
+    def handle_data(self,value):
+        if self.active:self.buf.append(value)
+    def handle_endtag(self,tag):
+        if tag=="ix:nonnumeric" and self.active:
+            raw="".join(self.buf).strip();self.active=False
+            if not raw.isdecimal(): self.values.append(None)
+            else:self.values.append(int(raw))
+
+def match_primary_cik(raw,cik):
+    if not isinstance(raw,bytes) or len(raw)>3_000_000:return False
+    parser=PrimaryCIK()
+    try:parser.feed(raw.decode("utf-8",errors="replace"))
+    except (UnicodeError,ValueError):return False
+    return bool(parser.values) and set(parser.values)=={cik}
+
+def date(value):
+    try:return dt.date.fromisoformat(value)
+    except (TypeError,ValueError):return None
+
+def latest_annual(submissions,cik,asof):
+    if not isinstance(submissions,dict) or str(submissions.get("cik","")).lstrip("0")!=str(cik):return None
+    rec=submissions.get("filings",{}).get("recent",{})
+    rows=[]
+    for form,acc,report,filed in zip(*(rec.get(k,[]) for k in ("form","accessionNumber","reportDate","filingDate"))):
+        end=date(report);day=date(filed)
+        # Original annual report, not amended Part III filing or S-1.
+        if form!="10-K" or not isinstance(acc,str) or not ACC.fullmatch(acc) or not end or not day or not end<=day<=asof:continue
+        rows.append((end,day,acc))
+    if not rows:return None
+    newest=max(r[0] for r in rows)
+    return min((r for r in rows if r[0]==newest),key=lambda r:r[1])
+
+def relevant_earnings(submissions,annual,asof):
+    end,annual_filed,_=annual;rec=submissions.get("filings",{}).get("recent",{})
+    out=[]
+    for form,acc,filed,primary,items in zip(*(rec.get(k,[]) for k in ("form","accessionNumber","filingDate","primaryDocument","items"))):
+        day=date(filed)
+        if form not in ("8-K","8-K/A") or not day or not 0<(day-end).days<=120 or day>asof:continue
+        if not isinstance(acc,str) or not ACC.fullmatch(acc) or not isinstance(primary,str) or not NAME.fullmatch(primary) or primary in (".",".."):continue
+        if not isinstance(items,str) or "2.02" not in {x.strip() for x in items.split(",")}:continue
+        out.append((abs((annual_filed-day).days),day,acc,primary))
+    # Economic release nearest original 10-K filed date usually corresponds to
+    # same fiscal period; strict exhibit parser independently verifies quarter.
+    return sorted(set(out),key=lambda r:(r[0],-r[1].toordinal(),r[2]))[:2]
+
+def amendment_warnings(submissions,annual,eligible,asof):
+    end,annual_filed,_=annual
+    rec=submissions.get("filings",{}).get("recent",{})
+    candidate_accessions={r[2] for r in eligible}
+    rows=list(zip(*(rec.get(k,[]) for k in ("form","accessionNumber","reportDate","filingDate","items"))))
+    candidate_report_dates={report for form,acc,report,filed,items in rows if acc in candidate_accessions and form=="8-K"}
+    candidate_filing_dates={r[1] for r in eligible}
+    annual_amended=False;earnings_amended=False
+    for form,acc,report,filed,items in rows:
+        filed_day=date(filed);report_day=date(report)
+        if not filed_day or filed_day>asof:continue
+        if form=="10-K/A" and report_day==end and filed_day>=annual_filed:
+            annual_amended=True
+        if form=="8-K/A" and isinstance(items,str) and "2.02" in {x.strip() for x in items.split(",")}:
+            # Same report-date amendments may revise the earnings release. If
+            # the amendment lacks a reliable report date but falls in the
+            # candidate fiscal window, also fail closed rather than choose.
+            if (report in candidate_report_dates or (not report_day and
+                    0<(filed_day-end).days<=120) or acc in candidate_accessions):
+                earnings_amended=True
+    return annual_amended,earnings_amended
+
+def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get=None):
+    """Return independent filing-derived facts and partial status.
+
+    fetch_bytes(path) is existing SEC only governor/transport. cache_get is the
+    existing SEC compact result cache (key,ttl,load,cache_if=...). At most two
+    primary candidates and one exhibit each, stops first verified exact result.
+    Any network error stops rather than automatic retry/fan-out. Empty normal
+    result can be cached 30min; transient failures are not retained. Only the
+    official original latest 10-K period can be requested.
+    """
+    asof=asof or dt.datetime.now(dt.timezone.utc).date()
+    out={"reportedQuarterlyEps":[],"partial":False,"limitations":[]}
+    if q4_end is None:return out
+    requested=date(q4_end); annual=latest_annual(submissions,cik,asof)
+    if not annual or not requested or annual[0]!=requested:
+        out["limitations"].append("Requested period is not the latest original SEC annual fiscal year end.")
+        return out
+    eligible=relevant_earnings(submissions,annual,asof)
+    annual_amended,earnings_amended=amendment_warnings(submissions,annual,eligible,asof)
+    if annual_amended:
+        out["limitations"].append("Annual report was subsequently amended; EPS is reported in the original earnings exhibit, not independently restatement-adjusted.")
+    if earnings_amended:
+        out["limitations"].append("Potential earnings-release amendment; original exhibit EPS withheld pending review.")
+        return out
+    eligible=[r for r in eligible if r[2] not in {a for f,a in zip(submissions["filings"]["recent"].get("form",[]),submissions["filings"]["recent"].get("accessionNumber",[])) if f=="8-K/A"}]
+    for _,filed,accession,primary in eligible:
+        prefix=f"/Archives/edgar/data/{cik}/{accession.replace('-','')}/"
+        def load():
+            raw=fetch_bytes(prefix+primary)
+            if not match_primary_cik(raw,cik):return {"reason":"Unverified issuer on primary 8-K."}
+            url=official_exhibit_url(raw,cik,accession,primary)
+            if not url:return {"reason":"No unique same-accession Exhibit 99.1."}
+            path=urlsplit(url).path
+            if not path.startswith(prefix):return {"reason":"Exhibit scope mismatch."}
+            exhibit=fetch_bytes(path)
+            value=direct_table_eps(exhibit,requested)
+            if value is None:return {"reason":"No unambiguous reported GAAP diluted EPS for exact fiscal period."}
+            return {"end":requested.isoformat(),"value":value,"method":"reported_earnings_exhibit","url":url,
+                    "filed":filed.isoformat(),"accession":accession,"primaryUrl":"https://www.sec.gov"+prefix+primary,
+                    "annualAccession":annual[2]}
+        try:
+            key=("sec-reported-q4-eps-v1",cik,accession,requested.isoformat())
+            result=cache_get(key,1800,load) if cache_get else load()
+        except (RuntimeError,OSError,ValueError,TypeError):
+            out["partial"]=True;out["limitations"].append("SEC Q4 exhibit unavailable; retry manually later.")
+            return out
+        if "value" in result:
+            out["reportedQuarterlyEps"].append(result)
+            return out
+        out["limitations"].append(result["reason"])
+    return out
+
+def recover_q4_eps(submissions,ticker,cik,q4End,fetch_bytes,asof=None,*,cache_get=None):
+    """Filing-route contract; ticker is the already-validated selected symbol."""
+    result=recover_reported_q4(submissions,cik,q4End,fetch_bytes,asof,cache_get=cache_get)
+    return {"ticker":ticker,**result}

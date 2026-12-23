@@ -12,7 +12,8 @@ def install(root):
     main=root/"main.py"
     edgar=root/"edgar.py"
     module=root/"sec_fundamentals.py"
-    if module.exists(): raise ValueError("Existing candidate; stop.")
+    precision=root/"ttm_source_reconciliation.py"
+    if module.exists() or precision.exists(): raise ValueError("Existing candidate; stop.")
     a=main.read_text()
     b=edgar.read_text()
     a=once(a,"import edgar\n","import edgar\nimport sec_fundamentals\n")
@@ -46,8 +47,9 @@ def _fundamental_submissions(cik):
 """+old
     b=once(b,old,isolated)
     c=Path(__file__).with_name("sec_fundamentals.py").read_text()
-    for s in (a,b,c): ast.parse(s)
-    main.write_text(a); edgar.write_text(b); module.write_text(c)
+    d=Path(__file__).with_name("ttm_source_reconciliation.py").read_text()
+    for s in (a,b,c,d): ast.parse(s)
+    main.write_text(a); edgar.write_text(b); module.write_text(c); precision.write_text(d)
 
 if __name__=="__main__":
     if len(sys.argv)!=2: raise SystemExit("Usage: python install_sec_fundamentals.py EXPORTED_BACKEND_DIRECTORY")

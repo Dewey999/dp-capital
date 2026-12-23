@@ -6,6 +6,7 @@ import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from filing_extract import extract_segments, extract_form4, _parse, _local
+from beneficial_extract import extract_beneficial
 from html.parser import HTMLParser
 
 _ACC=re.compile(r'^\d{10}-\d{2}-\d{6}$')
@@ -39,7 +40,7 @@ def parse_labels(raw):
             member=loc.get(x(n,'from'))
             if not member or '_' not in member: continue
             prefix,local=member.split('_',1)
-            if not local.endswith('Member'): continue
+            if not local.endswith('Member') and local!='RevenueNotFromContractWithCustomer': continue
             for role,name in label.get(x(n,'to'),[]):
                 result.setdefault(prefix+':'+local,{}).setdefault(role,set()).add(name)
     labels={}
@@ -65,7 +66,7 @@ def quarter_start(instance,report_date,issuer_cik,*,annual=False):
         if start and sub.get('endDate')==report_date and low<=(end-start).days+1<=high:
             ids[c.get('id')]=start.isoformat()
     starts={ids[n.get('contextRef')] for n in root if _local(n.tag) in
-            ('Revenues','RevenueFromContractWithCustomerExcludingAssessedTax','SalesRevenueNet') and n.get('contextRef') in ids}
+            ('Revenues','RevenueFromContractWithCustomerExcludingAssessedTax','SalesRevenueNet','RevenuesNetOfInterestExpense') and n.get('contextRef') in ids}
     return next(iter(starts)) if len(starts)==1 else None
 
 def filing_records(submissions,cik,asof):
@@ -82,7 +83,7 @@ def filing_records(submissions,cik,asof):
         basename=document.rsplit('/',1)[-1]
         if not _DOC.fullmatch(basename) or basename in ('.','..'): continue
         rows.append({'form':form,'accession':accession,'date':filed,'reportDate':reported,
-                    'items':items.get(accession,''),'doc':basename,'primaryDocument':document if re.fullmatch(r'(?:xslF345X[0-9]+/)?[A-Za-z0-9_.-]+',document) else basename,'base':f'/Archives/edgar/data/{int(cik)}/{accession.replace("-","")}/',
+                    'items':items.get(accession,''),'doc':basename,'primaryDocument':document if re.fullmatch(r'(?:(?:xslF345X[0-9]+|xslSCHEDULE_13[DG]_X[0-9]+)/)?[A-Za-z0-9_.-]+',document) else basename,'base':f'/Archives/edgar/data/{int(cik)}/{accession.replace("-","")}/',
                     'description':{'4':'Insider ownership change','4/A':'Amended insider ownership change'}.get(form,form)})
     return sorted(rows,key=lambda r:(r['date'],r['accession']),reverse=True)
 
@@ -113,9 +114,19 @@ def _earnings_event(raw,row,ticker,asof):
     actual=re.compile(r'\b(?:issued|released|published|announced|reported)\b.{0,120}\b(?:financial results|earnings results|results of operations|quarterly results)\b',re.I)
     uncertain=re.compile(r'\b(?:will|expects?|scheduled|planned|may|might|if|not|forthcoming)\b',re.I)
     candidates=[]
-    for sentence in re.split(r'[.!?;]\s+',visible):
-        if len(sentence)<=500 and date_pattern.search(sentence) and actual.search(sentence) and not uncertain.search(sentence):
-            candidates.append(sentence)
+    # Match the explicit "On [release date]," clause, preserving issuer abbreviations.
+    for dm in date_pattern.finditer(visible):
+        sentence=visible[max(dm.start()-3,0):dm.end()+360]
+        if not re.match(r'On\s+',sentence,re.I): continue
+        # Stop after the explicit completed release action and period. No filing
+        # acceptance or call-time assumption. Present-tense issuing a release
+        # is accepted only with explicit contemporaneous published exhibit.
+        action=re.search(r'\b(?:issued|released|published|announced|reported)\b.{0,140}\b(?:financial results|earnings results|results of operations|quarterly results|results for the (?:quarter|three|nine|year))\b',sentence,re.I)
+        progressive=re.search(r'\bis issuing a press release\b.{0,120}\bfinancial results\b',sentence,re.I)
+        match=action or progressive
+        if not match or uncertain.search(sentence[:match.end()]): continue
+        if progressive and not re.search(r'press release is furnished as Exhibit 99\.1',visible,re.I): continue
+        candidates.append(sentence[:match.end()][:300])
     if not candidates: return None
     # Primary filing is not the exhibit. Use date only, never infer a
     # trading-session label from conference calls or acceptance metadata.
@@ -123,13 +134,13 @@ def _earnings_event(raw,row,ticker,asof):
     return ({'date':row['reportDate'],'filed':row['date'],'form':row['form'],'url':filing_url(row),
              'timingVerified':False,'evidence':candidates[0][:500],**(timing or {})})
 
-def extract_details(submissions,ticker,cik,fetch_bytes,asof=None):
+def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_beneficial=True):
     asof=asof or dt.datetime.now(dt.timezone.utc).date()
-    out={'ticker':ticker,'source':'SEC EDGAR','asOf':str(asof),'segments':[],'segmentPeriod':None,
-         'insiders':[],'filings':[],'earningsEvents':[],'partial':False,'ownership':{'institutionalPct':None,'insiderPct':None,'holders':[],'period':None},
+    out={'ticker':ticker,'source':'SEC EDGAR','asOf':str(asof),'segments':[],'segmentPeriod':None,'segmentReconciliation':[],
+         'insiders':[],'filings':[],'earningsEvents':[],'partial':False,'ownership':{'institutionalPct':None,'insiderPct':None,'holders':[],'beneficialHolders':[],'period':None},
          'limitations':['Institutional holdings/position changes require a separately verified holdings universe; issuer filings cannot establish aggregate institutional ownership.','Form 4 reports transactions, not aggregate insider ownership. Ownership metrics remain unavailable.']}
     rows=filing_records(submissions,cik,asof)
-    for f in ('10-K','10-Q','8-K','4','4/A','10-K/A','10-Q/A','8-K/A','SC 13D','SC 13G','SCHEDULE 13D','SCHEDULE 13G'):
+    for f in ('10-K','10-Q','8-K','4','4/A','10-K/A','10-Q/A','8-K/A'):
         for row in [r for r in rows if r['form']==f][:3]:
             out['filings'].append({k:row[k] for k in ('form','date','description','reportDate')}|{'url':filing_url(row)})
     out['filings'].sort(key=lambda r:r['date'],reverse=True)
@@ -158,10 +169,11 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None):
             out['limitations'].append('Latest filing segment data unavailable; no estimated substitute.')
     # Limit to 3 recent original forms, not an enumeration of insider trades.
     # An amendment may change only some rows; never merge unknown originals and amendments.
-    forms=[r for r in rows if r['form'] in ('4','4/A')][:3]
+    forms=[r for r in rows if r['form']=='4'][:3]
+    amendments=[r for r in rows if r['form']=='4/A']
     for row in forms:
-        if row['form']=='4/A':
-            out['limitations'].append('Recent Form 4 amendment requires reconciliation; amendment is linked, not counted as a separate trade.')
+        if any(a['date']>=row['date'] and a['reportDate']==row['reportDate'] for a in amendments):
+            out['limitations'].append('Potentially amended Form 4 report period withheld pending original/amendment reconciliation.')
             continue
         try:
             if not row['doc'].endswith('.xml'): raise ValueError('Unexpected Form 4 document type')
@@ -170,13 +182,34 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None):
         except (RuntimeError,ValueError,OSError,TypeError,ET.ParseError):
             out['partial']=True
             out['limitations'].append('A recent Form 4 could not be retrieved or parsed.')
-    latest_event=next((r for r in rows if r['form']=='8-K' and isinstance(r['items'],str)
-                       and '2.02' in [x.strip() for x in r['items'].split(',')]),None)
-    if latest_event:
+    if include_beneficial:
+        # Review-only until actual full XML transport/coverage validation.
+        # SEC submissions can list filings BY a company about another issuer:
+        # never show holdings or links unless XML subject CIK matches.
+        forms13=('SCHEDULE 13D','SCHEDULE 13D/A','SCHEDULE 13G','SCHEDULE 13G/A')
+        for row in [r for r in rows if r['form'] in forms13][:1]:
+            try:
+                if not row['doc'].endswith('.xml'): continue
+                found=extract_beneficial(fetch_bytes(row['base']+row['doc']),issuer_cik=cik,
+                                         filing_date=row['date'],official_url=filing_url(row))
+                if found:
+                    out['ownership']['beneficialHolders'].extend(found)
+                    out['filings'].append({'form':row['form'],'date':row['date'],'description':'Beneficial ownership disclosure; subject verified','reportDate':row['reportDate'],'url':filing_url(row)})
+                else: out['limitations'].append('Most recent Schedule 13D/G did not establish a matching subject issuer and class; no holding inferred.')
+            except (RuntimeError,ValueError,OSError,TypeError,ET.ParseError):
+                out['partial']=True
+                out['limitations'].append('A recent beneficial ownership filing could not be verified.')
+        out['limitations'].append('Beneficial ownership reports are a bounded sample (up to one filing); may overlap, include convertibles or options, and are not aggregated.')
+    else:
+        out['limitations'].append('Beneficial ownership extraction awaits full XML validation; no issuer-wide percentage inferred.')
+    out['filings'].sort(key=lambda r:r['date'],reverse=True)
+    latest_events=[r for r in rows if r['form']=='8-K' and isinstance(r['items'],str)
+                       and '2.02' in [x.strip() for x in r['items'].split(',')]][:2]
+    for latest_event in latest_events:
         try:
             event=_earnings_event(fetch_bytes(latest_event['base']+latest_event['doc']),latest_event,ticker,asof)
             if event: out['earningsEvents'].append(event)
-            else: out['limitations'].append('Latest Item 2.02 release date not independently verified from filing text.')
+            else: out['limitations'].append('An Item 2.02 date was withheld because actual earnings release was not independently verified from filing text.')
         except (RuntimeError,ValueError,OSError,TypeError,ET.ParseError):
             out['partial']=True
             out['limitations'].append('Latest Item 2.02 filing unavailable.')
@@ -185,29 +218,15 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None):
     return out
 
 def _bytes(path):
-    """Exact SEC host, no redirects, same throttle as existing SEC JSON route."""
+    """Review integration: use existing SEC-only shared governor and bounded transport."""
     import edgar
-    from market import OPENER
     if not re.fullmatch(r'/Archives/edgar/data/\d+/\d{18}/[A-Za-z0-9_.-]+',path):
         raise ValueError('Invalid SEC path')
-    contact=os.environ.get('DP_CAPITAL_SEC_CONTACT','').strip()
-    if not re.fullmatch(r'[!-~]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',contact): raise RuntimeError('SEC contact not configured')
-    with edgar._LOCK:
-        now=time.monotonic()
-        if edgar._next_request-now>1: raise RuntimeError('SEC EDGAR busy')
-        time.sleep(max(0,edgar._next_request-now))
-        edgar._next_request=time.monotonic()+0.5
-    req=urllib.request.Request('https://www.sec.gov'+path,headers={'User-Agent':'DP Capital '+contact,'Accept':'application/xml,text/xml,*/*'})
-    try:
-        with OPENER.open(req,timeout=12) as response:
-            data=response.read(25_000_001)
-        if len(data)>25_000_000: raise RuntimeError('SEC filing exceeds response bound')
-        return data
-    except OSError:
-        raise RuntimeError('SEC filing unavailable') from None
+    return edgar._fundamental_bytes(path)
 
 def enrich(data,uid):
-    from market import TICKER,cached
+    from market import TICKER
+    from sec_reliability import cached
     import edgar
     ticker=data.get('target')
     if not isinstance(ticker,str) or not TICKER.fullmatch(ticker): raise ValueError('Invalid stock symbol')
@@ -221,4 +240,21 @@ def enrich(data,uid):
             profile=cached(('sec-fundamental-submissions-v1',cik),1800,lambda:
                 edgar._request('https://data.sec.gov','/submissions/'+f'CIK{cik:010d}.json'))
         return extract_details(profile,ticker,cik,_bytes)
-    return cached(('sec-fundamental-filings-v1',cik,ticker),1800,load,cache_if=lambda r:bool(r['filings']) and not r['partial'])
+    # Keep base filing data independent of optional Q4 recovery. An explicit Q4
+    # request can reuse the cached base even if its exhibit fetch fails.
+    out=cached(('sec-fundamental-filings-v2',cik,ticker),1800,load,cache_if=lambda r:bool(r['filings']) and not r['partial'])
+    q4=data.get('q4End')
+    if q4 is not None:
+        from reported_q4_eps import recover_q4_eps
+        if not isinstance(q4,str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',q4):
+            raise ValueError('Invalid Q4 period')
+        try:
+            profile=edgar._fundamental_submissions(cik)
+            extra=recover_q4_eps(profile,ticker,cik,q4,_bytes,cache_get=cached)
+            out['reportedQuarterlyEps']=extra['reportedQuarterlyEps']
+            out['partial']=out['partial'] or extra['partial']
+            out['limitations'].extend(extra['limitations'])
+        except RuntimeError:
+            out['partial']=True
+            out['limitations'].append('SEC Q4 source unavailable; no automatic retry.')
+    return out
