@@ -6,7 +6,7 @@ same-context interval. No rounded figure or unknown precision is manufactured.
 """
 import hashlib,re
 from decimal import Decimal,InvalidOperation
-from latest_statement_evidence import (_latest_period,_scope,_unit,_member,_symbol,_cik,_I,_ID,_GAAP,_DEI,_NIL,_METADATA,_MAX)
+from latest_statement_evidence import (_prepare_latest_scope,_cik,_ID,_GAAP,_DEI,_NIL,_METADATA,_MAX)
 TAGS={"CashAndCashEquivalentsAtCarryingValue":"cash","AssetsCurrent":"currentAssets","LiabilitiesCurrent":"currentLiabilities"}
 def interval(value,decimals):
     if decimals=="INF":return value,value
@@ -35,20 +35,14 @@ def evidence(facts):
     return proof
 
 def extract_latest_health_evidence(raw,root,namespaces,*,submissions,ticker,cik,latest,source_url,asof):
-    ticker=_symbol(ticker)
-    if not isinstance(raw,bytes) or len(raw)>12_000_000 or getattr(root,"tag",None)!=_I+"xbrl" or not isinstance(namespaces,dict):return None
-    end=_latest_period(submissions,cik,ticker,latest,source_url,asof)
-    if not end:return None
-    report_end=end.isoformat();scopes={};units={};seen=set()
-    for n in root:
-        if n.tag not in (_I+"context",_I+"unit"):continue
-        eid=n.get("id","")
-        if not _ID.fullmatch(eid) or eid in seen:return None
-        seen.add(eid)
-        if n.tag==_I+"context":
-            start,segment=_scope(n,cik,report_end)
-            if segment is not None:scopes[eid]=(start,_member(segment,namespaces))
-        else:units[eid]=_unit(n,namespaces)
+    prepared=_prepare_latest_scope(raw,root,namespaces,submissions=submissions,ticker=ticker,cik=cik,latest=latest,source_url=source_url,asof=asof)
+    if prepared is None:return None
+    return _extract_latest_health_prepared(raw,root,prepared,cik=cik,latest=latest,source_url=source_url)
+
+def _extract_latest_health_prepared(raw,root,prepared,*,cik,latest,source_url):
+    # Private same-request inputs: created solely by _prepare_latest_scope.
+    ticker,end,scopes,units=prepared
+    report_end=end.isoformat()
     meta={};fields={};tax={}
     for n in root:
         if not isinstance(n.tag,str) or not n.tag.startswith("{"):continue

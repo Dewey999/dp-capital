@@ -51,7 +51,7 @@ def _index_items(raw,base):
     if not isinstance(raw,bytes) or len(raw)>2_000_000:return None
     try:
         d=json.loads(raw)['directory']; items=d['item']
-        if d['name']!=base.rstrip('/') or not isinstance(items,list) or len(items)>500:return None
+        if d['name']!=base.rstrip('/') or not isinstance(items,list) or len(items)>1000:return None
         names=[x['name'] for x in items]
         if any(not isinstance(n,str) or not re.fullmatch(r'[A-Za-z0-9_.-]+',n) or n in ('.','..') for n in names) or len(names)!=len(set(names)):return None
         return set(names)
@@ -80,6 +80,13 @@ def discover_annual(submissions,cik,ticker,fetch,asof):
         index=b.get(t['base']+'index.json')
         p=annual_instance_path(index,t)
         if not p:out['reason']='Exact annual instance not confirmed in same-accession SEC directory';return out
+        # If official index supplies an exact byte size, reject an over-cap
+        # source before starting a large download; missing size retains the
+        # transport's independent hard cap. No speculative alternative.
+        entry=next((r for r in json.loads(index)['directory']['item'] if r.get('name')==p.rsplit('/',1)[1]),{})
+        size=entry.get('size')
+        if (type(size) is int or isinstance(size,str) and size.isdigit()) and int(size)>25_000_000:
+            out['reason']='Official annual instance exceeds bounded SEC file size';return out
         instance=b.get(p)
         result=annual_evidence(instance,submissions=submissions,cik=cik,ticker=ticker,url=HOST+p,asof=asof)
         if not result:out['reason']='Issuer, native currency or annual facts not sufficiently established';return out
@@ -178,13 +185,16 @@ def cached_foreign_annual(ticker,fetch,*,peek,cached,asof=None):
         # Must remain synchronized with the compact core cache key in
         # sec_fundamentals.fundamentals; versioned miss is safe (zero calls).
         core=peek(('sec-fundamentals-v5',cik,ticker))
-        if not isinstance(core,dict) or core.get('ticker')!=ticker or core.get('identityVerified') is not True or core.get('partial') is not False or core.get('profile',{}).get('accountingStandard')!='IFRS':
-            return stop('Foreign IFRS annual proof requires a verified prior fundamental response; reopen the panel manually.')
+        if not isinstance(core,dict) or core.get('ticker')!=ticker or core.get('identityVerified') is not True or core.get('partial') is not False:
+            return stop('Foreign annual proof requires a verified prior fundamental response; reopen the panel manually.')
         submissions=peek(('sec-fundamental-submissions-v1',cik))
         if not isinstance(submissions,dict):return stop('Current SEC issuer profile cache unavailable; reopen the panel manually.')
         target=annual_target(submissions,cik,ticker,asof)
         if not target:return stop('No uniquely current supported foreign annual filing.')
-        result=cached(('sec-foreign-annual-review-v1',cik,ticker,target['accession']),1800,
+        latest=core.get('statementFreshness',{}).get('latestAnnualFiling')
+        if not isinstance(latest,dict) or any(latest.get(k)!=target[v] for k,v in (('end','reportDate'),('filed','filed'),('form','form'),('accession','accession'))):
+            return stop('Current annual filing evidence differs from prior fundamental response; reopen the panel manually.')
+        result=cached(('sec-foreign-annual-review-v2',cik,ticker,target['accession']),1800,
                       lambda:discover_annual(submissions,cik,ticker,fetch,asof),
                       cache_if=lambda r:r.get('status')=='verified-review-only')
         return wrap(result)

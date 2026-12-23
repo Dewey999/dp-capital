@@ -7,11 +7,13 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from filing_extract import extract_segments, extract_form4, segment_structure, parse_xbrl, _issuer_context, _parse, _local
 from beneficial_extract import extract_beneficial, registered_security_scope, title_relation
-from latest_statement_evidence import extract_latest_statement_evidence
-from latest_health_evidence import extract_latest_health_evidence
+from latest_statement_evidence import _prepare_latest_scope, _extract_latest_statement_prepared
+from latest_health_evidence import _extract_latest_health_prepared
 from recognized_borrowing_evidence import extract_recognized_borrowing_evidence
 from period_debt_evidence import extract_period_debt_evidence
 from cash_reconciliation_evidence import extract_cash_reconciliation
+from sector_balance_evidence import extract_sector_balance,enrich_bank_deposits
+from cash_note_evidence import extract_cash_note
 from longterm_carrying_evidence import extract_longterm_carrying
 from financial_health_evidence import extract_financial_health_evidence
 from html.parser import HTMLParser
@@ -299,8 +301,11 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
             instance=fetch_bytes(instance_path)
             parsed_instance,instance_namespaces=parse_xbrl(instance)
             try:
-                out['latestStatementEvidence']=extract_latest_statement_evidence(instance,parsed_instance,instance_namespaces,submissions=submissions,ticker=ticker,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path,asof=asof)
-                out['latestHealthEvidence']=extract_latest_health_evidence(instance,parsed_instance,instance_namespaces,submissions=submissions,ticker=ticker,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path,asof=asof)
+                prepared=_prepare_latest_scope(instance,parsed_instance,instance_namespaces,submissions=submissions,ticker=ticker,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path,asof=asof)
+                if prepared is not None:
+                    out['latestStatementEvidence']=_extract_latest_statement_prepared(instance,parsed_instance,prepared,submissions=submissions,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path)
+                    out['latestHealthEvidence']=_extract_latest_health_prepared(instance,parsed_instance,prepared,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path)
+                del prepared
             except (ValueError,TypeError,AttributeError,ArithmeticError):
                 out['limitations'].append('Exact latest quarter proof unavailable; no estimate substituted.')
             try:
@@ -326,6 +331,12 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
                 if proof:out['longTermCarryingEvidence']=proof
             except (ValueError,TypeError,AttributeError,ArithmeticError):
                 pass
+            for key,helper in (('sectorBalanceEvidence',extract_sector_balance),('cashNoteEvidence',extract_cash_note)):
+                try:
+                    proof=helper(instance,parsed_instance,instance_namespaces,submissions=submissions,ticker=ticker,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path,asof=asof)
+                    if proof:out[key]=proof
+                except (ValueError,TypeError,AttributeError,ArithmeticError):
+                    pass
             out['issuerSecurity']=registered_security_scope(parsed_instance,issuer_cik=cik,ticker=ticker,
                 source_url='https://www.sec.gov'+instance_path,filed=latest['date'],report_date=latest['reportDate'])
             # Separate selected-class annual source proof only for an already
@@ -354,6 +365,12 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
                     raise ValueError('Filing schema contains no embedded labels')
                 labels_path=schema_path;label_source='same-accession schema embedded label linkbase (verified index absence)' if isinstance(exc,IndexVerifiedLabelAbsent) else 'same-accession schema embedded label linkbase'
             if label_root is None:label_root=_parse(labels_raw)
+            if out.get('sectorBalanceEvidence',{}).get('method')=='reported_bank_balance_components':
+                try:
+                    out['sectorBalanceEvidence']=enrich_bank_deposits(out['sectorBalanceEvidence'],parsed_instance,instance_namespaces,label_root,labels_raw,'https://www.sec.gov'+labels_path)
+                except (ValueError,TypeError,AttributeError,ArithmeticError):
+                    pass
+
             try:
                 out['financialHealthEvidence']=extract_financial_health_evidence(instance,labels_raw,cik=cik,end=latest['reportDate'],
                     accession=latest['accession'],filed=latest['date'],instance_url='https://www.sec.gov'+instance_path,labels_url='https://www.sec.gov'+labels_path,

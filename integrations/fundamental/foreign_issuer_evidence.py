@@ -35,9 +35,10 @@ def text(raw):
 I='{http://www.xbrl.org/2003/instance}'
 FR=r'https?://xbrl\.ifrs\.org/taxonomy/\d{4}-\d{2}-\d{2}/ifrs-full'
 DEI=r'https?://xbrl\.sec\.gov/dei/\d{4}'
+USGAAP=r'https?://fasb\.org/us-gaap/\d{4}'
 # Names/codes unambiguous only. Generic dollars, pounds, yuan not accepted.
 CURRENCIES={
- 'new taiwan dollars':'TWD','new taiwan dollar':'TWD','united states dollars':'USD','u.s. dollars':'USD','us dollars':'USD',
+ 'new taiwan dollars':'TWD','new taiwan dollar':'TWD','united states dollars':'USD','u.s. dollars':'USD','us dollars':'USD','united states dollar':'USD','u.s. dollar':'USD','us dollar':'USD',
  'canadian dollars':'CAD','euros':'EUR','euro':'EUR','pounds sterling':'GBP','british pounds sterling':'GBP',
  'japanese yen':'JPY','swiss francs':'CHF','australian dollars':'AUD','hong kong dollars':'HKD','singapore dollars':'SGD',
  'south korean won':'KRW','renminbi':'CNY','chinese renminbi':'CNY','indian rupees':'INR','danish kroner':'DKK',
@@ -114,16 +115,94 @@ def _currency(root,contexts,nsuri,end):
     # not majority unit frequency (which can confuse convenience translation).
     found=set();proof=[]
     names='|'.join(re.escape(x) for x in sorted(CURRENCIES,key=len,reverse=True))
-    pattern=r'\bpresentation currency of the consolidated financial statements (?:are both|is|was) ('+names+r')\b'
+    old_pattern=r'\bpresentation currency of the consolidated financial statements (?:are both|is|was) ('+names+r')\b'
+    # Verified same-period consolidated accounting-policy/basis disclosure.
+    # Explicit presentation is mandatory; functional-currency-only notes,
+    # exchange-rate tables, subsidiary currencies and unit frequency are not proof.
+    policy_tags={'DescriptionOfAccountingPolicyForForeignCurrencyTranslationExplanatory',
+                 'DisclosureOfMaterialAccountingPolicyInformationExplanatory'}
+    basis_tags=policy_tags|{'DisclosureOfGeneralInformationAboutFinancialStatementsExplanatory',
+                            'DisclosureOfBasisOfPreparationOfFinancialStatementsExplanatory'}
+    if re.fullmatch(USGAAP,nsuri):
+        basis_tags={'BusinessDescriptionAndAccountingPoliciesTextBlock',
+                    'ForeignCurrencyTransactionsAndTranslationsPolicyTextBlock',
+                    'BasisOfAccountingPolicyPolicyTextBlock'}
+        policy_tags=set()
+    declarations=(r'\b(?:the )?consolidated financial statements are presented in ('+names+r')\b',
+                  r'\ball amounts included in the consolidated financial statements are reported in (?:millions|thousands) of ('+names+r')\b',
+                  r'\b(?:the accompanying )?consolidated financial statements are stated in (?:millions|thousands) of ('+names+r')\b')
     for n in root:
-        if n.tag not in ('{'+nsuri+'}DescriptionOfAccountingPolicyForForeignCurrencyTranslationExplanatory','{'+nsuri+'}DisclosureOfMaterialAccountingPolicyInformationExplanatory'):continue
+        if n.tag not in {'{'+nsuri+'}'+k for k in basis_tags}:continue
         ctx=contexts.get(n.get('contextRef'))
         if not ctx or ctx[1]!=end or not n.text:continue
         v=text(n.text.encode('utf-8'))
         if not v:continue
-        for m in re.finditer(pattern,v,re.I):
-            found.add(CURRENCIES[m[1].casefold()]);proof.append(m.group())
+        patterns=[]
+        if n.tag in {'{'+nsuri+'}'+k for k in policy_tags}:patterns.append(old_pattern)
+        # New wording must be on the full annual duration context, not an
+        # instant, comparative, subsidiary or dimensional context.
+        if ctx[0] and 350<=(ctx[1]-ctx[0]).days+1<=380:patterns.extend(declarations)
+        for pattern in patterns:
+            for m in re.finditer(pattern,v,re.I):
+                currency=CURRENCIES[m[1].casefold()]
+                # Explicit adjacent ISO code, if present, must agree. This also
+                # prevents interpreting a malformed name/code combination.
+                code=re.match(r'\s*\([“"]?([A-Z]{3})[”"]?\)',v[m.end():])
+                if code and code[1]!=currency:return None,[]
+                found.add(currency);proof.append(m.group())
     return (next(iter(found)),sorted(set(proof))) if len(found)==1 else (None,[])
+
+def _explicit_continuing_scope(root,contexts,uri,end):
+    # Only explicit consolidated statement-wide note, never subsidiary/segment.
+    tags={'DisclosureOfGeneralInformationAboutFinancialStatementsExplanatory',
+          'DisclosureOfBasisOfPreparationOfFinancialStatementsExplanatory',
+          'DisclosureOfMaterialAccountingPolicyInformationExplanatory'}
+    for n in root:
+        if n.tag not in {'{'+uri+'}'+k for k in tags} or not n.text:continue
+        ctx=contexts.get(n.get('contextRef'))
+        if not ctx or not ctx[0] or ctx[1]!=end or not 350<=(ctx[1]-ctx[0]).days+1<=380:continue
+        v=text(n.text.encode('utf-8')) or ''
+        m=re.search(r'\ball financial numbers in the consolidated financial statements are based on continuing operations\s*\(unless otherwise noted\)',v,re.I)
+        if m:return m.group()
+    return None
+
+US_TAGS={'revenue':('RevenueFromContractWithCustomerExcludingAssessedTax','Revenues','SalesRevenueNet'),
+         'netIncomeAttributableToParent':('NetIncomeLoss',),'grossProfit':('GrossProfit',),
+         'operatingIncome':('OperatingIncomeLoss',),'ordinaryDilutedEps':('EarningsPerShareDiluted',),
+         'ocf':('NetCashProvidedByUsedInOperatingActivities',),'capex':('PaymentsToAcquirePropertyPlantAndEquipment',)}
+US_INSTANT={'cash':('CashAndCashEquivalentsAtCarryingValue',),'currentAssets':('AssetsCurrent',),
+            'currentLiabilities':('LiabilitiesCurrent',),'equityAttributableToParent':('StockholdersEquity',)}
+US_COST=('CostOfRevenue','CostOfGoodsAndServicesSold','CostOfGoodsSold')
+def _declared_bound(v):
+    if v=='INF':return Decimal(0)
+    if not isinstance(v,str) or not re.fullmatch(r'-?\d{1,2}',v) or not -12<=int(v)<=8:return None
+    return Decimal('.5')*Decimal(10)**(-int(v))
+
+def _select_rounded_facts(nodes):
+    parsed=[(_num(n.text),n.get('decimals')) for n in nodes]
+    if not parsed or any(v is None for v,_ in parsed):return None,None
+    vals={v for v,_ in parsed}
+    if len(vals)==1:return next(iter(vals)),None
+    declared={(v,d,_declared_bound(d)) for v,d in parsed}
+    if any(b is None for _,_,b in declared):return None,None
+    narrow=min(b for _,_,b in declared)
+    unique={v for v,_,b in declared if b==narrow}
+    if len(unique)!=1:return None,None
+    best=next(iter(unique))
+    lo=max(v-b for v,_,b in declared);hi=min(v+b for v,_,b in declared)
+    if lo>hi:return None,None
+    return best,{'method':'unique finest declared precision with intersecting source intervals',
+                 'reportedValues':[{'value':_json_num(v),'decimals':d} for v,d,b in sorted(declared,key=lambda q:(q[2],q[0],q[1]))]}
+
+def _us_ordinary_eps(root,contexts,uri,end):
+    tags={'EarningsPerSharePolicyTextBlock','EarningsPerShareTextBlock'}
+    for n in root:
+        if n.tag not in {'{'+uri+'}'+k for k in tags} or not n.text:continue
+        c=contexts.get(n.get('contextRef'))
+        if not c or not c[0] or c[1]!=end or not 350<=(c[1]-c[0]).days+1<=380:continue
+        m=re.search(r'\b(?:diluted (?:net )?(?:earnings|income)(?:\s*\(loss\))? per ordinary share|(?:net )?(?:earnings|income)(?:\s*\(loss\))? per ordinary share\s*[-–—]\s*diluted)\b',text(n.text.encode('utf-8')) or '',re.I)
+        if m:return m.group()
+    return None
 
 def annual_evidence(raw,*,submissions,cik,ticker,url,asof):
     f=filing(submissions,cik=cik,ticker=ticker,url=url,forms={'20-F','40-F'},asof=asof)
@@ -139,30 +218,42 @@ def annual_evidence(raw,*,submissions,cik,ticker,url,asof):
     end=day(f['reportDate']);contexts=_contexts(root,cik)
     if not contexts:return None
     ifrs={v for vv in ns.values() for v in vv if re.fullmatch(FR,v)}
-    if len(ifrs)!=1:return None
-    uri=next(iter(ifrs))
+    us={v for vv in ns.values() for v in vv if re.fullmatch(USGAAP,v)}
+    if len(ifrs|us)!=1:return None
+    is_us=bool(us);uri=next(iter(ifrs|us))
+    concepts=US_TAGS if is_us else TAGS
+    instant_concepts=US_INSTANT if is_us else INSTANT
     tags=lambda k:{(n.text or '').strip() for n in root if re.fullmatch(r'\{'+DEI+r'\}'+k,n.tag) and n.get('contextRef') in contexts and contexts[n.get('contextRef')][1]==end}
     if tags('DocumentType')!={f['form']} or tags('DocumentPeriodEndDate')!={f['reportDate']}:return None
     currency,cp=_currency(root,contexts,uri,end)
     if not currency:return None
+    ordinary_basis=_us_ordinary_eps(root,contexts,uri,end) if is_us else None
+    if is_us and not ordinary_basis:return None
+    continuing_scope=_explicit_continuing_scope(root,contexts,uri,end)
     units=_unit_map(root,ns,currency)
     if not units:return None
     annual_periods=sorted({p for p in contexts.values() if p[0] and p[1]<=end and 350<=(p[1]-p[0]).days+1<=380},key=lambda p:p[1],reverse=True)
     def values(period,concepts,unit):
-        by={}
+        by={};precision={}
         for tag in concepts:
-            vals={_num(n.text) for n in root if n.tag=='{'+uri+'}'+tag and contexts.get(n.get('contextRef'))==period and units.get(n.get('unitRef'))==unit}
-            if vals:
-                if len(vals)!=1 or None in vals:return None
-                v=next(iter(vals))
-                if _json_num(v) is None:return None
-                by[tag]=v
+            nodes=[n for n in root if n.tag=='{'+uri+'}'+tag and contexts.get(n.get('contextRef'))==period and units.get(n.get('unitRef'))==unit]
+            if not nodes:continue
+            if is_us:
+                v,proof=_select_rounded_facts(nodes)
+                if proof:precision[tag]=proof
+            else:
+                vals={_num(n.text) for n in nodes}
+                v=next(iter(vals)) if len(vals)==1 else None
+            if _json_num(v) is None:return None
+            by[tag]=v
         if not by or len(set(by.values()))!=1:return None
-        return {'value':_json_num(next(iter(by.values()))),'concepts':list(by),'unit':unit}
+        result={'value':_json_num(next(iter(by.values()))),'concepts':list(by),'unit':unit}
+        if precision:result['reportedPrecisionEvidence']=precision
+        return result
     annual=[]
     for period in annual_periods:
         if sum(p[1]==period[1] for p in annual_periods)!=1:continue
-        fs={k:values(period,cs,currency+'/share' if k=='ordinaryDilutedEps' else currency) for k,cs in TAGS.items()}
+        fs={k:values(period,cs,currency+'/share' if k=='ordinaryDilutedEps' else currency) for k,cs in concepts.items()}
         if not fs['netIncomeAttributableToParent'] or not fs['ordinaryDilutedEps']:continue
         # RevenueFromContractsWithCustomers alone could be a subset. Require
         # exact total revenue identity GrossProfit = Revenue - CostOfSales
@@ -171,10 +262,26 @@ def annual_evidence(raw,*,submissions,cik,ticker,url,asof):
         if rev and rev['concepts']==['RevenueFromContractsWithCustomers']:
             cost=values(period,('CostOfSales',),currency)
             if not gp or not cost or Decimal(str(rev['value']))-Decimal(str(cost['value']))!=Decimal(str(gp['value'])):fs['revenue']=None
-        annual.append({'start':str(period[0]),'end':str(period[1]),'fields':fs})
+        if is_us and rev and rev['concepts']==['RevenueFromContractWithCustomerExcludingAssessedTax']:
+            cost=values(period,US_COST,currency)
+            if not gp or not cost or Decimal(str(rev['value']))-Decimal(str(cost['value']))!=Decimal(str(gp['value'])):fs['revenue']=None
+        entry={'start':str(period[0]),'end':str(period[1]),'fields':fs}
+        if continuing_scope:
+            # Parent income/EPS remain issuer's explicitly reported full-period
+            # concepts. Revenue, gross and operating income default to
+            # continuing-operations basis under this statement-wide note.
+            discontinued=values(period,('ProfitLossFromDiscontinuedOperations',),currency)
+            continuing=values(period,('ProfitLossFromContinuingOperations',),currency)
+            total=values(period,('ProfitLoss',),currency)
+            matched=(discontinued is not None and discontinued['value']==0 and
+                     continuing is not None and total is not None and continuing['value']==total['value'])
+            entry['reportingScope']={'sourceText':continuing_scope,'revenueBasis':'continuing operations unless explicitly otherwise reported',
+                                     'incomeEpsBasis':'issuer reported total parent income and ordinary diluted EPS',
+                                     'continuingEqualsTotalIncome':matched}
+        annual.append(entry)
         if len(annual)>=5:break
     if not annual or annual[0]['end']!=f['reportDate']:return None
-    health={k:values((None,end),cs,currency) for k,cs in INSTANT.items()}
+    health={k:values((None,end),cs,currency) for k,cs in instant_concepts.items()}
     # Supplemental metrics are separate from the verified base field schema.
     # No currency conversions, no new source requests and no implicit debt.
     additional_tags={'costOfSales':('CostOfSales',),'totalNetIncome':('ProfitLoss',),
@@ -183,6 +290,14 @@ def annual_evidence(raw,*,submissions,cik,ticker,url,asof):
     balance_tags={'assets':('Assets',),'liabilities':('Liabilities',),'equity':('Equity',),
                   'noncontrollingInterests':('NoncontrollingInterests',),'noncurrentAssets':('NoncurrentAssets',),
                   'noncurrentLiabilities':('NoncurrentLiabilities',)}
+    if is_us:
+        additional_tags={'costOfSales':US_COST,'totalNetIncome':('ProfitLoss',),
+                         'noncontrollingNetIncome':('NetIncomeLossAttributableToNoncontrollingInterest',),
+                         'ordinaryBasicEps':('EarningsPerShareBasic',)}
+        balance_tags={'assets':('Assets',),'liabilities':('Liabilities',),
+                      'equity':('StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest',),
+                      'noncontrollingInterests':('MinorityInterest',),'noncurrentAssets':('AssetsNoncurrent',),
+                      'noncurrentLiabilities':('LiabilitiesNoncurrent',)}
     supplementary=[];comparative=[]
     def d(x):
         return Decimal(str(x['value'])) if x is not None else None
@@ -198,17 +313,18 @@ def annual_evidence(raw,*,submissions,cik,ticker,url,asof):
         if None in (rev,gross,cost) or rev-cost!=gross:extra['costOfSales']=None
         amounts={};ocf,capex=d(base['ocf']),d(base['capex'])
         if ocf is not None and capex is not None and capex>=0:
-            amounts['freeCashFlow']=derived(ocf-capex,currency,'Operating cash flow less purchases of property, plant and equipment; not a standardized IFRS measure',['ocf','capex'])
+            amounts['freeCashFlow']=derived(ocf-capex,currency,'Operating cash flow less purchases of property, plant and equipment; not a standardized IFRS measure' if not is_us else 'Operating cash flow less purchases of property, plant and equipment; not a standardized US GAAP measure',['ocf','capex'])
         if rev is not None and rev>0:
             for key,field,method in [('grossMargin','grossProfit','Reported gross profit divided by verified revenue'),
                                      ('operatingMargin','operatingIncome','Reported operating income divided by verified revenue'),
                                      ('parentNetMargin','netIncomeAttributableToParent','Parent-attributable reported net income divided by verified revenue')]:
                 n=d(base[field])
-                if n is not None:amounts[key]=derived(n/rev*100,'%',method,[field,'revenue'])
-            if extra['totalNetIncome'] is not None:amounts['consolidatedNetMargin']=derived(d(extra['totalNetIncome'])/rev*100,'%','Total consolidated profit/loss divided by verified revenue',['totalNetIncome','revenue'])
-            if amounts.get('freeCashFlow') is not None:amounts['freeCashFlowMargin']=derived(d(amounts['freeCashFlow'])/rev*100,'%','Calculated operating cash flow less PP&E purchases divided by verified revenue',['freeCashFlow','revenue'])
+                if n is not None and (key!='parentNetMargin' or not continuing_scope or year['reportingScope']['continuingEqualsTotalIncome']):amounts[key]=derived(n/rev*100,'%',method,[field,'revenue'])
+            if extra['totalNetIncome'] is not None and (not continuing_scope or year['reportingScope']['continuingEqualsTotalIncome']):amounts['consolidatedNetMargin']=derived(d(extra['totalNetIncome'])/rev*100,'%','Total consolidated profit/loss divided by verified revenue',['totalNetIncome','revenue'])
+            continuing_ocf=values(period,('CashFlowsFromUsedInOperatingActivitiesContinuingOperations',),currency) if continuing_scope else None
+            if amounts.get('freeCashFlow') is not None and (not continuing_scope or (continuing_ocf is not None and d(continuing_ocf)==ocf and year['reportingScope']['continuingEqualsTotalIncome'])):amounts['freeCashFlowMargin']=derived(d(amounts['freeCashFlow'])/rev*100,'%','Calculated operating cash flow less PP&E purchases divided by verified revenue',['freeCashFlow','revenue'])
         supplementary.append({'start':year['start'],'end':year['end'],'reported':extra,'calculated':amounts})
-        e=period[1];balance={k:values((None,e),cs,currency) for k,cs in {**INSTANT,**balance_tags}.items()}
+        e=period[1];balance={k:values((None,e),cs,currency) for k,cs in {**instant_concepts,**balance_tags}.items()}
         a,l,eq=d(balance['assets']),d(balance['liabilities']),d(balance['equity'])
         # Only issue complete comparative balance if accounting identities
         # establish exact same consolidated scope from same annual instance.
@@ -217,9 +333,13 @@ def annual_evidence(raw,*,submissions,cik,ticker,url,asof):
         ca,na,cl,nl=d(balance['currentAssets']),d(balance['noncurrentAssets']),d(balance['currentLiabilities']),d(balance['noncurrentLiabilities'])
         if None in (pe,nce,ca,na,cl,nl) or pe+nce!=eq or ca+na!=a or cl+nl!=l:continue
         comparative.append({'end':year['end'],'reported':balance,'basis':'Verified same-instance consolidated assets = liabilities + equity, current/noncurrent and parent/NCI identities'})
-    return {'status':'review-only','issuerCik':cik,'ticker':ticker,'accountingBasis':'issuer reported IFRS','currency':currency,
+    result={'status':'review-only','issuerCik':cik,'ticker':ticker,'accountingBasis':'issuer reported US GAAP' if is_us else 'issuer reported IFRS','currency':currency,
             'presentationCurrencyEvidence':cp,'filing':f,'sha256':sha(raw),'annual':annual,'health':health,'supplementalAnnual':supplementary,'comparativeBalance':comparative,
             'limits':'same-source historical annual comparatives only; no USD convenience translations, ADR conversion, derived P/E or TTM'}
+    if is_us:result['ordinaryPerShareEvidence']={'basis':'issuer-reported ordinary share EPS, not ADR/ADS conversion','sourceText':ordinary_basis}
+    if any(not p.casefold().startswith('presentation currency of the consolidated financial statements ') for p in cp):
+        result['normalizedPresentationCurrencyEvidence']={'currency':currency,'scope':'explicit consolidated presentation currency','sourceTexts':cp}
+    return result
 
 _NUMWORDS={'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,'twenty':20,'fifty':50,'hundred':100}
 def ratio_evidence(raw,*,annual,submissions,cik,ticker,url,index_raw,asof):

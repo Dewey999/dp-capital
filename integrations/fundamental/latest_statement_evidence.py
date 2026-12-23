@@ -141,14 +141,9 @@ def _member(segment, namespaces):
         return "standard_common" if axis_uri == member_uri and member == "CommonStockMember" else "other_class"
     return None
 
-def extract_latest_statement_evidence(raw, root, namespaces, *, submissions, ticker, cik, latest, source_url, asof):
-    """Return supplemental source receipts for all three fields or None.
-
-    Rev is the exact GAAP consolidated total (or utility operating revenue),
-    income is specifically NetIncomeLoss attributable to parent, and diluted
-    EPS is a disclosed USD per share fact; none may be synthesized. Supports
-    plain domestic common equity only; foreign, debt, ADR and multi-class
-    per-share claims intentionally aren't inferred.
+def _prepare_latest_scope(raw, root, namespaces, *, submissions, ticker, cik, latest, source_url, asof):
+    """Shared strict eligibility + scope/unit scan; request-local only, no cache.
+    Both receipt extractors previously performed these identical checks.
     """
     ticker = _symbol(ticker)
     if not isinstance(raw, bytes) or len(raw) > 12_000_000 or getattr(root, "tag", None) != _I+"xbrl" or not isinstance(namespaces, dict):
@@ -171,6 +166,28 @@ def extract_latest_statement_evidence(raw, root, namespaces, *, submissions, tic
                 scopes[n] = (start, _member(segment, namespaces))
         else:
             units[n] = _unit(node, namespaces)
+    return ticker, end, scopes, units
+
+
+def extract_latest_statement_evidence(raw, root, namespaces, *, submissions, ticker, cik, latest, source_url, asof):
+    """Return supplemental source receipts for all three fields or None.
+
+    Rev is the exact GAAP consolidated total (or utility operating revenue),
+    income is specifically NetIncomeLoss attributable to parent, and diluted
+    EPS is a disclosed USD per share fact; none may be synthesized. Supports
+    plain domestic common equity only; foreign, debt, ADR and multi-class
+    per-share claims intentionally aren't inferred.
+    """
+    prepared = _prepare_latest_scope(raw, root, namespaces, submissions=submissions, ticker=ticker, cik=cik, latest=latest, source_url=source_url, asof=asof)
+    if prepared is None:
+        return None
+    return _extract_latest_statement_prepared(raw, root, prepared, submissions=submissions, cik=cik, latest=latest, source_url=source_url)
+
+
+def _extract_latest_statement_prepared(raw, root, prepared, *, submissions, cik, latest, source_url):
+    # Private same-request inputs: created solely by _prepare_latest_scope.
+    ticker, end, scopes, units = prepared
+    report_end = end.isoformat()
     meta, cover = {}, {}
     quarterly = {}
     fields = {"EarningsPerShareDiluted": ("dilutedEps", "USD/shares"), "NetIncomeLoss": ("netIncome", "USD"), "Revenues": ("revenue", "USD")}

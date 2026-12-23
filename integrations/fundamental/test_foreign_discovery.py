@@ -77,7 +77,11 @@ class ActualDiscovery(unittest.TestCase):
             m=json.loads(z.read('manifest.json'));p=json.loads(z.read('TSM/submissions.json'))
             items={urlsplit(r['url']).path:z.read(r['file']) for r in m['requests'] if r['file'].startswith('TSM/')}
         c=SingleFlight();c.get(('sec-directory',),100,lambda:{'TSM':1046179})
-        c.get(('sec-fundamentals-v5',1046179,'TSM'),100,lambda:{'ticker':'TSM','identityVerified':True,'partial':False,'profile':{'accountingStandard':'IFRS'}})
+        # Use the actual normalized core and its exact current filing, not a
+        # synthetic eligibility envelope.
+        from sec_fundamentals import normalize
+        with zipfile.ZipFile(B) as z:core=normalize(json.loads(z.read('TSM/companyfacts.json')),p,'TSM',1046179,asof=ASOF)
+        c.get(('sec-fundamentals-v5',1046179,'TSM'),100,lambda:core)
         c.get(('sec-fundamental-submissions-v1',1046179),100,lambda:p)
         calls=[]
         def fetch(path):calls.append(path);return items[path]
