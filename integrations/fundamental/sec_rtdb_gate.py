@@ -11,6 +11,7 @@ import email.utils
 import math
 import os
 import re
+import threading
 import time
 import urllib.error
 import uuid
@@ -184,6 +185,10 @@ class DurableGate:
             raise GateUnavailable("SEC gate configuration unavailable.")
         self._store=store;self._quiet=float(quiet_seconds)
         self._clock=clock or time.monotonic;self._sleep=sleep or time.sleep
+        # One local contender at a time: a known busy worker must not amplify
+        # shared RTDB reads. All cross-worker authorization still comes only
+        # from the durable transaction. No waiting, polling or SEC retries.
+        self._local=threading.Lock()
 
     def _release_after_quiet(self,token):
         # Always wait on this process's monotonic clock after response closure,
@@ -196,6 +201,12 @@ class DurableGate:
         self._store.release(token)
 
     def run(self,operation):
+        if not self._local.acquire(blocking=False):
+            raise GateUnavailable("SEC shared gate is unavailable or busy.")
+        try:return self._run(operation)
+        finally:self._local.release()
+
+    def _run(self,operation):
         token=self._store.acquire()  # definitively committed or no operation.
         try:
             value=operation()

@@ -375,3 +375,6 @@ Phase 4 checkpoint 5c5d48a remains unchanged on original review branch. Separate
 
 ### Phase 5 compatibility refresh
 Read-only main check found independent PR #63 advance to 551d04598c8eda1c077b131674618aecbdd1a46c. Incorporated that exact Advanced Research model-selector cleanup into separate Phase 5 review files only. No main writes, no deployment, no engine or backend changes. Latest-main 154 JS tests passed; exact independent Advanced Research source section preserved.
+
+## 2026-12-23 — Fundamental Intelligence Phase 6 review
+Retain Phase5 c559c91 on original review branch. P6 separate review only: directly corroborated SBUX quarterly revenue/NI presentation (original derived values retained), standalone NEE/PLD current quarter proof, class-title annotations, verified TSM native currency/ADR and Visa proof research-only, seven-version matched 28-issuer comparison, shared HTML parser and warm cache refinements. Exact financial core/engine preserved; 191 Python +154 JS pass, no production merge/deploy/cloud activity, no new keys, paid requests or holdout access. See FUNDAMENTAL_INTELLIGENCE_PHASE6.md. Hosted entitlement/native browser, true global SEC gate, generic class/foreign and unresolved source precision remain release gates.

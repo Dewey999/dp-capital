@@ -46,6 +46,7 @@ with sync_playwright() as pw:
                   marketContext=old;dpValScope=oldScope;if(oldCache)dpValCache.set(t,oldCache);else dpValCache.delete(t);
                   fiPaintOverview();return {values,price};
                 };
+                window.fiTestRows=()=>fiQuarterRows();
                 window.fiVerifiedReplay=(sample)=>{
                   fiClear();earnFlight?.abort();earnFlight=null;fiEnabled=false;
                   earnStock={ticker:sample.ticker,company:(sample.company||sample.ticker)+' · offline SEC replay'};
@@ -279,9 +280,29 @@ with sync_playwright() as pw:
     assert 'latest filed period 2026-09-30' in page.locator('#fiFreshness').inner_text()
     assert '2026-03-31' in page.locator('#fiTtmPeriod').inner_text()
     assert page.locator('#fiFreshnessSources a').count()==1
+    assert page.locator('#fiLatestStatement').is_visible()
+    latest=page.locator('#fiLatestStatement').inner_text()
+    assert '2026-09-30' in latest and 'not merged' in latest
+   else:
+    assert not page.locator('#fiLatestStatement').is_visible()
+   if sample.get('ticker')=='SBUX':
+    q=next(r for r in page.evaluate('window.fiTestRows()') if r['end']=='2026-09-27')
+    assert q['revenue']==9141200000 and q['netIncome']==677200000
+    assert q['provenance']['revenue']['originalCalculated']==9141300000
+    assert q['provenance']['netIncome']['originalCalculated']==677100000
+    assert q['yoy'].get('revenue') is None and q['yoy'].get('netIncome') is None
+   if sample.get('ticker')=='NVDA':
+    q=next(r for r in page.evaluate('window.fiTestRows()') if r['end']=='2026-01-25')
+    assert q['revenue']==68127000000 and q['netIncome']==42960000000
+    assert q['provenance']['revenue']['method']=='reported_earnings_exhibit'
+   if sample.get('ticker')=='BRK-B':
+    assert 'Other registered title' in page.locator('#fiBeneficial').inner_text()
+   if sample.get('ticker')=='V':
+    assert next(r for r in page.evaluate('window.fiTestRows()') if r['end']=='2026-09-30')['dilutedEps'] is None
    if sample.get('ticker')=='TSM':
     assert 'IFRS' in page.locator('#fiSector').inner_text()
     assert page.locator('#fiChart svg g[tabindex]').count()==0
+    assert '20-F' in page.locator('#fiFilings').inner_text() and '6-K' in page.locator('#fiFilings').inner_text()
    segments=sample.get('segments',[])
    if segments:
     assert page.locator('#fiSegments .fi-segment-list').count()==1
@@ -307,8 +328,15 @@ with sync_playwright() as pw:
      page.evaluate('scrollTo(0,0); document.activeElement?.blur()')
      page.mouse.move(1,1)
      page.wait_for_timeout(160)
-     if mode=='dark' or sample['ticker'] in ('NVDA','TSLA','JPM','MSFT','WMT','AAPL','NEE','SBUX','TSM','BAC'):
+     if mode=='dark' or sample['ticker'] in ('NVDA','TSLA','JPM','MSFT','WMT','AAPL','NEE','PLD','SBUX','TSM','BAC','BRK-B'):
       page.locator('#earnPanel').screenshot(path=f'{preview}/{sample["ticker"]}-offline-{device_label}-{mode}.png')
+     if sample["ticker"]=='SBUX' and mode=='dark' and device_label=='desktop':
+      page.locator('#fiChart svg g[tabindex]').last.focus()
+      assert '9,141,200,000' in page.locator('#fiChartDetail').inner_text()
+      assert 'original derived' in page.locator('#fiChartDetail').inner_text()
+      assert 'filed 2026-10-29' in page.locator('#fiChartDetail').inner_text()
+      page.locator('#earnPanel').screenshot(path=f'{preview}/SBUX-Q4-source-detail-desktop-dark.png')
+      page.evaluate('document.activeElement?.blur()')
      review.evaluate('(e)=>e.remove()')
      page.set_viewport_size({'width':width,'height':height})
    print(sample['ticker']+' actual SEC offline popup verified in light/dark desktop/mobile')

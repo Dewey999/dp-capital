@@ -9,6 +9,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 from exhibit_discovery import official_exhibit_url,ACC,NAME
 from q4_exhibit_validation import direct_table_eps
+from reported_quarter_financials import direct_reported_financials,ContextTables
 
 class PrimaryCIK(HTMLParser):
     def __init__(self):
@@ -94,7 +95,7 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
     official original latest 10-K period can be requested.
     """
     asof=asof or dt.datetime.now(dt.timezone.utc).date()
-    out={"reportedQuarterlyEps":[],"partial":False,"limitations":[]}
+    out={"reportedQuarterlyEps":[],"reportedQuarterlyFinancials":[],"partial":False,"limitations":[]}
     if q4_end is None:return out
     requested=date(q4_end); annual=latest_annual(submissions,cik,asof)
     if not annual or not requested or annual[0]!=requested:
@@ -127,25 +128,48 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
             path=urlsplit(url).path
             if not path.startswith(prefix):return {"reason":"Exhibit scope mismatch."}
             exhibit=fetch_bytes(path)
-            value=direct_table_eps(exhibit,requested)
-            if value is None:return {"reason":"No unambiguous reported GAAP diluted EPS for exact fiscal period."}
-            evidence={"end":requested.isoformat(),"value":value,"method":"reported_earnings_exhibit","url":url,
+            # Reuse the same read-only table/context parse for exact current
+            # and comparative EPS plus financial proof. Standalone parser
+            # entry points retain original behavior; slide fallback unchanged.
+            parsed=None
+            if isinstance(exhibit,bytes) and len(exhibit)<=12_000_000:
+                parsed=ContextTables()
+                try:parsed.feed(exhibit.decode("utf-8",errors="replace"))
+                except (UnicodeError,ValueError):parsed=None
+            value=direct_table_eps(exhibit,requested,_parsed=parsed)
+            financial=None if annual_amended else direct_reported_financials(exhibit,requested,submissions.get("name"),_parsed=parsed)
+            common={"end":requested.isoformat(),"method":"reported_earnings_exhibit","url":url,
                     "filed":filed.isoformat(),"accession":accession,"primaryUrl":"https://www.sec.gov"+prefix+primary,
-                    "annualAccession":annual[2]}
+                    "annualAccession":annual[2],"issuerCik":cik}
+            if financial:
+                financial={**financial,**common}
+            if value is None:
+                return {"reason":"No unambiguous reported GAAP diluted EPS for exact fiscal period.","financial":financial}
+            evidence={**common,"value":value,"financial":financial}
             if prior_end:
-                prior=direct_table_eps(exhibit,prior_end)
+                prior=direct_table_eps(exhibit,prior_end,_parsed=parsed)
                 if prior is not None:
                     evidence["priorComparable"]={"end":prior_end.isoformat(),"value":prior,
                         "method":"same_reported_earnings_exhibit","url":url,"filed":filed.isoformat(),"accession":accession}
             return evidence
         try:
-            key=("sec-reported-q4-eps-v1",cik,accession,requested.isoformat())
+            key=("sec-reported-q4-eps-financial-v1",cik,accession,requested.isoformat())
             result=cache_get(key,1800,load) if cache_get else load()
         except (RuntimeError,OSError,ValueError,TypeError):
             out["partial"]=True;out["limitations"].append("SEC Q4 exhibit unavailable; retry manually later.")
             return out
+        # Do not mutate cached result and preserve approved EPS behavior. A
+        # candidate with financial-only evidence still lets the old EPS search
+        # consider the second existing bounded primary if necessary.
+        financial=result.get("financial")
+        if financial:
+            if not out["reportedQuarterlyFinancials"]:
+                out["reportedQuarterlyFinancials"].append(financial)
+            elif out["reportedQuarterlyFinancials"][0]!=financial:
+                out["reportedQuarterlyFinancials"]=[]
+                out["limitations"].append("Multiple earnings exhibits supplied conflicting or distinct financial evidence; withheld.")
         if "value" in result:
-            out["reportedQuarterlyEps"].append(result)
+            out["reportedQuarterlyEps"].append({k:v for k,v in result.items() if k!="financial"})
             return out
         out["limitations"].append(result["reason"])
     return out

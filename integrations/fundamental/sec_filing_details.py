@@ -6,7 +6,8 @@ import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from filing_extract import extract_segments, extract_form4, segment_structure, parse_xbrl, _issuer_context, _parse, _local
-from beneficial_extract import extract_beneficial
+from beneficial_extract import extract_beneficial, registered_security_scope, title_relation
+from latest_statement_evidence import extract_latest_statement_evidence
 from financial_health_evidence import extract_financial_health_evidence
 from html.parser import HTMLParser
 
@@ -207,7 +208,7 @@ def _schema_label_path(parsed_instance,base,stem):
 
 def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_beneficial=True):
     asof=asof or dt.datetime.now(dt.timezone.utc).date()
-    out={'ticker':ticker,'source':'SEC EDGAR','asOf':str(asof),'identityVerified':None,'segments':[],'segmentPeriod':None,'segmentReconciliation':[],'segmentStructure':None,'financialHealthEvidence':None,
+    out={'ticker':ticker,'source':'SEC EDGAR','asOf':str(asof),'identityVerified':None,'issuerSecurity':None,'filingFramework':None,'latestStatementEvidence':None,'segments':[],'segmentPeriod':None,'segmentReconciliation':[],'segmentStructure':None,'financialHealthEvidence':None,
          'insiders':[],'filings':[],'earningsEvents':[],'partial':False,'ownership':{'institutionalPct':None,'insiderPct':None,'holders':[],'beneficialHolders':[],'period':None},
          'limitations':['Institutional holdings/position changes require a separately verified holdings universe; issuer filings cannot establish aggregate institutional ownership.','Form 4 reports transactions, not aggregate insider ownership. Ownership metrics remain unavailable.']}
     # CIK alone is not sufficient after a merger/redomiciliation if SEC
@@ -226,12 +227,18 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
         # history to today's ticker even if independently supplied CIK matches.
         return out
     rows=filing_records(submissions,cik,asof)
-    for f in ('10-K','10-Q','8-K','4','4/A','10-K/A','10-Q/A','8-K/A'):
+    for f in ('10-K','10-Q','8-K','4','4/A','10-K/A','10-Q/A','8-K/A','20-F','40-F','6-K','20-F/A','40-F/A'):
         for row in [r for r in rows if r['form']==f][:3]:
             out['filings'].append({k:row[k] for k in ('form','date','description','reportDate')}|{'url':filing_url(row)})
     out['filings'].sort(key=lambda r:r['date'],reverse=True)
     # Latest reported financial quarter only, with displayed period provenance.
     latest=next((r for r in rows if r['form'] in ('10-Q','10-K','10-Q/A','10-K/A')),None)
+    foreign=next((r for r in rows if r['form'] in ('20-F','40-F','20-F/A','40-F/A')),None)
+    if latest:
+        out['filingFramework']='10-K/10-Q'
+    elif foreign:
+        out['filingFramework']='20-F/40-F'
+        out['limitations'].append('Foreign annual filing/6-K metadata is available; the domestic segment and share-class parser does not verify foreign reporting currency or depositary-share conversion.')
     if latest:
         try:
             doc=latest['doc']
@@ -241,6 +248,13 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
             labels_path=latest['base']+stem+'_lab.xml'
             instance=fetch_bytes(instance_path)
             parsed_instance,instance_namespaces=parse_xbrl(instance)
+            try:
+                out['latestStatementEvidence']=extract_latest_statement_evidence(instance,parsed_instance,instance_namespaces,submissions=submissions,ticker=ticker,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path,asof=asof)
+            except (ValueError,TypeError,AttributeError,ArithmeticError):
+                out['limitations'].append('Exact latest quarter proof unavailable; no estimate substituted.')
+
+            out['issuerSecurity']=registered_security_scope(parsed_instance,issuer_cik=cik,ticker=ticker,
+                source_url='https://www.sec.gov'+instance_path,filed=latest['date'],report_date=latest['reportDate'])
             out['segmentStructure']=segment_structure(instance,end=latest['reportDate'],issuer_cik=cik,_root=parsed_instance)
             if out['segmentStructure']:
                 out['segmentStructure'].update(filed=latest['date'],url=filing_url(latest))
@@ -310,6 +324,14 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
         out['limitations'].append('Beneficial ownership reports are a bounded sample (up to one filing); may overlap, include convertibles or options, and are not aggregated.')
     else:
         out['limitations'].append('Beneficial ownership extraction awaits full XML validation; no issuer-wide percentage inferred.')
+    scope=out['issuerSecurity']
+    for row in out['ownership']['beneficialHolders']:
+        row['registeredTitleRelation']=title_relation(row['securityClass'],scope)
+        row['registeredTitleSourceUrl']=scope['sourceUrl'] if scope and row['registeredTitleRelation']!='unresolved' else None
+    for row in out['insiders']:
+        row['registeredTitleRelation']=title_relation(row['security'],scope)
+        row['underlyingTitleRelation']=title_relation(row.get('underlyingSecurity'),scope) if row['securityType']=='derivative' else None
+        row['registeredTitleSourceUrl']=scope['sourceUrl'] if scope and (row['registeredTitleRelation']!='unresolved' or row['underlyingTitleRelation'] not in (None,'unresolved')) else None
     out['filings'].sort(key=lambda r:r['date'],reverse=True)
     latest_events=[r for r in rows if r['form']=='8-K' and isinstance(r['items'],str)
                        and '2.02' in [x.strip() for x in r['items'].split(',')]][:2]
@@ -350,7 +372,7 @@ def enrich(data,uid):
         return extract_details(profile,ticker,cik,_bytes)
     # Keep base filing data independent of optional Q4 recovery. An explicit Q4
     # request can reuse the cached base even if its exhibit fetch fails.
-    out=cached(('sec-fundamental-filings-v5',cik,ticker),1800,load,cache_if=lambda r:bool(r['filings']) and not r['partial'])
+    out=cached(('sec-fundamental-filings-v6',cik,ticker),1800,load,cache_if=lambda r:bool(r['filings']) and not r['partial'])
     q4=data.get('q4End')
     if out.get('identityVerified') is False:
         from sec_reliability import invalidate
@@ -364,6 +386,7 @@ def enrich(data,uid):
             profile=edgar._fundamental_submissions(cik)
             extra=recover_q4_eps(profile,ticker,cik,q4,_bytes,cache_get=cached)
             out['reportedQuarterlyEps']=extra['reportedQuarterlyEps']
+            out['reportedQuarterlyFinancials']=extra['reportedQuarterlyFinancials']
             out['partial']=out['partial'] or extra['partial']
             out['limitations'].extend(extra['limitations'])
         except RuntimeError:

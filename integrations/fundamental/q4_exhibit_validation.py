@@ -56,14 +56,16 @@ def classify(label):
         return "yes" if "gaap" in label or "net income" in label or "earnings per share" in label else "maybe"
     return "no"
 
-def direct_table_eps(raw,quarter_end):
+def direct_table_eps(raw,quarter_end,*,_parsed=None):
     """Only direct unambiguous matches: column identifies explicit quarter date
     (not annual), row explicit GAAP diluted EPS or direct net income per share.
     No subtraction. If multiple values conflict or grid is ambiguous, return None."""
     if len(raw)>12_000_000:return None
-    parser=Tables()
-    try:parser.feed(raw.decode("utf-8",errors="replace"))
-    except (UnicodeError,ValueError):return None
+    parser=_parsed
+    if parser is None:
+        parser=Tables()
+        try:parser.feed(raw.decode("utf-8",errors="replace"))
+        except (UnicodeError,ValueError):return None
     month=quarter_end.strftime("%B").lower()
     month_short=month[:3]
     date_parts=(month,str(quarter_end.day),str(quarter_end.year))

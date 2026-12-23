@@ -174,3 +174,9 @@ html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{height:var(--dp-gr
 #earnBody .fi-source-links a:focus-visible,#earnBody .fi-row a:focus-visible{outline:1px solid var(--text);outline-offset:2px;border-radius:2px}
 #earnBody #fiFreshness:not(:empty){display:block;margin-top:8px;line-height:1.4;color:var(--muted);font-weight:600}
 #earnBody #fiFreshness:empty{display:none}
+/* Phase 6: exact supplemental quarter stays separate from older history and TTM. */
+#earnBody .fi-latest-statement{border:1px solid var(--border);border-radius:7px;padding:8px;margin-top:9px}
+#earnBody .fi-latest-statement[hidden]{display:none!important}
+#earnBody .fi-latest-statement>strong,#earnBody .fi-latest-statement>small{display:block;line-height:1.4}
+#earnBody .fi-latest-statement .fi-overview{margin-top:7px}
+#earnBody .fi-registered-scope:not(:empty){display:block;margin-top:5px;line-height:1.4;overflow-wrap:anywhere;color:var(--muted)}
