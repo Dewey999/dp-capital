@@ -14,7 +14,7 @@ def _local(s):
 def _parse(raw):
     if isinstance(raw, str):
         raw=raw.encode('utf-8')
-    if len(raw)>_MAX_BYTES or b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():
+    if len(raw)>_MAX_BYTES or b'\x00' in raw or b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():
         raise ValueError('Unsafe or oversized XML')
     return ET.fromstring(raw)
 
@@ -71,8 +71,15 @@ def extract_segments(raw,*,start,end,reported_labels,issuer_cik,reported_subtota
                 # Do not accept non-dimensional segment/scenario qualifiers.
                 if any(list(d) for d in x.iter() if _local(d.tag) in ('segment','scenario')): continue
                 ctx[x.get('id')]=None
-            elif len(members)==1:
-                d=members[0]; dim=d.get('dimension',''); value=(d.text or '').strip()
+            else:
+                # Some issuers report a business member within an explicit
+                # operating-segment consolidation context (e.g. NVIDIA).
+                # Only this known non-geographic qualifier is accepted.
+                qualifiers=[d for d in members if (_local(d.get('dimension',''))=='ConsolidationItemsAxis'
+                            and _local((d.text or '').strip())=='OperatingSegmentsMember')]
+                remaining=[d for d in members if d not in qualifiers]
+                if len(qualifiers)>1 or len(remaining)!=1: continue
+                d=remaining[0]; dim=d.get('dimension',''); value=(d.text or '').strip()
                 if _local(dim) in _AXES and value:
                     ctx[x.get('id')]=(dim,value)
         elif n=='unit':
@@ -151,8 +158,9 @@ def extract_form4(raw,*,issuer_cik,filing_date,official_url):
                 value=(qty*price if qty is not None and qty>=0 and price is not None and price>=0
                        and kind=='non-derivative' and ((code=='P' and side=='A') or (code=='S' and side=='D')) else None)
                 refs=sorted({n.get('id') for n in row.iter() if _local(n.tag)=='footnoteId' and n.get('id')})
-                result.append({'name':' / '.join(owners),'date':dt,'filingDate':filing_date,'code':code,
+                result.append({'name':' / '.join(owners),'date':dt,'filed':filing_date,'filingDate':filing_date,'code':code,
                                'transactionType':_CODES.get(code,'Other or unknown (see filing)'),
+                               'description':_CODES.get(code,'Other or unknown (see filing)'),
                                'shares':_json_num(qty) if qty is not None and qty>=0 else None,
                                'pricePerShare':_json_num(price) if price is not None and price>=0 else None,
                                'value':_json_num(value),'security':security,'securityType':kind,

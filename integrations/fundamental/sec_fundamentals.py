@@ -2,17 +2,20 @@
 import datetime as dt
 import math
 import re
+import threading
+
+_LOCKS = tuple(threading.Lock() for _ in range(32))
 
 ACC = re.compile(r"^\d{10}-\d{2}-\d{6}$")
 FORMS = {"10-K", "10-Q", "10-K/A", "10-Q/A"}
 METRICS = {
-    "revenue": ("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet"),
+    "revenue": ("Revenues", "SalesRevenueNet", "RevenueFromContractWithCustomerExcludingAssessedTax"),
     "netIncome": ("NetIncomeLoss",),
     "dilutedEps": ("EarningsPerShareDiluted",),
     "grossProfit": ("GrossProfit",),
     "operatingIncome": ("OperatingIncomeLoss",),
     "ocf": ("NetCashProvidedByUsedInOperatingActivities",),
-    "capex": ("PaymentsToAcquirePropertyPlantAndEquipment",),
+    "capex": ("PaymentsToAcquireProductiveAssets", "PaymentsToAcquirePropertyPlantAndEquipment"),
 }
 HEALTH = {
     "cash": ("CashAndCashEquivalentsAtCarryingValue",),
@@ -45,7 +48,7 @@ def records(facts, tags, unit, asof, instant=False):
                 continue
             if instant and start is not None: continue
             if not instant and (not start or start > end): continue
-            rows.append((start, end, filed, acc, rank, tag, value))
+            rows.append((start, end, filed, acc, rank, tag, value, (), row.get("decimals")))
     return rows
 
 def pick(rows, start, end, accession=None):
@@ -69,9 +72,38 @@ def minus(a, b):
 def val(row): return row[6] if row else None
 
 def proof(row,cik):
-    return {"tag":row[5],"start":row[0].isoformat() if row[0] else None,
+    result={"tag":row[5],"start":row[0].isoformat() if row[0] else None,
             "end":row[1].isoformat(),"filed":row[2].isoformat(),"accession":row[3],
             "url":link(cik,row[3])}
+    if len(row)>7 and row[7]: result["components"]=[proof(r,cik) for r in row[7]]
+    if len(row)>8 and row[8] is not None: result["decimals"]=row[8]
+    return result
+
+def is_financial(submissions):
+    sic=str(submissions.get("sic",""))
+    return sic.startswith(("60","61","62")) and len(sic)==4
+
+def finance_revenue(facts,asof):
+    # Net interest plus noninterest income is the standard GAAP consolidated
+    # net-revenue basis for lenders; never substitute the ASC606 footnote.
+    interest=records(facts,("InterestIncomeExpenseNet",),"USD",asof)
+    noninterest=records(facts,("NoninterestIncome",),"USD",asof)
+    groups={}; interest_groups={}
+    for row in noninterest: groups.setdefault(row[:4],[]).append(row)
+    for row in interest: interest_groups.setdefault(row[:4],[]).append(row)
+    result=[]
+    for key,a in interest_groups.items():
+        b=groups.get(key,[])
+        if len({r[6] for r in a})==1 and b and len({r[6] for r in b})==1:
+            result.append((*key,0,"NetInterestPlusNoninterestIncome",a[0][6]+b[0][6],(a[0],b[0])))
+    return result
+
+def total_revenue_rows(facts,asof):
+    rows=records(facts,METRICS["revenue"],"USD",asof)
+    # Any consolidated total on the exact fiscal period is stronger evidence
+    # than partial ASC606 contract revenue, even if the latter was filed later.
+    totals={(r[0],r[1]) for r in rows if r[5] in ("Revenues","SalesRevenueNet")}
+    return [r for r in rows if r[5]!="RevenueFromContractWithCustomerExcludingAssessedTax" or (r[0],r[1]) not in totals]
 
 def stable(rows,start,end,tag,anchor):
     matched=[r for r in rows if r[0]==start and r[1]==end and r[5]==tag]
@@ -95,7 +127,9 @@ def discrete(rows,start,end,anchor,derive,cik):
     return None,None
 
 def period_rows(rows,quarterly,limit,cik):
-    anchor_rows=rows["revenue"] or rows["netIncome"]
+    revenue=rows["revenue"]
+    covered={(r[0],r[1]) for r in revenue}
+    anchor_rows=revenue+[r for r in rows["netIncome"] if (r[0],r[1]) not in covered]
     low,high=(70,110) if quarterly else (350,380)
     groups={}
     for r in anchor_rows:
@@ -131,7 +165,7 @@ def period_rows(rows,quarterly,limit,cik):
         fields.update(start=start.isoformat(),end=end.isoformat(),filed=anchor[2].isoformat(),accession=anchor[3])
         fields["fcf"]=minus(fields["ocf"],fields["capex"]) if number(fields["capex"]) and fields["capex"]>=0 else None
         if fields["fcf"] is not None:
-            provenance["fcf"]={"method":"operating_cash_flow_minus_capex","components":["ocf","capex"]}
+            provenance["fcf"]={"method":"operating_cash_flow_minus_capex","components":{"ocf":provenance["ocf"],"capex":provenance["capex"]}}
         fields["provenance"]=provenance
         results.append(fields)
         if len(results)>=limit: break
@@ -141,26 +175,118 @@ def period_rows(rows,quarterly,limit,cik):
         if len(matches)!=1: continue
         prior=matches[0]
         cur["yearAgo"]={"end":prior["end"],"start":prior["start"]}
-        cur["yoy"]={key:ratio(cur[key]-prior[key],abs(prior[key])) if number(cur[key]) and number(prior[key]) and prior[key]>0 else None
+        cur["yoy"]={key:ratio(cur[key]-prior[key],abs(prior[key])) if number(cur[key]) and number(prior[key]) and prior[key]>0 and
+                         same_basis(cur,prior,key) else None
                     for key in ("revenue","netIncome","dilutedEps","fcf")}
     return results
 
+def fact_tags(evidence):
+    if not isinstance(evidence,dict): return frozenset()
+    tags=set()
+    for fact in evidence.get("facts",[]):
+        tags.add(fact.get("tag"))
+    components=evidence.get("components")
+    if isinstance(components,dict):
+        for p in components.values(): tags.update(fact_tags(p))
+    return frozenset(t for t in tags if t)
+
+def same_basis(a,b,field):
+    ta=fact_tags(a.get("provenance",{}).get(field))
+    tb=fact_tags(b.get("provenance",{}).get(field))
+    return bool(ta and ta==tb)
+
 def consistent_sum(q, field):
     values = [r[field] for r in q]
-    return sum(values) if all(number(x) for x in values) else None
+    return sum(values) if all(number(x) for x in values) and all(same_basis(q[0],r,field) for r in q[1:]) else None
+
+def rounding_bound(evidence):
+    if not isinstance(evidence,dict): return None
+    if "facts" in evidence:
+        bounds=[]
+        for f in evidence["facts"]:
+            precision=f.get("decimals")
+            if precision=="INF": bounds.append(0)
+            else:
+                try:
+                    d=int(precision)
+                    if not -12<=d<=8: return None
+                    bounds.append(0.5*10**(-d))
+                except (ValueError,TypeError): return None
+        return sum(bounds)
+    components=evidence.get("components")
+    if isinstance(components,dict): components=list(components.values())
+    if isinstance(components,list) and components:
+        bounds=[rounding_bound(c) for c in components]
+        return sum(bounds) if all(x is not None for x in bounds) else None
+    return None
+
+def reported_ttm(rows,q,a,cik):
+    """Fiscal FY plus current YTD minus reported prior YTD.
+    Both YTD values must share one current accession and taxonomy; FY value must
+    have the exact prior-YTD fiscal start, finish immediately before the current
+    fiscal start and have a stable, pre-anchor filed amount. Never use EPS.
+    """
+    if not q or not a or q[0]["end"]<=a[0]["end"]: return {}
+    end=day(q[0]["end"]); fiscal_end=day(a[0]["end"])
+    fiscal_start=day(a[0]["start"]); current_start=fiscal_end+dt.timedelta(days=1)
+    accession=q[0]["accession"]
+    fields={}
+    for field in ("revenue","netIncome","grossProfit","operatingIncome","ocf","capex"):
+        pool=rows[field]
+        now=pick(pool,current_start,end,accession)
+        if not now or not 70<=duration(now)<=290: continue
+        prev=[r for r in pool if r[0]==fiscal_start and r[3]==accession and r[5]==now[5] and
+              abs(duration(r)-duration(now))<=7 and 350<=(end-r[1]).days<=380]
+        bounds={r[1] for r in prev}
+        if len(bounds)!=1: continue
+        past=pick(prev,fiscal_start,next(iter(bounds)),accession)
+        fy=stable(pool,fiscal_start,fiscal_end,now[5],now)
+        if not past or not fy or fy[1]+dt.timedelta(days=1)!=current_start: continue
+        value=fy[6]+now[6]-past[6]
+        fields[field]=(value,{"method":"fiscal_year_plus_current_ytd_minus_prior_ytd",
+                              "facts":[proof(fy,cik),proof(now,cik),proof(past,cik)]})
+    if "ocf" in fields and "capex" in fields and fields["capex"][0]>=0:
+        fields["fcf"]=(fields["ocf"][0]-fields["capex"][0],{"method":"operating_cash_flow_minus_capex",
+                       "components":{"ocf":fields["ocf"][1],"capex":fields["capex"][1]}})
+    return fields
 
 def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     asof = asof or dt.datetime.now(dt.timezone.utc).date()
     empty = dict(ticker=ticker,source="SEC EDGAR",asOf=asof.isoformat(),profile={"sector": None},
                  quarterly=[],annual=[],ttm={},health={},segments=[],segmentPeriod=None,filings=[],insiders=[],
                  ownership={"institutionalPct":None,"insiderPct":None,"holders":[],"period":None},
-                 limitations=["Segment dimensions are not in SEC companyfacts; verified filing-level extraction pending.",
-                              "No verified aggregate ownership or insider transaction parser in this version.",
-                              "Missing or incomparable facts remain unavailable."])
-    if not isinstance(companyfacts, dict) or not isinstance(submissions, dict): return empty
-    if str(companyfacts.get("cik","")).lstrip("0") != str(cik) or str(submissions.get("cik","")).lstrip("0") != str(cik): return empty
+                 limitations=["Segment dimensions are not in SEC CompanyFacts; see the separate filing-detail section.",
+                              "Aggregate ownership is not derived from CompanyFacts or Form 4 transactions.",
+                              "Missing or incomparable facts remain unavailable."],partial=False)
+    def valid(payload,required):
+        return isinstance(payload,dict) and str(payload.get("cik","")).lstrip("0")==str(cik) and isinstance(payload.get(required),dict)
+    valid_facts=valid(companyfacts,"facts")
+    valid_submissions=valid(submissions,"filings")
+    if not valid_facts or not valid_submissions: empty["partial"]=True
+    # Explicit cross-issuer mismatches fail closed; absent transport responses can
+    # still produce a partial result from the remaining known-correct source.
+    for payload in (companyfacts,submissions):
+        if isinstance(payload,dict) and payload.get("cik") is not None and str(payload["cik"]).lstrip("0")!=str(cik):
+            return empty
+    if not valid_facts: companyfacts={"facts":{}}
+    if not valid_submissions: submissions={}
     facts = companyfacts.get("facts",{}).get("us-gaap",{})
     rows = {k: records(facts,t,"USD/shares" if k=="dilutedEps" else "USD",asof) for k,t in METRICS.items()}
+    banking=finance_revenue(facts,asof)
+    financial=is_financial(submissions) or bool(banking)
+    rows["revenue"]=banking if financial else total_revenue_rows(facts,asof)
+    if not valid_submissions and not financial:
+        # Without issuer industry, contract revenue may be a footnote subtotal.
+        rows["revenue"]=[r for r in rows["revenue"] if r[5] in ("Revenues","SalesRevenueNet")]
+        empty["limitations"].append("Industry unavailable; contract-only revenue withheld.")
+    empty["profile"]["revenueBasis"]="Net interest + noninterest income" if financial else "Consolidated revenue (USD)"
+    if any(r[5]=="PaymentsToAcquireProductiveAssets" for r in rows["capex"]):
+        empty["limitations"].append("FCF may use issuer-reported purchases of productive assets (including intangible assets), not just PP&E; source tag is disclosed.")
+    if financial:
+        empty["limitations"].append("Financial-company revenue uses GAAP net interest plus noninterest income; industrial gross/operating margin and free cash flow may not be comparable.")
+        # Cash flow of a lending business is not directly comparable with industrial
+        # operating free cash flow. Avoid publishing an industrial-style FCF on loans.
+        for key in ("grossProfit","operatingIncome","ocf","capex"): rows[key]=[]
     q = period_rows(rows,True,12,cik)[:8]; a = period_rows(rows,False,6,cik)[:5]
     empty["quarterly"],empty["annual"] = q,a
     latest = q[:4]
@@ -182,7 +308,41 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
         for field,numerator in (("grossMargin","grossProfit"),("operatingMargin","operatingIncome"),("netMargin","netIncome"),("fcfMargin","fcf")):
             t[field]=ratio(t[numerator],t["revenue"])
         empty["ttm"]=t
+    # Useful even when Q4 or a separately filed cash-flow quarter is unavailable.
+    # Keep a single latest fiscal period and decline conflicting independent paths.
+    alt=reported_ttm(rows,q,a,cik)
+    if alt:
+        t=empty["ttm"]
+        if not t:
+            t={"end":q[0]["end"],"start":None,"provenance":{}}
+            # Use the explicit prior YTD end rather than guessed 365-day period.
+            for _,p in alt.values():
+                if p.get("method")=="fiscal_year_plus_current_ytd_minus_prior_ytd":
+                    t["start"]=(day(p["facts"][2]["end"])+dt.timedelta(days=1)).isoformat()
+                    break
+        for field,(value,provenance) in alt.items():
+            if field in ("ocf","capex"): continue
+            if number(t.get(field)) and t[field]!=value:
+                existing=t[field]; prior=t["provenance"].get(field)
+                b1=rounding_bound(prior); b2=rounding_bound(provenance)
+                if b1 is not None and b2 is not None and abs(existing-value)<=b1+b2:
+                    t[field]=value
+                    t["provenance"][field]={**provenance,"quarterSumValue":existing,"roundingDifference":value-existing,
+                                               "declaredRoundingBound":b1+b2}
+                    empty["limitations"].append("Reported cumulative and quarterly sums differ within declared source rounding precision; cumulative basis used.")
+                else:
+                    t[field]=None
+                    t["provenance"][field]={"method":"conflicting_ttm_paths","alternate":provenance,"alternateValue":value,"quarterSumValue":existing}
+                    empty["limitations"].append("Conflicting reported trailing-year paths; affected value withheld.")
+            elif not number(t.get(field)):
+                t[field]=value; t["provenance"][field]=provenance
+        for field,numerator in (("grossMargin","grossProfit"),("operatingMargin","operatingIncome"),("netMargin","netIncome"),("fcfMargin","fcf")):
+            t[field]=ratio(t.get(numerator),t.get("revenue"))
+        empty["ttm"]=t
     healthrows={k:records(facts,t,"USD",asof,True) for k,t in HEALTH.items()}
+    if financial:
+        healthrows["debtCurrent"]=[]; healthrows["debtNoncurrent"]=[]
+        healthrows["currentAssets"]=[]; healthrows["currentLiabilities"]=[]
     end=max((r[1] for group in healthrows.values() for r in group),default=None)
     if end:
         anchor=pick(healthrows["cash"],None,end) or pick(healthrows["equity"],None,end)
@@ -218,12 +378,21 @@ def fundamentals(data,uid):
     import edgar
     ticker=data.get("target")
     if not isinstance(ticker,str) or not TICKER.fullmatch(ticker): raise ValueError("Invalid stock symbol.")
-    directory=cached(("sec-directory",),86400,edgar._directory)
+    try: directory=cached(("sec-directory",),86400,edgar._directory)
+    except RuntimeError: return normalize(None,None,ticker,0)
+    if not isinstance(directory,dict): return normalize(None,None,ticker,0)
     cik=directory.get(ticker) or directory.get(ticker.replace(".","-"))
-    if not cik: return normalize({}, {},ticker,0)
+    if not cik:
+        result=normalize({}, {},ticker,0); result["partial"]=False
+        return result
     def load():
-        raw,profile=edgar._raw_company(cik)
+        try: raw=edgar._fundamental_facts(cik)
+        except RuntimeError: raw=None
+        try: profile=edgar._fundamental_submissions(cik)
+        except RuntimeError: profile=None
         return normalize(raw,profile,ticker,cik)
-    # Do not cache invalid empty/partial network failures; shares only public data.
-    return cached(("sec-fundamentals-v1",cik,ticker),1800,load,
-                  cache_if=lambda value:bool(value["annual"] or value["quarterly"] or value["filings"]))
+    # Cache compact public facts only, never transient failure payloads. Stripe
+    # lock ensures simultaneous calls for a ticker do not fan out within process.
+    with _LOCKS[cik%len(_LOCKS)]:
+        return cached(("sec-fundamentals-v2",cik,ticker),1800,load,
+                      cache_if=lambda value:not value["partial"])

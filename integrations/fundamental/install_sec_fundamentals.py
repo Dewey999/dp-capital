@@ -28,11 +28,20 @@ def install(root):
     # Do not put raw companyfacts payloads (up to 24MB each) in market's shared LRU.
     # Existing Earnings route and cache remain exactly as they are. The new endpoint
     # caches only the compact normalized response with the existing bounded cache.
-    isolated="""def _raw_company(cik):
+    isolated="""_fundamental_submissions_locks = tuple(threading.Lock() for _ in range(32))
+
+def _fundamental_facts(cik):
     identifier = f'CIK{cik:010d}.json'
-    raw = _request('https://data.sec.gov', '/api/xbrl/companyfacts/' + identifier)
-    profile = _request('https://data.sec.gov', '/submissions/' + identifier)
-    return raw, profile
+    return _request('https://data.sec.gov', '/api/xbrl/companyfacts/' + identifier)
+
+def _fundamental_submissions(cik):
+    identifier = f'CIK{cik:010d}.json'
+    def load():
+        return _request('https://data.sec.gov', '/submissions/' + identifier)
+    def valid(value):
+        return isinstance(value, dict) and str(value.get('cik','')).lstrip('0') == str(cik) and isinstance(value.get('filings'),dict)
+    with _fundamental_submissions_locks[cik % len(_fundamental_submissions_locks)]:
+        return cached(('sec-fundamental-submissions-v1',cik),1800,load,cache_if=valid)
 
 """+old
     b=once(b,old,isolated)

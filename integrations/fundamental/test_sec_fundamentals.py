@@ -1,10 +1,12 @@
 import datetime as dt
 import pathlib
+import os
 import shutil
 import tempfile
 import unittest
 from sec_fundamentals import normalize
 from install_sec_fundamentals import install
+from install_sec_filing_details import install as install_filings
 
 ASOF=dt.date(2026,12,23)
 CIK=42
@@ -89,14 +91,17 @@ class Test(unittest.TestCase):
         f["facts"]["us-gaap"]["RevenueFromContractWithCustomerExcludingAssessedTax"]["units"]["USD"][-1]["start"]="2025-07-15"
         self.assertNotIn("yoy",self.run_normal(f,s)["quarterly"][0])
     def test_install_on_archived_services(self):
-        source=pathlib.Path(__file__).resolve().parent.parent/"grok-backend/authoritative"
+        source=pathlib.Path(os.environ.get("DP_ARCHIVED_BACKEND_ROOT","./nonexistent-archives"))
+        if not source.exists():self.skipTest("Archived backend source not supplied; no install verification claimed.")
         for name in ("dpCapitalV1Api","dpCapitalVaultPilot"):
-            if not (source/name).exists(): continue
+            self.assertTrue((source/name).exists(),name)
             with tempfile.TemporaryDirectory() as td:
                 dst=pathlib.Path(td)
                 for f in ("main.py","edgar.py"): shutil.copy(source/name/f,dst/f)
                 install(dst)
+                install_filings(dst)
                 self.assertIn("'sec-fundamentals'",(dst/"main.py").read_text())
+                self.assertIn("'sec-fundamental-filings'",(dst/"main.py").read_text())
                 with self.assertRaises(ValueError): install(dst)
 
 if __name__=="__main__": unittest.main()

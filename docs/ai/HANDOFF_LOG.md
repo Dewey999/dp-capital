@@ -354,3 +354,6 @@ Production rollback baseline: `f38e8a6dcbfd00eddf459489c1616a1699647938`. Remove
 ## 2026-12-23 — Fundamental Intelligence review only
 - Existing draggable Earnings popup expanded to a single scrolling display-only panel. Current header valuation, Finnhub earnings and legacy SEC requests retained; extra SEC route requires explicit activation. Separate normalized SEC adapter and conservative filing-parser prototypes; no production packages or backend changes. All live coverage, native browser and actual serving integration gates remain open.
 - See FUNDAMENTAL_INTELLIGENCE_REVIEW.md for root causes (Q4, YTD, missing fields, analyst entitlement, event timing), source coverage, dependency audit, mock tests, deployment and rollback. Do not merge or deploy until authorized.
+
+### 2026-12-23 — Fundamental Intelligence Phase 2 isolated review
+- Two independent optional SEC routes, bounded public submissions cache, fiscal Q4/TTM recovery with same-basis provenance, actual NVDA segment-XBRL extraction, Form 4 classification, and explicit SEC-corroborated earnings reactions with existing providers. No new credentials or dependencies. See `FUNDAMENTAL_INTELLIGENCE_PHASE2.md`. Not production-ready; full five-issuer live payloads and hosted/native browser timing remain unverified. No merge or deployment.
