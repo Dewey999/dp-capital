@@ -1360,17 +1360,33 @@ function fiHealthOverlay(h,e){
  const proof={method:'reported_filing_balance_sheet_debt',basis:e.debtBasis,accession:e.accession,end:e.end,facts:[{url:instance},{url:labels}],components:e.components};
  return {...h,debt:e.debt,debtBasis:e.debtBasis,netCash:cashOK?h.cash-e.debt:null,debtEquity:equityOK?e.debt/e.reportedEquity.value:null,provenance:{...h.provenance,debt:proof}};
 }
+function fiReportedBorrowing(h){
+ const b=h?.reportedBorrowingComponents,p=h?.provenance,term=b?.termDebtCorroboration;
+ const keys=['commercialPaper','longTermDebtCurrent','debtNoncurrent','longTermDebtTotal'];
+ const tags=['CommercialPaper','LongTermDebtCurrent','LongTermDebtNoncurrent','LongTermDebt'];
+ if(fiData?.identityVerified!==true||fiNum(h?.debt)||b?.method!=='commercial_paper_plus_reported_long_term_maturities'||b.currency!=='USD'||b.end!==h?.end||!Array.isArray(b.components)||b.components.length!==3||!Number.isSafeInteger(b.value)||b.value<0)return null;
+ const link=fiSecLink(term?.url),cik=link?Number(new URL(link).pathname.match(/^\/Archives\/edgar\/data\/(\d+)\//)?.[1]):NaN;
+ if(![...b.components,term].every((f,i)=>{
+  const source=p?.[keys[i]];
+  if(!f||!source||f.tag!==tags[i]||source.tag!==f.tag)return false;
+  return f.start===null&&f.end===h.end&&f.filed===h.filed&&f.accession===b.accession&&source.start===null&&source.end===f.end&&source.filed===f.filed&&source.accession===f.accession&&source.url===f.url&&fiSourceInAccession(f.url,cik,b.accession)&&Number.isSafeInteger(f.value)&&f.value>=0;
+ }))return null;
+ const [cp,current,noncurrent]=b.components;
+ return Number.isSafeInteger(current.value+noncurrent.value)&&current.value+noncurrent.value===term.value&&cp.value+term.value===b.value?b:null;
+}
 function fiProfit(){
  const t=fiData?.ttm||{},h=fiData?.health||{},host=$('fiMargins');
+ const borrowing=fiReportedBorrowing(h);
  if(fiSameRender(host,[fiCurrent(),fiData?.ttm,fiData?.health,fiData?.statementFreshness]))return;host.replaceChildren();
  txt('fiMarginPeriod',t.end?'Trailing 12 months · '+t.end+fiPeriodNote('ttm'):'TTM · N/A');txt('fiHealthPeriod',h.end?'As of '+h.end+fiPeriodNote('health'):'Balance sheet · N/A');txt('fiDebtBasis',fiNum(h.debt)&&h.debtBasis?h.debtBasis:'');
  for(const [k,label] of [['grossMargin','Gross margin'],['operatingMargin','Operating margin'],['netMargin','Net margin'],['fcfMargin','FCF margin']]){
   const row=fiNode('div',null,'fi-margin'),head=fiNode('div',null,'fi-margin-head'),track=fiNode('div',null,'fi-track');head.append(fiNode('span',label),fiNode('strong',fiFmt(t[k],'pct')));row.append(head,track);
   if(fiNum(t[k])){const bar=fiNode('i');bar.className=t[k]<0?'negative':'';bar.style.width=Math.min(100,Math.abs(t[k]))+'%';if(t[k]<0)bar.style.right='0';else bar.style.left='0';track.append(bar);} host.append(row);
  }
- fiStatList($('fiHealth'),[['Cash & equivalents',fiFmt(h.cash)],[typeof h.debtBasis==='string'&&/financ(e|ing) leases/i.test(h.debtBasis)?'Debt incl. finance leases':'Total debt',fiFmt(h.debt)],['Net cash / (debt)',fiFmt(h.netCash)],['Current ratio',fiFmt(h.currentRatio,'ratio')],['Debt / equity',fiFmt(h.debtEquity,'ratio')],...(!fiNum(h.debt)&&fiNum(h.reportedLongTermDebt)?[['Reported long-term debt (partial)',fiFmt(h.reportedLongTermDebt)]]:[])]);
- if(!fiNum(h.debt)&&fiNum(h.reportedLongTermDebt))txt('fiDebtBasis',(h.reportedLongTermDebtBasis||'Reported long-term debt')+' · Total debt, net cash and debt/equity remain N/A.');
- fiEvidence($('fiHealthSources'),[h.provenance,!fiNum(h.debt)?h.reportedLongTermDebtProvenance:null]);
+ fiStatList($('fiHealth'),[['Cash & equivalents',fiFmt(h.cash)],[typeof h.debtBasis==='string'&&/financ(e|ing) leases/i.test(h.debtBasis)?'Debt incl. finance leases':'Total debt',fiFmt(h.debt)],['Net cash / (debt)',fiFmt(borrowing?null:h.netCash)],['Current ratio',fiFmt(h.currentRatio,'ratio')],['Debt / equity',fiFmt(borrowing?null:h.debtEquity,'ratio')],...(borrowing?[['Reported borrowing components',fiFmt(borrowing.value)]]:!fiNum(h.debt)&&fiNum(h.reportedLongTermDebt)?[['Reported long-term debt (as tagged)',fiFmt(h.reportedLongTermDebt)]]:[])]);
+ if(borrowing)txt('fiDebtBasis','Commercial paper plus reported current and noncurrent term debt. Not a comprehensive debt total; other borrowing and separately reported leases excluded.');
+ else if(!fiNum(h.debt)&&fiNum(h.reportedLongTermDebt))txt('fiDebtBasis','Carrying basis and inclusion of current maturities not independently verified. Total debt, net cash and debt/equity remain N/A.');
+ fiEvidence($('fiHealthSources'),[borrowing?.components,borrowing?.termDebtCorroboration,h.provenance,!borrowing&&!fiNum(h.debt)?h.reportedLongTermDebtProvenance:null]);
 }
 function fiBreakdown(){
  const host=$('fiSegments'),period=fiData?.segmentPeriod||{},structure=fiData?.segmentStructure;

@@ -474,7 +474,7 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     # A malformed relevant fact node is a transient/integrity fault, never a
     # successfully cached inherent N/A. Leave valid neighboring metrics visible.
     relevant={t for values in (*METRICS.values(),*HEALTH.values()) for t in values}
-    relevant.update(("RevenuesNetOfInterestExpense","InterestIncomeExpenseNet","NoninterestIncome","CostOfRevenue","CostOfGoodsAndServicesSold"))
+    relevant.update(("RevenuesNetOfInterestExpense","InterestIncomeExpenseNet","NoninterestIncome","CostOfRevenue","CostOfGoodsAndServicesSold","RegulatedAndUnregulatedOperatingRevenue"))
     for tag in relevant.intersection(facts):
         node=facts[tag];units=node.get("units") if isinstance(node,dict) else None
         if not isinstance(units,dict) or any(not isinstance(arr,list) or any(not isinstance(row,dict) for row in arr) for arr in units.values()):
@@ -487,6 +487,38 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     financial=industry=="bank_or_financial" or (industry=="unknown" and bool(banking))
     insurance=industry=="insurance"
     rows["revenue"]=banking if financial else total_revenue_rows(facts,asof,cik)
+    utility=False
+    sic=str(submissions.get("sic",""))
+    if valid_submissions and empty.get("identityVerified") is True and len(sic)==4 and sic.isdecimal() and sic.startswith("49"):
+        utility_rows=records(facts,("RegulatedAndUnregulatedOperatingRevenue",),"USD",asof)
+        generic=rows["revenue"]
+        # Never override a newer or recently overlapping generic reporting
+        # basis. If a legacy generic concept exists, require old same-filing
+        # equality witnesses across multiple periods/filings and no conflict.
+        # NEE's older generic revenue ended 2013, identical to its overlapping
+        # utility facts; the current utility concept continues through 2026.
+        def values(pool):
+            mapped={}
+            for r in pool:mapped.setdefault((r[0],r[1],r[3]),set()).add(r[6])
+            return mapped
+        generic_values=values(generic);utility_values=values(utility_rows)
+        overlap=set(generic_values)&set(utility_values)
+        same_legacy=(len({k[1] for k in overlap})>=2 and len({k[2] for k in overlap})>=2 and
+                     all(len(generic_values[k])==1 and generic_values[k]==utility_values[k] for k in overlap))
+        eligible=bool(utility_rows) and (not generic or (same_legacy and
+            (max(r[1] for r in utility_rows)-max(r[1] for r in generic)).days>380))
+        if eligible:
+            # This standard consolidated utility operating-revenue concept is
+            # distinct from ASC606 subtotals (including/excluding assessed tax).
+            # One consistent historical basis; never combine older generic
+            # totals or silently bridge different taxonomy scopes.
+            rows["revenue"]=utility_rows;utility=True
+            empty["profile"]["revenueBasisEvidence"]={"method":"legacy_same_accession_same_period_equality" if generic else "only_reported_utility_operating_revenue_basis",
+                "legacyLatestEnd":max(r[1] for r in generic).isoformat() if generic else None,
+                "utilityLatestEnd":max(r[1] for r in utility_rows).isoformat(),
+                "matchedOverlapCount":len(overlap),
+                "witnesses":[{"start":a.isoformat(),"end":b.isoformat(),"accession":acc,"value":next(iter(utility_values[(a,b,acc)])),"url":link(cik,acc)} for a,b,acc in sorted(overlap,key=lambda k:(k[1],k[0],k[2]),reverse=True)[:4]]}
+            empty["limitations"].append("Utility revenue represents reported regulated and unregulated operating revenue; other revenue concepts are not combined.")
     if (not valid_submissions or insurance) and not financial:
         rows["revenue"]=[r for r in rows["revenue"] if r[5] in ("Revenues","SalesRevenueNet")]
         empty["limitations"].append("Insurance revenue uses reported consolidated totals; contract-only revenue withheld." if insurance else "Industry unavailable; contract-only revenue withheld.")
@@ -496,7 +528,7 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
         rows["grossProfit"]=gross_profit_rows(facts,rows["revenue"],asof,rows["grossProfit"])
         if any(r[5]=="ConsolidatedRevenueMinusCostOfRevenue" for r in rows["grossProfit"]):
             empty["limitations"].append("Calculated gross profit uses consolidated revenue minus reported aggregate cost of goods/services; may differ from issuer-defined merchandise gross margin.")
-    empty["profile"]["revenueBasis"]="Reported net revenue or net interest + noninterest income" if financial else "Reported consolidated insurance revenue (USD)" if insurance else "Consolidated revenue (USD)"
+    empty["profile"]["revenueBasis"]="Reported net revenue or net interest + noninterest income" if financial else "Reported consolidated insurance revenue (USD)" if insurance else "Reported regulated and unregulated operating revenue (USD)" if utility else "Consolidated revenue (USD)"
     if insurance:
         empty["limitations"].append("Insurance gross margin is not reconstructed from premium/service cost subtotals; only directly reported gross profit is shown.")
     if any(r[5]=="PaymentsToAcquireProductiveAssets" for r in rows["capex"]):
@@ -590,15 +622,30 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
                 if number(h["longTermDebtTotal"]) and h["longTermDebtTotal"]>=0:
                     direct=h["longTermDebtTotal"]
                     if not (number(h["longTermDebtCurrent"]) and number(h["debtNoncurrent"])) or direct==h["longTermDebtCurrent"]+h["debtNoncurrent"]:
-                        partial_long_debt=direct; partial_long_debt_basis="Reported long-term debt including current maturities; not total debt"
+                        partial_long_debt=direct
+                        partial_long_debt_basis=("Reported long-term debt reconciled to current and noncurrent maturities; not total debt" if number(h["longTermDebtCurrent"]) and number(h["debtNoncurrent"]) else "Reported long-term debt tag; maturity scope not independently verified; not total debt")
                         partial_long_debt_proof=[proof(chosen["longTermDebtTotal"],cik)]
                 elif number(h["longTermDebtCurrent"]) and number(h["debtNoncurrent"]) and min(h["longTermDebtCurrent"],h["debtNoncurrent"])>=0:
                     partial_long_debt=h["longTermDebtCurrent"]+h["debtNoncurrent"]
                     partial_long_debt_basis="Long-term debt current maturities plus noncurrent portion; not total debt"
                     partial_long_debt_proof=[proof(chosen[k],cik) for k in ("longTermDebtCurrent","debtNoncurrent")]
+            # Strict disjoint borrowing-component evidence. Long-term total
+            # must independently equal both current/noncurrent maturities,
+            # all from the same accession/instant. CP is separately reported.
+            # The sum is explicitly *not* comprehensive debt and never drives
+            # Net Cash or D/E; other borrowings and finance leases may exist.
+            reported_borrowings=None
+            borrowing_keys=("commercialPaper","longTermDebtTotal","longTermDebtCurrent","debtNoncurrent")
+            if debt is None and not financial and all(number(h[k]) and h[k]>=0 and chosen[k][2]==anchor[2] for k in borrowing_keys) and h["longTermDebtTotal"]==h["longTermDebtCurrent"]+h["debtNoncurrent"]:
+                reported_borrowings={"value":h["commercialPaper"]+h["longTermDebtTotal"],
+                    "basis":"Reported commercial paper plus reconciled current and noncurrent term debt; not comprehensive debt; excludes other borrowings and separately reported lease obligations",
+                    "method":"commercial_paper_plus_reported_long_term_maturities",
+                    "end":end.isoformat(),"accession":anchor[3],"currency":"USD",
+                    "components":[{**proof(chosen[k],cik),"value":h[k]} for k in ("commercialPaper","longTermDebtCurrent","debtNoncurrent")],
+                    "termDebtCorroboration":{**proof(chosen["longTermDebtTotal"],cik),"value":h["longTermDebtTotal"]}}
             if number(h["equity"]) and h["equity"]<=0:
                 empty["limitations"].append("Debt-to-equity ratio is unavailable for nonpositive reported equity.")
-            empty["health"]={"reportedLongTermDebt":partial_long_debt,"reportedLongTermDebtBasis":partial_long_debt_basis,"reportedLongTermDebtProvenance":partial_long_debt_proof,"end":end.isoformat(),"filed":anchor[2].isoformat(),"cash":h["cash"],"debt":debt,"debtBasis":debt_basis,
+            empty["health"]={"reportedBorrowingComponents":reported_borrowings,"reportedLongTermDebt":partial_long_debt,"reportedLongTermDebtBasis":partial_long_debt_basis,"reportedLongTermDebtProvenance":partial_long_debt_proof,"end":end.isoformat(),"filed":anchor[2].isoformat(),"cash":h["cash"],"debt":debt,"debtBasis":debt_basis,
                              "netCash":minus(h["cash"],debt),"currentRatio":ratio(h["currentAssets"],h["currentLiabilities"],1),
                              "debtEquity":ratio(debt,h["equity"],1),
                              "provenance":{k:proof(r,cik) for k,r in chosen.items() if r}}

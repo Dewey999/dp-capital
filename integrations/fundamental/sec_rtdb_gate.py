@@ -84,6 +84,14 @@ def _retry_after(headers):
     stays required. HTTP-date uses response Date when supplied, otherwise UTC
     now only as advisory. Recovery waits again after verified global drain.
     """
+    # HTTP Retry-After and Date are singletons (RFC 9110). urllib's
+    # HTTPMessage.get only returns the first repeated field, which can hide
+    # a longer cooldown. Malformed duplicates require explicit timing review,
+    # never a plausible short recovery duration.
+    all_values=getattr(headers,"get_all",None)
+    if callable(all_values):
+        if any(len(all_values(key,[]) or [])>1 for key in ("Retry-After","Date")):
+            return _MAX_SAFE_SECONDS,True
     raw=headers.get("Retry-After") if headers is not None else None
     if raw is None:return _DEFAULT_PAUSE,False
     if not isinstance(raw,str):return _DEFAULT_PAUSE,True
