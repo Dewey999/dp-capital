@@ -48,7 +48,7 @@ test('Opus retention disclosure and coordinated cache-busting',()=>{
  let message='';
  const get=new Function('$','txt',chunk+'return arModelCost;')(()=>({value:models[2]}),(_,v)=>message=v);
  get();assert.match(message,/30-day data retention/);assert.match(message,/zero data retention/);assert.doesNotMatch(message,/Select Opus 5.5/);
- assert.equal((html.match(/market-intelligence\.js\?v=claude-current-1/g)||[]).length,2);
+ assert.equal((html.match(/market-intelligence\.js\?v=claude-reference-1/g)||[]).length,2);
  assert.match(html,/id="arConfirmModelNotice" hidden/);
 });
 function confirmation(initial={}){
