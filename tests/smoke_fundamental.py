@@ -76,6 +76,9 @@ with sync_playwright() as pw:
         assert page.evaluate('dpCloudRenderPending===false'), 'Journal should render on first open'
  assert not errors,errors
  page.evaluate("""()=>{window.fiRequests=0;window.fiFilingRequests=0;window.fiFail=false;window.fiFilingFail=false;window.fiFilingDelay=0;window.fiCalendarCalls=0;window.fiReactionCalls=0;window.fiTimingMissing=false;window.fiFilingMode='normal';window.fiQ4Mode=false;window.fiQ4Requests=[];window.fiIdentityFalse=false;
+  const syntheticPeriodic={form:'10-Q',end:'2026-09-30',filed:'2026-11-01',accession:'0000000001-26-000001',url:'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/fixture.htm'};
+  const syntheticAnnual={form:'10-K',end:'2025-12-31',filed:'2026-02-01',accession:'0000000001-26-000002',url:'https://www.sec.gov/Archives/edgar/data/1/000000000126000002/fixture.htm'};
+  const syntheticFilings=[syntheticPeriodic,syntheticAnnual].map(v=>({form:v.form,date:v.filed,reportDate:v.end,url:v.url}));
   const base=dpApi;
   dpApi=async(path,opts)=>{
    if(path==='sec-financials')return new Response(JSON.stringify({ticker:'TEST',quarterly:{revenue:[{end:'2026-09-30',value:40000000000}],netIncome:[{end:'2026-09-30',value:10000000000}]},filings:[]}));
@@ -86,7 +89,7 @@ with sync_playwright() as pw:
     const payload=JSON.parse(opts.body),ticker=payload.target;fiQ4Requests.push(payload.q4End||null);
     const q4=payload.q4End?{reportedQuarterlyEps:[{end:payload.q4End,value:9.87,method:'reported_earnings_exhibit',url:'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/fixture.htm'}]}:{};
     const special=fiFilingMode==='normal'?{}:fiFilingMode==='negative'?{segments:[{name:'Reported segment A',value:32e9},{name:'Reported segment B',value:-8e9}],segmentPeriod:{end:'2026-09-30',chartType:'table',reportedSegmentTotal:24e9,consolidatedTotal:24e9}}:{segmentPeriod:{end:'2026-09-30',chartType:'donut',reportedSegmentTotal:40e9,consolidatedTotal:fiFilingMode==='bad'?44e9:41e9},segmentReconciliation:[{name:'Reported reconciliation',value:1e9}]};
-    return new Response(JSON.stringify({ticker,segments:[{name:'Reported segment A (fixture)',value:32e9},{name:'Reported segment B (fixture)',value:8e9}],segmentPeriod:'Synthetic quarter',...special,...q4,ownership:{institutionalPct:null,insiderPct:null,beneficialHolders:[{name:'Synthetic reporting person',securityClass:'Class A',percentOfClass:4.8,shares:100,date:'2026-11-10',filed:'2026-11-12',amendment:true,url:'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/fixture.xml'}]},insiders:[{name:'Synthetic insider',description:'Open-market or private sale',code:'S',date:'2026-09-15',filed:'2026-09-17',shares:100,value:10000}],filings:[],earningsEvents:[{date:'2026-11-12',form:'8-K',url:'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/fixture.htm',timingVerified:false,evidence:'Synthetic fixture: results issued on November 12, 2026.'}]}));
+    return new Response(JSON.stringify({ticker,source:'SEC EDGAR',identityVerified:true,partial:false,segments:[{name:'Reported segment A (fixture)',value:32e9},{name:'Reported segment B (fixture)',value:8e9}],segmentPeriod:'Synthetic quarter',...special,...q4,ownership:{institutionalPct:null,insiderPct:null,beneficialHolders:[{name:'Synthetic reporting person',securityClass:'Class A',percentOfClass:4.8,shares:100,date:'2026-11-10',filed:'2026-11-12',amendment:true,url:'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/fixture.xml'}]},insiders:[{name:'Synthetic insider',description:'Open-market or private sale',code:'S',date:'2026-09-15',filed:'2026-09-17',shares:100,value:10000}],filings:syntheticFilings,earningsEvents:[{date:'2026-11-12',form:'8-K',url:'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/fixture.htm',timingVerified:false,evidence:'Synthetic fixture: results issued on November 12, 2026.'}]}));
    }
    if(path==='sec-fundamentals'){
     fiRequests++;
@@ -94,7 +97,7 @@ with sync_playwright() as pw:
     const ticker=JSON.parse(opts.body).target;
     if(fiIdentityFalse)return new Response(JSON.stringify({ticker,source:'SEC EDGAR',identityVerified:false,quarterly:[],annual:[],ttm:{},health:{},limitations:['Issuer mismatch; withhold predecessor.']}));
     const quarterly=Array.from({length:8},(_,i)=>({end:new Date(Date.UTC(2024,11+3*i,31)).toISOString().slice(0,10),revenue:(20+i*6)*1e9,netIncome:(5+i*2)*1e9,dilutedEps:fiQ4Mode&&i===4?null:.5+i*.2,fcf:(3+i*1.4)*1e9,yoy:{revenue:12.5},yoyComparisons:{netIncome:{status:"nonpositive_prior",prior:-1e9,changeAbsolute:(6+i*2)*1e9,percent:null}}}));
-    return new Response(JSON.stringify({ticker,source:'SEC EDGAR',asOf:'SYNTHETIC FIXTURE — NOT MARKET DATA',profile:{sector:'Test technology'},quarterly,annual:[{end:'2025-12-31',revenue:100e9,netIncome:35e9,dilutedEps:4.2,fcf:25e9}],ttm:{end:'2026-09-30',revenue:160e9,netIncome:48e9,fcf:36e9,grossMargin:70,operatingMargin:-3.2,netMargin:30,fcfMargin:22.5},health:{end:'2026-09-30',cash:40e9,debt:11e9,netCash:29e9,currentRatio:2.4,debtEquity:0.2},filings:[]}));
+    return new Response(JSON.stringify({ticker,source:'SEC EDGAR',identityVerified:true,partial:false,statementFreshness:{latestPeriodicFiling:syntheticPeriodic,latestAnnualFiling:syntheticAnnual},asOf:'SYNTHETIC FIXTURE — NOT MARKET DATA',profile:{sector:'Test technology'},quarterly,annual:[{end:'2025-12-31',revenue:100e9,netIncome:35e9,dilutedEps:4.2,fcf:25e9}],ttm:{end:'2026-09-30',revenue:160e9,netIncome:48e9,fcf:36e9,grossMargin:70,operatingMargin:-3.2,netMargin:30,fcfMargin:22.5},health:{end:'2026-09-30',cash:40e9,debt:11e9,netCash:29e9,currentRatio:2.4,debtEquity:0.2},filings:[]}));
    }return base(path,opts);
   };
   const data=dpExchange.expectedCompleted(Date.now(),210).map((date,i)=>{
@@ -211,16 +214,16 @@ with sync_playwright() as pw:
  page.locator('#fiLoad').click()
  page.wait_for_function("document.querySelector('#fiLoadStatus').textContent.includes('SYNTHETIC FIXTURE')")
  page.wait_for_function("!document.querySelector('#fiLoad').disabled")
- assert page.evaluate('fiRequests===3&&fiFilingRequests===2'),'Retry only failed core'
+ assert page.evaluate('fiRequests===3&&fiFilingRequests===3'),'Core recovery must revalidate unpaired filing response'
  page.evaluate('dpCredentialGeneration++;fiFilingFail=true')
  page.locator('#fiLoad').click()
  page.wait_for_function("!document.querySelector('#fiLoad').disabled")
- assert page.evaluate('fiRequests===4&&fiFilingRequests===3')
+ assert page.evaluate('fiRequests===4&&fiFilingRequests===4')
  assert page.locator('#fiChart svg g[tabindex]').count()==8,'Filing failure must not block core'
  page.evaluate('fiFilingFail=false')
  page.locator('#fiLoad').click()
  page.wait_for_function("!document.querySelector('#fiLoad').disabled")
- assert page.evaluate('fiRequests===4&&fiFilingRequests===4'),'Retry only failed filings'
+ assert page.evaluate('fiRequests===4&&fiFilingRequests===5'),'Retry only failed filings'
  assert page.locator('#fiSegments svg circle').count()==2
  for mode in ['reconciled','negative','bad']:
   page.evaluate('mode=>{dpCredentialGeneration++;fiFilingMode=mode}',mode)
@@ -309,10 +312,23 @@ with sync_playwright() as pw:
     assert all(v in health for v in ('Reported debt (carrying amount)','$44.65B','-$27.74B','0.55×'))
     assert 'Other obligations are excluded' in page.locator('#fiDebtBasis').inner_text()
     assert page.locator('#fiHealthSources a').count()>0
+   if sample.get('ticker') in ('NEE','PLD') and sample.get('periodDebtEvidence'):
+    text=page.locator('#fiLatestHealth').inner_text()
+    exp={'NEE':('$113.93B','-$108.35B','1.85×'),'PLD':('$36.83B','-$34.56B','0.66×')}[sample['ticker']]
+    assert all(v in text for v in exp),text
+    assert 'other obligations are excluded' in text and 'not merged' in text
+   if sample.get('ticker') in ('META','PFE') and sample.get('reportedRevenueLessCostEvidence'):
+    text=page.locator('#fiMargins').inner_text()
+    exp={'META':('$195.78B','81.0%'),'PFE':('$46.68B','73.4%')}[sample['ticker']]
+    assert all(v in text for v in exp) and 'Not reported gross profit or gross margin' in text,text
+    assert sample['ttm']['grossMargin'] is None
    if sample.get('ticker')=='BRK-B':
     assert 'Other registered title' in page.locator('#fiBeneficial').inner_text()
    if sample.get('ticker')=='V':
     assert next(r for r in page.evaluate('window.fiTestRows()') if r['end']=='2026-09-30')['dilutedEps'] is None
+   if sample.get('ticker')=='V' and sample.get('selectedClassAnnualEps'):
+    text=page.locator('#earnSourceRows').text_content()
+    assert all(v in text for v in ('$3.19','$2.62','$12.32','$10.20','Selected share class only')),text
    if sample.get('ticker')=='TSM':
     assert 'IFRS' in page.locator('#fiSector').inner_text()
     assert page.locator('#fiChart svg g[tabindex]').count()==0

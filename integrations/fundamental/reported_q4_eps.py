@@ -84,7 +84,7 @@ def amendment_warnings(submissions,annual,eligible,asof):
                 earnings_amended=True
     return annual_amended,earnings_amended
 
-def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get=None,core_evidence=None,ticker=None):
+def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get=None,core_evidence=None,ticker=None,class_evidence=None):
     """Return independent filing-derived facts and partial status.
 
     fetch_bytes(path) is existing SEC only governor/transport. cache_get is the
@@ -162,6 +162,11 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
                             cik=cik,ticker=ticker,end=requested,asof=asof,accession=accession,primary_name=primary,exhibit_url=url)
                     except (ValueError,TypeError,ArithmeticError,AttributeError):fallback=None
                     if fallback:return {"historicalCommonBasis":fallback,"financial":financial,"reason":"No direct generic EPS; separately verified issuer common EPS"}
+                    if class_evidence is not None:
+                        from class_annual_q4 import prove_loaded_class_q4
+                        try:class_q4=prove_loaded_class_q4(raw,exhibit,submissions,core_evidence,class_evidence,cik=cik,ticker=ticker,end=requested,asof=asof,accession=accession,primary_name=primary,exhibit_url=url)
+                        except (ValueError,TypeError,AttributeError,ArithmeticError):class_q4=None
+                        if class_q4:return {"historicalSelectedClass":class_q4,"financial":financial,"reason":"No direct generic EPS; separately verified selected class EPS"}
                 return {"reason":"No unambiguous reported GAAP diluted EPS for exact fiscal period.","financial":financial}
             evidence={**common,"value":value,"financial":financial}
             if prior_end:
@@ -194,10 +199,15 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
             if cached_proof_valid(result["historicalCommonBasis"],core_evidence,submissions,cik=cik,ticker=ticker,end=requested,asof=asof):
                 out["reportedQuarterlyEps"].append(result["historicalCommonBasis"])
                 return out
+        if result.get("historicalSelectedClass") and core_evidence is not None and class_evidence is not None and ticker:
+            from class_annual_q4 import cached_class_valid
+            if cached_class_valid(result["historicalSelectedClass"],core_evidence,class_evidence,submissions,cik=cik,ticker=ticker,end=requested,asof=asof):
+                out["reportedQuarterlyEps"].append(result["historicalSelectedClass"])
+                return out
         out["limitations"].append(result["reason"])
     return out
 
-def recover_q4_eps(submissions,ticker,cik,q4End,fetch_bytes,asof=None,*,cache_get=None,core_evidence=None):
+def recover_q4_eps(submissions,ticker,cik,q4End,fetch_bytes,asof=None,*,cache_get=None,core_evidence=None,class_evidence=None):
     """Filing-route contract; ticker is the already-validated selected symbol."""
-    result=recover_reported_q4(submissions,cik,q4End,fetch_bytes,asof,cache_get=cache_get,core_evidence=core_evidence,ticker=ticker)
+    result=recover_reported_q4(submissions,cik,q4End,fetch_bytes,asof,cache_get=cache_get,core_evidence=core_evidence,ticker=ticker,class_evidence=class_evidence)
     return {"ticker":ticker,**result}

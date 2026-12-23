@@ -10,6 +10,7 @@ from beneficial_extract import extract_beneficial, registered_security_scope, ti
 from latest_statement_evidence import extract_latest_statement_evidence
 from latest_health_evidence import extract_latest_health_evidence
 from recognized_borrowing_evidence import extract_recognized_borrowing_evidence
+from period_debt_evidence import extract_period_debt_evidence
 from financial_health_evidence import extract_financial_health_evidence
 from html.parser import HTMLParser
 
@@ -114,6 +115,7 @@ def _earnings_event(raw,row,ticker,asof):
     # Item 2.02 from submissions is a necessary condition; release date must also
     # be explicitly corroborated by a completed-earnings statement in the filing.
     if not isinstance(raw,(bytes,str)) or len(raw)>2_000_000: return None
+    original_raw=raw if isinstance(raw,bytes) else None
     if isinstance(raw,bytes): raw=raw.decode('utf-8',errors='replace')
     p=_VisibleText(); p.feed(raw)
     visible=' '.join(' '.join(p.parts).split())
@@ -171,8 +173,52 @@ def _earnings_event(raw,row,ticker,asof):
                 if not match or uncertain.search(match.group()):continue
                 if index<3 and not re.search(r'(?:press|news) release.{0,300}?(?:attached.{0,70}?Exhibit 99(?:\.1)?\b|furnished.{0,80}?exhibit to this Form 8-K\b)',section,re.I):continue
                 candidates.append(match.group());break
-    if not candidates: return None
-    # Primary filing is not the exhibit. Use date only, never infer a
+    if not candidates:
+        # A multi-item 8-K report date may be an earlier triggering event.
+        # Only the exact filed date, explicitly stated as a completed release
+        # in the Item 2.02 body, can replace that metadata date. Require exact
+        # issuer CIK and one attached same-accession release exhibit.
+        filed_day=valid_date(row.get('date'))
+        if original_raw is None or row.get('form')!='8-K' or not filed_day or not day<filed_day<asof or (filed_day-day).days>7:return None
+        import re as _re
+        from reported_q4_eps import match_primary_cik
+        from exhibit_discovery import official_exhibit_url
+        bm=_re.fullmatch(r'/Archives/edgar/data/(\d+)/(\d{18})/',row.get('base',''))
+        acc=row.get('accession');primary=row.get('primaryDocument')
+        if not bm or not isinstance(acc,str) or acc.replace('-','')!=bm[2] or not isinstance(primary,str) or not match_primary_cik(original_raw,int(bm[1])):return None
+        exhibit=official_exhibit_url(original_raw,int(bm[1]),acc,primary)
+        if not exhibit:return None
+        body=re.search(r'\bItem\s+2\.02\.?\s*(?:[-–—]\s*)?Results of Operations and Financial Condition\.?\s+(.{1,1800}?)(?:\bItem\s+(?:[3-9]\.\d{2})\b|\bSECTION\s+9\b|$)',visible,re.I)
+        if not body:return None
+        section=body.group(1).strip()
+        dtext=filed_day.strftime('%B')+' '+str(filed_day.day)+', '+str(filed_day.year)
+        prefix=r'^On\s+'+re.escape(dtext)+r'\s*,\s*'
+        # A future conference call must not be mistaken for a future release.
+        # Accept that specific conjunction only following completed issuance.
+        fiscal_date=r'\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})\b'
+        patterns=[
+            prefix+r'.{1,130}?\bissued a press release(?: and will hold a conference call)? (?:regarding|announcing|reporting) (?:its|the Company[’\x27]s) financial results for the quarter ended\b'+fiscal_date,
+            prefix+r'.{1,130}?\bannounced (?:its|the Company[’\x27]s) financial results for the (?:first|second|third|fourth) quarter ended\b'+fiscal_date,
+        ]
+        matched=[]
+        for pattern in patterns:
+            m=re.search(pattern,section,re.I)
+            if not m:continue
+            # Strip only the exact permitted future-call phrase; all other
+            # speculation, negation or scheduled-release wording fails.
+            if uncertain.search(re.sub(r' and will hold a conference call','',m.group(),flags=re.I)):continue
+            try:period=dt.datetime.strptime(m[1],'%B %d, %Y').date()
+            except ValueError:continue
+            if period>=filed_day:continue
+            matched.append((m.group(),period.isoformat()))
+        if len(set(matched))!=1:return None
+        attached=re.search(r'\b(?:A copy of (?:the|this) press release|The full text of the press release issued in connection with the announcement)\s+is\s+(?:furnished|attached)\s+as Exhibit 99\.1\b',section,re.I)
+        if not attached:return None
+        return {'date':filed_day.isoformat(),'reportedEventDate':row['reportDate'],'filed':row['date'],'form':row['form'],'url':filing_url(row),
+                'timingVerified':False,'fiscalPeriodEnd':matched[0][1],'evidence':matched[0][0][:300]+'; issuer states attached/furnished Exhibit 99.1.',
+                'dateEvidenceBasis':'Explicit completed release in issuer Item 2.02 on filed date; earlier reportDate is separate. Same-accession exhibit link verified, no inferred release hour.',
+                'exhibitUrl':exhibit}
+    # Primary filing is not the exhibit. Use date only, never infer a release hour. Use date only, never infer a
     # trading-session label from conference calls or acceptance metadata.
     timing=None
     return ({'date':row['reportDate'],'filed':row['date'],'form':row['form'],'url':filing_url(row),
@@ -262,8 +308,23 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
                 pass
 
 
+            try:
+                proof=extract_period_debt_evidence(instance,parsed_instance,instance_namespaces,submissions=submissions,ticker=ticker,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path,asof=asof)
+                if proof:out['periodDebtEvidence']=proof
+            except (ValueError,TypeError,AttributeError,ArithmeticError):
+                pass
+
             out['issuerSecurity']=registered_security_scope(parsed_instance,issuer_cik=cik,ticker=ticker,
                 source_url='https://www.sec.gov'+instance_path,filed=latest['date'],report_date=latest['reportDate'])
+            # Separate selected-class annual source proof only for an already
+            # loaded original annual filing; never alter generic annual EPS.
+            if latest['form']=='10-K' and out.get('issuerSecurity') and re.match(r'Class [A-Z] Common Stock',out['issuerSecurity'].get('registeredTitle',''),re.I):
+                from class_annual_q4 import extract_class_annual
+                try:
+                    proof=extract_class_annual(parsed_instance,instance_namespaces,submissions,cik=cik,ticker=ticker,latest=latest,source_url='https://www.sec.gov'+instance_path,asof=asof)
+                    if proof:out['selectedClassAnnualEps']=proof
+                except (ValueError,TypeError,AttributeError,ArithmeticError):
+                    pass
             out['segmentStructure']=segment_structure(instance,end=latest['reportDate'],issuer_cik=cik,_root=parsed_instance)
             if out['segmentStructure']:
                 out['segmentStructure'].update(filed=latest['date'],url=filing_url(latest))
@@ -411,7 +472,7 @@ def enrich(data,uid):
             profile=edgar._fundamental_submissions(cik)
             from sec_reliability import peek
             core_evidence=peek(('sec-fundamentals-v5',cik,ticker))
-            extra=recover_q4_eps(profile,ticker,cik,q4,_bytes,cache_get=cached,core_evidence=core_evidence)
+            extra=recover_q4_eps(profile,ticker,cik,q4,_bytes,cache_get=cached,core_evidence=core_evidence,class_evidence=out.get('selectedClassAnnualEps'))
             out['reportedQuarterlyEps']=extra['reportedQuarterlyEps']
             out['reportedQuarterlyFinancials']=extra['reportedQuarterlyFinancials']
             out['partial']=out['partial'] or extra['partial']

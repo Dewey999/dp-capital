@@ -68,7 +68,7 @@ def main():
             q=core.get("quarterly",[])
             annual=core.get("annual",[])
             if annual and any(x.get("end")==annual[0].get("end") and x.get("dilutedEps") is None for x in q):
-                extra=recover_q4_eps(sub,sym,cik,annual[0]["end"],fetch,asof=ASOF,core_evidence=core)
+                extra=recover_q4_eps(sub,sym,cik,annual[0]["end"],fetch,asof=ASOF,core_evidence=core,class_evidence=detail.get("selectedClassAnnualEps"))
                 detail["reportedQuarterlyEps"]=extra["reportedQuarterlyEps"];detail["reportedQuarterlyFinancials"]=extra["reportedQuarterlyFinancials"];detail["partial"]=detail["partial"] or extra["partial"];detail["limitations"].extend(extra["limitations"])
             # Separate actual official latest-quarter raw XBRL match; no assumed data for IFRS or missing source.
             if q:
@@ -99,7 +99,7 @@ def main():
                         value=operand(source[0],"USD/shares" if field=="dilutedEps" else "USD") if len(source)==1 else None
                         r["officialChecks"][field]={"value":latest.get(field),"filingValue":value,"status":"unverified" if value is None else "exact_match" if latest.get(field)==value else "different","periodEnd":latest.get("end"),"url":record["url"],"sha256":record["sha256"]}
             r["segmentCount"]=len(detail.get("segments",[]));r["insiderCount"]=len(detail.get("insiders",[]));r["beneficialCount"]=len(detail.get("ownership",{}).get("beneficialHolders",[]));r["earningsCount"]=len(detail.get("earningsEvents",[]));r["partial"]=detail.get("partial",True);r["limits"]=detail.get("limitations",[])
-            merged={**core,**{k:detail[k] for k in ("segments","segmentReconciliation","segmentPeriod","segmentStructure","financialHealthEvidence","insiders","ownership","earningsEvents","filings","reportedQuarterlyEps","reportedQuarterlyFinancials","latestStatementEvidence","latestHealthEvidence","recognizedBorrowingEvidence","issuerSecurity","filingFramework") if k in detail},"limitations":[*core.get("limitations",[]),*detail.get("limitations",[])],"fixtureOnly":True,"company":sub.get("name",sym)}
+            merged={**core,**{k:detail[k] for k in ("segments","segmentReconciliation","segmentPeriod","segmentStructure","financialHealthEvidence","insiders","ownership","earningsEvents","filings","reportedQuarterlyEps","reportedQuarterlyFinancials","latestStatementEvidence","latestHealthEvidence","recognizedBorrowingEvidence","periodDebtEvidence","selectedClassAnnualEps","issuerSecurity","filingFramework") if k in detail},"limitations":[*core.get("limitations",[]),*detail.get("limitations",[])],"fixtureOnly":True,"company":sub.get("name",sym)}
             (a.output/(sym+"-actual-replay.json")).write_text(json.dumps(merged,indent=2,allow_nan=False)+"\n")
         counts=collections.Counter(x["status"] for x in results.values())
         evidence={"asOf":ASOF.isoformat(),"archiveSha256":hashlib.sha256(a.archive.read_bytes()).hexdigest(),"documentStatusCounts":dict(collections.Counter(x["status"] for x in cap.records.values())),"supplementVerified":len(extra_files),"issuerStatusCounts":dict(counts),"issuers":results}

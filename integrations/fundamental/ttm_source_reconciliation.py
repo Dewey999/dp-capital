@@ -175,4 +175,12 @@ def reconcile_ttm(core,companyfacts,submissions,cik,fetch_bytes,asof=None):
     limitations=list(core.get("limitations",[]))
     if not remaining:limitations=[x for x in limitations if x!="Conflicting reported trailing-year paths; affected value withheld."]
     limitations.append("Reported cumulative TTM used where exact source-declared rounding bounds reconcile the quarterly sum; source values and bound disclosed.")
-    return {**core,"ttm":t,"limitations":limitations}
+    result={**core,"ttm":t,"limitations":limitations}
+    # Opportunistic same-source arithmetic; no new fetch and never overwrites core.
+    try:
+        from cost_scope_evidence import cost_scope_evidence
+        extra=cost_scope_evidence(t,sources)
+        if extra:result["reportedRevenueLessCostEvidence"]=extra
+    except (ValueError,TypeError,KeyError,ArithmeticError):
+        pass
+    return result
