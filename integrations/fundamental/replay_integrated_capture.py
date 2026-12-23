@@ -27,7 +27,7 @@ def replay(capture,archive_dir,out_dir,supplement_sources=None,mapping=None):
    market.number=lambda n:type(n) in (int,float) and math.isfinite(n)
    market.cached=lambda k,t,f,**kw:f()
    market.get_json=lambda *a,**kw:(_ for _ in ()).throw(RuntimeError("Network disabled"))
-   previous={k:sys.modules.get(k) for k in ("market","edgar","sec_reliability","sec_fundamentals","sec_filing_details","filing_extract","beneficial_extract","reported_q4_eps","reported_quarter_financials","latest_statement_evidence","exhibit_discovery","q4_exhibit_validation","ttm_source_reconciliation","financial_health_evidence")}
+   previous={k:sys.modules.get(k) for k in ("market","edgar","sec_reliability","sec_fundamentals","sec_filing_details","filing_extract","beneficial_extract","reported_q4_eps","reported_quarter_financials","latest_statement_evidence","latest_health_evidence","exhibit_discovery","q4_exhibit_validation","ttm_source_reconciliation","financial_health_evidence")}
    sys.modules["market"]=market
    for k in previous:
     if k!="market":sys.modules.pop(k,None)
@@ -78,7 +78,7 @@ def replay(capture,archive_dir,out_dir,supplement_sources=None,mapping=None):
      assert not statement.get("partial") and not detail.get("partial")
      out[service][ticker]={"legacy_exact":True,"cold_core_replay_ms":round(cold_core,3),"cold_filing_replay_ms":round(cold_filing,3),"warm_both_replay_ms":round(warm_ms,3),"cold_facts_and_filing_requests_after_legacy":cold_requests,"warm_additional_requests":0,"q4_requested":payload.get("q4End"),"q4_reported":detail.get("reportedQuarterlyEps",[])}
      if service=="dpCapitalV1Api":
-      combined={**statement,**{k:detail[k] for k in ("segments","segmentReconciliation","segmentPeriod","segmentStructure","financialHealthEvidence","insiders","ownership","earningsEvents","filings","reportedQuarterlyEps","reportedQuarterlyFinancials","latestStatementEvidence","issuerSecurity","filingFramework") if k in detail}}
+      combined={**statement,**{k:detail[k] for k in ("segments","segmentReconciliation","segmentPeriod","segmentStructure","financialHealthEvidence","insiders","ownership","earningsEvents","filings","reportedQuarterlyEps","reportedQuarterlyFinancials","latestStatementEvidence","latestHealthEvidence","issuerSecurity","filingFramework") if k in detail}}
       combined["limitations"]=list(statement.get("limitations",[]))+list(detail.get("limitations",[]))
       combined["fixtureOnly"]=True
       combined["company"]={"NVDA":"NVIDIA Corporation","SPCX":"Space Exploration Technologies","TSLA":"Tesla","GOOGL":"Alphabet Class A","SOFI":"SoFi Technologies","JPM":"JPMorgan Chase","XOM":"ExxonMobil Holdings","WMT":"Walmart","COST":"Costco Wholesale","MSFT":"Microsoft","UNH":"UnitedHealth Group","JNJ":"Johnson & Johnson","RDDT":"Reddit"}[ticker]

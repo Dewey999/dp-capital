@@ -20,7 +20,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js">
 <link rel="preload" as="script" href="assets/js/journal.js?v=google-login-1">
-<link rel="preload" as="script" href="assets/js/market-intelligence.js?v=claude-current-1-market-calendar-1-fundamental-8-annual1">
+<link rel="preload" as="script" href="assets/js/market-intelligence.js?v=claude-current-1-market-calendar-1-fundamental-9-receipts1">
 <link rel="preload" as="script" href="assets/js/account-and-watchlist.js?v=google-login-1">
 <link rel="preload" as="script" href="assets/js/price-chart.js?v=22">
 <link rel="preload" as="script" href="assets/js/exchange-calendar.js?v=2">
@@ -103,7 +103,7 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
       <div class="fi-tabs" role="group" aria-label="Financial series"><button type="button" data-fi-series="income" aria-pressed="true">Revenue · Net income</button><button type="button" data-fi-series="eps" aria-pressed="false">EPS</button><button type="button" data-fi-series="fcf" aria-pressed="false">Free cash flow</button></div>
       <small id="fiRevenueBasis"></small><div class="fi-chart" id="fiChart"></div><small id="fiChartDetail" role="status"></small><div class="fi-source-links" id="fiChartSources"></div>
     </section>
-    <div class="fi-two"><section class="fi-card"><h3>Profitability</h3><small id="fiMarginPeriod"></small><div id="fiMargins"></div></section><section class="fi-card"><h3>Financial Health</h3><small id="fiHealthPeriod"></small><dl id="fiHealth"></dl><small id="fiDebtBasis"></small><div class="fi-source-links" id="fiHealthSources"></div></section></div>
+    <div class="fi-two"><section class="fi-card"><h3>Profitability</h3><small id="fiMarginPeriod"></small><div id="fiMargins"></div></section><section class="fi-card"><h3>Financial Health</h3><small id="fiHealthPeriod"></small><dl id="fiHealth"></dl><small id="fiDebtBasis"></small><div class="fi-source-links" id="fiHealthSources"></div><div id="fiLatestHealth" class="fi-latest-statement" hidden></div></section></div>
     <section class="fi-card"><h3>Revenue Breakdown</h3><small id="fiSegmentPeriod"></small><div id="fiSegments" class="fi-segments"></div><small id="fiSegmentDetail" role="status"></small><div class="fi-source-links" id="fiSegmentSources"></div></section>
     <section class="fi-card fi-earnings" aria-label="Earnings Intelligence"><div class="fi-heading"><h3>Earnings Intelligence</h3><small id="earnQuarter"></small></div>
     <div class="earn-dates"><div><small>Earnings release</small><strong id="earnRelease">—</strong><small id="earnTiming"></small></div><div><small>Days until earnings</small><strong id="earnCountdown">—</strong></div></div>
@@ -541,7 +541,7 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 </script>
 
 
-<script src="assets/js/price-chart.js?v=22"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=claude-current-1-market-calendar-1-fundamental-8-annual1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/price-chart.js?v=22"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=claude-current-1-market-calendar-1-fundamental-9-receipts1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 <script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/workspace-initial.css?v=header-controls1"><link rel="stylesheet" href="assets/css/workspace.css?v=watch-toolbar2"></body>
 <link rel="stylesheet" href="assets/css/desktop-layout.css?v=fundamental-6">
 <script id="dp-desktop-fit-measure">

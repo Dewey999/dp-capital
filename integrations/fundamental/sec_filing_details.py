@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from filing_extract import extract_segments, extract_form4, segment_structure, parse_xbrl, _issuer_context, _parse, _local
 from beneficial_extract import extract_beneficial, registered_security_scope, title_relation
 from latest_statement_evidence import extract_latest_statement_evidence
+from latest_health_evidence import extract_latest_health_evidence
 from financial_health_evidence import extract_financial_health_evidence
 from html.parser import HTMLParser
 
@@ -208,7 +209,7 @@ def _schema_label_path(parsed_instance,base,stem):
 
 def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_beneficial=True):
     asof=asof or dt.datetime.now(dt.timezone.utc).date()
-    out={'ticker':ticker,'source':'SEC EDGAR','asOf':str(asof),'identityVerified':None,'issuerSecurity':None,'filingFramework':None,'latestStatementEvidence':None,'segments':[],'segmentPeriod':None,'segmentReconciliation':[],'segmentStructure':None,'financialHealthEvidence':None,
+    out={'ticker':ticker,'source':'SEC EDGAR','asOf':str(asof),'identityVerified':None,'issuerSecurity':None,'filingFramework':None,'latestStatementEvidence':None,'latestHealthEvidence':None,'segments':[],'segmentPeriod':None,'segmentReconciliation':[],'segmentStructure':None,'financialHealthEvidence':None,
          'insiders':[],'filings':[],'earningsEvents':[],'partial':False,'ownership':{'institutionalPct':None,'insiderPct':None,'holders':[],'beneficialHolders':[],'period':None},
          'limitations':['Institutional holdings/position changes require a separately verified holdings universe; issuer filings cannot establish aggregate institutional ownership.','Form 4 reports transactions, not aggregate insider ownership. Ownership metrics remain unavailable.']}
     # CIK alone is not sufficient after a merger/redomiciliation if SEC
@@ -250,6 +251,7 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
             parsed_instance,instance_namespaces=parse_xbrl(instance)
             try:
                 out['latestStatementEvidence']=extract_latest_statement_evidence(instance,parsed_instance,instance_namespaces,submissions=submissions,ticker=ticker,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path,asof=asof)
+                out['latestHealthEvidence']=extract_latest_health_evidence(instance,parsed_instance,instance_namespaces,submissions=submissions,ticker=ticker,cik=cik,latest=latest,source_url='https://www.sec.gov'+instance_path,asof=asof)
             except (ValueError,TypeError,AttributeError,ArithmeticError):
                 out['limitations'].append('Exact latest quarter proof unavailable; no estimate substituted.')
 
@@ -400,7 +402,9 @@ def enrich(data,uid):
             raise ValueError('Invalid Q4 period')
         try:
             profile=edgar._fundamental_submissions(cik)
-            extra=recover_q4_eps(profile,ticker,cik,q4,_bytes,cache_get=cached)
+            from sec_reliability import peek
+            core_evidence=peek(('sec-fundamentals-v5',cik,ticker))
+            extra=recover_q4_eps(profile,ticker,cik,q4,_bytes,cache_get=cached,core_evidence=core_evidence)
             out['reportedQuarterlyEps']=extra['reportedQuarterlyEps']
             out['reportedQuarterlyFinancials']=extra['reportedQuarterlyFinancials']
             out['partial']=out['partial'] or extra['partial']

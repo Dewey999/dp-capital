@@ -131,14 +131,14 @@ def sixk_exhibit(primary,target,submissions,cik):
     for cells,links in parser.rows:
         label=next((v.strip() for v in cells if v.strip()),'')
         if re.fullmatch(r'(?:exhibit\s*)?99[.]1',label,re.I):
-            if len(links)==1 and urljoin(HOST+target['base']+target['primary'],links[0][0])==url:descs.append(' '.join(cells))
+            if links and {urljoin(HOST+target['base']+target['primary'],href) for href,_ in links}=={url}:descs.append(' '.join(cells))
     for label,links in parser.blocks:
-        if len(links)==1 and re.match(r'^(?:exhibit\s*)?99[.]1[.]?(?:\s+|$)',label,re.I) and urljoin(HOST+target['base']+target['primary'],links[0][0])==url:descs.append(label)
+        if links and re.match(r'^(?:exhibit\s*)?99[.]1[.]?(?:\s+|$)',label,re.I) and {urljoin(HOST+target['base']+target['primary'],href) for href,_ in links}=={url}:descs.append(label)
     for href,caption in parser.links:
         if re.match(r'^(?:exhibit\s*)?99[.]1\b',caption,re.I) and urljoin(HOST+target['base']+target['primary'],href)==url:descs.append(caption)
     kinds=set()
     for d in descs:
-        if re.search(r'\b(?:earnings release|press release announcing .*?(?:financial results|earnings|quarterly results)|press release .*?quarter(?:ly)? (?:financial results|results|earnings)|quarterly earnings release)\b',d,re.I):kinds.add('release')
+        if re.search(r'\b(?:earnings release|press release announcing .*?(?:financial results|earnings|quarterly results)|press release .*?quarter(?:ly)? (?:financial results|results|earnings)|quarterly earnings release|press release issued by [A-Za-z0-9 .&-]+ on)\b',d,re.I):kinds.add('release')
         if re.search(r'\b(?:consolidated financial statements|interim financial statements|consolidated financial report)\b',d,re.I):kinds.add('interim')
     if len(kinds)!=1:return None
     return {'url':url,'kind':next(iter(kinds)),'primaryUrl':HOST+target['base']+target['primary'],'accession':target['accession'],'filed':target['filed'],'reportDate':target['reportDate']}

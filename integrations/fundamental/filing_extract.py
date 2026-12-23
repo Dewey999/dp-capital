@@ -14,7 +14,10 @@ def _local(s):
 
 def _safe_bytes(raw):
     if isinstance(raw,str):raw=raw.encode('utf-8')
-    if not isinstance(raw,bytes) or len(raw)>_MAX_BYTES or b'\x00' in raw or b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():
+    if not isinstance(raw,bytes) or len(raw)>_MAX_BYTES or b'\x00' in raw:
+        raise ValueError('Unsafe or oversized XML')
+    upper=raw.upper()
+    if b'<!DOCTYPE' in upper or b'<!ENTITY' in upper:
         raise ValueError('Unsafe or oversized XML')
     return raw
 

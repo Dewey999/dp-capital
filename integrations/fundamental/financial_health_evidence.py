@@ -20,7 +20,9 @@ CURRENT=re.compile(r"^(?:(?:current portion of (?:long[- ]term )?debt and (?:fin
 NONCURRENT=re.compile(r"^(?:(?:(?:long[- ]term )?debt and (?:finance|capital) leases?[, ]+(?:noncurrent|non-current|net of current portion))|(?:long[- ]term portion of debt and (?:finance|capital) leases?))$",re.I)
 
 def _validate_raw(raw):
-    if not isinstance(raw,bytes) or len(raw)>12_000_000 or b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():raise ValueError("Unsafe SEC XML")
+    if not isinstance(raw,bytes) or len(raw)>12_000_000:raise ValueError("Unsafe SEC XML")
+    upper=raw.upper()
+    if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:raise ValueError("Unsafe SEC XML")
 
 def parsed(raw):
     _validate_raw(raw)

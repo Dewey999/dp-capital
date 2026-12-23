@@ -43,7 +43,7 @@ def number(value):
 def link(cik, accession):
     return f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/{accession}-index.htm"
 
-def records(facts, tags, unit, asof, instant=False):
+def records(facts, tags, unit, asof, instant=False,*,historical_40f=False):
     rows = []
     if not isinstance(facts,dict): return rows
     for rank, tag in enumerate(tags):
@@ -63,7 +63,8 @@ def records(facts, tags, unit, asof, instant=False):
             if not instant and (not start or start > end): continue
             is_reg=form in REGISTRATION_FORMS and not instant and 350<=(end-start).days+1<=380
             is_reported_eps=form in EARNINGS_FORMS and tag=="EarningsPerShareDiluted" and not instant and 70<=(end-start).days+1<=125
-            if form not in FORMS and not is_reg and not is_reported_eps: continue
+            is_legacy_40f=historical_40f and form=="40-F" and not instant and 350<=(end-start).days+1<=380
+            if form not in FORMS and not is_reg and not is_reported_eps and not is_legacy_40f: continue
             rows.append((start, end, filed, acc, rank, tag, value, (), row.get("decimals"),form,row.get("precisionSource")))
     # For the same period, public periodic financial report is stronger than
     # registration/earnings-exhibit facts. Keep registration only to recover
@@ -453,6 +454,84 @@ def filing_freshness(result,submissions,cik,asof):
     result["statementFreshness"]={"latestPeriodicFiling":compact(latest),"latestAnnualFiling":compact(annual),"sections":status}
     if any(x["status"]=="older_than_latest_periodic_filing" for x in status.values()):
         result["limitations"].append("Some structured SEC facts predate the latest completed periodic filing; dates shown are the actual older statement periods, not current figures.")
+def historical_40f_annual(facts,submissions,annual,cik,asof):
+    """Only older US-GAAP USD annual statements for a current domestic filer.
+    Require verified original filing metadata and two same-period complete
+    headline equality witnesses against domestic annual statements. Never
+    augment quarterly, TTM or current annual values; no foreign FX/ADR input."""
+    if not 2<=len(annual)<5:return [],None
+    rec=submissions.get("filings",{}).get("recent",{})
+    cols=[rec.get(k,[]) for k in ("form","accessionNumber","reportDate","filingDate")]
+    if any(not isinstance(c,list) for c in cols) or len({len(c) for c in cols})!=1:return [],None
+    metadata={};domestic=[];amended=set()
+    for form,acc,reported,filed in zip(*cols):
+        end=day(reported);when=day(filed)
+        if not end or not when or not end<=when<=asof or not isinstance(acc,str) or not ACC.fullmatch(acc):continue
+        if form=="10-K":domestic.append((end,when,acc))
+        if form=="40-F/A":amended.add(end)
+        if form=="40-F":
+            value=(end,when)
+            if acc in metadata and metadata[acc]!=value:return [],None
+            metadata[acc]=value
+    if not domestic or not metadata or max(d[0] for d in domestic)<max(a[0] for a in metadata.values()):return [],None
+    if amended:return [],None
+    pool={}
+    for field,tags in METRICS.items():
+        rr=records(facts,tags,"USD/shares" if field=="dilutedEps" else "USD",asof,historical_40f=True)
+        pool[field]=[r for r in rr if r[9]=="40-F" and r[3] in metadata and r[2]==metadata[r[3]][1] and r[1]<=metadata[r[3]][0] and 0<=(metadata[r[3]][0]-r[1]).days<=760]
+    old=period_rows(pool,False,8,cik)
+    fields=("revenue","netIncome","dilutedEps","fcf")
+    def complete(row):
+        return all(number(row.get(k)) for k in fields)
+    oldmap={r["end"]:r for r in old};annualmap={r["end"]:r for r in annual}
+    overlap=set(oldmap)&set(annualmap)
+    domestic_accessions={r[2] for r in domestic}
+    def all_from_row(r,form,accessions):
+        if r.get("accession") not in accessions:return False
+        p=r.get("provenance",{})
+        facts=[f for key in ("revenue","netIncome","dilutedEps") for f in p.get(key,{}).get("facts",[])]
+        facts.extend(f for part in p.get("fcf",{}).get("components",{}).values() for f in part.get("facts",[]))
+        return len(facts)==5 and all(f.get("form")==form and f.get("accession")==r["accession"] and f.get("filed")==r["filed"] for f in facts)
+    comparable=[k for k in overlap if complete(oldmap[k]) and complete(annualmap[k]) and
+                all_from_row(oldmap[k],"40-F",metadata) and all_from_row(annualmap[k],"10-K",domestic_accessions)]
+    if len(comparable)<2 or any(oldmap[k]["start"]!=annualmap[k]["start"] or
+        any(oldmap[k][f]!=annualmap[k][f] for f in fields) for k in comparable):return [],None
+    def safe_later_comparative(row):
+        # Never fall back to an older original/share basis if a later
+        # same-period comparative was invalid, malformed or only partial.
+        selected=row["accession"];selected_date=day(row["filed"])
+        if selected not in metadata or not selected_date or not metadata[selected][0]>day(row["end"]):return False
+        for field in ("revenue","netIncome","dilutedEps","ocf","capex"):
+            unit="USD/shares" if field=="dilutedEps" else "USD"
+            for tag in METRICS[field]:
+                node=facts.get(tag,{});units=node.get("units",{}) if isinstance(node,dict) else {}
+                raw=units.get(unit,[]) if isinstance(units,dict) else []
+                if not isinstance(raw,list):return False
+                for r in raw:
+                    if not isinstance(r,dict):return False
+                    if r.get("form")!="40-F" or r.get("start")!=row["start"] or r.get("end")!=row["end"]:continue
+                    when=day(r.get("filed"));acc=r.get("accn")
+                    if not when or not isinstance(acc,str) or not ACC.fullmatch(acc):return False
+                    if when>asof:continue
+                    if when>selected_date or (when==selected_date and acc!=selected):return False
+                    if acc==selected and when!=selected_date:return False
+        return True
+    boundary=min(r["end"] for r in annual)
+    admitted=[]
+    for row in old:
+        if row["end"]>=boundary:continue
+        if not 350<=(day(boundary)-day(row["end"])).days<=380 or not complete(row) or not all_from_row(row,"40-F",metadata) or not safe_later_comparative(row):break
+        admitted.append(row);boundary=row["end"]
+        if len(admitted)>=5-len(annual):break
+    if not admitted:return [],None
+    for row in admitted:
+        # Keep only this legacy row's own reporting provenance; period_rows
+        # computed comparisons only inside its homogeneous legacy source pool.
+        row["historicalBasis"]="later-filed audited US-GAAP USD 40-F comparative; no ADR/FX conversion"
+    evidence={"method":"same_period_four_headline_fields_equal_across_40F_and_10K",
+              "witnesses":[{"end":k,"values":{f:oldmap[k][f] for f in fields},"legacyAccession":oldmap[k]["accession"],"domesticAccession":annualmap[k]["accession"]} for k in sorted(comparable,reverse=True)]}
+    return admitted,evidence
+
 def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     asof = asof or dt.datetime.now(dt.timezone.utc).date()
     empty = dict(ticker=ticker,source="SEC EDGAR",asOf=asof.isoformat(),profile={"sector": None},
@@ -569,6 +648,12 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
         # operating free cash flow. Avoid publishing an industrial-style FCF on loans.
         for key in ("grossProfit","operatingIncome","ocf","capex"): rows[key]=[]
     q = period_rows(rows,True,12,cik)[:8]; a = period_rows(rows,False,6,cik)[:5]
+    if empty.get("identityVerified") is True and not financial and not insurance and valid_submissions:
+        old,evidence=historical_40f_annual(facts,submissions,a,cik,asof)
+        if old:
+            a=a+old
+            empty["profile"]["historicalAnnualBasisEvidence"]=evidence
+            empty["limitations"].append("Older annual US-GAAP USD 40-F comparatives admitted only after matching two complete annual headline periods to later domestic 10-K filings. Reported cash-flow and split-basis revisions are not back-adjusted by the engine.")
     empty["quarterly"],empty["annual"] = q,a
     if any(f.get("form") in REGISTRATION_FORMS for row in a for p in row["provenance"].values()
            for f in p.get("facts",[])):

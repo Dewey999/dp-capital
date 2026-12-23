@@ -84,7 +84,7 @@ def amendment_warnings(submissions,annual,eligible,asof):
                 earnings_amended=True
     return annual_amended,earnings_amended
 
-def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get=None):
+def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get=None,core_evidence=None,ticker=None):
     """Return independent filing-derived facts and partial status.
 
     fetch_bytes(path) is existing SEC only governor/transport. cache_get is the
@@ -144,6 +144,16 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
             if financial:
                 financial={**financial,**common}
             if value is None:
+                # Same already-loaded exhibit only. Compact annual proof must
+                # be available and from the exact same original 10-K; never
+                # fetch CompanyFacts or another source for this fallback.
+                if core_evidence is not None and ticker:
+                    from historical_q4_evidence import prove_loaded_q4
+                    try:
+                        fallback=prove_loaded_q4(primary=raw,exhibit=exhibit,submissions=submissions,core=core_evidence,
+                            cik=cik,ticker=ticker,end=requested,asof=asof,accession=accession,primary_name=primary,exhibit_url=url)
+                    except (ValueError,TypeError,ArithmeticError,AttributeError):fallback=None
+                    if fallback:return {"historicalCommonBasis":fallback,"financial":financial,"reason":"No direct generic EPS; separately verified issuer common EPS"}
                 return {"reason":"No unambiguous reported GAAP diluted EPS for exact fiscal period.","financial":financial}
             evidence={**common,"value":value,"financial":financial}
             if prior_end:
@@ -171,10 +181,15 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
         if "value" in result:
             out["reportedQuarterlyEps"].append({k:v for k,v in result.items() if k!="financial"})
             return out
+        if result.get("historicalCommonBasis") and core_evidence is not None and ticker:
+            from historical_q4_evidence import cached_proof_valid
+            if cached_proof_valid(result["historicalCommonBasis"],core_evidence,submissions,cik=cik,ticker=ticker,end=requested,asof=asof):
+                out["reportedQuarterlyEps"].append(result["historicalCommonBasis"])
+                return out
         out["limitations"].append(result["reason"])
     return out
 
-def recover_q4_eps(submissions,ticker,cik,q4End,fetch_bytes,asof=None,*,cache_get=None):
+def recover_q4_eps(submissions,ticker,cik,q4End,fetch_bytes,asof=None,*,cache_get=None,core_evidence=None):
     """Filing-route contract; ticker is the already-validated selected symbol."""
-    result=recover_reported_q4(submissions,cik,q4End,fetch_bytes,asof,cache_get=cache_get)
+    result=recover_reported_q4(submissions,cik,q4End,fetch_bytes,asof,cache_get=cache_get,core_evidence=core_evidence,ticker=ticker)
     return {"ticker":ticker,**result}
