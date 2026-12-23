@@ -98,3 +98,58 @@ html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{height:var(--dp-gr
 #proApp .v909-research-content:has(>#dpStockIdentity[hidden]) #v122Tech:not([hidden]) #dpResearchEmpty{min-height:max(100px,calc(var(--dp-grid-fit, 420px) - 130px));box-sizing:border-box}
 }
 
+
+/* Fundamental Intelligence: scoped to the existing draggable dialog. */
+#proApp #earnPanel {width:min(710px,calc(100vw - 28px));max-height:min(790px,calc(100dvh - 18px),var(--earn-dock-height,790px))}
+#earnBody {display:grid;gap:10px}
+#earnBody .fi-card {min-width:0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-variant-numeric:tabular-nums}
+#earnBody .fi-card>h3,#earnBody .fi-heading h3 {font-size:14px;margin:0 0 8px;line-height:1.25}
+#earnBody .fi-heading,#earnBody .fi-identity,#earnBody .fi-load {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#earnBody .fi-identity{flex-wrap:nowrap}
+#earnBody .fi-quote{display:grid;justify-items:end;flex:none;gap:3px;white-space:nowrap}
+#earnBody .fi-quote strong{font-size:20px}
+#earnBody #fiSector,#earnBody #fiQuoteStamp{display:block;margin-top:3px}
+#earnBody .fi-overview {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+#earnBody .fi-kpi {border:1px solid var(--border);background:var(--input);padding:9px;border-radius:8px;display:grid;gap:5px;min-width:0}
+#earnBody .fi-kpi strong{font-size:clamp(13px,2.2vw,18px);white-space:nowrap;letter-spacing:-.02em}
+#earnBody .fi-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+#earnBody .fi-tabs button,#earnBody .fi-load button{padding:5px 8px;font-size:11px;min-height:28px}
+#earnBody .fi-tabs [aria-pressed=true]{border-color:var(--muted);color:var(--text);font-weight:650}
+#earnBody .fi-chart svg{display:block;width:100%;height:auto;max-height:220px;overflow:visible}
+#earnBody .fi-chart text{font:11px system-ui;fill:var(--muted)}
+#earnBody .fi-chart .fi-gridline{stroke:var(--border);stroke-dasharray:3 3}
+#earnBody .fi-chart [tabindex],#earnBody .fi-segments [tabindex]{cursor:pointer;outline:none}
+#earnBody .fi-chart [tabindex]:focus-visible rect,#earnBody .fi-chart [tabindex]:hover rect{stroke:var(--text);stroke-width:1.5}
+#earnBody .fi-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#earnBody .fi-margin{margin-top:10px}
+#earnBody .fi-stat,#earnBody .fi-margin-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+#earnBody .fi-stat{padding:6px 0;border-bottom:1px solid var(--border)}
+#earnBody .fi-stat dt,#earnBody .fi-margin-head span{color:var(--muted);font-size:12px}
+#earnBody .fi-stat dd,#earnBody .fi-margin-head strong{margin:0;white-space:nowrap;font-size:12px}
+#earnBody .fi-track{height:5px;position:relative;overflow:hidden;background:var(--border);border-radius:4px;margin-top:5px}
+#earnBody .fi-track i{position:absolute;height:100%;border-radius:4px;background:#42b79f}
+#earnBody .fi-track .negative{background:var(--red)}
+#earnBody .fi-segments{display:grid;grid-template-columns:minmax(105px,145px) minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+#earnBody .fi-segments svg{display:block;width:100%;max-height:145px;overflow:visible}
+#earnBody .fi-segment-label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;font-size:12px;padding:4px 0}
+#earnBody .fi-segment-label i{width:8px;height:8px;border-radius:50%}
+#earnBody .fi-segment-label b{white-space:nowrap;font-size:11px}
+#earnBody #fiHealth{margin:5px 0}
+#earnBody .fi-reactions{display:flex;gap:6px;flex-wrap:wrap;font-size:11px}
+#earnBody .fi-reactions span{border:1px solid var(--border);border-radius:5px;padding:5px}
+#earnBody .fi-list{display:grid;gap:6px;margin:7px 0}
+#earnBody .fi-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
+#earnBody .fi-row a{color:var(--text);overflow-wrap:anywhere;text-decoration:underline}
+#earnBody .fi-row small{text-align:right;white-space:nowrap}
+#earnBody #fiChartDetail,#earnBody #fiSegmentDetail{display:block;min-height:1.2em;overflow-wrap:anywhere}
+#earnBody .fi-muted{color:var(--muted);font-size:12px;margin:8px 0;line-height:1.4}
+@media(max-width:600px){
+ #proApp #earnPanel{width:auto;max-height:78dvh}
+ #earnBody{padding:8px;gap:8px}
+ #earnBody .fi-card{padding:10px}
+ #earnBody .fi-kpi{padding:7px}
+ #earnBody .fi-kpi strong{font-size:14px}
+}
+@media(max-width:380px){#earnBody .fi-overview{grid-template-columns:repeat(2,minmax(0,1fr))}#earnBody .fi-two{grid-template-columns:1fr}}
+#earnBody #fiReactionControl[hidden]{display:none!important}
+#earnBody #fiReactionControl select{min-width:0;max-width:100%;font-size:12px}

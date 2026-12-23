@@ -1,0 +1,45 @@
+"""Offline installer only; run against freshly exported and reviewed serving source."""
+import ast
+from pathlib import Path
+import sys
+
+def once(text,old,new):
+    if text.count(old)!=1: raise ValueError("Source shape differs; stop and inspect.")
+    return text.replace(old,new,1)
+
+def install(root):
+    root=Path(root)
+    main=root/"main.py"
+    edgar=root/"edgar.py"
+    module=root/"sec_fundamentals.py"
+    if module.exists(): raise ValueError("Existing candidate; stop.")
+    a=main.read_text()
+    b=edgar.read_text()
+    a=once(a,"import edgar\n","import edgar\nimport sec_fundamentals\n")
+    a=once(a,"'sec-financials',","'sec-financials','sec-fundamentals',")
+    anchor="        if path=='sec-financials':return result(200,edgar.financials(data,uid))"
+    a=once(a,anchor,anchor+"\n        if path=='sec-fundamentals':return result(200,sec_fundamentals.fundamentals(data,uid))")
+    # Serve public SEC data without resolving extra Vault credentials. Existing route unchanged.
+    old="""def _summary(cik):
+    identifier = f'CIK{cik:010d}.json'
+    raw = _request('https://data.sec.gov', '/api/xbrl/companyfacts/' + identifier)
+    profile = _request('https://data.sec.gov', '/submissions/' + identifier)
+"""
+    # Do not put raw companyfacts payloads (up to 24MB each) in market's shared LRU.
+    # Existing Earnings route and cache remain exactly as they are. The new endpoint
+    # caches only the compact normalized response with the existing bounded cache.
+    isolated="""def _raw_company(cik):
+    identifier = f'CIK{cik:010d}.json'
+    raw = _request('https://data.sec.gov', '/api/xbrl/companyfacts/' + identifier)
+    profile = _request('https://data.sec.gov', '/submissions/' + identifier)
+    return raw, profile
+
+"""+old
+    b=once(b,old,isolated)
+    c=Path(__file__).with_name("sec_fundamentals.py").read_text()
+    for s in (a,b,c): ast.parse(s)
+    main.write_text(a); edgar.write_text(b); module.write_text(c)
+
+if __name__=="__main__":
+    if len(sys.argv)!=2: raise SystemExit("Usage: python install_sec_fundamentals.py EXPORTED_BACKEND_DIRECTORY")
+    install(sys.argv[1])

@@ -269,6 +269,7 @@ function dpValPaint(data){
  txt('dpValCap',cap);txt('dpValTrailing',trailing);
  $('dpValCap').title=cap==='N/A'?'Finnhub market capitalization unavailable':'Finnhub USD market capitalization · cached provider snapshot';
  $('dpValTrailing').title=trailing==='N/A'?'Positive trailing P/E unavailable':'Finnhub · '+basis+' · cached provider snapshot';
+ if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();
 }
 function dpRenderValuation(ticker){
  const host=$('dpValuation');if(!host)return;
@@ -301,7 +302,7 @@ function dpRenderValuation(ticker){
  },750);
 }
  // END display-only Finnhub valuation.
-function renderWorkspace(){const target=val('paTarget').toUpperCase(),matched=marketContext?.ticker===target?marketContext:null,hasBars=target&&historyTicker===target,q=matched?.quote,headerTarget=matched||hasBars?target:'';txt('dpStockTitle',headerTarget?(headerTarget+(matched?.company?' · '+matched.company:'')):'');dpSetUI($('dpStockIdentity'),'hidden',!headerTarget);dpHighlightSelectedTicker(headerTarget);dpRenderHeaderEarnings(headerTarget);dpRenderValuation(headerTarget);dpSetLogo($('dpStockIdentity'),headerTarget);$('dpSearchClear').hidden=!val('paTarget');const validPrice=Number.isFinite(q?.price)&&q.price>0&&Number.isFinite(Date.parse(q.asOf));const priceEl=$('dpStockPrice');priceEl.hidden=!headerTarget;priceEl.classList.toggle('v904-price-unavailable',!validPrice);txt('dpStockPrice',!headerTarget?'':validPrice?money(q.price):'Price unavailable');priceEl.title=validPrice?quoteText(q):'Finnhub price unavailable';txt('v104StockAge',validPrice?(Date.now()-Date.parse(q.asOf)>120000?'Last reported · ':'Finnhub · ')+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'):'');dpAnimateQuote(priceEl,headerTarget,validPrice?q.price:NaN,Date.parse(q?.asOf),Date.now()-Date.parse(q?.asOf)<60000);const ch=validPrice&&q.previousClose>0?(q.price/q.previousClose-1):NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();renderOptions();}
+function renderWorkspace(){const target=val('paTarget').toUpperCase(),matched=marketContext?.ticker===target?marketContext:null,hasBars=target&&historyTicker===target,q=matched?.quote,headerTarget=matched||hasBars?target:'';txt('dpStockTitle',headerTarget?(headerTarget+(matched?.company?' · '+matched.company:'')):'');dpSetUI($('dpStockIdentity'),'hidden',!headerTarget);dpHighlightSelectedTicker(headerTarget);dpRenderHeaderEarnings(headerTarget);dpRenderValuation(headerTarget);dpSetLogo($('dpStockIdentity'),headerTarget);$('dpSearchClear').hidden=!val('paTarget');const validPrice=Number.isFinite(q?.price)&&q.price>0&&Number.isFinite(Date.parse(q.asOf));const priceEl=$('dpStockPrice');priceEl.hidden=!headerTarget;priceEl.classList.toggle('v904-price-unavailable',!validPrice);txt('dpStockPrice',!headerTarget?'':validPrice?money(q.price):'Price unavailable');priceEl.title=validPrice?quoteText(q):'Finnhub price unavailable';txt('v104StockAge',validPrice?(Date.now()-Date.parse(q.asOf)>120000?'Last reported · ':'Finnhub · ')+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'):'');dpAnimateQuote(priceEl,headerTarget,validPrice?q.price:NaN,Date.parse(q?.asOf),Date.now()-Date.parse(q?.asOf)<60000);const ch=validPrice&&q.previousClose>0?(q.price/q.previousClose-1):NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();renderOptions();if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();}
 let overviewSymbols=dpOverviewSelection();let overviewGen=0,overviewLast=0,overviewFlight=false,overviewCredential=-1,overviewTimes={};
 let overviewQuotes={};
 function dpOverviewStamp(){
@@ -1111,8 +1112,165 @@ const earnFields = {revenue:'Revenue',dilutedEps:'EPS',netIncome:'Net income'};
 const earnTiming = {bmo:'Before market open',amc:'After market close',dmh:'During market hours'};
 const earnDateFormat = new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const earnMoney = new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
-let earnStock, earnDismissed = false, earnFlight, earnData, earnMetric = 'revenue', earnDrag, earnManualPosition = false;
+let earnStock, earnDismissed = false, earnFlight, earnData, earnMetric = 'dilutedEps', earnDrag, earnManualPosition = false;
 const earnCache = new Map();dpUpcomingReady=true;
+
+// DISPLAY ONLY. This panel never supplies values to Market Intelligence / Shelf Lean.
+const fiCache=new Map();
+let fiFlight=null,fiData=null,fiDataKey='',fiEnabled=false,fiScope='',fiPeriod='quarterly',fiSeries='income',fiStatus='';
+const fiKeys={revenue:'Revenue',netIncome:'Net income',dilutedEps:'EPS (diluted)',fcf:'Free cash flow'};
+const fiMoney=new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
+const fiExact=new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',maximumFractionDigits:2});
+const fiNum=v=>typeof v==='number'&&Number.isFinite(v);
+const fiFmt=(v,kind='money')=>!fiNum(v)?'N/A':kind==='pct'?v.toFixed(1)+'%':kind==='ratio'?v.toFixed(2)+'×':fiMoney.format(v);
+const fiNode=(tag,text,cls)=>arE(tag,text,cls);
+function fiClear(reset=false){
+ fiFlight?.controller.abort();fiFlight=null;fiData=null;fiDataKey='';fiStatus='';
+ if(reset){fiEnabled=false;fiCache.clear();fiScope='';}
+}
+function fiCurrent(){return JSON.stringify([activeUid,dpCredentialGeneration,earnStock?.ticker]);}
+function fiLiveOK(){return !earnPanel.hidden&&!app.hidden&&sameUser(activeUid)&&earnStock&&validTicker(earnStock.ticker);}
+function fiKpi(label,value,source){
+ const cell=fiNode('div',null,'fi-kpi');cell.append(fiNode('small',label),fiNode('strong',value));
+ if(source)cell.title=source;return cell;
+}
+function fiPaintOverview(){
+ if(!fiReady||!fiLiveOK())return;
+ if(fiData&&fiDataKey!==fiCurrent()){fiClear();fiRender();return;}
+ const t=earnStock.ticker,q=marketContext?.ticker===t?marketContext.quote:null;
+ const qok=fiNum(q?.price)&&q.price>0&&Number.isFinite(Date.parse(q.asOf));
+ txt('fiPrice',qok?money(q.price):'N/A');
+ const ch=qok&&q.previousClose>0?(q.price/q.previousClose-1)*100:null;
+ txt('fiChange',fiNum(ch)?(ch>=0?'+':'')+ch.toFixed(2)+'%':'');
+ $('fiChange').className=fiNum(ch)?ch>=0?'pro-pos':'pro-neg':'';
+ txt('fiQuoteStamp',qok?'Last reported quote · '+new Date(q.asOf).toLocaleString():'Price unavailable');
+ const cache=dpValCache.get(t);
+ const v=dpHasFinn()&&dpValScope===JSON.stringify([activeUid,dpCredentialGeneration])&&cache&&Date.now()-cache.at<cache.ttl?cache.data:null;
+ const cap=fiNum(v?.marketCapUsd)&&v.marketCapUsd>0?v.marketCapUsd:null;
+ const peBasis={peTTM:'P/E (TTM)',peExclExtraTTM:'P/E (TTM, excl. extra.)',peBasicExclExtraTTM:'Basic P/E (TTM, excl. extra.)'}[v?.peBasis];
+ const pe=fiNum(v?.peTtm)&&v.peTtm>0&&peBasis?v.peTtm:null;
+ const fwd=qok&&fiNum(v?.forwardEps)&&v.forwardEps>0?q.price/v.forwardEps:null;
+ const ttm=fiData?.ttm||{};
+ txt('fiSector',fiData?.profile?.sector||(fiData?.profile?.industry?'SEC industry · '+fiData.profile.industry:'Sector: N/A'));
+ const host=$('fiOverview');
+ const cells=[['Market Cap',fiFmt(cap),'Finnhub · USD'],[peBasis||'P/E (TTM)',fiFmt(pe,'ratio'),'Finnhub · '+(peBasis||'Unavailable')],['Forward P/E',fiFmt(fwd,'ratio'),'Finnhub · next four fiscal quarters consensus EPS; uses matching quote'],['Revenue (TTM)',fiFmt(ttm.revenue),'SEC · '+(ttm.end||'period unavailable')],['Net income (TTM)',fiFmt(ttm.netIncome),'SEC · '+(ttm.end||'period unavailable')],['Free cash flow (TTM)',fiFmt(ttm.fcf),'SEC · operating cash flow less PP&E purchases · '+(ttm.end||'period unavailable')]];
+ const signature=JSON.stringify(cells);if(host._fiSignature!==signature){host._fiSignature=signature;host.replaceChildren(...cells.map(x=>fiKpi(...x)));}
+}
+function fiRows(){
+ if(Array.isArray(fiData?.[fiPeriod])&&fiData[fiPeriod].length)return fiData[fiPeriod].filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.end)).slice().sort((a,b)=>a.end.localeCompare(b.end)).slice(fiPeriod==='annual'?-5:-8);
+ if(fiPeriod==='annual')return [];
+ const m=new Map();
+ for(const key of ['revenue','netIncome','dilutedEps'])for(const row of (earnData?.sec?.quarterly?.[key]||[])) {
+  if(!fiNum(row.value)||!/^\d{4}-\d{2}-\d{2}$/.test(row.end))continue;
+  if(!m.has(row.end))m.set(row.end,{end:row.end}); m.get(row.end)[key]=row.value;
+ }
+ return [...m.values()].sort((a,b)=>a.end.localeCompare(b.end)).slice(-8);
+}
+const fiSVG=(tag,attrs={},label)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(label)n.textContent=label;return n;};
+function fiSelectButtons(){for(const b of earnPanel.querySelectorAll('[data-fi-period]'))b.setAttribute('aria-pressed',String(b.dataset.fiPeriod===fiPeriod));for(const b of earnPanel.querySelectorAll('[data-fi-series]'))b.setAttribute('aria-pressed',String(b.dataset.fiSeries===fiSeries));}
+function fiDraw(){
+ fiSelectButtons();const host=$('fiChart'),rows=fiRows(),series=fiSeries==='income'?['revenue','netIncome']:fiSeries==='eps'?['dilutedEps']:['fcf'];
+ host.replaceChildren();txt('fiChartDetail','');
+ if(!rows.some(r=>series.some(k=>fiNum(r[k])))){host.append(fiNode('p','No verified '+fiPeriod+' values available.','fi-muted'));return;}
+ const colors=['#5696d8','#36b99d'],values=rows.flatMap(r=>series.map(k=>r[k])).filter(fiNum);
+ const hi=Math.max(0,...values),lo=Math.min(0,...values),span=hi-lo||1,left=56,top=30,bottom=170,w=548-left;
+ const y=v=>top+(hi-v)*(bottom-top)/span;
+ const svg=fiSVG('svg',{viewBox:'0 0 560 200',role:'group','aria-label':'Financial Performance · '+fiPeriod+' · USD'});
+ series.forEach((k,i)=>{svg.append(fiSVG('circle',{cx:60+i*150,cy:12,r:4,fill:colors[i]}),fiSVG('text',{x:69+i*150,y:16},fiKeys[k]));});
+ for(const v of [...new Set([hi,(hi+lo)/2,lo,0])]){svg.append(fiSVG('line',{x1:left,x2:548,y1:y(v),y2:y(v),class:'fi-gridline'}),fiSVG('text',{x:left-5,y:y(v)+3,'text-anchor':'end'},fiFmt(v)));}
+ const step=w/rows.length,bw=Math.min(23,step/(series.length+1));
+ rows.forEach((r,i)=>{const cx=left+step*(i+.5),g=fiSVG('g',{tabindex:0,role:'button','aria-label':r.end+' · '+series.map(k=>fiKeys[k]+' '+(fiNum(r[k])?fiExact.format(r[k]):'N/A')).join(' · ')});
+ const detail=()=>txt('fiChartDetail',r.end+(r.filed?' · filed '+r.filed:'')+' · '+series.map(k=>fiKeys[k]+': '+(fiNum(r[k])?fiExact.format(r[k]):'N/A')+(r.provenance?.[k]?.method&&r.provenance[k].method!=='reported'?' · calculated':'')+(fiNum(r.yoy?.[k])?' (comparable reported YoY '+fiFmt(r.yoy[k],'pct')+')':'')).join(' · '));
+ g.append(fiSVG('title',{},g.getAttribute('aria-label')));
+ series.forEach((k,j)=>{if(!fiNum(r[k]))return;g.append(fiSVG('rect',{x:cx+(j-series.length/2)*bw+1,y:Math.min(y(0),y(r[k])),width:bw-2,height:Math.max(1,Math.abs(y(r[k])-y(0))),rx:2,fill:colors[j]}));});
+ g.append(fiSVG('text',{x:cx,y:188,'text-anchor':'middle'},fiPeriod==='annual'?r.end.slice(0,4):r.end.slice(2,7)));
+ g.addEventListener('pointerenter',detail);g.addEventListener('focus',detail);g.addEventListener('click',detail);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail();}});
+ svg.append(g);});
+ host.append(svg);txt('fiChartDetail','SEC reported period end · Select a bar for precise amounts.');
+}
+function fiStatList(host,items){
+ host.replaceChildren();for(const [label,value] of items){const row=fiNode('div',null,'fi-stat');row.append(fiNode('dt',label),fiNode('dd',value));host.append(row);}
+}
+function fiProfit(){
+ const t=fiData?.ttm||{},h=fiData?.health||{},host=$('fiMargins');host.replaceChildren();
+ txt('fiMarginPeriod',t.end?'Trailing 12 months · '+t.end:'TTM · N/A');txt('fiHealthPeriod',h.end?'As of '+h.end:'Balance sheet · N/A');
+ for(const [k,label] of [['grossMargin','Gross margin'],['operatingMargin','Operating margin'],['netMargin','Net margin'],['fcfMargin','FCF margin']]){
+  const row=fiNode('div',null,'fi-margin'),head=fiNode('div',null,'fi-margin-head'),track=fiNode('div',null,'fi-track');head.append(fiNode('span',label),fiNode('strong',fiFmt(t[k],'pct')));row.append(head,track);
+  if(fiNum(t[k])){const bar=fiNode('i');bar.className=t[k]<0?'negative':'';bar.style.width=Math.min(100,Math.abs(t[k]))+'%';if(t[k]<0)bar.style.right='0';else bar.style.left='0';track.append(bar);} host.append(row);
+ }
+ fiStatList($('fiHealth'),[['Cash & equivalents',fiFmt(h.cash)],['Total debt',fiFmt(h.debt)],['Net cash / (debt)',fiFmt(h.netCash)],['Current ratio',fiFmt(h.currentRatio,'ratio')],['Debt / equity',fiFmt(h.debtEquity,'ratio')]]);
+}
+function fiBreakdown(){
+ const host=$('fiSegments');host.replaceChildren();txt('fiSegmentPeriod',typeof fiData?.segmentPeriod==='string'?fiData.segmentPeriod:fiData?.segmentPeriod?.end?'Reported business segments · '+fiData.segmentPeriod.end:'Reported business segments');txt('fiSegmentDetail','');
+ const seg=Array.isArray(fiData?.segments)?fiData.segments:[];
+ if(!seg.length||seg.length>50||seg.some(r=>!r||typeof r.name!=='string'||!fiNum(r.value)||r.value<0)){host.append(fiNode('p','No reconciled company-reported segment breakdown available.','fi-muted'));return;}
+ const total=seg.reduce((a,r)=>a+r.value,0);if(!fiNum(total)||total<=0){host.append(fiNode('p','Segment totals unavailable.','fi-muted'));return;}
+ const palette=['#5696d8','#36b99d','#d6ac54','#a39adf','#8b99a7','#D07D77'];const svg=fiSVG('svg',{viewBox:'0 0 120 120',role:'group','aria-label':'Reported segment revenue shares of segment subtotal'});
+ const list=fiNode('div'),center=fiSVG('text',{x:60,y:60,'text-anchor':'middle',fill:'currentColor','font-size':12},'Revenue'),label=fiSVG('text',{x:60,y:75,'text-anchor':'middle',fill:'currentColor','font-size':9},'USD');
+ const circumference=2*Math.PI*43;let offset=0;
+ seg.forEach((r,i)=>{const ratio=r.value/total,color=palette[i%palette.length],arc=fiSVG('circle',{cx:60,cy:60,r:43,fill:'none',stroke:color,'stroke-width':18,'stroke-dasharray':ratio*circumference+' '+circumference,'stroke-dashoffset':-offset,transform:'rotate(-90 60 60)',tabindex:0,'aria-label':r.name+' '+fiFmt(r.value)+' '+(100*ratio).toFixed(1)+'%'});
+ const display=()=>{center.textContent=(100*ratio).toFixed(1)+'%';label.textContent='of segments';txt('fiSegmentDetail',r.name+' · '+fiExact.format(r.value));};offset+=ratio*circumference;
+ arc.addEventListener('pointerenter',display);arc.addEventListener('focus',display);arc.addEventListener('click',display);svg.append(arc);
+ const row=fiNode('div',null,'fi-segment-label'),dot=fiNode('i');dot.style.background=color;row.append(dot,fiNode('span',r.name),fiNode('b',fiFmt(r.value)+' · '+(100*ratio).toFixed(1)+'%'));list.append(row);});
+ svg.append(center,label);host.append(svg,list);txt('fiSegmentDetail','Percentages of reported segment subtotal, not necessarily consolidated revenue.');
+}
+function fiSecLink(url){try{const u=new URL(url);return u.protocol==='https:'&&u.hostname==='www.sec.gov'?u.href:null;}catch{return null;}}
+function fiList(host,rows,type){
+ host.replaceChildren();if(!Array.isArray(rows)||!rows.length){host.append(fiNode('p',type==='filing'?'SEC filings unavailable.':type==='insider'?'Verified insider transactions unavailable.':'Verified institutional positions unavailable.','fi-muted'));return;}
+ for(const r of rows.slice(0,12)){if(!r||typeof r!=='object')continue;
+ const row=fiNode('div',null,'fi-row'),left=fiNode('div'),url=fiSecLink(r.url);
+ const label=type==='filing'?[r.form,r.description].filter(Boolean).join(' · '):type==='insider'?[r.name,r.code?'Code '+r.code:'Transaction type unavailable',fiNum(r.shares)?r.shares.toLocaleString()+' shares':'',fiNum(r.value)?fiFmt(r.value):''].filter(Boolean).join(' · '):[r.name,r.period,fiNum(r.shares)?r.shares.toLocaleString()+' shares':'',r.change||''].filter(Boolean).join(' · ');
+ if(url)left.append(arLink(url,label||'Official SEC filing'));else left.append(fiNode('span',label||'N/A'));
+ row.append(left,fiNode('small',r.date||r.period||''));host.append(row);
+ }
+}
+let fiReactionSeq=0,fiReactionKey='';
+function fiReactionEvents(){
+ return (Array.isArray(fiData?.earningsEvents)?fiData.earningsEvents:[]).filter(e=>e&&e.timingVerified===true&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&['amc','bmo'].includes(e.hour)&&fiSecLink(e.url)&&e.date<v909NYDay()).slice(0,12);
+}
+function fiReactionUI(){
+ const events=fiReactionEvents(),select=$('fiReactionDate'),key=JSON.stringify([fiCurrent(),events]);
+ if(key===fiReactionKey)return;fiReactionKey=key;++fiReactionSeq;
+ select.replaceChildren();events.forEach((e,i)=>{const o=fiNode('option',e.date+' · '+(e.hour==='amc'?'After close':'Before open'));o.value=String(i);select.append(o);});
+ $('fiReactionControl').hidden=!events.length;$('fiReactionRun').disabled=false;
+ $('fiReactions').replaceChildren(...[1,3,5].map(n=>fiNode('span',n+' day · N/A')));
+ txt('fiReactionStatus',events.length?'Select a verified release to check completed-session reactions.':'Verified historical release timing unavailable; no price reactions inferred.');
+}
+$('fiReactionRun').onclick=async()=>{
+ const e=fiReactionEvents()[Number($('fiReactionDate').value)];if(!e||!fiLiveOK()||!dpHasKeys()){txt('fiReactionStatus','Verified timing and Alpaca access required.');return;}
+ const seq=++fiReactionSeq,scope=fiCurrent(),button=$('fiReactionRun');button.disabled=true;txt('fiReactionStatus','Checking completed sessions…');
+ const active=()=>seq===fiReactionSeq&&scope===fiCurrent()&&fiLiveOK();
+ try{const r=await dpMarket('earnings-reaction',{target:earnStock.ticker,date:e.date,hour:e.hour});if(!active())return;
+ $('fiReactions').replaceChildren(...[1,3,5].map(n=>fiNode('span',n+' day · '+fiFmt(fiNum(r.returns?.[n])?r.returns[n]*100:null,'pct'))));txt('fiReactionStatus',e.date+' · '+(r.source||'No validated returns')+' · Close-to-close.');
+ }catch{if(active())txt('fiReactionStatus','Completed-session reactions unavailable.');}
+ finally{if(active())button.disabled=false;}
+};
+function fiRender(){
+ if(!fiLiveOK())return;fiPaintOverview();fiDraw();fiProfit();fiBreakdown();fiReactionUI();
+ const o=fiData?.ownership||{},owners=$('fiOwnership');owners.replaceChildren(fiKpi('Institutional ownership',fiFmt(o.institutionalPct,'pct')),fiKpi('Insider ownership',fiFmt(o.insiderPct,'pct')));owners.className='fi-overview';
+ txt('fiOwnershipStamp',o.period?'Reported period '+o.period+' · delayed filings':'Reporting period and ownership coverage unavailable; not real-time.');
+ fiList($('fiInsiders'),fiData?.insiders,'insider');fiList($('fiHolders'),o.holders,'holder');fiList($('fiFilings'),fiData?.filings?.length?fiData.filings:earnData?.sec?.filings,'filing');
+ txt('fiLoadStatus',fiStatus||'Existing sources shown. Load additional SEC fundamentals on demand.'); $('fiLoad').disabled=!!fiFlight;
+}
+async function fiFetch(){
+ if(!fiLiveOK()||!fiEnabled)return;
+ const key=fiCurrent(),ticker=earnStock.ticker,scope=JSON.stringify([activeUid,dpCredentialGeneration]);
+ if(scope!==fiScope){fiCache.clear();fiScope=scope;}
+ if(fiFlight?.key===key&&!fiFlight.controller.signal.aborted)return;
+ fiClear();
+ const hit=fiCache.get(key);if(hit&&Date.now()-hit.at<900000){fiData=hit.data;fiDataKey=key;fiStatus='SEC · cached for this account · '+(fiData.asOf||'retrieval time unavailable');fiRender();return;}
+ const controller=new AbortController(),flight={key,controller};fiFlight=flight;fiStatus='Loading additional SEC fundamentals…';fiRender();
+ const active=()=>fiFlight===flight&&!controller.signal.aborted&&fiLiveOK()&&key===fiCurrent();
+ try{const r=await dpApi('sec-fundamentals',{method:'POST',body:JSON.stringify({target:ticker}),signal:controller.signal});
+ if(!r.ok)throw Error('Unavailable');const j=await r.json();if(j?.ticker!==ticker||!j||typeof j!=='object')throw Error('Invalid response');
+ if(!active())return;fiData=j;fiDataKey=key;fiStatus='SEC · '+(j.asOf||'retrieval time unavailable')+(j.partial?' · Partial data':'');
+ if(!j.partial){fiCache.set(key,{data:j,at:Date.now()});while(fiCache.size>24)fiCache.delete(fiCache.keys().next().value);}
+ }catch{if(active())fiStatus='Additional SEC service unavailable; existing data retained. No automatic retry.';}
+ finally{if(active()){fiFlight=null;fiRender();}}
+}
+$('fiLoad').onclick=()=>{fiEnabled=true;void fiFetch();};
+for(const b of earnPanel.querySelectorAll('[data-fi-period],[data-fi-series]'))b.onclick=()=>{if(b.dataset.fiPeriod)fiPeriod=b.dataset.fiPeriod;else fiSeries=b.dataset.fiSeries;fiDraw();};
+var fiReady=true;
 
 function earnDate(value) {
   const time = Date.parse(value);
@@ -1125,6 +1283,7 @@ function earnPreference(value) { try { const key="dp-earn-visibility:"+activeUid
 function earnChoose(ticker,company) {
   if (!sameUser(activeUid) || !validTicker(ticker) || ticker === 'BTC') return;
   const prior = earnStock;
+  if(prior?.ticker!==ticker)fiClear();
   earnDismissed = earnPreference();
   earnStock = {ticker,company:company || (prior?.ticker === ticker ? prior.company : '')};
   $('earnOpen').hidden = false;
@@ -1139,6 +1298,7 @@ function earnClose(focus) {
   earnDismissed = true;
   earnPreference(true);
   earnFlight?.abort();
+  fiClear();fiEnabled=false;
   earnPanel.hidden = true;
   $('earnOpen').setAttribute('aria-expanded','false');
   if (focus && !$('earnOpen').hidden) $('earnOpen').focus();
@@ -1166,11 +1326,13 @@ async function earnOpen() {
   if (hit && Date.now()-hit.at < 300000) {
     earnData = hit.data;
     earnRender();
+    if(fiEnabled)void fiFetch();
     if (earnFlight === request) earnFlight = null;
     return;
   }
   earnData = {};
   earnRender(true);
+  if(fiEnabled)void fiFetch();
   const {signal} = request, target = {target:ticker}, today = v909NYDay();
   const until = new Date(Date.parse(today)+90*86400000).toISOString().slice(0,10);
   const sec = dpApi('sec-financials',{method:'POST',body:JSON.stringify(target),signal}).then(async response => {
@@ -1241,6 +1403,7 @@ function earnRender(loading=false,partial=false) {
   if (!sources.childElementCount) sources.append(arE('p',loading ? 'Loading filings…' : 'No filings available.','pro-note'));
   txt('earnLoadStatus',loading ? 'Loading earnings data…' : partial ? 'Some provider data is unavailable.' : '');
   earnDraw();
+  fiRender();
 }
 function earnSeries() {
   const metric = earnData?.sec?.metrics?.[earnMetric];
@@ -1299,7 +1462,7 @@ function earnDraw() {
     });
   }
 }
-for (const [key,label] of Object.entries(earnFields)) {
+for (const [key,label] of Object.entries(earnFields).filter(([key])=>key==='dilutedEps')) {
   const button = arE('button',label);
   button.type = 'button';
   button.dataset.metric = key;
@@ -1307,7 +1470,7 @@ for (const [key,label] of Object.entries(earnFields)) {
   $('earnMetrics').append(button);
 }
 $('earnOpen').onclick = () => {
-  if (earnPanel.hidden) {earnOpen();$('earnClose').focus();}
+  if (earnPanel.hidden) {fiEnabled=true;earnOpen();$('earnClose').focus();}
   else earnClose(true);
 };
 $('earnClose').onclick = () => earnClose(true);
@@ -1385,6 +1548,7 @@ document.addEventListener('dpAppearanceChanged',scheduleEarningsLayout);
 $('paTarget').addEventListener('input',()=>{
   if ($('paTarget').value.trim()) return;
   earnFlight?.abort();
+  fiClear(true);
   earnStock=undefined;
   earnPanel.hidden=true;
   $('earnOpen').hidden=true;
@@ -1393,6 +1557,7 @@ $('paTarget').addEventListener('input',()=>{
 document.addEventListener('dpDashboardVisibility',()=>{
   if (authorized) return;
   earnFlight?.abort();
+  fiClear(true);
   earnStock=undefined;
   earnData=undefined;
   earnDismissed=false;

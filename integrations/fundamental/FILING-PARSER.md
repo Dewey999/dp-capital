@@ -1,0 +1,21 @@
+# SEC filing-level review candidate
+
+No network calls, no dependencies, no credentials, no engine/dashboard changes. Python stdlib only. This module parses caller-supplied official SEC filing instance XML and raw Form 4 XML, and is not a production service.
+
+## Evidence and limitations
+
+- [NVIDIA quarter ending 2026-10-25](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/R65.htm): $105,970m Compute & Networking plus $9,874m Graphics exactly equals $115,844m total revenue. Operating-segment subtotal is separately disclosed; it must not be counted twice. [Extracted instance XML](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025_htm.xml) indexed by search includes us-gaap:Revenues $105,970,000,000; full instance retrieval not available in this check. No end-to-end parse claim.
+- [SPCX quarter ending 2026-09-30](https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/R45.htm): Space $1,767m, Connectivity $5,248m, SI $7,560m, total $14,575m. The report provides these actual segment labels, not estimates.
+- Alphabet's segment disclosure can include consolidated reconciling items. Do not turn hedging into a business segment or fabricate a full circle percentage; this candidate withholds a chart unless exact reconciliation exists. A later implementation can show explicitly reported reconciliation separately.
+- [SEC ownership codes](https://www.sec.gov/edgar/searchedgar/ownershipformcodes.html): P/S can refer to open market OR private trades. A, F, M, etc. are distinct. Reported transaction amount is not aggregate insider ownership. Derivative trade price does not establish stock proceeds.
+- Form 4 amendments require separate deduplication/replacement analysis; the parser labels the amendment rather than assuming it replaces every original row. Joint reporting owners are kept together, not multiplied. A value derived from reported shares times reported unit price is an arithmetic reported-transaction measure, not net proceeds. Weighted average prices and footnote context must be disclosed/reviewed.
+- The segment parser intentionally requires exact same period/currency/taxonomy revenue tag and externally verified filing member labels, with explicit reviewed subtotal exclusions only when each subtotal equals consolidated revenue. No automatic labels from XBRL IDs, no implied allocation. This conservative candidate may return N/A for valid but structurally different filings. Full filing label-linkbase traversal, verified role/presentation mapping and representative company integration are still required before enabling.
+- SEC Companyfacts alone lacks dimensional segment details. Fetch filing package only when opened/cached and via backend respecting SEC rate limits, with declared service contact and authorization; no browser-side bulk scraping. Ownership percentage and institutional position changes require separately verified provider/filings, and must not be inferred from these Form 4 rows.
+- Eleven synthetic unit tests passed, not a live-source integration validation. No production deployment.
+
+### Official Form 4 crosscheck (read-only)
+- [NVDA 2026-12-08 code A](https://www.sec.gov/Archives/edgar/data/1045810/000169684126000018/xslF345X06/wk-form4_1796940679.xml): 89,977 shares, reported price $0, a grant subject to vesting rather than a purchase.
+- [NVDA 2026-12-09 code F](https://www.sec.gov/Archives/edgar/data/1045810/000128385426000014/xslF345X06/wk-form4_1797026567.xml): 35,012 shares withheld at $129.86 for RSU vesting-related taxes, not an insider sale.
+- [NVDA 2026-12-14 code S](https://www.sec.gov/Archives/edgar/data/1045810/000169684126000022/xslF345X06/wk-form4_1797458686.xml): 4,629 shares at displayed $127.28 under an existing trading plan; reported indirect trust ownership and weighted-price footnotes. Preserve footnotes and do not infer exact proceeds or discretionary intent.
+- [TSLA 2026-12-16 code M](https://www.sec.gov/Archives/edgar/data/1318605/000110465926139278/xslF345X06/tm2632077-2_4seq1.xml): exercise relating to 7,200 options, not an open-market purchase.
+These are manually verified rendered official filing rows, not assertions of successfully parsed live XML.
