@@ -124,7 +124,15 @@ def recover_reported_q4(submissions,cik,q4_end,fetch_bytes,asof=None,*,cache_get
             raw=fetch_bytes(prefix+primary)
             if not match_primary_cik(raw,cik):return {"reason":"Unverified issuer on primary 8-K."}
             url=official_exhibit_url(raw,cik,accession,primary)
-            if not url:return {"reason":"No unique same-accession Exhibit 99.1."}
+            if not url and core_evidence is not None and ticker:
+                # Explicit Exhibit 99 (not 99.1) only when original compact
+                # annual and both existing missing-quarter proofs qualify.
+                # Do not add requests to noneligible/missing core cases.
+                from historical_q4_evidence import compact_annual_pair
+                from exhibit99_review import official_exhibit99_url
+                if compact_annual_pair(core_evidence,submissions,cik=cik,ticker=ticker,end=requested,asof=asof):
+                    url=official_exhibit99_url(raw,cik,accession,primary)
+            if not url:return {"reason":"No unique same-accession financial earnings exhibit."}
             path=urlsplit(url).path
             if not path.startswith(prefix):return {"reason":"Exhibit scope mismatch."}
             exhibit=fetch_bytes(path)

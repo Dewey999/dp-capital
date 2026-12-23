@@ -30,10 +30,9 @@ def parse_xbrl(raw):
     """Capture namespace bindings during the one necessary XML parse.
     Ambiguous/rebound prefixes are not used for QName-based facts."""
     ns={}
-    parser=ET.iterparse(io.BytesIO(_safe_bytes(raw)),events=('start-ns','end'))
-    for event,obj in parser:
-        if event=='start-ns':
-            p,u=obj;ns.setdefault(p,set()).add(u)
+    parser=ET.iterparse(io.BytesIO(_safe_bytes(raw)),events=('start-ns',))
+    for _,obj in parser:
+        p,u=obj;ns.setdefault(p,set()).add(u)
     root=parser.root
     if root is None or root.tag!='{'+_XBRLI+'}xbrl':raise ValueError('Not an XBRL instance')
     return root,ns

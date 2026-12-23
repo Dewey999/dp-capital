@@ -774,6 +774,17 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
                              "netCash":minus(strict_cash,debt),"currentRatio":ratio(h["currentAssets"],h["currentLiabilities"],1),
                              "debtEquity":ratio(debt,strict_equity,1),
                              "provenance":{k:proof(r,cik) for k,r in chosen.items() if r}}
+            # Proof-only targeted corroboration for optional same-filing
+            # borrowing disclosure; never changes base debt, cash or ratio.
+            # Keep the original balance-sheet anchor unchanged.
+            if debt is None and not financial and not insurance and chosen.get("debtNoncurrent") and chosen["debtNoncurrent"][2]==anchor[2]:
+                short=pick(records(facts,("ShortTermBorrowings",),"USD",asof,True),None,end,anchor[3])
+                if short and short[2]==anchor[2] and number(short[6]) and short[6]>=0:
+                    for key in ("cash","equity","debtNoncurrent"):
+                        r=chosen.get(key)
+                        if r and r[2]==anchor[2] and number(r[6]):
+                            empty["health"]["provenance"][key]={**proof(r,cik),"value":r[6],"unit":"USD"}
+                    empty["health"]["provenance"]["shortTermBorrowings"]={**proof(short,cik),"value":short[6],"unit":"USD"}
             if recognized_lease_basis:
                 empty["health"]["debtComponents"]=[{**proof(chosen[k],cik),"value":h[k],"unit":"USD"} for k in ("debtCurrent","debtAndLeaseNoncurrent")]
                 empty["health"]["netCashBasis"]="Cash and cash equivalents only minus reported debt basis; not issuer-defined net debt including securities"

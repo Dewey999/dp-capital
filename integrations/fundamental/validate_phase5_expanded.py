@@ -8,6 +8,7 @@ from sec_fundamentals import normalize
 from sec_filing_details import extract_details,verified_index_label_absent,IndexVerifiedLabelAbsent
 from reported_q4_eps import recover_q4_eps
 from verify_phase9_capture import verified_phase9_capture
+from verify_phase10_capture import verified_phase10_capture
 from xbrl_fixture import convert
 SUPPLEMENT={
  "AAPL.htm":"https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/a8-kex991q4202609262026.htm",
@@ -27,11 +28,15 @@ def supplement(path):
             out[urlsplit(r["url"]).path]=(r,raw)
         return out
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("archive",type=pathlib.Path);p.add_argument("output",type=pathlib.Path);p.add_argument("--supplement",type=pathlib.Path);p.add_argument("--phase9-supplement",type=pathlib.Path);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("archive",type=pathlib.Path);p.add_argument("output",type=pathlib.Path);p.add_argument("--supplement",type=pathlib.Path);p.add_argument("--phase9-supplement",type=pathlib.Path);p.add_argument("--phase10-supplement",type=pathlib.Path);a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=True);cap=ExpandedCapture(a.archive)
     results={};extra_files=supplement(a.supplement) if a.supplement else {}
     if a.phase9_supplement:
         fresh=verified_phase9_capture(a.phase9_supplement)
+        if set(fresh)&set(extra_files):raise ValueError("duplicate supplemental path")
+        extra_files.update(fresh)
+    if a.phase10_supplement:
+        fresh=verified_phase10_capture(a.phase10_supplement)
         if set(fresh)&set(extra_files):raise ValueError("duplicate supplemental path")
         extra_files.update(fresh)
     try:
@@ -94,7 +99,7 @@ def main():
                         value=operand(source[0],"USD/shares" if field=="dilutedEps" else "USD") if len(source)==1 else None
                         r["officialChecks"][field]={"value":latest.get(field),"filingValue":value,"status":"unverified" if value is None else "exact_match" if latest.get(field)==value else "different","periodEnd":latest.get("end"),"url":record["url"],"sha256":record["sha256"]}
             r["segmentCount"]=len(detail.get("segments",[]));r["insiderCount"]=len(detail.get("insiders",[]));r["beneficialCount"]=len(detail.get("ownership",{}).get("beneficialHolders",[]));r["earningsCount"]=len(detail.get("earningsEvents",[]));r["partial"]=detail.get("partial",True);r["limits"]=detail.get("limitations",[])
-            merged={**core,**{k:detail[k] for k in ("segments","segmentReconciliation","segmentPeriod","segmentStructure","financialHealthEvidence","insiders","ownership","earningsEvents","filings","reportedQuarterlyEps","reportedQuarterlyFinancials","latestStatementEvidence","latestHealthEvidence","issuerSecurity","filingFramework") if k in detail},"limitations":[*core.get("limitations",[]),*detail.get("limitations",[])],"fixtureOnly":True,"company":sub.get("name",sym)}
+            merged={**core,**{k:detail[k] for k in ("segments","segmentReconciliation","segmentPeriod","segmentStructure","financialHealthEvidence","insiders","ownership","earningsEvents","filings","reportedQuarterlyEps","reportedQuarterlyFinancials","latestStatementEvidence","latestHealthEvidence","recognizedBorrowingEvidence","issuerSecurity","filingFramework") if k in detail},"limitations":[*core.get("limitations",[]),*detail.get("limitations",[])],"fixtureOnly":True,"company":sub.get("name",sym)}
             (a.output/(sym+"-actual-replay.json")).write_text(json.dumps(merged,indent=2,allow_nan=False)+"\n")
         counts=collections.Counter(x["status"] for x in results.values())
         evidence={"asOf":ASOF.isoformat(),"archiveSha256":hashlib.sha256(a.archive.read_bytes()).hexdigest(),"documentStatusCounts":dict(collections.Counter(x["status"] for x in cap.records.values())),"supplementVerified":len(extra_files),"issuerStatusCounts":dict(counts),"issuers":results}

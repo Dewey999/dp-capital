@@ -10,6 +10,7 @@ from decimal import Decimal
 from q4_exhibit_validation import Tables,expand,parse_number
 from reported_q4_eps import match_primary_cik,latest_annual,relevant_earnings,amendment_warnings
 from exhibit_discovery import official_exhibit_url
+from exhibit99_review import official_exhibit99_url
 from foreign_issuer_evidence import text,day
 
 def _one(rx,s):
@@ -42,7 +43,7 @@ def _annual_facts(companyfacts,cik,annual,prior,asof):
 def _identity(primary,exhibit,submissions,companyfacts,cik,ticker,end,prior,asof,accession,primary_name,exhibit_url):
     if not isinstance(submissions,dict) or str(submissions.get('cik','')).lstrip('0')!=str(cik) or not isinstance(submissions.get('tickers'),list) or ticker not in submissions['tickers']:return None
     if any(not isinstance(x,bytes) or not x or len(x)>12_000_000 for x in (primary,exhibit)):return None
-    if not match_primary_cik(primary,cik) or official_exhibit_url(primary,cik,accession,primary_name)!=exhibit_url:return None
+    if not match_primary_cik(primary,cik) or (official_exhibit_url(primary,cik,accession,primary_name) or official_exhibit99_url(primary,cik,accession,primary_name))!=exhibit_url:return None
     annual=latest_annual(submissions,cik,asof)
     if not annual or annual[0]!=end or not 350<=(end-prior).days<=380:return None
     recent=submissions.get('filings',{}).get('recent',{})
@@ -204,13 +205,60 @@ def _profit_diluted_table(exhibit,end,prior,annual_values):
     if len(found)!=1:return None
     return found[0][('Q',end)],found[0][('Q',prior)],'direct common-share diluted profit EPS, explicit common-shareholder and dilution footnotes, rounded numerator/share consistency checked'
 
+def _reported_eps_lps_table(primary,exhibit,end,prior,annual_values,issuer_name):
+    """Explicit U.S. GAAP reported EPS/LPS footnote and independent same
+    diluted statement row. Fiscal calendar Q4 only when primary confirms
+    exact fourth-quarter year; no inference for irregular fiscal years."""
+    if (end.month,end.day)!=(12,31) or (prior.month,prior.day)!=(12,31):return None
+    a,b=text(primary),text(exhibit)
+    if not a or not b or not re.search(r'\breporting .{1,100}?financial results for the fourth quarter of '+str(end.year)+r'\b',a,re.I):return None
+    from foreign_discovery import _namekey
+    key=_namekey(issuer_name)
+    if not key:return None
+    definitions=list(re.finditer(r'\((\d+)\)\s+Revenues is defined as revenues in accordance with U\.S\. GAAP\..{0,350}?Reported diluted EPS and reported diluted LPS are defined as diluted EPS or LPS attributable to (.{1,100}?) common shareholders in accordance with U\.S\. GAAP\.',b,re.I))
+    definitions=[m for m in definitions if _namekey(m[2])==key]
+    if len(definitions)!=1:return None
+    foot=definitions[0][1]
+    p=Tables()
+    try:p.feed(exhibit.decode('utf-8','strict'))
+    except (ValueError,UnicodeError):return None
+    def row_values(grid,i):
+        result={}
+        for col,v in enumerate(grid[i]):
+            e=parse_number(v)
+            if e is None:continue
+            h=' '.join(g[col] for g in grid[:min(i,5)] if col<len(g))
+            for target in (end,prior):
+                for kind,phrase in [('Q','Fourth-Quarter'),('FY','Full-Year')]:
+                    if re.search(re.escape(phrase)+r'\s+'+str(target.year)+r'\b',h,re.I):
+                        result.setdefault((kind,target),set()).add(e)
+        if set(result)!={(kind,d) for kind in ('Q','FY') for d in (end,prior)} or any(len(v)!=1 for v in result.values()):return None
+        return {k:next(iter(v)) for k,v in result.items()}
+    headline=[];statement=[]
+    for table in p.tables:
+        grid=[expand(r) for r in table];labels=[next((v for v,_ in r if v),'') for r in table]
+        for i,label in enumerate(labels):
+            if re.fullmatch(r'Reported\('+re.escape(foot)+r'\) Diluted EPS/\(LPS\)',label,re.I):
+                row=row_values(grid,i)
+                if row:headline.append(row)
+            if re.fullmatch(r'Earnings/\(loss\) per common share[–—-]+diluted:',label,re.I):
+                for j in range(i+1,min(i+5,len(labels))):
+                    m=re.fullmatch(r'Net income/\(loss\) attributable to (.{1,100}?) common shareholders',labels[j],re.I)
+                    if m and _namekey(m[1])==key:
+                        row=row_values(grid,j)
+                        if row:statement.append(row)
+    if len(headline)!=1 or len(statement)!=1 or headline[0]!=statement[0]:return None
+    values=headline[0]
+    if any(Decimal(str(values[('FY',e)]))!=annual_values[e] for e in (end,prior)):return None
+    return Decimal(str(values[('Q',end)])),Decimal(str(values[('Q',prior)])),'explicit U.S. GAAP reported diluted EPS/LPS definition and matching diluted common-share statement row'
+
 def prove_q4(*,primary,exhibit,submissions,companyfacts,cik,ticker,end,prior,asof,accession,primary_name,exhibit_url):
     metadata=_identity(primary,exhibit,submissions,companyfacts,cik,ticker,end,prior,asof,accession,primary_name,exhibit_url)
     if not metadata:return None
     annual,annual_values,filed=metadata
     p1=_flat_summary(primary,exhibit,end,prior,annual_values)
     p2=_joint_loss_table(exhibit,end,prior,annual_values)
-    found=[x for x in (p1,p2,_profit_diluted_table(exhibit,end,prior,annual_values)) if x]
+    found=[x for x in (p1,p2,_profit_diluted_table(exhibit,end,prior,annual_values),_reported_eps_lps_table(primary,exhibit,end,prior,annual_values,submissions.get('name'))) if x]
     if len(found)!=1:return None
     q,p,method=found[0]
     return {'status':'review-only','ticker':ticker,'issuerCik':cik,'basis':'issuer-reported common-stock diluted EPS; selected class not independently established',
@@ -260,11 +308,11 @@ def prove_loaded_q4(*,primary,exhibit,submissions,core,cik,ticker,end,asof,acces
     meta=compact_annual_pair(core,submissions,cik=cik,ticker=ticker,end=end,asof=asof)
     if not meta:return None
     annual,prior,values=meta
-    if not match_primary_cik(primary,cik) or official_exhibit_url(primary,cik,accession,primary_name)!=exhibit_url:return None
+    if not match_primary_cik(primary,cik) or (official_exhibit_url(primary,cik,accession,primary_name) or official_exhibit99_url(primary,cik,accession,primary_name))!=exhibit_url:return None
     eligible=relevant_earnings(submissions,annual,asof)
     selected=[r for r in eligible if r[2]==accession and r[3]==primary_name]
     if len(selected)!=1 or any(amendment_warnings(submissions,annual,eligible,asof)):return None
-    found=[x for x in (_flat_summary(primary,exhibit,end,prior,values),_joint_loss_table(exhibit,end,prior,values),_profit_diluted_table(exhibit,end,prior,values)) if x]
+    found=[x for x in (_flat_summary(primary,exhibit,end,prior,values),_joint_loss_table(exhibit,end,prior,values),_profit_diluted_table(exhibit,end,prior,values),_reported_eps_lps_table(primary,exhibit,end,prior,values,submissions.get('name'))) if x]
     if len(found)!=1:return None
     current,previous,method=found[0]
     filed=selected[0][1].isoformat()

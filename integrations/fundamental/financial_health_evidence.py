@@ -27,10 +27,9 @@ def _validate_raw(raw):
 def parsed(raw):
     _validate_raw(raw)
     ns={}
-    parser=ET.iterparse(io.BytesIO(raw),events=("start-ns","end"))
-    for ev,obj in parser:
-        if ev=="start-ns":
-            prefix,uri=obj;ns.setdefault(prefix,set()).add(uri)
+    parser=ET.iterparse(io.BytesIO(raw),events=("start-ns",))
+    for _,obj in parser:
+        prefix,uri=obj;ns.setdefault(prefix,set()).add(uri)
     if parser.root is None:raise ValueError("Missing root")
     return parser.root,ns
 

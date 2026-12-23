@@ -295,6 +295,20 @@ with sync_playwright() as pw:
     q=next(r for r in page.evaluate('window.fiTestRows()') if r['end']=='2026-01-25')
     assert q['revenue']==68127000000 and q['netIncome']==42960000000
     assert q['provenance']['revenue']['method']=='reported_earnings_exhibit'
+   if sample.get('ticker') in ('META','MSFT','PFE') and sample.get('reportedQuarterlyEps'):
+    e=sample['reportedQuarterlyEps'][0]
+    expected={'META':8.88,'MSFT':4.81,'PFE':-.29}[sample['ticker']]
+    assert e['value']==expected
+    q=next(r for r in page.evaluate('window.fiTestRows()') if r['end']==e['end'])
+    assert q['dilutedEps']==expected and q['provenance']['dilutedEps']['method']=='reported_earnings_exhibit'
+    assert q['provenance']['dilutedEps']['facts'][0]['url']==e['url']
+    if e['method']=='reported_earnings_exhibit_common_basis':
+     assert 'selected security class not independently established' in q['provenance']['dilutedEps']['displayScope']
+   if sample.get('ticker')=='JNJ' and sample.get('recognizedBorrowingEvidence'):
+    health=page.locator('#fiHealth').inner_text()
+    assert all(v in health for v in ('Reported debt (carrying amount)','$44.65B','-$27.74B','0.55×'))
+    assert 'Other obligations are excluded' in page.locator('#fiDebtBasis').inner_text()
+    assert page.locator('#fiHealthSources a').count()>0
    if sample.get('ticker')=='BRK-B':
     assert 'Other registered title' in page.locator('#fiBeneficial').inner_text()
    if sample.get('ticker')=='V':

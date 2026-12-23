@@ -61,13 +61,15 @@ def _exact_xml_facts(raw,cik):
     """Return consolidated dimensionless USD XBRL fact values/precision.
     Repeated contexts or tags with conflicting values/decimals are ambiguous.
     DTD/entity XML, namespace ambiguity, wrong issuer and oversized documents fail closed."""
-    if not isinstance(raw,bytes) or len(raw)>12_000_000 or b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():raise ValueError("Unsafe issuer XML")
+    if not isinstance(raw,bytes) or len(raw)>12_000_000:raise ValueError("Unsafe issuer XML")
+    upper=raw.upper()
+    if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:raise ValueError("Unsafe issuer XML")
+    del upper
     prefixes={}
-    stream=ET.iterparse(io.BytesIO(raw),events=("start-ns","end"))
+    stream=ET.iterparse(io.BytesIO(raw),events=("start-ns",))
     try:
-        for ev,item in stream:
-            if ev=="start-ns":
-                prefix,uri=item;prefixes.setdefault(prefix,set()).add(uri)
+        for _,item in stream:
+            prefix,uri=item;prefixes.setdefault(prefix,set()).add(uri)
         root=stream.root
     except ET.ParseError as exc:raise ValueError("Invalid issuer XML") from exc
     if root is None or root.tag!=I+"xbrl":raise ValueError("Not an issuer XBRL instance")

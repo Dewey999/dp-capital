@@ -1412,20 +1412,38 @@ function fiLeaseDebt(h){
  if(equity)notes.push('D/E uses parent stockholders’ equity; not debt-to-capital.');
  return {components,cash,equity,note:notes.join(' ')};
 }
+function fiRecognizedBorrowing(h,e){
+ const d=fiData,s=d?.statementFreshness,l=s?.latestPeriodicFiling,q=s?.sections?.health,p=h?.provenance;
+ if(!h||!e||h.debt!==null||h.debtComponents!==undefined||h.reportedBorrowingComponents||fiNum(h.reportedLongTermDebt)||fiDataKey!==fiCurrent()||d?.identityVerified!==true||d.partial!==false||d.ticker!==earnStock?.ticker||e.ticker!==d.ticker||e.method!=='same_filing_reported_borrowing_carrying_amounts'||e.status!=='supplemental_not_merged'||e.currency!=='USD'||typeof e.sourceSHA256!=='string'||!/^[a-f0-9]{64}$/.test(e.sourceSHA256))return null;
+ const {end,filed,accession,issuerCik,source,debt,components,carryingDisclosure:w}=e;
+ const sameSource=u=>typeof u==='string'&&fiSourceInAccession(u,issuerCik,accession);
+ if(!fiDateKey(end)||!fiDateKey(filed)||end>filed||filed>v909NYDay()||end!==h.end||filed!==h.filed||l?.form!=='10-Q'||l.end!==end||l.filed!==filed||l.accession!==accession||q?.status!=='period_matches'||q.periodEnd!==end||q.latestFilingPeriodEnd!==end||!sameSource(l.url)||!sameSource(source)||!source.endsWith('_htm.xml'))return null;
+ const amount=v=>Number.isSafeInteger(v)&&v>=0;
+ const id=v=>typeof v==='string'&&/^[A-Za-z_][A-Za-z0-9_.-]{0,127}$/.test(v);
+ const ids=f=>id(f?.contextRef)&&id(f?.factId);
+ const match=(f,key,tag)=>{const z=p?.[key];return f?.tag===tag&&f.unit==='USD'&&amount(f.value)&&ids(f)&&z?.tag===tag&&z.unit==='USD'&&z.value===f.value&&z.start===null&&z.form==='10-Q'&&z.end===end&&z.filed===filed&&z.accession===accession&&sameSource(z.url);};
+ if(!Array.isArray(components)||components.length!==2)return null;
+ const [a,b]=components;
+ if(a?.kind!=='current'||b?.kind!=='noncurrent'||!match(a,'shortTermBorrowings','ShortTermBorrowings')||!match(b,'debtNoncurrent','LongTermDebtNoncurrent')||a.contextRef!==b.contextRef||a.factId===b.factId||!amount(debt)||debt!==a.value+b.value||w?.tag!=='FairValueDisclosuresTextBlock'||w.unit!=='USD'||w.carryingNotFairValue!==true||w.current!==a.value||w.noncurrent!==b.value||!ids(w)||[a.factId,b.factId].includes(w.factId))return null;
+ const tied=f=>f?.contextRef===a.contextRef&&![a.factId,b.factId,w.factId].includes(f.factId);
+ const net=h.netCash===null&&match(e.cash,'cash','CashAndCashEquivalentsAtCarryingValue')&&tied(e.cash)&&e.cash.value===h.cash&&e.netCash===h.cash-debt?e.netCash:null;
+ const ratio=h.debtEquity===null&&match(e.equity,'equity','StockholdersEquity')&&tied(e.equity)&&e.equity.value>0&&e.equity.factId!==e.cash?.factId&&e.debtEquity===debt/e.equity.value?e.debtEquity:null;
+ return {debt,net,ratio,source,note:'Current loans and notes payable (including commercial paper) plus noncurrent long-term debt, at reported carrying amounts. Other obligations are excluded.'+(net!==null?' Net cash uses cash and equivalents only.':'')+(ratio!==null?' D/E uses parent stockholders’ equity.':'')};
+}
 function fiProfit(){
  const t=fiData?.ttm||{},h=fiData?.health||{},host=$('fiMargins');
- if(fiSameRender(host,[fiCurrent(),fiData?.ttm,fiData?.health,fiData?.statementFreshness,fiData?.identityVerified]))return;host.replaceChildren();
- const borrowing=fiReportedBorrowing(h),requiresBasis=h.debtComponents!==undefined,lease=requiresBasis?fiLeaseDebt(h):null;
- const debt=requiresBasis&&!lease?null:h.debt,net=borrowing||requiresBasis&&!lease?.cash?null:h.netCash,ratio=borrowing||requiresBasis&&!lease?.equity?null:h.debtEquity;
- txt('fiMarginPeriod',t.end?'Trailing 12 months · '+t.end+fiPeriodNote('ttm'):'TTM · N/A');txt('fiHealthPeriod',h.end?'As of '+h.end+fiPeriodNote('health'):'Balance sheet · N/A');txt('fiDebtBasis',lease?.note??(fiNum(debt)&&h.debtBasis?h.debtBasis:''));
+ if(fiSameRender(host,[fiCurrent(),fiData?.ttm,fiData?.health,fiData?.statementFreshness,fiData?.identityVerified,fiData?.recognizedBorrowingEvidence]))return;host.replaceChildren();
+ const recognized=fiRecognizedBorrowing(h,fiData?.recognizedBorrowingEvidence),borrowing=fiReportedBorrowing(h),requiresBasis=h.debtComponents!==undefined,lease=requiresBasis?fiLeaseDebt(h):null;
+ const debt=recognized?.debt??(requiresBasis&&!lease?null:h.debt),net=recognized?.net??(borrowing||requiresBasis&&!lease?.cash?null:h.netCash),ratio=recognized?.ratio??(borrowing||requiresBasis&&!lease?.equity?null:h.debtEquity);
+ txt('fiMarginPeriod',t.end?'Trailing 12 months · '+t.end+fiPeriodNote('ttm'):'TTM · N/A');txt('fiHealthPeriod',h.end?'As of '+h.end+fiPeriodNote('health'):'Balance sheet · N/A');txt('fiDebtBasis',recognized?.note??lease?.note??(fiNum(debt)&&h.debtBasis?h.debtBasis:''));
  for(const [k,label] of [['grossMargin','Gross margin'],['operatingMargin','Operating margin'],['netMargin','Net margin'],['fcfMargin','FCF margin']]){
   const row=fiNode('div',null,'fi-margin'),head=fiNode('div',null,'fi-margin-head'),track=fiNode('div',null,'fi-track');head.append(fiNode('span',label),fiNode('strong',fiFmt(t[k],'pct')));row.append(head,track);
   if(fiNum(t[k])){const bar=fiNode('i');bar.className=t[k]<0?'negative':'';bar.style.width=Math.min(100,Math.abs(t[k]))+'%';if(t[k]<0)bar.style.right='0';else bar.style.left='0';track.append(bar);} host.append(row);
  }
- fiStatList($('fiHealth'),[['Cash & equivalents',fiFmt(h.cash)],[lease?'Debt incl. capital leases':typeof h.debtBasis==='string'&&/financ(e|ing) leases/i.test(h.debtBasis)?'Debt incl. finance leases':'Total debt',fiFmt(debt)],['Net cash / (debt)',fiFmt(net)],['Current ratio',fiFmt(h.currentRatio,'ratio')],['Debt / equity',fiFmt(ratio,'ratio')],...(borrowing?[['Reported borrowing components',fiFmt(borrowing.value)]]:!fiNum(h.debt)&&fiNum(h.reportedLongTermDebt)?[['Reported long-term debt (as tagged)',fiFmt(h.reportedLongTermDebt)]]:[])]);
+ fiStatList($('fiHealth'),[['Cash & equivalents',fiFmt(h.cash)],[recognized?'Reported debt (carrying amount)':lease?'Debt incl. capital leases':typeof h.debtBasis==='string'&&/financ(e|ing) leases/i.test(h.debtBasis)?'Debt incl. finance leases':'Total debt',fiFmt(debt)],['Net cash / (debt)',fiFmt(net)],['Current ratio',fiFmt(h.currentRatio,'ratio')],['Debt / equity',fiFmt(ratio,'ratio')],...(borrowing?[['Reported borrowing components',fiFmt(borrowing.value)]]:!fiNum(h.debt)&&fiNum(h.reportedLongTermDebt)?[['Reported long-term debt (as tagged)',fiFmt(h.reportedLongTermDebt)]]:[])]);
  if(borrowing)txt('fiDebtBasis','Commercial paper plus reported current and noncurrent term debt. Not a comprehensive debt total; other borrowing and separately reported leases excluded.');
- else if(!fiNum(h.debt)&&fiNum(h.reportedLongTermDebt))txt('fiDebtBasis','Carrying basis and inclusion of current maturities not independently verified. Total debt, net cash and debt/equity remain N/A.');
- fiEvidence($('fiHealthSources'),[lease?.components,borrowing?.components,borrowing?.termDebtCorroboration,h.provenance,!borrowing&&!fiNum(h.debt)?h.reportedLongTermDebtProvenance:null]);
+ else if(!recognized&&!fiNum(h.debt)&&fiNum(h.reportedLongTermDebt))txt('fiDebtBasis','Carrying basis and inclusion of current maturities not independently verified. Total debt, net cash and debt/equity remain N/A.');
+ fiEvidence($('fiHealthSources'),[recognized?{url:recognized.source}:null,lease?.components,borrowing?.components,borrowing?.termDebtCorroboration,h.provenance,!borrowing&&!fiNum(h.debt)?h.reportedLongTermDebtProvenance:null]);
 }
 function fiLatestHealth(){
  const host=$('fiLatestHealth'),e=fiData?.latestHealthEvidence,latest=fiData?.statementFreshness?.latestPeriodicFiling,old=fiData?.statementFreshness?.sections?.health;
@@ -1702,7 +1720,7 @@ async function fiFetch(){
   const trustedF=combined.identityVerified===false||f.identityVerified===false?{}:f;
   if(f.identityVerified===false)combined.filingsIdentityMismatch=true;
   combined.health=fiHealthOverlay(c.health,trustedF.financialHealthEvidence);
-  for(const field of ['segments','segmentReconciliation','segmentPeriod','segmentStructure','insiders','ownership','earningsEvents','reportedQuarterlyEps','reportedQuarterlyFinancials','latestStatementEvidence','latestHealthEvidence','issuerSecurity','filingFramework'])if(Object.prototype.hasOwnProperty.call(trustedF,field))combined[field]=trustedF[field];
+  for(const field of ['segments','segmentReconciliation','segmentPeriod','segmentStructure','insiders','ownership','earningsEvents','reportedQuarterlyEps','reportedQuarterlyFinancials','latestStatementEvidence','latestHealthEvidence','recognizedBorrowingEvidence','issuerSecurity','filingFramework'])if(Object.prototype.hasOwnProperty.call(trustedF,field))combined[field]=trustedF[field];
   if(Array.isArray(trustedF.filings)&&trustedF.filings.length)combined.filings=trustedF.filings;combined.limitations=[...(Array.isArray(c.limitations)?c.limitations:[]),...(Array.isArray(f.limitations)?f.limitations:[])];
   fiData=combined;
   const label=part=>({queued:'waiting',loading:'loading…',cached:'cached',ready:'loaded',partial:'partial',failed:'unavailable',identity:'identity mismatch',skipped:'withheld'})[fiParts[part]];
