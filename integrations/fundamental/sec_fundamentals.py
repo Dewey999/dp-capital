@@ -27,6 +27,7 @@ HEALTH = {
     "debtTotal": ("DebtCurrentAndNoncurrent", "DebtLongtermAndShorttermCombinedAmount", "LongTermDebtAndShortTermDebt", "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities"),
     "debtCurrent": ("DebtCurrent",),
     "debtNoncurrent": ("LongTermDebtNoncurrent",),
+    "debtAndLeaseNoncurrent": ("LongTermDebtAndCapitalLeaseObligations",),
     "longTermDebtTotal": ("LongTermDebt",),
     "longTermDebtCurrent": ("LongTermDebtCurrent",),
     "commercialPaper": ("CommercialPaper",),
@@ -96,6 +97,9 @@ def proof(row,cik):
             "end":row[1].isoformat(),"filed":row[2].isoformat(),"accession":row[3],
             "url":link(cik,row[3])}
     if len(row)>7 and row[7]: result["components"]=[proof(r,cik) for r in row[7]]
+    if row[5]=="ConsolidatedProfitLossLessNoncontrollingInterest" and len(row[7])==3:
+        result["formula"]="consolidated_profit_loss_minus_signed_noncontrolling_interest"
+        result["components"]=[{**proof(r,cik),"value":r[6],"role":role} for r,role in zip(row[7],("consolidated_profit_loss","signed_noncontrolling_interest","independent_common_income_equality_witness"))]
     if len(row)>8 and row[8] is not None: result["decimals"]=row[8]
     if len(row)>9: result["form"]=row[9]
     if len(row)>10 and row[10] is not None: result["precisionSource"]=row[10]
@@ -130,6 +134,29 @@ def finance_revenue(facts,asof):
         if len({r[6] for r in a})==1 and b and len({r[6] for r in b})==1:
             result.append((*key,0,"NetInterestPlusNoninterestIncome",a[0][6]+b[0][6],(a[0],b[0])))
     return result
+
+def parent_income_rows(facts,asof,direct):
+    """Recover parent-attributable net income only from three exact same-
+    filing facts with agreeing independent basic common-income numerator.
+    Signed NCI is subtracted; common numerator never assumed equivalent when
+    preferred dividends or other adjustments cause disagreement. Direct parent
+    facts remain preferred and are not replaced across any period."""
+    consolidated=records(facts,("ProfitLoss",),"USD",asof)
+    noncontrolling=records(facts,("NetIncomeLossAttributableToNoncontrollingInterest",),"USD",asof)
+    common=records(facts,("NetIncomeLossAvailableToCommonStockholdersBasic",),"USD",asof)
+    if not consolidated or not noncontrolling or not common:return direct
+    def unique(pool):
+        d={}
+        for r in pool:d.setdefault(r[:4],[]).append(r)
+        return {k:rows[0] for k,rows in d.items() if len({r[6] for r in rows})==1}
+    a=unique(consolidated);b=unique(noncontrolling);c=unique(common)
+    covered={r[:2] for r in direct};out=list(direct)
+    for key in sorted(a.keys()&b.keys()&c.keys()):
+        if key[:2] in covered:continue
+        x,y,z=a[key],b[key],c[key]
+        if x[6]-y[6]!=z[6] or x[9]!=y[9] or x[9]!=z[9]:continue
+        out.append((*key,0,"ConsolidatedProfitLossLessNoncontrollingInterest",z[6],(x,y,z),None,x[9]))
+    return out
 
 def total_revenue_rows(facts,asof,cik=None):
     rows=records(facts,METRICS["revenue"],"USD",asof)
@@ -194,7 +221,7 @@ def stable(rows,start,end,tag,anchor):
 
 def discrete(rows,start,end,anchor,derive,cik):
     exact=pick(rows,start,end,anchor[3])
-    if exact: return exact[6],{"method":"reported","facts":[proof(exact,cik)]}
+    if exact: return exact[6],{"method":"calculated_parent_income_with_common_witness" if exact[5]=="ConsolidatedProfitLossLessNoncontrollingInterest" else "reported","facts":[proof(exact,cik)]}
     if not derive:
         # Exact reported diluted EPS from a directly tagged periodic statement or
         # SEC 8-K exhibit. Never infer EPS as FY minus YTD. Reject conflicting
@@ -474,7 +501,7 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     # A malformed relevant fact node is a transient/integrity fault, never a
     # successfully cached inherent N/A. Leave valid neighboring metrics visible.
     relevant={t for values in (*METRICS.values(),*HEALTH.values()) for t in values}
-    relevant.update(("RevenuesNetOfInterestExpense","InterestIncomeExpenseNet","NoninterestIncome","CostOfRevenue","CostOfGoodsAndServicesSold","RegulatedAndUnregulatedOperatingRevenue"))
+    relevant.update(("RevenuesNetOfInterestExpense","InterestIncomeExpenseNet","NoninterestIncome","CostOfRevenue","CostOfGoodsAndServicesSold","RegulatedAndUnregulatedOperatingRevenue","ProfitLoss","NetIncomeLossAttributableToNoncontrollingInterest","NetIncomeLossAvailableToCommonStockholdersBasic"))
     for tag in relevant.intersection(facts):
         node=facts[tag];units=node.get("units") if isinstance(node,dict) else None
         if not isinstance(units,dict) or any(not isinstance(arr,list) or any(not isinstance(row,dict) for row in arr) for arr in units.values()):
@@ -482,6 +509,9 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
             empty["limitations"].append("Malformed SEC fact structure; affected metrics may be incomplete.")
             break
     rows = {k: records(facts,t,"USD/shares" if k=="dilutedEps" else "USD",asof) for k,t in METRICS.items()}
+    rows["netIncome"]=parent_income_rows(facts,asof,rows["netIncome"])
+    if any(r[5]=="ConsolidatedProfitLossLessNoncontrollingInterest" for r in rows["netIncome"]):
+        empty["limitations"].append("Parent-attributable net income recovered as consolidated profit/loss less signed noncontrolling interest, independently equal to reported basic common-stockholder income in the same filing.")
     banking=finance_revenue(facts,asof)
     industry=industry_kind(submissions)
     financial=industry=="bank_or_financial" or (industry=="unknown" and bool(banking))
@@ -600,7 +630,7 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
             empty["ttm"]=t
     healthrows={k:records(facts,t,"USD",asof,True) for k,t in HEALTH.items()}
     if financial:
-        healthrows["debtCurrent"]=[]; healthrows["debtNoncurrent"]=[]
+        healthrows["debtCurrent"]=[]; healthrows["debtNoncurrent"]=[]; healthrows["debtAndLeaseNoncurrent"]=[]
         healthrows["currentAssets"]=[]; healthrows["currentLiabilities"]=[]
     end=max((r[1] for group in healthrows.values() for r in group),default=None)
     if end:
@@ -608,15 +638,25 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
         if anchor:
             chosen={k:pick(v,None,end,anchor[3]) for k,v in healthrows.items()}
             h={k:val(r) for k,r in chosen.items()}
-            debt=h["debtTotal"]; debt_basis=None
+            debt=h["debtTotal"]; debt_basis=None; recognized_lease_basis=False
             if number(debt):
                 tag=chosen["debtTotal"][5]
                 debt_basis="reported debt including finance leases" if tag=="LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities" else "reported total debt"
             if debt is None and number(h["debtCurrent"]) and number(h["debtNoncurrent"]):
                 debt=h["debtCurrent"]+h["debtNoncurrent"]; debt_basis="reported current debt + noncurrent long-term debt"
+            if debt is None and not financial and all(number(h[k]) and h[k]>=0 and chosen[k][2]==anchor[2] for k in ("debtCurrent","debtAndLeaseNoncurrent")):
+                # Standard GAAP noncurrent debt and capital lease obligations
+                # are disjoint from DebtCurrent. Never add separate finance
+                # lease facts (already included in the noncurrent component).
+                debt=h["debtCurrent"]+h["debtAndLeaseNoncurrent"]; recognized_lease_basis=True
+                debt_basis="Reported current debt + noncurrent long-term debt and capital lease obligations; excludes other obligations"
             if debt is None and not financial and number(h["longTermDebtCurrent"]) and number(h["debtNoncurrent"]) and h["commercialPaper"]==0:
                 debt=h["longTermDebtCurrent"]+h["debtNoncurrent"]; debt_basis="reported long-term debt incl current maturities; commercial paper reported zero; other obligations excluded"
             if number(debt) and debt<0: debt=None; debt_basis=None
+            # The new component basis may produce net cash and D/E only with
+            # independently matched cash/equity on the exact same filing date.
+            strict_cash=h["cash"] if not recognized_lease_basis or chosen["cash"] and chosen["cash"][2]==anchor[2] and h["cash"]>=0 else None
+            strict_equity=h["equity"] if not recognized_lease_basis or chosen["equity"] and chosen["equity"][2]==anchor[2] else None
             partial_long_debt=None; partial_long_debt_basis=None; partial_long_debt_proof=[]
             if debt is None and not financial:
                 if number(h["longTermDebtTotal"]) and h["longTermDebtTotal"]>=0:
@@ -646,9 +686,13 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
             if number(h["equity"]) and h["equity"]<=0:
                 empty["limitations"].append("Debt-to-equity ratio is unavailable for nonpositive reported equity.")
             empty["health"]={"reportedBorrowingComponents":reported_borrowings,"reportedLongTermDebt":partial_long_debt,"reportedLongTermDebtBasis":partial_long_debt_basis,"reportedLongTermDebtProvenance":partial_long_debt_proof,"end":end.isoformat(),"filed":anchor[2].isoformat(),"cash":h["cash"],"debt":debt,"debtBasis":debt_basis,
-                             "netCash":minus(h["cash"],debt),"currentRatio":ratio(h["currentAssets"],h["currentLiabilities"],1),
-                             "debtEquity":ratio(debt,h["equity"],1),
+                             "netCash":minus(strict_cash,debt),"currentRatio":ratio(h["currentAssets"],h["currentLiabilities"],1),
+                             "debtEquity":ratio(debt,strict_equity,1),
                              "provenance":{k:proof(r,cik) for k,r in chosen.items() if r}}
+            if recognized_lease_basis:
+                empty["health"]["debtComponents"]=[{**proof(chosen[k],cik),"value":h[k],"unit":"USD"} for k in ("debtCurrent","debtAndLeaseNoncurrent")]
+                empty["health"]["netCashBasis"]="Cash and cash equivalents only minus reported debt basis; not issuer-defined net debt including securities"
+                empty["health"]["debtEquityBasis"]="Reported debt basis / parent stockholders' equity; not issuer debt-to-capital"
     recent=submissions.get("filings",{}).get("recent",{})
     types={"10-K","10-Q","8-K","4","4/A","10-K/A","10-Q/A","8-K/A"}
     for form,date,acc in zip(recent.get("form",[]),recent.get("filingDate",[]),recent.get("accessionNumber",[])):

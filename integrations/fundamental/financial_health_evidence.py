@@ -19,8 +19,11 @@ PAIR=re.compile(r"^(?:LongTermDebtAndFinanceLeases|DebtAndFinanceLeases|LongTerm
 CURRENT=re.compile(r"^(?:(?:current portion of (?:long[- ]term )?debt and (?:finance|capital) leases?)|(?:(?:long[- ]term )?debt and (?:finance|capital) leases?[, ]+current))$",re.I)
 NONCURRENT=re.compile(r"^(?:(?:(?:long[- ]term )?debt and (?:finance|capital) leases?[, ]+(?:noncurrent|non-current|net of current portion))|(?:long[- ]term portion of debt and (?:finance|capital) leases?))$",re.I)
 
-def parsed(raw):
+def _validate_raw(raw):
     if not isinstance(raw,bytes) or len(raw)>12_000_000 or b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():raise ValueError("Unsafe SEC XML")
+
+def parsed(raw):
+    _validate_raw(raw)
     ns={}
     parser=ET.iterparse(io.BytesIO(raw),events=("start-ns","end"))
     for ev,obj in parser:
@@ -35,8 +38,12 @@ def official_path(url,cik,accession,suffix):
     if u.scheme!="https" or u.netloc!="www.sec.gov" or u.query or u.fragment or not u.path.startswith(prefix):return False
     return bool(re.fullmatch(r"[A-Za-z0-9_.-]+"+re.escape(suffix),u.path[len(prefix):]))
 
-def label_evidence(raw,namespace_map):
-    root,_=parsed(raw);out={}
+def label_evidence(raw,namespace_map,*,_root=None):
+    if _root is None:root,_=parsed(raw)
+    else:
+        _validate_raw(raw)
+        root=_root
+    out={}
     for link in root.iter(L+"labelLink"):
         loc={n.get(X+"label"):n.get(X+"href","").rsplit("#",1)[-1] for n in link if n.tag==L+"loc"}
         labels={}
@@ -55,7 +62,8 @@ def label_evidence(raw,namespace_map):
             out.setdefault((next(iter(uris)),local),set()).update(labels.get(n.get(X+"to"),[]))
     return out
 
-def extract_financial_health_evidence(instance,labels,*,cik,end,accession,filed,instance_url,labels_url):
+def extract_financial_health_evidence(instance,labels,*,cik,end,accession,filed,instance_url,labels_url,
+                                      _parsed_instance=None,_label_root=None):
     """Returns one independently supported debt and finance leases total, or None.
     Does not overwrite CompanyFacts, derive liquidity from deposits, or claim
     pure debt excluding finance leases. Must use same consolidated balance date."""
@@ -68,7 +76,13 @@ def extract_financial_health_evidence(instance,labels,*,cik,end,accession,filed,
     try:
         period=dt.date.fromisoformat(end);filing=dt.date.fromisoformat(filed)
         if period>filing:return None
-        root,ns=parsed(instance);labelmap=label_evidence(labels,ns)
+        if _parsed_instance is None:root,ns=parsed(instance)
+        else:
+            # Caller owns roots parsed from these exact raw documents in the
+            # same filing request. No process cache or changed size guard.
+            _validate_raw(instance)
+            root,ns=_parsed_instance
+        labelmap=label_evidence(labels,ns,_root=_label_root)
     except (TypeError,ValueError,ET.ParseError):return None
     if root.tag!=I+"xbrl":return None
     contexts=set();units=set()

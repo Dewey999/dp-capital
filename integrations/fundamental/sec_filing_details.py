@@ -20,10 +20,10 @@ def valid_date(value):
     try: return dt.date.fromisoformat(value)
     except (TypeError,ValueError): return None
 
-def parse_labels(raw):
+def parse_labels(raw,*,_root=None):
     """English label-linkbase extraction using exact concept IDs.
     Avoid guessed names or arbitrary preferred label selection."""
-    root=_parse(raw)
+    root=_parse(raw) if _root is None else _root
     result={}
     for link in root.iter():
         if link.tag!='{http://www.xbrl.org/2003/linkbase}labelLink': continue
@@ -261,21 +261,26 @@ def extract_details(submissions,ticker,cik,fetch_bytes,asof=None,*,include_benef
             try:
                 labels_raw=fetch_bytes(labels_path)
                 label_source='filing label linkbase'
+                label_root=None
             except (RuntimeError,urllib.error.HTTPError) as exc:
                 if not _confirmed_label_missing(exc):raise
                 schema_path=_schema_label_path(parsed_instance,latest['base'],stem)
                 if schema_path is None:raise
                 labels_raw=fetch_bytes(schema_path)
-                if not any(n.tag=='{http://www.xbrl.org/2003/linkbase}labelLink' for n in _parse(labels_raw).iter()):
+                label_root=_parse(labels_raw)
+                if not any(n.tag=='{http://www.xbrl.org/2003/linkbase}labelLink' for n in label_root.iter()):
                     raise ValueError('Filing schema contains no embedded labels')
                 labels_path=schema_path;label_source='same-accession schema embedded label linkbase (verified index absence)' if isinstance(exc,IndexVerifiedLabelAbsent) else 'same-accession schema embedded label linkbase'
+            if label_root is None:label_root=_parse(labels_raw)
             try:
                 out['financialHealthEvidence']=extract_financial_health_evidence(instance,labels_raw,cik=cik,end=latest['reportDate'],
-                    accession=latest['accession'],filed=latest['date'],instance_url='https://www.sec.gov'+instance_path,labels_url='https://www.sec.gov'+labels_path)
+                    accession=latest['accession'],filed=latest['date'],instance_url='https://www.sec.gov'+instance_path,labels_url='https://www.sec.gov'+labels_path,
+                    _parsed_instance=(parsed_instance,instance_namespaces),_label_root=label_root)
             except (RuntimeError,ValueError,OSError,TypeError,ET.ParseError):
                 out['limitations'].append('Optional filing health evidence unavailable; no estimated debt substitute.')
             start=quarter_start(instance,latest['reportDate'],cik,_root=parsed_instance)
-            labels=parse_labels(labels_raw)
+            labels=parse_labels(labels_raw,_root=label_root)
+            del label_root  # avoid retaining the label tree during later segment/filing work
             result=extract_segments(instance,start=start,end=latest['reportDate'],reported_labels=labels,issuer_cik=cik,_root=parsed_instance,_namespaces=instance_namespaces)
             period_type='quarterly'
             if not result and latest['form'] in ('10-K','10-K/A'):
@@ -360,6 +365,17 @@ def enrich(data,uid):
     import edgar
     ticker=data.get('target')
     if not isinstance(ticker,str) or not TICKER.fullmatch(ticker): raise ValueError('Invalid stock symbol')
+    # Explicit independent click, before any normal loader. The foreign
+    # branch uses cache-only eligibility checks and never fetches a base
+    # profile, directory, or CompanyFacts when its previous popup is cold.
+    foreign_annual=data.get('foreignAnnual')
+    if foreign_annual is not None and type(foreign_annual) is not bool:
+        raise ValueError('Invalid foreign annual request')
+    if foreign_annual is True:
+        if data.get('q4End') is not None:raise ValueError('Conflicting foreign annual and Q4 request')
+        from foreign_discovery import cached_foreign_annual
+        from sec_reliability import peek
+        return cached_foreign_annual(ticker,_bytes,peek=peek,cached=cached)
     directory=cached(('sec-directory',),86400,edgar._directory)
     cik=directory.get(ticker) or directory.get(ticker.replace('.','-'))
     if not cik: return extract_details({},ticker,0,_bytes)

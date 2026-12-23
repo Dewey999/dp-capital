@@ -64,6 +64,18 @@ class SingleFlight:
         with self._lock:
             return {"entries":len(self._lru),"bytes":self._size,"inflight":len(self._flights)}
 
+    def peek(self,key):
+        """Return a fresh existing compact value without a loader, waiting on
+        a flight, network access, or mutation; callers may fail closed on miss."""
+        with self._lock:
+            hit=self._lru.get(key)
+            if hit is None:return None
+            if hit[0]<=time.monotonic():
+                self._delete(key)
+                return None
+            payload=hit[1]
+        return json.loads(payload)
+
     def invalidate(self,key):
         """Drop exact compact key, no request/cancel/takeover of active flight.
 
@@ -143,6 +155,9 @@ _RAW=SingleFlight(max_entries=0,max_bytes=0,max_item=0,max_flights=2,wait=20)
 
 def cached(key,ttl,load,*,cache_if=None):
     return _CACHE.get(key,ttl,load,cache_if=cache_if)
+
+def peek(key):
+    return _CACHE.peek(key)
 
 def shared_facts(key,load):
     return _RAW.get(key,0,load,cache=False)
