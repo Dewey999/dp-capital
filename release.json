@@ -1,0 +1,9 @@
+{
+  "version": "2026.12.23.1",
+  "notes": [
+    "Added Software Update in the account menu and a green update notification.",
+    "Removed manual refresh buttons from the header and Watchlist. Automatic market updates remain unchanged.",
+    "Added automatic release checks and cache-bypassing reloads for browser and installed web apps."
+  ],
+  "fingerprint": "8bc5e14a0e9809129ddf3879aa0f00b8dcd092bb81bc85a603de5fde99c27e52"
+}
