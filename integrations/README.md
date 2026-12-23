@@ -45,3 +45,6 @@ Official docs:
 - https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide
 - https://platform.claude.com/docs/en/models/opus-5-6/migration-guide
 - https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6
+
+### 2026-12-23 selector-only cleanup (review candidate)
+Supersedes the previous picker policy above, not the backend compatibility policy. Sonnet and Opus 5.5 remain accepted by the unchanged backend allowlist for older clients but are no longer offered for new selections. Saved local preferences migrate to their 5.6 successors within the same family. Standard published token prices are unchanged ($2/$10 Sonnet; $4/$20 Opus per million input/output tokens; Haiku from $0.10/$0.50). Old report metadata and cost estimates are not migrated. The existing explicit paid research gate now discloses Opus 5.6 retention and requires acknowledgment per user/device before its first use, even if ordinary cost reminders were previously disabled. No changes to provider retention settings, credentials, routes, prompts, limits, tools, or retry behavior. Official model availability and prices checked 2026-12-23; actual account access and usage remain unverified. If Opus retention is unsuitable, select Haiku or Sonnet instead. No new backend deployment needed if existing serving revisions accept the 5.6 IDs; verify before release.
