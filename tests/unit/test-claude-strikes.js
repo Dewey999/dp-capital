@@ -3,8 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const source=require('./read-dashboard.cjs')();
 const start=source.indexOf('function arStrikeCard('),end=source.indexOf('function arDraw()',start);
 assert.ok(start>=0&&end>start);
+const helpers=source.slice(source.indexOf('function arDistanceText('),source.indexOf('function arUpdateLiveDistances('));
 const node=(tag,text,cls)=>({tag,text,cls,children:[],append(...items){this.children.push(...items);}});
-const render=new Function('arE','money',source.slice(start,end)+';return arStrikeCard;')(node,x=>'$'+x.toFixed(2));
+const render=new Function('arE','money',helpers+source.slice(start,end)+';return arStrikeCard;')(node,x=>'$'+x.toFixed(2));
 const snap={ticker:'TEST',dte:4,expiration:'2026-12-24'};
 const report=()=>({quote:{price:100},strikeLevels:{dte:4,expiration:'2026-12-24',put:{conservative:90,balanced:95,aggressive:98},call:{conservative:110,balanced:105,aggressive:102}}});
 const cells=(card,side)=>card.children[1].children[side].children[1].children;
@@ -47,7 +48,7 @@ test('V2 renders six prices even without a selected reference or with a model-on
 });
 test('all four tiers and multiple levels remain inside support and resistance panels',()=>{
  const a=source.indexOf('function arLevelCards(');
- const cards=new Function('arE','arRange',source.slice(a,start)+';return arLevelCards;')(node,z=>z.low+' – '+z.high);
+ const cards=new Function('arE','arRange',helpers+source.slice(a,start)+';return arLevelCards;')(node,z=>z.low+' – '+z.high);
  const levels=[{side:'support',tier:'Immediate',low:90,high:91,sourceLinked:true},{side:'support',tier:'Intermediate',low:85,high:86,sourceLinked:true},{side:'support',tier:'Intermediate',low:82,high:83,sourceLinked:false},{side:'resistance',tier:'Major structural',low:110,high:112,sourceLinked:true}];
  const out=cards(levels,true,{price:100},()=>node('a','Evidence'),z=>z.sourceLinked?'Source linked':'No verified source');
  for(const card of out.children)assert.deepEqual(card.children.slice(1).map(x=>x.children[0].text),['Immediate','Intermediate','Intermediate 2','Major structural']);
@@ -58,7 +59,7 @@ test('all four tiers and multiple levels remain inside support and resistance pa
 
 test('compact level cards do not repeat source dates and links; full evidence is retained below',()=>{
  const a=source.indexOf('function arLevelCards(');
- const cards=new Function('arE','arRange',source.slice(a,start)+';return arLevelCards;')(node,z=>z.low+' – '+z.high);
+ const cards=new Function('arE','arRange',helpers+source.slice(a,start)+';return arLevelCards;')(node,z=>z.low+' – '+z.high);
  const out=cards([{side:'support',tier:'Immediate',low:90,high:91,sourceLinked:true,asOf:'2026-12-18',url:'https://example.test'}],true,{price:100});
  const row=out.children[0].children[1].children[1];
  assert.deepEqual(row.children.map(x=>x.text),['90 – 91','-9.00%']);
