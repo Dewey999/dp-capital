@@ -131,12 +131,13 @@ with sync_playwright() as pw:
  page.wait_for_function("document.getElementById('dpStockTitle').textContent==='TEST · Synthetic Company'",timeout=2000)
  assert not errors,errors
  assert page.evaluate('window.nameRequests===1')
- # Stock selection automatically opens the earnings details overlay.
- # Dismiss it with the actual user control before exercising the strike presets.
- page.locator('#earnPanel').wait_for(state='visible',timeout=5000)
- assert page.evaluate('fiRequests===0&&fiFilingRequests===0'),'No additional requests on automatic open'
+ # Explicit opening starts the SEC request. Stock selection alone stays idle.
+ assert page.evaluate('fiRequests===0&&fiFilingRequests===0')
  page.evaluate('fiFilingDelay=500')
- page.locator('#fiLoad').click()
+ if page.locator('#earnPanel').is_visible():
+    page.locator('#fiLoad').click()
+ else:
+    page.locator('#earnOpen').click()
  page.wait_for_function("document.querySelector('#fiLoadStatus').textContent.includes('SEC statements: loaded')&&document.querySelector('#fiLoadStatus').textContent.includes('Filing details: loading')")
  assert page.locator('#fiOverview .fi-kpi').count()==6
  page.evaluate("window.fiCoreChart=document.querySelector('#fiChart svg')")
@@ -147,6 +148,9 @@ with sync_playwright() as pw:
  assert page.locator('#fiOverview .fi-kpi').count()==6
  assert page.locator('#fiChart svg g[tabindex]').count()==8
  assert page.locator('#fiMargins .negative').count()==1
+ for disclosure in ('fiStatementsDisclosure','fiHistoryDisclosure','fiSourcesDisclosure'):
+    page.locator('#'+disclosure+' > summary').click()
+ page.wait_for_function("document.querySelector('#fiStatementsDisclosure').dataset.fiPending==='false'")
  assert page.locator('#fiSegments svg circle').count()==2
  valid=page.evaluate("window.fiTestValuation('fresh')")
  assert valid['values'][1]=='20.00×' and valid['values'][2]=='25.00×'
@@ -171,11 +175,12 @@ with sync_playwright() as pw:
  page.locator('[data-fi-period=annual]').click()
  assert page.locator('#fiChart svg g[tabindex]').count()==1
  page.locator('[data-fi-period=quarterly]').click()
- page.locator('[data-fi-series=eps]').click()
- assert page.locator('#fiChart svg text').filter(has_text='EPS').count()==1
- page.locator('[data-fi-series=income]').click()
- page.locator('#fiChart svg g[tabindex]').last.focus()
+ page.locator('[data-fi-series=dilutedEps]').click()
+ assert 'EPS' in page.locator('#fiChart svg').get_attribute('aria-label')
+ page.locator('[data-fi-series=revenue]').click()
  assert 'reported YoY' in page.locator('#fiChartDetail').inner_text()
+ page.locator('[data-fi-series=netIncome]').click()
+ page.locator('#fiChart svg g[tabindex]').last.focus()
  assert 'prior ≤0; percentage N/A' in page.locator('#fiChartDetail').inner_text()
  page.locator('#earnClose').click()
  page.locator('#earnOpen').click()
@@ -247,13 +252,13 @@ with sync_playwright() as pw:
  page.locator('#fiLoad').click()
  page.wait_for_function("!document.querySelector('#fiLoad').disabled")
  assert page.evaluate("fiQ4Requests.at(-1)==='2025-12-31'"),'Only request exact missing latest fiscal Q4'
- page.locator('[data-fi-series=eps]').click()
+ page.locator('[data-fi-series=dilutedEps]').click()
  bar=page.locator('#fiChart svg g[tabindex]').filter(has_text='25-12')
  assert bar.get_attribute('aria-label').find('$9.87')>=0
  bar.focus()
  assert 'reported earnings exhibit' in page.locator('#fiChartDetail').inner_text()
  assert page.locator('#fiChartSources a').count()==1
- page.locator('[data-fi-series=income]').click()
+ page.locator('[data-fi-series=netIncome]').click()
  assert page.locator('#fiChart svg g[tabindex]').count()==8
  prior_filing_calls=page.evaluate('fiFilingRequests')
  page.evaluate("dpCredentialGeneration++;fiIdentityFalse=true;fiQ4Mode=false")
