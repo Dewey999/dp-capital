@@ -1,7 +1,7 @@
 {
-  "version": "20261224.202207.830",
+  "version": "20261224.202854.611",
   "notes": [
-    "Retry temporary earnings and valuation failures sooner while keeping rate-limit and repeated failure backoff."
+    "Skip earnings requests for stocks passed over quickly and preserve valid market cap during a partial retry."
   ],
-  "fingerprint": "b456780f0a2f607f529c4d623b62a368a86c6b5b4771c98a083dd4bda1fc615b"
+  "fingerprint": "807af1b1d970b78a8d8005bc6a284f5ac544fafc94d18c8a5557f7c83f072090"
 }

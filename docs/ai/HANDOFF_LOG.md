@@ -428,3 +428,6 @@ Baseline and rollback a135adf. Unified retry visibility for market cap and trail
 
 ## 2026-12-24 fundamentals recovery
 Release ee02e4d verified on Pages. Signed-in Mac check found failed requests persisted across selections and recovered after reload. Follow-up from ee02e4d shortens first transient failure caching. 213 unit tests passed. Pending release and live recovery check.
+
+## 2026-12-24 watchlist scheduling
+Baseline and rollback 7fed46b verified live. Candidate delays cold header earnings and conserves valid cap during complementary partial retries. 215 JS tests, five valuation adapter tests, engine and release checks, mocked dashboard 20-symbol switching and fundamentals browser smoke passed. Release pending. Recheck signed-in switching after deployment.

@@ -104,3 +104,11 @@ test('valuation recovers without reloading and preserves rate-limit backoff',asy
   assert.equal(f.el('dpValCap').textContent,'$3.47T');assert.equal(f.el('dpValTrailing').textContent,'32.5×');
  }
 });
+test('complementary partial responses retain the original cap only within its window',async()=>{
+ const f=fixture();f.select('AAA');f.flush();
+ f.requests[0].resolve({...data(),peTtm:null,retryable:true});await tick();
+ f.advance(60000);f.flush();f.flush();
+ f.requests[1].resolve({...data(),marketCapUsd:null,retryable:true});await tick();
+ assert.equal(f.el('dpValCap').textContent,'$3.47T');assert.equal(f.el('dpValTrailing').textContent,'32.5×');
+ f.advance(240001);f.select('AAA');assert.equal(f.el('dpValCap').textContent,'N/A');
+});
