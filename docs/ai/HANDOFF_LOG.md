@@ -391,3 +391,13 @@ Chromium smoke passed for TOST, PLTR and scoped cache expiry. No deployment.
 Review snapshot freshness before publishing. Live SEC failures and Alpaca intraday availability remain unresolved.
 Rollback by reverting this change.
 Owner authorized publication of build 20261224.074235.771. Full-history unit suite passed 181/181. Verify Pages after merge.
+
+## 2026-12-24 — SEC bulk fallback and annual reports
+Based on a70d6a7. Processed SEC bulk files and preserved existing pins.
+Resumed after handling a missing CIK. 4,377 total saved histories, including
+three NBIS annual periods. No inferred quarters or trading level changes.
+All 182 Node unit tests and two Python foreign annual tests passed. Chromium
+smoke passed for NBIS, PLTR, TOST and cache expiry. Production not changed.
+Next review dated coverage and release frontend separately from live backend.
+Rollback reference a70d6a7 with fresh release metadata.
+Owner authorized publication of dashboard build 20261224.075442.812. Pages baseline verified at a70d6a7. Cloud API release requires separate serving access.

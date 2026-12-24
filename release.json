@@ -1,7 +1,7 @@
 {
-  "version": "20261224.074235.771",
+  "version": "20261224.075442.812",
   "notes": [
-    "Expand saved SEC financial history from 17 to 55 stocks, including Toast."
+    "Expand saved SEC statements across the SEC ticker directory and show verified annual reports when quarters are unavailable."
   ],
-  "fingerprint": "e093f955e1a909ec9d76118e85c09a5979bf5396c1fd52f5eaf24286624fa686"
+  "fingerprint": "3b3e0263486e61b13460a795b896096b98dc5be8000578a136f8891ddce2a7df"
 }
