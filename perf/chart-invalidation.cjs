@@ -16,7 +16,7 @@ async function replay(root=path.resolve(__dirname,'..')){
   const snapshot={ticker:'AAA',technical:{rankedLevels:historical},estimatedReferences:{support:[estimated],resistance:[]}};
   const quote={price:110,previousClose:109,asOf:new Date(now).toISOString()};
   const counts={draws:0,rangeScans12:0,dateCutoffs:0,providerCalls:0};
-  const noop=()=>{},el=new Map(),period={dataset:{pcPeriod:'1Y'},setAttribute:noop};
+  const noop=()=>{},el=new Map(),period={dataset:{pcPeriod:'1Y'},pressed:'false',getAttribute(){return this.pressed;},setAttribute(_,v){this.pressed=v;}};
   const ctx=new Proxy({clearRect(){counts.draws++;},measureText:()=>({width:30})},{get:(o,k)=>o[k]||noop});
   function $(id){if(!el.has(id))el.set(id,{id,dataset:{},style:{setProperty:noop,removeProperty:noop},classList:{remove:noop,contains:()=>false},addEventListener:noop,setAttribute:noop,
       getClientRects:()=>[{}],getContext:()=>ctx,querySelectorAll:s=>s==='[data-pc-period]'?[period]:[],clientWidth:800,clientHeight:240});

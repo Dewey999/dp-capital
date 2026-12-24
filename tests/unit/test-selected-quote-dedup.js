@@ -19,7 +19,7 @@ function harness(stale=false,symbols=['WXYZ','SPY','QQQ']){
  const Date=class extends globalThis.Date {static now(){return base;}};
  let authorized=true,quoteRetryAt=0,quoteRefresh=null,lastQuoteSync=0,quoteController=null;
  const auth={currentUser:{uid:'u'}},DPV9=planner;let activeUid='u',dpCredentialGeneration=1,finnEpoch=1;
- const {quotes,lastPoll: finnPollAt}=api;
+ const {quotes,lastPoll: finnPollAt}=api,dpFinnStartupClaims=new Map();
  let v106PollSpend=[],finnLastREST=0,dpBackoff=0;
  const dpHasFinn=()=>true,dpPollingSymbols=()=>[...api.symbols],dpQuoteDay=()=>day,v105Regular=()=>true;
  const finnSocket={readyState:1},finnRelayReady=true,finnLastTrade=new Map();
@@ -28,7 +28,7 @@ function harness(stale=false,symbols=['WXYZ','SPY','QQQ']){
  let marketContext={ticker:t,quote:null};
  const renderWorkspace=()=>{}, watchPrice=()=>null,renderWatchlist=()=>{},dpInvalidTrades=new Map(),CustomEvent=class {};
  `+publishCode+source+waitCode+selectCode+`
- return {poll:refreshQuotes,select:quoteForSelection,getPoll:()=>lastQuoteSync,getQuote:()=>marketContext.quote,guard:()=>dpSelectionFinnFlight,bumpEpoch:()=>{finnEpoch++;},changeCred:()=>{dpCredentialGeneration++;},changeUser:()=>{activeUid=auth.currentUser.uid='v';},setBudget:n=>{v106PollSpend=Array(n).fill(base);},budget:()=>v106PollSpend.length,backoff:()=>quoteRetryAt};
+ return {poll:refreshQuotes,select:quoteForSelection,getPoll:()=>lastQuoteSync,getQuote:()=>marketContext.quote,guard:()=>dpSelectionFinnFlight,bumpEpoch:()=>{finnEpoch++;},changeCred:()=>{dpCredentialGeneration++;},changeUser:()=>{activeUid=auth.currentUser.uid='v';},setBudget:n=>{v106PollSpend=Array(n).fill(base);},budget:()=>v106PollSpend.length,backoff:()=>quoteRetryAt,claim:t=>dpFinnStartupClaims.set(t,{}),claimed:t=>dpFinnStartupClaims.has(t)};
  `)({symbols,quotes,lastPoll,controller,active:()=>active,market:(name,body,signal)=>{
   called.push({name,symbols:[...body.symbols]});
   return new Promise((resolve,reject)=>pending.push({resolve,reject,body,signal}));
@@ -125,4 +125,10 @@ test('a new selection never waits on a previous account, credential generation o
   h.pending[0].resolve({quotes:{WXYZ:{source:'Finnhub stock quote',price:700,previousClose:106,asOf:new Date(base).toISOString()}}});
   await old;assert.equal(h.getQuote().price,price);assert.equal(h.quotes.WXYZ.price,price);
  }
+});
+
+test('actual fallback dispatch and accepted selected quote release startup sibling cleanup ownership at exact same timestamp',async()=>{
+ let h=harness();h.claim('WXYZ');const p=h.poll();assert.equal(h.claimed('WXYZ'),false);h.finish(h.pending[0]);await p;
+ h=harness();h.claim('WXYZ');const s=h.select();assert.equal(h.claimed('WXYZ'),true);h.finish(h.pending[0]);await s;assert.equal(h.claimed('WXYZ'),false);
+ h=harness();h.claim('WXYZ');const failed=h.select();h.pending[0].reject(Error('no valid response'));await failed;assert.equal(h.claimed('WXYZ'),true);
 });

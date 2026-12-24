@@ -9,7 +9,7 @@ async function replay(root){
  assert.equal(source.split('root.DPPriceChart={sync,setType};').length,2);
  source=source.replace('root.DPPriceChart={sync,setType};','root.DPPriceChart={sync,setType,witness:()=>({selectedDays,developingRows,viewportData,timeLabels,scope:s.scope,daily,week,bars,shown,geometry,flight,weekFlight})};');
  let cb=null,now=Date.parse('2026-12-16T16:02:00Z'),hidden=false,listenerCount=0;
- const els=new Map(),events={},periods=['1D','1Y','1W'].map(pcPeriod=>({dataset:{pcPeriod},setAttribute(){}})),noop=()=>{};
+ const els=new Map(),events={},periods=['1D','1Y','1W'].map(pcPeriod=>({dataset:{pcPeriod},pressed:String(pcPeriod==='1D'),getAttribute(){return this.pressed;},setAttribute(_,v){this.pressed=v;}})),noop=()=>{};
  const ctx=new Proxy({measureText:()=>({width:40})},{get:(o,k)=>o[k]??noop});
  function $(id){if(!els.has(id))els.set(id,{dataset:{},style:{setProperty:noop,removeProperty:noop},classList:{remove:noop,contains:()=>false},addEventListener(){listenerCount++},setAttribute:noop,getClientRects:()=>[{}],getContext:()=>ctx,querySelectorAll:s=>s==='[data-pc-period]'?periods:[],clientWidth:800,clientHeight:240});return els.get(id);}
  const rootCtx=vm.createContext({document:{getElementById:$,get hidden(){return hidden},addEventListener(k,f){listenerCount++;events[k]=f}},getComputedStyle:()=>({getPropertyValue:()=>''}),Intl,AbortController,Date:class extends Date{static now(){return now}},requestAnimationFrame:f=>(cb=f,1),setTimeout:()=>1,clearTimeout:noop});

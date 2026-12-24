@@ -10,7 +10,7 @@ async function replay(root=path.resolve(__dirname,'..')){
  const counts=Object.fromEntries(names.map(x=>[x,0])),groups={},states={};
  let now=Date.parse('2026-12-16T15:34:50Z'),cb=null,theme=0,trace=[],ticker='AAA',day='2026-12-16',account='mine',feedBars=12,weeklyFlag=false;
  const els=new Map(),globalEvents=new Map();
- const periods=['1D','1W','1M','3M','6M','1Y','YTD','MAX'].map(pcPeriod=>({dataset:{pcPeriod},setAttribute(){}}));
+ const periods=['1D','1W','1M','3M','6M','1Y','YTD','MAX'].map(pcPeriod=>({dataset:{pcPeriod},pressed:String(pcPeriod==='1D'),getAttribute(){return this.pressed;},setAttribute(_,v){this.pressed=v;}}));
  const buttons=['line','candles'].map(pcType=>({dataset:{pcType},setAttribute(){}}));
  let styleState={font:'',strokeStyle:'#000',fillStyle:'#000',textAlign:'left',textBaseline:'alphabetic',lineWidth:1,globalAlpha:1};
  const context=new Proxy({measureText(s){return {width:String(s).length*6+(styleState.font.includes('600')?2:0)}},clearRect(...args){counts.draws++;trace=[['clearRect',args]];},

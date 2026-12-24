@@ -1804,8 +1804,10 @@ function dpProviderToken(user){
  flight.promise=Promise.resolve().then(()=>user.getIdToken()).finally(()=>{if(dpTokenFlight===flight)dpTokenFlight=null;});
  dpTokenFlight=flight;return flight.promise;
 }
-async function dpApi(path,options={}){const u=auth.currentUser;if(!authorized||!u||u.uid!==activeUid)throw Error('Sign in to your account first.');const token=await dpProviderToken(u);if(!authorized||auth.currentUser?.uid!==u.uid||activeUid!==u.uid)throw Error('Account changed.');const body=typeof options.body==='string'?JSON.parse(options.body):null;const saved=body?.useSavedCredentials===true;if(saved&&!dpVaultUsing(dpVaultProvider(path)))throw Error('Saved connection unavailable for this account.');const vaultRoute=['vault-status','vault-save','vault-forget'].includes(path);if(vaultRoute&&path!=='vault-status'&&!dpVaultEligible())throw Error('Account storage unavailable.');const endpoint=(saved||(dpVaultPreview&&vaultRoute))?dpVaultApi:dpProductionApi;return fetch(endpoint+'/'+path,{...options,cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});}
-async function dpMarket(path,data,signal){const generation=dpCredentialGeneration,alpacaGeneration=dpAlpacaGeneration,isFinn=path.startsWith('finn-'),uid=activeUid,r=await dpApi(path,{method:'POST',body:JSON.stringify({...(dpVaultUsing(dpVaultProvider(path))?{useSavedCredentials:true}:((path.startsWith('finn-'))?{finnhubKey:dpCredentials().finnhubKey}:(({finnhubKey,...rest})=>rest)(dpCredentials()))),...data}),signal});let d;try{d=await r.json()}catch{const e=Error('Market data backend unavailable. Check the live backend configuration.');if(!r.ok)e.httpStatus=r.status;throw e;}if(!authorized||auth.currentUser?.uid!==uid||uid!==activeUid||generation!==dpCredentialGeneration||(!isFinn&&alpacaGeneration!==dpAlpacaGeneration))throw Error('Account or credentials changed.');if(!r.ok){const e=Error(typeof d?.error==='string'&&d.error?d.error:'Market data unavailable.');e.httpStatus=r.status;throw e;}if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Market data backend returned an invalid response.');return d;}
+async function dpApi(path,options={},admit=null){const u=auth.currentUser;if(!authorized||!u||u.uid!==activeUid)throw Error('Sign in to your account first.');const token=await dpProviderToken(u);if(!authorized||auth.currentUser?.uid!==u.uid||activeUid!==u.uid)throw Error('Account changed.');if(admit&&!admit())throw Error('Account or credentials changed.');const body=typeof options.body==='string'?JSON.parse(options.body):null;const saved=body?.useSavedCredentials===true;if(saved&&!dpVaultUsing(dpVaultProvider(path)))throw Error('Saved connection unavailable for this account.');const vaultRoute=['vault-status','vault-save','vault-forget'].includes(path);if(vaultRoute&&path!=='vault-status'&&!dpVaultEligible())throw Error('Account storage unavailable.');const endpoint=(saved||(dpVaultPreview&&vaultRoute))?dpVaultApi:dpProductionApi;return fetch(endpoint+'/'+path,{...options,cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});}
+async function dpMarket(path,data,signal){const generation=dpCredentialGeneration,alpacaGeneration=dpAlpacaGeneration,isFinn=path.startsWith('finn-'),uid=activeUid;const current=()=>authorized&&auth.currentUser?.uid===uid&&uid===activeUid&&generation===dpCredentialGeneration&&(isFinn||alpacaGeneration===dpAlpacaGeneration);
+// A shared token lookup can outlive a credential edit. Recheck the captured provider scope before dispatch, not only after the response.
+const r=await dpApi(path,{method:'POST',body:JSON.stringify({...(dpVaultUsing(dpVaultProvider(path))?{useSavedCredentials:true}:((path.startsWith('finn-'))?{finnhubKey:dpCredentials().finnhubKey}:(({finnhubKey,...rest})=>rest)(dpCredentials()))),...data}),signal},current);let d;try{d=await r.json()}catch{const e=Error('Market data backend unavailable. Check the live backend configuration.');if(!r.ok)e.httpStatus=r.status;throw e;}if(!current())throw Error('Account or credentials changed.');if(!r.ok){const e=Error(typeof d?.error==='string'&&d.error?d.error:'Market data unavailable.');e.httpStatus=r.status;throw e;}if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Market data backend returned an invalid response.');return d;}
 const dpQuoteDayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});function dpQuoteDay(stamp=Date.now()){return dpQuoteDayFormat.format(stamp);}
 // Account-scoped, display-only last-reported prices, kept across tabs until sign-out. Never imported into the quote or research engine.
 const dpWatchCacheMaxAge=7*86400000;
@@ -1840,8 +1842,11 @@ let finnRelayReady=false,finnVerifying=false;
 // Watchlist only. Keep the Finnhub quote contract for analysis and charts.
 // The vault can request snapshots without exposing credentials to the browser.
 const alpacaRows=new Map();
-let watchSession=null;
+let watchSession=null,watchRateLimit=null;
 function stopWatchAlpaca(){
+ // Explicit provider rate feedback belongs to the credential scope, not a
+ // transient watch session. Never retain it across a different user or key.
+ if(watchRateLimit&&(!authorized||auth.currentUser?.uid!==activeUid||watchRateLimit.uid!==activeUid||watchRateLimit.generation!==dpAlpacaGeneration))watchRateLimit=null;
  const old=watchSession;
  watchSession=null;
  if(old?.wake)clearTimeout(old.wake);
@@ -1883,12 +1888,14 @@ function syncWatchAlpaca(){
  if(!symbols.length){stopWatchAlpaca();return;}
  const vault=dpVaultUsing('alpaca'),uid=activeUid,generation=dpAlpacaGeneration;
  const label=iex?'IEX':'SIP',expected=iex?'Alpaca IEX (single exchange)':'Alpaca SIP';
- const day=dpQuoteDay(),id=JSON.stringify([uid,generation,vault,feed,day,symbols]);
+ const day=dpQuoteDay(),id=JSON.stringify([uid,generation,vault,feed,day,symbols]),now=Date.now(),scope=JSON.stringify([vault,feed]);
+ if(watchRateLimit&&(watchRateLimit.uid!==uid||watchRateLimit.generation!==generation||watchRateLimit.scope!==scope||now>=watchRateLimit.until))watchRateLimit=null;
  if(watchSession?.id!==id){
   stopWatchAlpaca();
-  watchSession={id,feed,notes:new Map(),closes:new Map(),day,stream:vault||iex?null:DPV9.createStream(),retry:0};
+  watchSession={id,feed,notes:new Map(),closes:new Map(),day,stream:vault||iex?null:DPV9.createStream(),retry:watchRateLimit?.until??0};
+  if(watchSession.retry>now){watchSession.status=`${label} rate limited (429)`;for(const s of symbols)watchSession.notes.set(s,watchSession.status);}
  }
- const session=watchSession,now=Date.now();
+ const session=watchSession;
  const active=()=>session===watchSession&&authorized&&uid===activeUid&&auth.currentUser?.uid===uid&&
   generation===dpAlpacaGeneration&&v105AlpacaEnabled&&vault===dpVaultUsing('alpaca')&&!document.hidden&&watchIsOn();
  function receive(sym,q){
@@ -1973,6 +1980,7 @@ function syncWatchAlpaca(){
    `${label} snapshots unavailable`+(Number.isInteger(code)?' (HTTP '+code+')':'');
   for(const s of needed)session.notes.set(s,session.status);
   session.retry=Date.now()+([401,403,429].includes(code)?120000:30000);
+  if(code===429&&active()&&!controller.signal.aborted)watchRateLimit={uid,generation,scope,until:session.retry};
  }).finally(()=>{
   clearTimeout(timer);
   session.controller=null;
@@ -1985,7 +1993,7 @@ function syncWatchAlpaca(){
   },3100);
  });
 }
-const finnRepairAt=new Map();
+const finnRepairAt=new Map(),dpFinnStartupClaims=new Map();
 // Preserve the existing 80 ms selected-stock/overview update cadence while letting
 // the watchlist paint the latest accepted trade on the next animation frame.
 let dpMarketQuoteTimer=null,dpMarketQuoteLastAt=0,dpMarketQuoteSymbols=new Set();
@@ -2007,7 +2015,7 @@ function finnClearTradeBatch(){
 }
 
 function finnClose(retry=false){finnRelayReady=false;finnClearTradeBatch();if(finnSocket){const w=finnSocket;finnSocket=null;w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch{}}finnSubs.clear();finnLastTrade.clear();finnSubscribedAt.clear();finnRepairAt.clear();finnLastEvent=0;finnSocketOpenedAt=0;if(retry){finnFailures=Math.min(5,finnFailures+1);finnRetry=Date.now()+Math.min(30000,1000*2**finnFailures)+Math.random()*500;}}
-function dpStopStreams(){stopWatchAlpaca();finnVerifying=false;++finnEpoch;finnClose();clearInterval(dpStreamTimer);dpStreamTimer=null;clearTimeout(dpMarketQuoteTimer);dpMarketQuoteTimer=null;dpMarketQuoteLastAt=0;dpMarketQuoteSymbols.clear();finnCryptoSymbol={};finnCryptoFlight={};finnCryptoAt={};finnBtcBaseline={};finnBtcBaselineAt={};finnPollAt.clear();finnRetry=0;finnFailures=0;finnLastREST=0;v106PollSpend=[];v106SevereSince=0;finnState('off','Finnhub disconnected');}
+function dpStopStreams(){stopWatchAlpaca();finnVerifying=false;++finnEpoch;finnClose();clearInterval(dpStreamTimer);dpStreamTimer=null;clearTimeout(dpMarketQuoteTimer);dpMarketQuoteTimer=null;dpMarketQuoteLastAt=0;dpMarketQuoteSymbols.clear();finnCryptoSymbol={};finnCryptoFlight={};finnCryptoAt={};finnBtcBaseline={};finnBtcBaselineAt={};finnPollAt.clear();dpFinnStartupClaims.clear();finnRetry=0;finnFailures=0;finnLastREST=0;v106PollSpend=[];v106SevereSince=0;finnState('off','Finnhub disconnected');}
 function dpInvalidateTrade(sym,time){const prev=quotes[sym];if(prev&&prev.updatedAt>time)return;dpInvalidTrades.set(sym,time);delete quotes[sym];dpWatchCacheRemove(sym);document.dispatchEvent(new CustomEvent('dpTradeInvalidated',{detail:sym}));renderWatchlist();}
 function finnPublishCrypto(pair,q){if(!q)return;const prev=quotes[pair];if(q.previousClose>0){finnBtcBaseline[pair]=q.previousClose;finnBtcBaselineAt[pair]=Date.now();}if(prev&&Date.parse(q.asOf)<prev.updatedAt){if(finnBtcBaseline[pair]>0)document.dispatchEvent(new CustomEvent('dpCryptoTrade',{detail:{pair,...prev,previousClose:finnBtcBaseline[pair]}}));return;}const pc=Date.now()-finnBtcBaselineAt[pair]<300000?finnBtcBaseline[pair]:null;quotes[pair]={...q,previousClose:pc,updatedAt:Date.parse(q.asOf)};document.dispatchEvent(new CustomEvent('dpCryptoTrade',{detail:{pair,...quotes[pair]}}));}
 async function finnCryptoPair(pair,manual=false){if(!authorized||!dpHasFinn()||document.hidden||document.getElementById('proApp').hidden||document.querySelector('#proApp [data-page=market]')?.hidden)return;if(finnCryptoFlight[pair])return finnCryptoFlight[pair];const now=Date.now(),q=quotes[pair],fresh=q&&now-q.updatedAt<15000;if(!manual&&now-(finnCryptoAt[pair]||0)<(fresh?120000:20000))return;const epoch=finnEpoch,uid=activeUid;finnCryptoAt[pair]=now;const p=(async()=>{try{const r=await dpMarket('finn-crypto',{snapshot:true,pair});if(epoch!==finnEpoch||uid!==activeUid)return;finnCryptoSymbol[pair]=r.symbol||'';if(r.quote){const live=quotes[pair];if(live&&live.source?.endsWith('trade')&&Date.now()-live.updatedAt<20000){if(r.quote.previousClose>0){finnBtcBaseline[pair]=r.quote.previousClose;finnBtcBaselineAt[pair]=Date.now();finnPublishCrypto(pair,{...live,previousClose:finnBtcBaseline[pair]});}}else finnPublishCrypto(pair,r.quote);}if(r.warning){document.getElementById('dpOverview').title=r.warning;finnCryptoAt[pair]=Date.now()+240000;}}catch{}})();finnCryptoFlight[pair]=p;try{await p}finally{if(finnCryptoFlight[pair]===p)finnCryptoFlight[pair]=null;}}
@@ -2039,7 +2047,7 @@ async function refreshQuotes(force=false){
  const controller=quoteController=new AbortController(),generation=dpCredentialGeneration,uid=activeUid,epoch=finnEpoch;
  const active=()=>authorized&&auth.currentUser?.uid===uid&&uid===activeUid&&generation===dpCredentialGeneration&&epoch===finnEpoch&&!controller.signal.aborted;
  lastQuoteSync=now;
- for(const sym of attempted){finnPollAt.set(sym,now);v106PollSpend.push(now);}
+ for(const sym of attempted){finnPollAt.set(sym,now);dpFinnStartupClaims.delete(sym);v106PollSpend.push(now);}
  const symbolFlights=dpQuoteRefreshSymbols=new Map();
  quoteRefresh=(async()=>{
   let limited=false,failed=false,success=false;

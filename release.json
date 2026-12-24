@@ -1,8 +1,8 @@
 {
-  "version": "20261224.131941.819",
+  "version": "20261224.142531.419",
   "notes": [
-    "Reduce redundant completed-session calendar and chart work while retaining exact engine and quote behavior.",
-    "Avoid unnecessary overview card reconstruction and clear signed-out quote nodes before account changes."
+    "Stabilize quote request scopes and explicit rate-limit recovery; preserve provider safeguards.",
+    "Reduce redundant chart visibility and timeframe control work without changing calculations."
   ],
-  "fingerprint": "07e6a409129ab203388977951d45578a4dee94f37494b9436f5abe70d5a8df40"
+  "fingerprint": "2cd9c8cc067fe631021b1b3681b69b825c3ae9c9bd4740031bdc4b068a9b7a36"
 }
