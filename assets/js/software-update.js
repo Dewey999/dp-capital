@@ -5,6 +5,12 @@
   const current = document.querySelector('meta[name="dp-build"]')?.content;
   const validVersion = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(value);
   if (!validVersion(current)) return;
+  const build = /^(\d{4})(\d{2})(\d{2})\.\d{6}\.\d{3}$/.exec(current);
+  const date = build && new Date(build.slice(1).join('-') + 'T00:00:00Z');
+  $('dpUpdateCurrent').textContent = date && Number.isFinite(date.getTime())
+    ? date.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'})
+    : current;
+  $('dpUpdateCurrent').title = current;
   const profile = $('profileMenu'), summary = profile.querySelector('summary'), dialog = $('dpUpdateDialog');
   const checkButton = $('dpUpdateCheck'), applyButton = $('dpUpdateApply');
   let release = null, state = 'checking', busy = false, applying = false, sequence = 0;
@@ -36,14 +42,13 @@
     summary.setAttribute('aria-label', update ? 'My account, software update available' : 'My account');
     $('dpUpdateMenuStatus').dataset.available = String(update);
     $('dpUpdateMenuStatus').textContent = update ? 'New version available' : state === 'checking' ? 'Checking…' : state === 'current' ? 'You’re up to date' : 'Unable to check';
-    $('dpUpdateCurrent').textContent = current;
     $('dpUpdateStatus').textContent = applying ? 'Verifying the latest dashboard…' :
       state === 'checking' ? 'Checking for updates…' :
       state === 'pending' ? 'The release is still publishing. Please try again shortly.' :
       state === 'error' ? 'Could not check the latest release. Please try again.' :
-      update ? 'Version ' + release.version + ' is available.' : 'You’re up to date.';
+      update ? 'An update is available.' : 'You’re up to date.';
     $('dpUpdateNotes').hidden = !release || !release.notes.length;
-    $('dpUpdateNotesTitle').textContent = update ? 'What’s new in ' + release.version : 'Release notes';
+    $('dpUpdateNotesTitle').textContent = update ? 'What’s new' : 'Release notes';
     $('dpUpdateNotesList').replaceChildren(...(release?.notes || []).map(note => {
       const li = document.createElement('li'); li.textContent = note; return li;
     }));

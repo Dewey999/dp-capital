@@ -1,7 +1,7 @@
 {
-  "version": "20261224.203723.226",
+  "version": "20261224.204204.897",
   "notes": [
-    "Lighter charcoal dark mode with brighter labels and clearer card and input boundaries."
+    "Software Update now shows the release date. Hover over it for the full build ID."
   ],
-  "fingerprint": "fd6806dc007b0b147474f44e74a471b02e0f88e1e34aa9cb5892e4f813f2c05e"
+  "fingerprint": "1adcf4cbc473c9b4623c3a85dba8886ba501ef9f3ec87f960eff9ded08296c4c"
 }

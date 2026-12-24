@@ -158,3 +158,5 @@ Transient earnings and valuation failures become eligible for one retry after 15
 
 ## 2026-12-24 watchlist scheduling candidate
 Cold header date lookups wait 300 ms for selection to settle. Cached and shared requests stay immediate. A partial retry can retain an existing USD cap only through the original five-minute window. Trailing ratios still require positive provider data.
+
+Software Update displays the UTC build date and retains the full ID for hover and update checks.
