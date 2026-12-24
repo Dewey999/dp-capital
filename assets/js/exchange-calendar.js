@@ -54,15 +54,23 @@ function horizon(issueTimestamp,dte){
  if(!expectedSessions.length||expectedSessions.at(-1)!==key(dateMs(day)+DAY*dte))return null;
  return {issueSession:day,expirationDate:key(dateMs(day)+DAY*dte),expectedSessions};
 }
+// For a fixed New York calendar date, the completed-session suffix changes
+// only at that day's exact close. Keep one bounded window per JS context.
+// Return a copy, including on the first call, so callers can mutate safely.
+let completedWindow=null;
 function expectedCompleted(now,count=61){
  if(!Number.isFinite(now)||!Number.isSafeInteger(count)||count<1||count>750)return null;
  const p=parts(now),today=p.year+'-'+p.month+'-'+p.day,days=[];
+ const close=closeTime(today),closed=close!==null&&now>=close;
+ if(completedWindow?.today===today&&completedWindow.closed===closed&&completedWindow.days.length>=count)
+  return completedWindow.days.slice(-count);
  for(let t=dateMs(today);days.length<count;t-=DAY){
   const day=key(t),isSession=session(day);
   if(isSession===null)return null;
   if(isSession&&closeTime(day)<=now)days.push(day);
  }
- return days.reverse();
+ completedWindow={today,closed,days:days.reverse()};
+ return days.slice();
 }
 function inspectRecent(bars,now,count=61){
  const expected=expectedCompleted(now,count);

@@ -589,7 +589,7 @@ function dpAnalysisSubmit(job){
  if(w&&(w.uid!==job.uid||w.gen!==job.gen||w.alpacaGen!==job.alpacaGen||(w.busy&&(w.ticker!==job.input.ticker||w.history!==job.input.bars)))){dpAnalysisStop();w=null;}
  if(!w){
   try{
-   const worker=new Worker('analysis-worker-refactor.js?v=v5.1.1-history3');
+   const worker=new Worker('analysis-worker-refactor.js?v=v5.1.1-history3-calendar3');
    w={worker,uid:job.uid,gen:job.gen,alpacaGen:job.alpacaGen,ticker:job.input.ticker,history:job.input.bars,seq:0};dpAnalysisWorkerState=w;
    worker.onmessage=e=>{
     if(dpAnalysisWorkerState!==w)return;
@@ -755,12 +755,15 @@ function dpSLRenderPicker(){
  const base=dpSLToday(),origin=dpSLModelOrigin(),min=dpSLMonthKey(base),max=dpSLMonthKey(dpSLDateOffset(base,90));
  if(!dpSLMonth||dpSLMonth<min||dpSLMonth>max)dpSLMonth=min;
  const first=new Date(dpSLMonth+'-01T00:00:00Z'),grid=$('dpSLDateGrid'),selected=$('dpSLDate').value;
+ // All availability and selection inputs for this fixed schedule revision.
+ const gridKey=JSON.stringify([dpSLMonth,base,origin,selected]);
+ if(grid._dpDateKey===gridKey&&grid.childElementCount)return;
  $('dpSLMonthLabel').textContent=(dpSLRenderPicker.formatter??=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'})).format(first);
  $('dpSLMonthPrev').disabled=dpSLMonth<=min;$('dpSLMonthNext').disabled=dpSLMonth>=max;
  const cells=[];for(let i=0;i<first.getUTCDay();i++){const span=document.createElement('span');span.setAttribute('aria-hidden','true');cells.push(span);}
  const count=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
  for(let i=1;i<=count;i++){const date=dpSLMonth+'-'+String(i).padStart(2,'0'),button=document.createElement('button'),n=dpSLDateDays(date,base);button.type='button';button.textContent=String(i);button.dataset.slDate=date;button.disabled=!dpSLValidDte(n,base,origin);button.setAttribute('aria-label',date+(button.disabled?' unavailable':' · '+n+' DTE'));button.setAttribute('aria-pressed',String(date===selected));if(date===base)button.setAttribute('aria-current','date');cells.push(button);}
- grid.replaceChildren(...cells);
+ grid.replaceChildren(...cells);grid._dpDateKey=gridKey;
 }
 $('dpSLCalendar').addEventListener('click',()=>{const today=dpSLToday(),date=$('dpSLDate');date.value=dpSLSelectedDate&&dpSLValidDte(dpSLDateDays(dpSLSelectedDate,today))?dpSLSelectedDate:'';dpSLMonth=dpSLMonthKey(date.value||today);dpSLPickerOpen(false);dpSLDatePreview();$('dpSLDateDialog').returnValue='cancel';$('dpSLDateDialog').showModal();});
 $('dpSLDateToggle').addEventListener('click',()=>dpSLPickerOpen($('dpSLDatePicker').hidden));

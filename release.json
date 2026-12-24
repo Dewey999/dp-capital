@@ -1,8 +1,8 @@
 {
-  "version": "20261224.115852.590",
+  "version": "20261224.120438.076",
   "notes": [
-    "Speed up repeat stock selections and reuse verified historical validation views.",
-    "Reduce chart redraws and load SEC lookup data on demand."
+    "Speed up repeat selections and Historical Validation with session-checked reuse.",
+    "Reduce chart and date picker redraws and load SEC lookup data on demand."
   ],
-  "fingerprint": "9c2d01af3be36952ac0e56cc79deda4724313bbbfd6b1e19923242150b153778"
+  "fingerprint": "bc046aa8fde3cda1201a9b70df2d462af2939b373f2a972acdf327487f744ff7"
 }
