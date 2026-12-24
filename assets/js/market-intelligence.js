@@ -283,7 +283,7 @@ function dpUpcomingKey(ticker){
 }
 function dpUpcomingFor(ticker){
  const key=dpUpcomingKey(ticker),cache=dpUpcomingCache||(dpUpcomingCache=new Map()),old=cache.get(key);
- if(old&&(old.status==='loading'||(Date.now()>=old.at&&Date.now()-old.at<(old.status==='error'?300000:1800000))))return old;
+ if(old&&(old.status==='loading'||(Date.now()>=old.at&&Date.now()-old.at<(old.status==='error'?old.retryMs:1800000))))return old;
  const today=v909NYDay(),until=new Date(Date.parse(today)+90*86400000).toISOString().slice(0,10),controller=new AbortController(),entry={status:'loading',at:Date.now(),controller};
  cache.set(key,entry);
  if(cache.size>32){for(const [k,v] of cache){if(k!==key&&v.status!=='loading'){cache.delete(k);break;}}}
@@ -294,7 +294,15 @@ function dpUpcomingFor(ticker){
   entry.events=events;
   entry.event=events.filter(e=>typeof e?.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number.isFinite(Date.parse(e.date))&&e.date>=today&&e.date<=until).sort((a,b)=>a.date.localeCompare(b.date))[0];
   entry.status='ready';entry.at=Date.now();return entry.event;
- },err=>{throw err;}).catch(err=>{entry.status='error';entry.at=Date.now();throw err;});
+ }).catch(err=>{
+  entry.status='error';entry.at=Date.now();
+  // The visible workspace checks this cache every 15 seconds. Never poll an idle symbol.
+  const status=err?.httpStatus;
+  const temporary=!status||status===408||status>=500;
+  entry.retryMs=old?.status==='error'&&old.retryMs<300000?300000:
+   status===429?60000:temporary?15000:300000;
+  throw err;
+ });
  return entry;
 }
 function dpRenderHeaderEarnings(ticker){
@@ -309,7 +317,7 @@ function dpRenderHeaderEarnings(ticker){
   if(!sameUser(activeUid)||dpUpcomingKey(ticker)!==key||val('paTarget').toUpperCase()!==ticker||host.hidden)return;
   const e=entry.event;
   if(entry.status==='loading')show('—','Checking date…');
-  else if(entry.status==='error')show('Date unavailable','');
+  else if(entry.status==='error')show('Date unavailable',entry.retryMs<300000?'Retrying…':'');
   else if(!e)show('Date unavailable','No date reported in next 90 days');
   else{const days=(Date.parse(e.date)-Date.parse(v909NYDay()))/86400000,parts=[days===0?'Today':days+' days',earnTiming[e.hour]].filter(Boolean);show(earnDate(e.date),[...parts,'Estimated'].join(' · '),[...parts,'Finnhub estimate'].join(' · '));}
  };
@@ -375,16 +383,17 @@ function dpRenderValuation(ticker){
  // Selection completes first, so fundamentals never delay quote/history or chart loading.
  flight.timer=setTimeout(async()=>{
   if(!active()||app.hidden){if(dpValFlight===flight)dpValFlight=null;return;}
-  let data=null,ttl=300000;
+  let data=null,ttl=300000,status;
   try{
    const r=await dpMarket('finn-valuation',{target:ticker},controller.signal);
    if(r.ticker===ticker&&r.source==='Finnhub'){data=r;ttl=1800000;}
-  }catch{}
+  }catch(err){status=err?.httpStatus;}
   if(!active()){if(dpValFlight===flight)dpValFlight=null;return;}
   // One delayed retry per failure cycle, including transport errors.
   const failed=!data||data.retryable===true;
   const schedule=failed&&!retry;
-  if(failed)ttl=schedule?60000:300000;
+  const temporary=!data&&(!status||status===408||status>=500);
+  if(failed)ttl=schedule?(temporary?15000:60000):300000;
   if(retry&&!data){const age=Date.now()-old.at;if(age>=0&&age<300000){data=old.data;ttl=300000-age;}}
   dpValFlight=null;dpValCache.delete(ticker);
   const entry={data,ttl,at:Date.now(),retry:schedule};

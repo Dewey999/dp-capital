@@ -96,3 +96,11 @@ test('earnings panel follows the current header entry across refresh and day rol
  cache.set('1AAA',{status:'ready',event:{date:'2027-01-13'}});
  assert.equal(read(cache,1),'2027-01-13');assert.equal(read(cache,2),undefined);
 });
+test('valuation recovers without reloading and preserves rate-limit backoff',async()=>{
+ for(const [httpStatus,delay] of [[503,15000],[429,60000]]){
+  const f=fixture();f.select('AAA');f.flush();f.requests[0].reject({httpStatus});await tick();
+  assert.equal(f.delay(),delay);f.advance(delay);f.flush();f.flush();
+  assert.equal(f.requests.length,2);f.requests[1].resolve(data());await tick();
+  assert.equal(f.el('dpValCap').textContent,'$3.47T');assert.equal(f.el('dpValTrailing').textContent,'32.5×');
+ }
+});

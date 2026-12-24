@@ -425,3 +425,6 @@ From c5a7d9a, restored the original quote renderer and removed sparkline styling
 
 ## 2026-12-24 stock header refresh
 Baseline and rollback a135adf. Unified retry visibility for market cap and trailing P/E and shared upcoming earnings date across views. node --test tests/unit/*.js passed 211 tests. Local only. Verify signed-in Mac behavior before release.
+
+## 2026-12-24 fundamentals recovery
+Release ee02e4d verified on Pages. Signed-in Mac check found failed requests persisted across selections and recovered after reload. Follow-up from ee02e4d shortens first transient failure caching. 213 unit tests passed. Pending release and live recovery check.

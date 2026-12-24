@@ -152,3 +152,6 @@ Dashboard overview cards show quotes without mini charts. The reference price sh
 
 ## 2026-12-24 selected stock refresh candidate
 The header and overview share the same five-minute maximum partial valuation retry window. Upcoming estimates follow the header cache by user, credential generation, New York day and ticker.
+
+## 2026-12-24 recovery candidate
+Transient earnings and valuation failures become eligible for one retry after 15 seconds. Rate limits wait one minute. Repeated failures back off for five minutes.
