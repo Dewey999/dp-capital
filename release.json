@@ -1,8 +1,7 @@
 {
-  "version": "20261224.061313.972",
+  "version": "20261224.074235.771",
   "notes": [
-    "Show saved SEC statements while fresh data loads and identify the date of the saved report.",
-    "Reduce duplicate SEC requests and keep verified history visible through temporary outages."
+    "Expand saved SEC financial history from 17 to 55 stocks, including Toast."
   ],
-  "fingerprint": "099fe8acb75388947b6f821a678dcf1670333ada188b54ae0e7ac2532f273795"
+  "fingerprint": "e093f955e1a909ec9d76118e85c09a5979bf5396c1fd52f5eaf24286624fa686"
 }

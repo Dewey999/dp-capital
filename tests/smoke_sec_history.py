@@ -3,23 +3,25 @@ from pathlib import Path
 import json
 h=Path(__file__).with_name('smoke_fundamental.py')
 prefix=h.read_text().split(' # Complete data and calculations')[0]
-prefix=prefix.replace('TEST','PLTR')
+
 prefix=prefix.replace('fiRequests++;',"""fiRequests++;
     window.startSEC=performance.now();
     if(fiRequests===1)await new Promise(resolve=>window.releaseSEC=resolve);
     return new Response(JSON.stringify(window.core));""")
 prefix=prefix.replace('fiFilingRequests++;','fiFilingRequests++; return new Response("{}",{status:503});')
 prefix=prefix.replace("if(path==='sec-financials')","if(path==='sec-financials')window.duplicate=true; if(path==='sec-financials')")
-exec(compile(prefix+"""
+for symbol in ("TOST", "PLTR"):
+ live=json.loads((h.parents[1]/f"assets/sec/history/{symbol}.json").read_bytes())
+ exec(compile(prefix.replace("TEST",symbol)+"""
  page.set_default_timeout(6000)
  page.evaluate('window.finishName?.()')
- page.evaluate("window.core={ticker:'PLTR',identityVerified:true,source:'SEC EDGAR',partial:true,quarterly:[],annual:[],health:{},ttm:{},asOf:'2026-12-24'}")
+ page.evaluate("window.core={ticker:'SYMBOL',identityVerified:true,source:'SEC EDGAR',partial:true,quarterly:[],annual:[],health:{},ttm:{},asOf:'2026-12-24'}")
  page.locator('#earnOpen').click()
  page.wait_for_function("document.querySelectorAll('#fiChart .fi-bar-value').length===8")
- print('PLTR display latency in local replay (ms)',page.evaluate('performance.now()-startSEC'))
+ print('SYMBOL display latency in local replay (ms)',page.evaluate('performance.now()-startSEC'))
  assert page.evaluate('fiRequests===1&&fiFilingRequests===0&&!window.duplicate')
- assert '2026-12-23' in page.locator('#fiMetricFreshness').text_content()
- assert '2.31' in page.locator('#fiChartDetail').text_content() or '2,313,411,000' in page.locator('#fiChartDetail').text_content()
+ assert live['asOf'] in page.locator('#fiMetricFreshness').text_content()
+ assert format(live['quarterly'][0]['revenue'],',') in page.locator('#fiChartDetail').text_content()
  page.evaluate('releaseSEC()')
  page.wait_for_function("fiFilingRequests===1&&!document.querySelector('#fiLoad').disabled")
  assert page.locator('#fiChart .fi-bar-value').count()==8
@@ -38,7 +40,7 @@ exec(compile(prefix+"""
  assert not errors,errors
  print('PASS partial recovery, issuer mismatch suppression and live replacement')
  browser.close()
-""",str(h),'exec'),{'__file__':str(h),'live':json.loads((h.parents[1]/'assets/sec/history/PLTR.json').read_bytes())})
+""".replace("SYMBOL",symbol),str(h),'exec'),{'__file__':str(h),'live':live})
 
 # No bundled file for this synthetic symbol. Exercise the normal scoped cache.
 original=h.read_text().split(' # Explicit opening starts')[0]

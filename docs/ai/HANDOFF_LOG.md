@@ -383,3 +383,11 @@ Owner authorized live publication. Baseline and frontend rollback ref rollback/p
 
 ### 2026-12-24 | Company Information loading
 Owner approved publication after tests. Base db1d44a, rollback/pre-fast-sec-history-20261224. Build 20261224.061313.972 removes redundant basic SEC requests while detailed mode is enabled and displays scoped, dated statement history during outages. PLTR stalled/partial, identity failure and live replacement passed in Chromium. A synthetic issuer outside the archive passed the in-session fallback and 24-hour expiry checks. Desktop/mobile smoke, 181 Node tests and release integrity passed. No backend change. Confirm live HTML, manifest, script and all pinned files after Pages publishes.
+
+### 2026-12-24 — Saved statements
+From 324035c, added 38 pinned histories including TOST and an offline builder.
+Skipped incomplete CRWD, AFRM, ARM and NU. 39 targeted Node tests passed.
+Chromium smoke passed for TOST, PLTR and scoped cache expiry. No deployment.
+Review snapshot freshness before publishing. Live SEC failures and Alpaca intraday availability remain unresolved.
+Rollback by reverting this change.
+Owner authorized publication of build 20261224.074235.771. Full-history unit suite passed 181/181. Verify Pages after merge.

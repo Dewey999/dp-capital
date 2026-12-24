@@ -5,7 +5,8 @@ const {pins,use}=new Function(src.match(/function fiDateKey.*$/m)[0]+src.match(/
  src.slice(src.indexOf('const fiHistoryPins='),src.indexOf('async function fiPublicHistory('))+
  'return {pins:fiHistoryPins,use:fiUseHistory}')();
 test('every reviewed issuer has a pinned, public SEC history file',()=>{
- assert.equal(Object.keys(pins).length,17);
+ assert.ok(pins.TOST && pins.PLTR);
+ assert.deepEqual(Object.keys(pins).sort(),fs.readdirSync('assets/sec/history').map(name=>name.replace('.json','')).sort());
  for(const [ticker,integrity] of Object.entries(pins)){
   const raw=fs.readFileSync('assets/sec/history/'+ticker+'.json');
   assert.equal('sha256-'+crypto.createHash('sha256').update(raw).digest('base64'),integrity);
@@ -16,7 +17,7 @@ test('every reviewed issuer has a pinned, public SEC history file',()=>{
   assert.ok(!use(c,c,null,ticker));
   assert.ok(!use(c,null,{identityVerified:false},ticker));
   assert.ok(!use(c,null,null,'DIFFERENT'));
-  assert.equal(c.asOf,'2026-12-23');
+  assert.ok(c.asOf>='2026-12-23' && c.asOf<=new Date().toISOString().slice(0,10));
   assert.ok(!c.insiders&&!c.ownership&&!c.filings);
   const q=c.quarterly.concat(c.reviewHistory?.quarterly||[]);
   assert.equal(q.length,ticker==='SPCX'?6:ticker==='ANT'?7:8);
