@@ -434,3 +434,6 @@ Baseline and rollback 7fed46b verified live. Candidate delays cold header earnin
 
 ## 2026-12-24 — Dark mode readability
 Based on 8f1f9c0. Owner requested a lighter dark dashboard, superseding the OLED black preference. Distinct charcoal surfaces, brighter secondary labels and market colors. Local Playwright CSS fixture checked body, cards and strike cards in both modes at 390 and 1440 px. Faint text on cards measures 6.85 to 1. Owner approved deployment. Build 20261224.203723.226 passed 215 unit tests, release and engine checks. Pages verification pending. Revert this patch to restore the prior palette.
+
+### 2026-12-24 — Short version label
+Baseline 85cb01f. Display build date, preserve full ID comparisons. All five software-update unit tests passed. Local only, pending release approval.

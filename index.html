@@ -6,7 +6,7 @@
 <title>DP Capital — Trading & Intelligence</title>
 <link rel="icon" type="image/svg+xml" href="assets/dp-favicon.svg?v=1">
 <meta name="application-version" content="2.0">
-<meta name="dp-build" content="20261224.203723.226">
+<meta name="dp-build" content="20261224.204204.897">
 <meta name="referrer" content="no-referrer">
 
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -509,13 +509,13 @@ resumeClock();
 
 <dialog id="dpUpdateDialog" aria-labelledby="dpUpdateTitle">
  <div class="dp-update-heading"><h3 id="dpUpdateTitle">Software Update</h3><form method="dialog"><button type="submit" aria-label="Close software update" class="dp-update-close">×</button></form></div>
- <p>Current version <strong id="dpUpdateCurrent">20261224.203723.226</strong></p>
+ <p>Current version <strong id="dpUpdateCurrent">20261224.204204.897</strong></p>
  <p id="dpUpdateStatus" role="status" aria-live="polite">Checking for updates…</p>
  <section id="dpUpdateNotes" hidden><h4 id="dpUpdateNotesTitle">Release notes</h4><ul id="dpUpdateNotesList"></ul></section>
  <p id="dpUpdateWarning" hidden>Finish any unsaved edits or active research before reloading. Saved account settings and credentials are not cleared.</p>
  <div class="dp-update-actions"><button id="dpUpdateCheck" type="button">Check for updates</button><button id="dpUpdateApply" type="button" hidden>Update &amp; Reload</button></div>
 </dialog>
-<script defer src="assets/js/software-update.js?v=1"></script>
+<script defer src="assets/js/software-update.js?v=2"></script>
 <dialog id="dpDialog" aria-labelledby="dpDialogTitle" aria-describedby="dpDialogText"><form method="dialog" autocomplete="off"><div class="dp-dialog-top"><span id="dpDialogIcon" class="dp-dialog-icon" aria-hidden="true"></span><button type="submit" value="cancel" class="dp-dialog-x" aria-label="Close dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><h3 id="dpDialogTitle">Confirm action</h3><p id="dpDialogText"></p><input id="dpDialogInput" aria-label="Response" hidden name="dp-field-dpDialogInput" autocomplete="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-protonpass-ignore="true"><div class="dp-dialog-actions"><button type="submit" value="cancel" class="dp-dialog-cancel" autofocus>Cancel</button><button type="submit" value="ok" id="dpDialogOK" class="dp-dialog-primary">Confirm</button></div></form></dialog><div id="dpToast" role="status" aria-live="polite"></div>
 <script src="assets/js/account-and-watchlist.js?v=google-login-1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 

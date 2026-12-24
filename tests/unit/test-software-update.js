@@ -60,3 +60,15 @@ test('offline, malformed metadata and concurrent checks are safe; rollback also 
  h.resolve({version:'2026.12.22.1',notes:['Rollback']});await h.flush();assert.equal(h.get('dpUpdateDot').hidden,false);
  h.queued.push(metadata);h.get('dpUpdateApply').events.click();await h.flush();assert.equal(h.navigation.length,0);assert.equal(h.get('dpUpdateDot').hidden,true);
 });
+test('short build date keeps same-day updates detectable',async()=>{
+ const h=harness();await h.flush();
+ const day=metadata.version.slice(0,8);
+ const label=h.get('dpUpdateCurrent');
+ assert.equal(label.title,metadata.version);
+ assert.equal(label.textContent,new Date(day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6)).toLocaleDateString('en-US',{dateStyle:'medium',timeZone:'UTC'}));
+ h.respond({version:day+'.235959.001',notes:['Fix']});
+ h.get('dpUpdateCheck').events.click();await h.flush();
+ assert.equal(h.get('dpUpdateApply').hidden,false);
+ assert.equal(h.get('dpUpdateStatus').textContent,'An update is available.');
+ assert.equal(h.get('dpUpdateNotesTitle').textContent,'What’s new');
+});
