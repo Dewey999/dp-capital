@@ -375,7 +375,31 @@ function dpOverviewStamp(){
  txt('dpOverviewLatest',date?'Latest quote · '+(sameDay?dpStockTime:dpStockStamp).format(date):'Quotes unavailable');
  dpSetUI($('dpOverviewLatest'),'title',date?'Latest individual quote · '+dpStockStamp.format(date)+' · not a simultaneous refresh':'Quotes unavailable');
 }
-function clearOverview(){++overviewGen;overviewLast=0;overviewTimes={};overviewQuotes={};dpOverviewStamp();const host=$('dpOverview');host.replaceChildren();for(const [t,n] of overviewSymbols){const d=document.createElement('div');d.className='pro-stat v904-market-card v103-card';d.dataset.symbol=t;const label=document.createElement('div');label.className='v904-market-label';const name=document.createElement('b');name.textContent=t;const desc=document.createElement('small');desc.textContent=n;label.append(dpLogo(t),name,desc);const strong=document.createElement('strong');strong.textContent='—';const change=document.createElement('small');change.className='v902-change';change.textContent='—';const meta=document.createElement('small');meta.className='dp-quote-meta';d.append(label,strong,change,meta);host.append(d);}const cached=dpWatchCacheRead();for(const [t] of overviewSymbols){const c=cached[t];if(c)paintOverview(t,{price:c.price,previousClose:c.prevClose,asOf:new Date(c.updatedAt).toISOString(),source:c.source});}}
+function clearOverview(){
+ ++overviewGen;overviewLast=0;overviewTimes={};overviewQuotes={};dpOverviewStamp();
+ const host=$('dpOverview');
+ // The signed-out dashboard is hidden. Do not restore quote data or fetch logos
+ // until the existing authorized identity notification builds the cards.
+ if(!authorized){if(host.firstChild)host.replaceChildren();return;}
+ const cards=[...host.children];
+ // Credential and account resets clear all price state, not the public card layout.
+ // Reuse labels/logos only when both symbols and descriptions are unchanged.
+ if(cards.length===overviewSymbols.length&&overviewSymbols.every(([t,n],i)=>cards[i].dataset.symbol===t&&cards[i].querySelector('.v904-market-label>small')?.textContent===n)){
+  for(const [i,[t]] of overviewSymbols.entries()){
+   const d=cards[i],price=d.querySelector('strong'),change=d.querySelector('.v902-change'),meta=d.querySelector('.dp-quote-meta');
+   dpAnimateQuote(price,'',NaN,NaN,false);price.removeAttribute('class');dpSetUI(price,'textContent','—');
+   dpSetUI(change,'className','v902-change');dpSetUI(change,'hidden',false);dpSetUI(change,'textContent','—');
+   dpSetUI(meta,'textContent','');meta.removeAttribute('title');d.removeAttribute('title');d.removeAttribute('data-stale');
+   // A failed image keeps its original retry policy; a loaded or pending image
+   // does not need a duplicate request merely because the quote was reset.
+   const logo=d.querySelector('.v908-logo'),attempt=dpLogoCache.get(t);
+   if(logo&&!logo.querySelector('img,svg')&&(attempt?.url!==null||Date.now()-attempt.at>=600000))logo.replaceWith(dpLogo(t));
+  }
+ }else{
+  host.replaceChildren();for(const [t,n] of overviewSymbols){const d=document.createElement('div');d.className='pro-stat v904-market-card v103-card';d.dataset.symbol=t;const label=document.createElement('div');label.className='v904-market-label';const name=document.createElement('b');name.textContent=t;const desc=document.createElement('small');desc.textContent=n;label.append(dpLogo(t),name,desc);const strong=document.createElement('strong');strong.textContent='—';const change=document.createElement('small');change.className='v902-change';change.textContent='—';const meta=document.createElement('small');meta.className='dp-quote-meta';d.append(label,strong,change,meta);host.append(d);}
+ }
+ const cached=dpWatchCacheRead();for(const [t] of overviewSymbols){const c=cached[t];if(c)paintOverview(t,{price:c.price,previousClose:c.prevClose,asOf:new Date(c.updatedAt).toISOString(),source:c.source});}
+}
 // Match the watchlist's display choice without sending backup prices to analysis.
 window.dpSyncOverviewRow=t=>{
  if(!app.hidden&&overviewSymbols.some(x=>x[0]===t))paintOverview(t);
@@ -422,7 +446,7 @@ $('dpOverviewReset').onclick=()=>{if(!oeBusy){oeDraft=dpOverviewNormalize(null);
 oe.addEventListener('cancel',e=>{if(oeBusy)e.preventDefault();});
 oe.addEventListener('close',()=>{oeCancelSearch();oeDraft=[];oeOwner=null;oeDrag=-1;});
 $('dpOverviewSave').onclick=async()=>{if(oeBusy||!sameUser(oeOwner)||!dataRef)return;const uid=oeOwner,value=JSON.stringify(dpOverviewNormalize(oeDraft));oeBusy=true;oeCancelSearch();oeQuery.disabled=true;$('dpOverviewSave').disabled=true;$('dpOverviewReset').disabled=true;oeRender();$('dpOverviewStatus').textContent='Saving…';try{await dataRef.child('preferences').child('marketOverview').set(value);if(!sameUser(uid)||oeOwner!==uid)return;window.dpApplyOverviewPrefs();syncWatchlistStream();refreshOverview(true);oeBusy=false;oe.close();}catch{if(sameUser(uid)&&oeOwner===uid){oeBusy=false;oeQuery.disabled=false;$('dpOverviewSave').disabled=false;$('dpOverviewReset').disabled=false;oeRender();$('dpOverviewStatus').textContent='Unable to sync changes. Please retry.';}}};
-document.addEventListener('dpDashboardVisibility',()=>{if(!authorized){if(oe.open){oeBusy=false;oe.close();}window.dpApplyOverviewPrefs();}});
+document.addEventListener('dpDashboardVisibility',()=>{if(!authorized){if(oe.open){oeBusy=false;oe.close();}overviewSymbols=dpOverviewSelection();clearOverview();}});
 setInterval(()=>{if(overviewCredential!==dpCredentialGeneration){clearOverview();overviewCredential=dpCredentialGeneration;}if(!app.hidden&&!app.querySelector('[data-page=market]').hidden)refreshOverview()},5000);
 const v105Tabs=['Finn','Alpaca','Claude'];function v105SelectTab(name,focus=false){for(const n of v105Tabs){const tab=$('v105Tab'+n),active=n===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;$('v105Panel'+n).hidden=!active;if(active&&focus)tab.focus();}}for(const [i,n] of v105Tabs.entries()){const tab=$('v105Tab'+n);tab.onclick=()=>v105SelectTab(n);tab.onkeydown=e=>{const next=e.key==='ArrowRight'?(i+1)%v105Tabs.length:e.key==='ArrowLeft'?(i+v105Tabs.length-1)%v105Tabs.length:e.key==='Home'?0:e.key==='End'?1:-1;if(next>=0){e.preventDefault();v105SelectTab(v105Tabs[next],true);}};}
 $('dpSettingsOpen').onclick=()=>{document.getElementById('profileMenu').open=false;if(app.hidden)document.querySelector('[data-pro=market]').click();if(!$('dpSettings').open)$('dpSettings').showModal()};$('dpSettingsClose').onclick=()=>$('dpSettings').close();nav.addEventListener('click',()=>renderWorkspace());clearOverview();renderWorkspace();
@@ -611,7 +635,7 @@ function dpAnalysisSubmit(job){
  if(w&&(w.uid!==job.uid||w.gen!==job.gen||w.alpacaGen!==job.alpacaGen||(w.busy&&(w.ticker!==job.input.ticker||w.history!==job.input.bars)))){dpAnalysisStop();w=null;}
  if(!w){
   try{
-   const worker=new Worker('analysis-worker-refactor.js?v=v5.1.1-history3-calendar3');
+   const worker=new Worker('analysis-worker-refactor.js?v=v5.1.1-history3-calendar4');
    w={worker,uid:job.uid,gen:job.gen,alpacaGen:job.alpacaGen,ticker:job.input.ticker,history:job.input.bars,seq:0};dpAnalysisWorkerState=w;
    worker.onmessage=e=>{
     if(dpAnalysisWorkerState!==w)return;

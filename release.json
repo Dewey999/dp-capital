@@ -1,8 +1,8 @@
 {
-  "version": "20261224.123618.390",
+  "version": "20261224.131941.819",
   "notes": [
-    "Speed up repeat selections and Historical Validation with session-checked reuse.",
-    "Reduce unnecessary chart redraws while safeguarding quote freshness, provider limits, account-specific history and SEC data."
+    "Reduce redundant completed-session calendar and chart work while retaining exact engine and quote behavior.",
+    "Avoid unnecessary overview card reconstruction and clear signed-out quote nodes before account changes."
   ],
-  "fingerprint": "c9df333b664e226d7ebde84d9a42003a525123d0d0c8975d8724b51504ec16be"
+  "fingerprint": "07e6a409129ab203388977951d45578a4dee94f37494b9436f5abe70d5a8df40"
 }

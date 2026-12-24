@@ -67,7 +67,9 @@ function expectedCompleted(now,count=61){
  for(let t=dateMs(today);days.length<count;t-=DAY){
   const day=key(t),isSession=session(day);
   if(isSession===null)return null;
-  if(isSession&&closeTime(day)<=now)days.push(day);
+  // Only today's New York session can still be incomplete. All earlier
+  // local dates precede now; avoid converting open/close on each prior day.
+  if(isSession&&(day!==today||closed))days.push(day);
  }
  completedWindow={today,closed,days:days.reverse()};
  return days.slice();
