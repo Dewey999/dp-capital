@@ -1,0 +1,7 @@
+2026-12-24T14:36:16Z smoke_fundamental started
+2026-12-24T14:36:54Z smoke_sec_history started
+2026-12-24T14:38:39Z smoke_market_calendar started
+2026-12-24T14:38:51Z smoke_observation_panel started
+2026-12-24T14:38:57Z journal_pointer_witness started
+2026-12-24T14:39:34Z journal_keyboard started
+2026-12-24T14:39:52Z multitab started

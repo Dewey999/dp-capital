@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "orders": [
+    [
+      "p3",
+      "p2",
+      "main",
+      "p4",
+      "p3copy",
+      "p1"
+    ],
+    [
+      "p1",
+      "p3copy",
+      "p4",
+      "main",
+      "p2",
+      "p3"
+    ],
+    [
+      "main",
+      "p3",
+      "p3copy",
+      "p2",
+      "p1",
+      "p4"
+    ],
+    [
+      "p4",
+      "p1",
+      "p2",
+      "p3copy",
+      "p3",
+      "main"
+    ],
+    [
+      "p3copy",
+      "main",
+      "p1",
+      "p3",
+      "p4",
+      "p2"
+    ],
+    [
+      "p2",
+      "p4",
+      "p3",
+      "p1",
+      "main",
+      "p3copy"
+    ]
+  ],
+  "seed": 202612245,
+  "mode": "concurrent",
+  "loops": 1,
+  "DPR": 2,
+  "sourceSHA256": {
+    "main": {
+      "version": "20261224.075442.812",
+      "releaseFingerprint": "3b3e0263486e61b13460a795b896096b98dc5be8000578a136f8891ddce2a7df",
+      "files": {
+        "analysis-worker-refactor.js": "91fb4519bc045f640da9ea16ba5d7d089d38d39c01ab6b709f32400acf078ffb",
+        "assets/css/base.css": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1",
+        "assets/css/desktop-layout.css": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+        "assets/css/market-calendar.css": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6",
+        "assets/css/market-final.css": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc",
+        "assets/css/market-layout.css": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330",
+        "assets/css/price-chart.css": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68",
+        "assets/css/workspace-initial.css": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7",
+        "assets/css/workspace.css": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "assets/js/exchange-calendar.js": "6d0b3ed2182bfa254c3ed9ebcaa726f694cda74001b8eca169c527ed1e6a7e25",
+        "assets/js/journal-notes.js": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de",
+        "assets/js/journal.js": "66c1eb167d3af9be8a15be6f46a50e64ebe53fceed8c1d38c96584dec9906387",
+        "assets/js/market-calendar.mjs": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959",
+        "assets/js/market-intelligence.js": "32866ca3b6990f982f55484777d9fd706344ee5b0e14b09216dd4bec6c20c0c0",
+        "assets/js/price-chart.js": "939656e069b892768b769aba19293e44fc8b4a5a8e2a4b32d38bee66fa9b86c8",
+        "assets/js/software-update.js": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba",
+        "index.html": "aa9f9a03eee1c9fbac6d3467962cca653035307518fcef23e8442c4062ad1850",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "release.json": "ff359d4a2473cd694096f8edefa3d3d0bb28c14500a6e1071bd388f15348aca9"
+      }
+    },
+    "p1": {
+      "version": "20261224.120438.076",
+      "releaseFingerprint": "bc046aa8fde3cda1201a9b70df2d462af2939b373f2a972acdf327487f744ff7",
+      "files": {
+        "analysis-worker-refactor.js": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50",
+        "assets/css/base.css": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1",
+        "assets/css/desktop-layout.css": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+        "assets/css/market-calendar.css": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6",
+        "assets/css/market-final.css": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc",
+        "assets/css/market-layout.css": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330",
+        "assets/css/price-chart.css": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68",
+        "assets/css/workspace-initial.css": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7",
+        "assets/css/workspace.css": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "assets/js/exchange-calendar.js": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+        "assets/js/journal-notes.js": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de",
+        "assets/js/journal.js": "be6a3d88f75f146145ab4e3c884977857d9e5bb9ab760d7eac63b8bf42daedb4",
+        "assets/js/market-calendar.mjs": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959",
+        "assets/js/market-intelligence.js": "8a15162abb86568b54a29d7da71db6b76e40942ef01593f3836c5c127a291ce0",
+        "assets/js/price-chart.js": "e52f6dd72cd6a200cbc9ce7aed3cdb232d94fd5216900a2d75e47cabdebaf2bb",
+        "assets/js/software-update.js": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba",
+        "index.html": "025db1062a730d210bf74262d0006b3ab3752e59ecdb683493c2c158ee7fd2c3",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "release.json": "12c6501299eac1c4d6d7e69d14ea216af01a05de37ff275734951bdaf7d2cf3d"
+      }
+    },
+    "p2": {
+      "version": "20261224.123618.390",
+      "releaseFingerprint": "c9df333b664e226d7ebde84d9a42003a525123d0d0c8975d8724b51504ec16be",
+      "files": {
+        "analysis-worker-refactor.js": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50",
+        "assets/css/base.css": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1",
+        "assets/css/desktop-layout.css": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+        "assets/css/market-calendar.css": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6",
+        "assets/css/market-final.css": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc",
+        "assets/css/market-layout.css": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330",
+        "assets/css/price-chart.css": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68",
+        "assets/css/workspace-initial.css": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7",
+        "assets/css/workspace.css": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "assets/js/exchange-calendar.js": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+        "assets/js/journal-notes.js": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de",
+        "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "assets/js/market-calendar.mjs": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959",
+        "assets/js/market-intelligence.js": "31aa1a0a35572ea892003a4799450e9acf5ca7908dcd7bc65cacd3b7d0325a49",
+        "assets/js/price-chart.js": "2b679c0fa977e32f7cd05d048cf48d86fc3c2e45f9bf30bfad229e8909058d2e",
+        "assets/js/software-update.js": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba",
+        "index.html": "a08ba5debc68c954f6fff318012660ec5f264d8a0b33ea27a10c1825d8a61344",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "release.json": "65bf5904a0f1b9abf9d51fe5acbe78c94cc6e5857ca4dddaa888ab9f0f6f06b4"
+      }
+    },
+    "p3": {
+      "version": "20261224.131941.819",
+      "releaseFingerprint": "07e6a409129ab203388977951d45578a4dee94f37494b9436f5abe70d5a8df40",
+      "files": {
+        "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+        "assets/css/base.css": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1",
+        "assets/css/desktop-layout.css": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+        "assets/css/market-calendar.css": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6",
+        "assets/css/market-final.css": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc",
+        "assets/css/market-layout.css": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330",
+        "assets/css/price-chart.css": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68",
+        "assets/css/workspace-initial.css": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7",
+        "assets/css/workspace.css": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "assets/js/journal-notes.js": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de",
+        "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "assets/js/market-calendar.mjs": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959",
+        "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+        "assets/js/price-chart.js": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+        "assets/js/software-update.js": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba",
+        "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "release.json": "d01f81380a4d83c873754732adee3dd499447816f469f60a60a58dc2daa05885"
+      }
+    },
+    "p4": {
+      "version": "20261224.143550.415",
+      "releaseFingerprint": "421c91c7a0910d8a9e479fd2b9e401b88c843f46e9782dcad1cc222da9852f21",
+      "files": {
+        "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+        "assets/css/base.css": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1",
+        "assets/css/desktop-layout.css": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+        "assets/css/market-calendar.css": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6",
+        "assets/css/market-final.css": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc",
+        "assets/css/market-layout.css": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330",
+        "assets/css/price-chart.css": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68",
+        "assets/css/workspace-initial.css": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7",
+        "assets/css/workspace.css": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "assets/js/journal-notes.js": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de",
+        "assets/js/journal.js": "2e7d9bd38c9875079c18d09ebcdcbd9cf4ea851083a5687b662c9aa4ab750af3",
+        "assets/js/market-calendar.mjs": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959",
+        "assets/js/market-intelligence.js": "5015e286cefab3ceb166cfd3d511e40d792a291af6179d825089771a654cf8e5",
+        "assets/js/price-chart.js": "7850dfe8fbf92ab66356e3e1c415fdeeb2ac75c4c65cc4021560a7ec838d1c8e",
+        "assets/js/software-update.js": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba",
+        "index.html": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "release.json": "2871492d58b387950de202ccbe8dc9cf2d25e923850f420eb0ca5432f1e3bf6a"
+      }
+    },
+    "p3copy": {
+      "version": "20261224.131941.819",
+      "releaseFingerprint": "07e6a409129ab203388977951d45578a4dee94f37494b9436f5abe70d5a8df40",
+      "files": {
+        "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+        "assets/css/base.css": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1",
+        "assets/css/desktop-layout.css": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+        "assets/css/market-calendar.css": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6",
+        "assets/css/market-final.css": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc",
+        "assets/css/market-layout.css": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330",
+        "assets/css/price-chart.css": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68",
+        "assets/css/workspace-initial.css": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7",
+        "assets/css/workspace.css": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "assets/js/journal-notes.js": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de",
+        "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "assets/js/market-calendar.mjs": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959",
+        "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+        "assets/js/price-chart.js": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+        "assets/js/software-update.js": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba",
+        "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "release.json": "d01f81380a4d83c873754732adee3dd499447816f469f60a60a58dc2daa05885"
+      }
+    }
+  },
+  "fixtureSHA256": {
+    "perf/phase3-market-replay.py": "0633536f4f56bad28c7189a1080dd85780ae252cc9bd803562e586162a333dd5",
+    "tests/benchmark_selection.py": "1189486387f9b29d275249b2acdb8db26fb91defb1057960b05f3489ca093476",
+    "perf/phase3-concurrent-scenario.js": "4fa99646f51b02edc59cf30a372ec9f6ba9d63849f822df851bb31e37eb0d5c3"
+  },
+  "runnerSHA256": "1b462d069459e993a43601bf37598f8d50d82ce5e3d050d8c5eaec95accd6504",
+  "host": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "kernel": "6.18.64",
+    "logicalAffinityCount": 9,
+    "cgroupCPU": null,
+    "cgroupMem": null,
+    "python": "3.12.16"
+  },
+  "browser": "Google Chrome for Testing 151.0.7922.34",
+  "browserBinarySHA256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f",
+  "playwright": "Version 1.62.0",
+  "isolation": "lo-only namespace, no real account/provider; Phase 3 offline mock replay; fresh process/context per arm",
+  "sampling": "One balanced six-block campaign or two prespecified six-block campaigns, randomized label+row order. p3copy executes identical Phase 3 files in a separate browser process. No relabeling, retries or exclusion based on latency."
+}

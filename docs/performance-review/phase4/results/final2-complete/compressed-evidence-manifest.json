@@ -1,0 +1,14 @@
+{
+  "trials.jsonl": {
+    "bytes": 134491,
+    "sha256": "4fb72bda129a903830c538bc7983e8049b2e154368bb064999b5dcf75cf39062",
+    "gzipBytes": 13004,
+    "gzipSHA256": "0643f9b501a23a50a93a72a149ed8cb58f634c990a790e83c2a170d5b8d690c5"
+  },
+  "summary.json": {
+    "bytes": 72689,
+    "sha256": "27c603b1b7331d3f25c3898bfe7fc9c707554c2b5943453b7c424f741595adef",
+    "gzipBytes": 5499,
+    "gzipSHA256": "83a92335989a1463e6741bf714cea2546d5d43955e4021a93fc8dfc47af10dd6"
+  }
+}

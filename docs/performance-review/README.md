@@ -75,3 +75,7 @@ See [Phase 2 review](phase2/README.md), [independent browser comparison](phase2/
 See [complete Phase 3 research and reproduction index](phase3/README.md), [four-way qualification and verdict](phase3/Qualification.md), and [owner-dependent release gates](phase3/Release-Phase3.md). Prior branches and measurements remain intact. No production merge or deployment.
 
 - [Phase 4 stabilization](phase4/README.md) — isolated investigation from the frozen Phase 3 checkpoint.
+
+## Phase 4 final checkpoint
+
+Corrected public runtime `41f810a92c0994fb820035e1497206e066b90542` retains prior performance improvements, fixes inherited provider/portfolio races, and preserves V5.1.1/SEC assets. Available offline tests and matched five-version research complete; deployment **NO-GO** with native/live and concurrent timing gates outstanding. Read [Phase 4 review](phase4/README.md).
