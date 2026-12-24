@@ -1,8 +1,8 @@
 {
-  "version": "20261224.060443.823",
+  "version": "20261224.061313.972",
   "notes": [
-    "Recovered verified revenue history for HOOD, COIN and MSTR and cash flow figures where available.",
-    "Added SEC prospectus history for ANT and SPCX in Company Information."
+    "Show saved SEC statements while fresh data loads and identify the date of the saved report.",
+    "Reduce duplicate SEC requests and keep verified history visible through temporary outages."
   ],
-  "fingerprint": "ab4744d466d92251b16ad2769e9898a1ca853514f6f71aedff645c80b2e6e642"
+  "fingerprint": "099fe8acb75388947b6f821a678dcf1670333ada188b54ae0e7ac2532f273795"
 }

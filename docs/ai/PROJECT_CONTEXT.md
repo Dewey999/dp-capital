@@ -118,3 +118,5 @@ Account menu includes Software Update below API connections and above Sign out. 
 The local Phase 19 research replay uses Phase 20 commit 1c7163d as its comparator. See research19/README.md and protocol.md for scope. The issuer mappings are bounded through September 2026. No deployment is implied.
 
 The subsequent owner-approved release integrates the SEC accounting changes and two date-specific prospectus supplements. The browser accepts these only for matching verified SEC core responses. Revalidate the data and integrity hashes before changing dates or filing scopes.
+
+Company Information serves dated public SEC history while refreshing. The existing per-account memory cache can supply a last successful statement for up to one day in the current session. The 17 reviewed issuer files are first-open aids with explicit as-of dates. They are not a scheduled feed. Never replace a live statement, combine financial periods across snapshots or use history to satisfy a successful network refresh.
