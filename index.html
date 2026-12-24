@@ -6,7 +6,7 @@
 <title>DP Capital — Trading & Intelligence</title>
 <link rel="icon" type="image/svg+xml" href="assets/dp-favicon.svg?v=1">
 <meta name="application-version" content="2.0">
-<meta name="dp-build" content="20261224.171353.785">
+<meta name="dp-build" content="20261224.173227.180">
 <meta name="referrer" content="no-referrer">
 
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js">
 <link rel="preload" as="script" href="assets/js/journal.js?v=google-login-1-fundamental-20-terminal5">
-<link rel="preload" as="script" href="assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-6-val3">
+<link rel="preload" as="script" href="assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-6-val3-panel1">
 <link rel="preload" as="script" href="assets/js/account-and-watchlist.js?v=google-login-1">
 <link rel="preload" as="script" href="assets/js/price-chart.js?v=26">
 <link rel="preload" as="script" href="assets/js/exchange-calendar.js?v=4">
@@ -29,7 +29,7 @@
 <link rel="preload" as="script" href="client-services.js?v=livequotes2">
 <link rel="preload" as="style" href="assets/css/workspace-initial.css?v=header-controls1">
 <link rel="preload" as="style" href="assets/css/workspace.css?v=watch-toolbar2">
-<link rel="preload" as="style" href="assets/css/desktop-layout.css?v=fundamental-20-release1">
+<link rel="preload" as="style" href="assets/css/desktop-layout.css?v=fundamental-20-release1-panel1">
 <link rel="preload" as="style" href="assets/css/market-layout.css?v=claude-strikes-1-fundamental-20-release1">
 <link rel="preload" as="style" href="assets/css/market-final.css?v=watch-cards6">
 <link rel="preload" as="style" href="assets/css/price-chart.css?v=valuation-header-1">
@@ -86,10 +86,10 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 
 
 <div class="pro-page" data-page="market"><div aria-label="Market Overview" class="dp-overview" id="dpOverview" role="region"><div class="pro-stat">SPY · S&amp;P 500 proxy<strong>—</strong></div><div class="pro-stat">QQQ · Nasdaq-100 proxy<strong>—</strong></div><div class="pro-stat">BTC/USD · Bitcoin<strong>—</strong></div><div class="pro-stat">ETH/USD · Ethereum<strong>—</strong></div></div><dialog id="dpOverviewEditor" aria-labelledby="dpOverviewEditorTitle"><div class="dp-oe-head"><h2 id="dpOverviewEditorTitle">Edit Market Overview</h2><button type="button" id="dpOverviewEditorClose" aria-label="Close editor" title="Close">×</button></div><div id="dpOverviewSlots" aria-label="Overview cards"></div><div class="dp-oe-search"><label for="dpOverviewQuery" id="dpOverviewQueryLabel">Replace card</label><input id="dpOverviewQuery" type="search" maxlength="100" autocomplete="off" placeholder="Search company or ticker"><div id="dpOverviewResults" aria-label="Search suggestions"></div><small id="dpOverviewStatus" role="status"></small></div><div class="dp-oe-actions"><button type="button" id="dpOverviewReset">Reset to default</button><button type="button" id="dpOverviewSave" class="primary">Save changes</button></div></dialog><aside id="earnPanel" class="pro-card" role="region" aria-labelledby="earnPanelTitle" hidden>
-  <header id="earnDrag"><span aria-hidden="true">⠿</span><strong id="earnPanelTitle">Company Information</strong><span id="fiHeaderTicker"></span><button id="earnClose" type="button" aria-label="Close Company Information">×</button></header>
+  <header id="earnDrag"><span aria-hidden="true">⠿</span><strong id="earnPanelTitle">Company</strong><span id="fiHeaderTicker"></span><button id="earnClose" type="button" aria-label="Close Company Information">×</button></header>
   <div id="earnBody">
     <section class="fi-card fi-earnings" aria-label="Upcoming earnings">
-      <div class="fi-heading"><h3>Upcoming earnings</h3><button id="fiEarningsDetails" type="button" aria-controls="fiUpcomingDisclosure" aria-expanded="false">Details <span aria-hidden="true">›</span></button></div>
+      <div class="fi-heading"><h3>Next earnings</h3><button id="fiEarningsDetails" type="button" aria-controls="fiUpcomingDisclosure" aria-expanded="false">Details <span aria-hidden="true">›</span></button></div>
       <div class="fi-upcoming-date"><strong id="earnRelease">—</strong><small id="earnTiming"></small><small id="earnCountdown">—</small><small id="earnQuarter"></small></div>
       <div class="fi-estimate-grid" role="group" aria-label="Upcoming analyst estimates">
         <button type="button" data-fi-estimate="dilutedEps" aria-controls="fiUpcomingDisclosure" aria-expanded="false"><small>EPS estimate</small><strong id="fiEstimateEps">N/A</strong><span id="fiEstimateEpsGrowth">—</span></button>
@@ -105,16 +105,16 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
       <small id="earnLoadStatus" role="status"></small>
     </section>
     <section class="fi-card fi-metrics" aria-label="Financial overview and valuation">
-      <div class="fi-heading fi-metric-heading"><h3>Financial overview</h3><div class="fi-tabs" role="group" aria-label="Financial period"><button type="button" data-fi-period="quarterly" aria-pressed="true">Quarterly</button><button type="button" data-fi-period="annual" aria-pressed="false">Annual</button></div></div><div class="fi-metric-grid" role="group" aria-label="Financial overview metrics"><button type="button" class="fi-metric" data-fi-series="revenue" aria-pressed="true" aria-controls="fiChart"><small>Revenue</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="netIncome" aria-pressed="false" aria-controls="fiChart"><small>Net income</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="dilutedEps" aria-pressed="false" aria-controls="fiChart"><small>Diluted EPS</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="netMargin" aria-pressed="false" aria-controls="fiChart"><small>Net margin</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button></div>
-      <h3>Valuation &amp; financial health</h3><div class="fi-metric-grid" role="group" aria-label="Valuation and financial health metrics"><button type="button" class="fi-metric" data-fi-series="pe" aria-pressed="false" aria-controls="fiChart"><small>P/E TTM</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="cash" aria-pressed="false" aria-controls="fiChart"><small>Cash</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="debt" aria-pressed="false" aria-controls="fiChart"><small>Total debt</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="fcf" aria-pressed="false" aria-controls="fiChart"><small>Free cash flow</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button></div>
+      <div class="fi-heading fi-metric-heading"><h3>Financials</h3><small id="fiPeriodEnd"></small><div class="fi-tabs" role="group" aria-label="Financial period"><button type="button" data-fi-period="quarterly" aria-pressed="true">Quarterly</button><button type="button" data-fi-period="annual" aria-pressed="false">Annual</button></div></div><div class="fi-metric-grid" role="group" aria-label="Financial overview metrics"><button type="button" class="fi-metric" data-fi-series="revenue" aria-pressed="true" aria-controls="fiChart"><small>Revenue</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="netIncome" aria-pressed="false" aria-controls="fiChart"><small>Net income</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="dilutedEps" aria-pressed="false" aria-controls="fiChart"><small>Diluted EPS</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="netMargin" aria-pressed="false" aria-controls="fiChart"><small>Net margin</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button></div>
+      <h3>Valuation &amp; cash flow</h3><div class="fi-metric-grid" role="group" aria-label="Valuation and financial health metrics"><button type="button" class="fi-metric" data-fi-series="pe" aria-pressed="false" aria-controls="fiChart"><small>P/E TTM</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="cash" aria-pressed="false" aria-controls="fiChart"><small>Cash</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="debt" aria-pressed="false" aria-controls="fiChart"><small>Total debt</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button><button type="button" class="fi-metric" data-fi-series="fcf" aria-pressed="false" aria-controls="fiChart"><small>Free cash flow</small><strong data-fi-value>N/A</strong><span data-fi-basis>—</span></button></div>
       <div class="fi-heading fi-chart-heading"><h3 id="fiChartTitle">Revenue history</h3></div>
-      <small id="fiRevenueBasis"></small><div class="fi-chart" id="fiChart"></div><small id="fiChartDetail" role="status"></small><div class="fi-source-links" id="fiChartSources"></div>
+      <div class="fi-chart" id="fiChart"></div><details class="fi-notes"><summary>Chart details &amp; sources</summary><small id="fiRevenueBasis"></small><small id="fiChartDetail" role="status"></small><div class="fi-source-links" id="fiChartSources"></div></details>
       <small id="fiMetricFreshness" class="fi-data-warning" hidden></small>
-      <div class="fi-load"><small id="fiLoadStatus" role="status">Company data available on request.</small><button id="fiLoad" type="button">Load full fundamentals</button></div>
+      <div class="fi-load"><details class="fi-notes" id="fiStatusNotes"><summary>Data status</summary><small id="fiLoadStatus" role="status">Company data available on request.</small></details><button id="fiLoad" type="button">Load fundamentals</button></div>
 
 
     </section>
-    <details class="fi-disclosure" id="fiHistoryDisclosure" data-fi-pending="true"><summary>Historical earnings &amp; reactions</summary><section class="fi-card">
+    <details class="fi-disclosure" id="fiHistoryDisclosure" data-fi-pending="true"><summary>Earnings history</summary><section class="fi-card">
     <h3>Historical EPS · actual vs estimate</h3><small id="fiEpsBasis"></small>
     <div id="earnMetrics" role="group" aria-label="Financial metric"></div>
     <canvas id="earnChart" height="140" role="img" hidden></canvas>
@@ -507,7 +507,7 @@ resumeClock();
 
 <dialog id="dpUpdateDialog" aria-labelledby="dpUpdateTitle">
  <div class="dp-update-heading"><h3 id="dpUpdateTitle">Software Update</h3><form method="dialog"><button type="submit" aria-label="Close software update" class="dp-update-close">×</button></form></div>
- <p>Current version <strong id="dpUpdateCurrent">20261224.171353.785</strong></p>
+ <p>Current version <strong id="dpUpdateCurrent">20261224.173227.180</strong></p>
  <p id="dpUpdateStatus" role="status" aria-live="polite">Checking for updates…</p>
  <section id="dpUpdateNotes" hidden><h4 id="dpUpdateNotesTitle">Release notes</h4><ul id="dpUpdateNotesList"></ul></section>
  <p id="dpUpdateWarning" hidden>Finish any unsaved edits or active research before reloading. Saved account settings and credentials are not cleared.</p>
@@ -587,9 +587,9 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 </script>
 
 
-<script src="assets/js/price-chart.js?v=26"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-6-val3" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/price-chart.js?v=26"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-6-val3-panel1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 <script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/workspace-initial.css?v=header-controls1"><link rel="stylesheet" href="assets/css/workspace.css?v=watch-toolbar2"></body>
-<link rel="stylesheet" href="assets/css/desktop-layout.css?v=fundamental-20-release1">
+<link rel="stylesheet" href="assets/css/desktop-layout.css?v=fundamental-20-release1-panel1">
 <script id="dp-desktop-fit-measure">
 (()=>{let pending=false;const fit=()=>{pending=false;const grid=document.querySelector('#proApp .v909-research-grid');if(!grid||!grid.getClientRects().length||innerWidth<1000)return;const card=grid.closest('.pro-card');if(!card)return;const cs=getComputedStyle(card);const inset=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderBottomWidth)||0);const h=Math.max(160,Math.floor(document.documentElement.clientHeight-(grid.getBoundingClientRect().top+window.scrollY)-inset-20));const v=h+'px';if(grid.style.getPropertyValue('--dp-grid-fit')!==v)grid.style.setProperty('--dp-grid-fit',v);};const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(fit);}};const start=()=>{const grid=document.querySelector('#proApp .v909-research-grid');if(!grid)return;const ro=new ResizeObserver(schedule);ro.observe(grid);for(const el of document.querySelectorAll('.topbar,#dpOverview,#proApp'))ro.observe(el);const mo=new MutationObserver(schedule);for(let el=grid;el;el=el.parentElement)mo.observe(el,{attributes:true,attributeFilter:['hidden','class']});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);schedule();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();
 </script>

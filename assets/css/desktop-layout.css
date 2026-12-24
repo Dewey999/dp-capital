@@ -244,3 +244,10 @@ html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{height:var(--dp-gr
  #earnBody .fi-estimate-grid button{min-height:44px!important}
  #earnBody .fi-disclosure>summary{min-height:40px}
 }
+
+#earnBody .fi-notes,#earnBody #fiPeriodEnd{font-size:11px;color:var(--muted)}
+#earnBody .fi-notes{min-width:0;overflow-wrap:anywhere}
+#earnBody .fi-notes summary{cursor:pointer;padding:5px 0}
+#earnBody .fi-notes small{font-size:inherit;line-height:1.45}
+#earnBody .fi-load .fi-notes{flex:1 1 160px}
+#earnBody #fiLoad{margin-left:auto}

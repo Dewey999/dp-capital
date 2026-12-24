@@ -410,3 +410,6 @@ Cloud Shell output confirms both services ACTIVE with all traffic on latest revi
 
 ### 2026-12-24 Faster valuation header
 Baseline and rollback 0958dd9. Local mock request start 759 to 152 ms. Rapid changes inside 150 ms coalesce. Slower switches may generate more requests. Passed 209 Node tests, 5 Python valuation tests and Chromium smoke. Release authorized, Pages verification pending.
+
+### 2026-12-24 — Company panel copy
+Baseline and rollback 9ac51f9. Shortened labels, grouped matching dates and collapsed chart sources and request details. Offline Chromium smoke_fundamental.py and smoke_sec_history.py passed. No production release. Next step is owner review.
