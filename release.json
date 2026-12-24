@@ -1,7 +1,7 @@
 {
-  "version": "20261224.173227.180",
+  "version": "20261224.174418.565",
   "notes": [
-    "Simplified company financials and grouped chart details and sources."
+    "The Company panel now stands out from the chart with a navy header, blue divider and stronger shadow."
   ],
-  "fingerprint": "3e2472c974e07f57ec1aad5431ea15922a7856e2606be13e7fdce577f311731b"
+  "fingerprint": "6f5b305b4b3d4deecdad89a67c83dadf9856d6d718c09c68d2a0a0a4c2ef57f6"
 }
