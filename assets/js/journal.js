@@ -2279,9 +2279,17 @@ function paintWatchlist() {
     if (nodes.delta.className !== 'q-sub '+direction) nodes.delta.className = 'q-sub '+direction;
     const id = flash ? String(flash.id) : '';
     if (nodes.price.dataset.flash !== id) {
-      nodes.price.classList.remove('dp-price-up','dp-price-dn');
+      // The alternating keyframes restart a same-direction flash without
+      // removing and adding the same direction class on every tick.
+      const directionClass = flash ? 'dp-price-'+flash.dir : '';
+      if (nodes.flashClass && nodes.flashClass !== directionClass)
+        nodes.price.classList.remove(nodes.flashClass);
       nodes.price.dataset.flash = id;
-      if (flash) dpStartPriceFlash(nodes.price,'dp-price-'+flash.dir);
+      if (directionClass) {
+        nodes.price.classList.toggle('dp-flash-alt');
+        if (nodes.flashClass !== directionClass) nodes.price.classList.add(directionClass);
+      }
+      nodes.flashClass = directionClass;
     }
   }
 }

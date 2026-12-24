@@ -582,7 +582,7 @@ function dpAnalysisSend(w,job){
 }
 function dpAnalysisSubmit(job){
  let w=dpAnalysisWorkerState;
- if(w&&(w.uid!==job.uid||w.gen!==job.gen||w.alpacaGen!==job.alpacaGen||w.ticker!==job.input.ticker||w.history!==job.input.bars)){dpAnalysisStop();w=null;}
+ if(w&&(w.uid!==job.uid||w.gen!==job.gen||w.alpacaGen!==job.alpacaGen||(w.busy&&(w.ticker!==job.input.ticker||w.history!==job.input.bars)))){dpAnalysisStop();w=null;}
  if(!w){
   try{
    const worker=new Worker('analysis-worker-refactor.js?v=v5.1.1-history3');
@@ -603,6 +603,11 @@ function dpAnalysisSubmit(job){
    worker.onerror=()=>dpAnalysisFallback(w);worker.onmessageerror=()=>dpAnalysisFallback(w);
   }catch{dpAnalysisWorkerDisabled=true;dpPaintSynchronous(job.input,job.now);return;}
  }
+ // Idle workers accept a replacement frozen dataset. Never carry a
+ // pending job, or reuse a worker across account/credential generations.
+ if(w.ticker!==job.input.ticker||w.history!==job.input.bars){
+  w.rows=null;w.ticker=job.input.ticker;w.history=job.input.bars;
+ }
  w.latest=job;
  if(w.busy){w.queued=job;return;}
  dpAnalysisSend(w,job);
@@ -620,7 +625,10 @@ function renderOptions(){
 
  const input=dpAnalysisInput(),now=Date.now();
  if(!input.ticker||!input.bars.length||!sameUser(activeUid)||typeof Worker!=='function'||dpAnalysisWorkerDisabled){
-  dpAnalysisStop();dpPaintSynchronous(input,now);return;
+  const idle=dpAnalysisWorkerState;
+  if(!idle||idle.busy||!sameUser(idle.uid)||idle.gen!==dpCredentialGeneration||
+     idle.alpacaGen!==dpAlpacaGeneration||dpAnalysisWorkerDisabled)dpAnalysisStop();
+  dpPaintSynchronous(input,now);return;
  }
  const previous=dpLastPainted;
  if(!previous||previous.uid!==activeUid||previous.s.ticker!==input.ticker||previous.s.inputs.expiration!==input.inputs.expiration||!Number.isFinite(previous.s.spot)||(!input.quote&&previous.s.quote)||(dpStrikeView(previous.s).strikeBasis==='completed-close'&&dpExchange.state(now).market==='regular')||((now-Date.parse(input.quote?.asOf)>120000)&&previous.s.quote))dpStrikePending(input.inputs.dte,!previous||previous.uid!==activeUid||previous.s.ticker!==input.ticker||!Number.isFinite(previous.s.spot)||(!input.quote&&previous.s.quote));
