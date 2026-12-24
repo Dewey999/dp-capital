@@ -1,8 +1,9 @@
 {
-  "version": "20261224.142531.419",
+  "version": "20261224.143550.415",
   "notes": [
     "Stabilize quote request scopes and explicit rate-limit recovery; preserve provider safeguards.",
-    "Reduce redundant chart visibility and timeframe control work without changing calculations."
+    "Reduce redundant chart visibility and timeframe control work without changing calculations.",
+    "Synchronize portfolio identity before new market history is loaded."
   ],
-  "fingerprint": "2cd9c8cc067fe631021b1b3681b69b825c3ae9c9bd4740031bdc4b068a9b7a36"
+  "fingerprint": "421c91c7a0910d8a9e479fd2b9e401b88c843f46e9782dcad1cc222da9852f21"
 }

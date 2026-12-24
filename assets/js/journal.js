@@ -297,8 +297,10 @@ function updateAccountSelect() {
 }
 
 function switchAccount() {
+  const previousAccount = currentAccount;
   currentAccount = document.getElementById("accountSelect").value;
   saveAccountChoice(currentAccount);
+  if (currentAccount !== previousAccount) document.dispatchEvent(new Event("dpJournalPortfolioChanged"));
   render();
   syncWatchlistStream();
 }
