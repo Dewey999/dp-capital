@@ -401,3 +401,6 @@ smoke passed for NBIS, PLTR, TOST and cache expiry. Production not changed.
 Next review dated coverage and release frontend separately from live backend.
 Rollback reference a70d6a7 with fresh release metadata.
 Owner authorized publication of dashboard build 20261224.075442.812. Pages baseline verified at a70d6a7. Cloud API release requires separate serving access.
+
+### 2026-12-24 Valuation recovery
+Baseline and rollback 1eea251. Partial Finnhub snapshots now signal a bounded browser retry. Python valuation 5/5, Node 208/208 and mocked Chromium smoke passed. No deployment. Verify Edge on Windows and the live integration before release.

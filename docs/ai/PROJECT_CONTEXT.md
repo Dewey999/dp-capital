@@ -137,3 +137,6 @@ preparation and integrity checks before publishing updated pins and files.
 There is no scheduled refresh. Each request downloads only the chosen history.
 Annual-only 20-F/40-F coverage is limited to supported USD US-GAAP reports.
 The server integration requires a separate release from Pages.
+
+### 2026-12-24 Valuation recovery (pending)
+Incomplete Finnhub profile or metric responses bypass the server success cache. The selected header retries once after one minute, then waits five minutes before another render can retry. Nonpositive P/E remains unavailable.

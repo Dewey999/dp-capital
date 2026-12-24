@@ -63,3 +63,10 @@ test('clock reversal invalidates valuation TTL; no stale P/E mislabeled as curre
  f.advance(-1);f.select('AAA');assert.equal(f.el('dpValTrailing').textContent,'N/A');f.flush();assert.equal(f.requests.length,2);
  f.requests[1].resolve({...data(),peTtm:35});await tick();assert.equal(f.el('dpValTrailing').textContent,'35×');
 });
+test('partial valuation retries once while retaining cap',async()=>{
+ const f=fixture();f.select('AAA');f.flush();
+ f.requests[0].resolve({...data(),peTtm:null,retryable:true});await tick();
+ f.advance(60001);f.flush();f.flush();
+ assert.equal(f.requests.length,2);assert.equal(f.el('dpValCap').textContent,'$3.47T');
+ f.requests[1].resolve(data());await tick();assert.equal(f.el('dpValTrailing').textContent,'32.5×');
+});

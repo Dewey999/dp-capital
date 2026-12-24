@@ -61,6 +61,14 @@ class TestValuation(unittest.TestCase):
         self.assertEqual(r['peTtm'],25)
         self.assertEqual(len(self.calls),2)
 
+    def test_metric_outage_recovers(self):
+        good=self.metrics
+        self.metrics=RuntimeError("temporary")
+        request={"target":"TEST"}
+        self.assertTrue(valuation.fundamentals(request,"one")["retryable"])
+        self.metrics=good
+        self.assertEqual(valuation.fundamentals(request,"one")["peTtm"],30)
+
     def test_invalid_values(self):
         self.profile['currency']='CAD'
         self.metrics['metric']={'peTTM':-1,'peExclExtraTTM':25}

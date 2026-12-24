@@ -46,6 +46,9 @@ def fundamentals(data, uid):
     if not isinstance(ticker, str) or not TICKER.fullmatch(ticker):
         raise ValueError('Invalid stock symbol.')
 
+    class Incomplete(Exception):
+        pass
+
     def load():
         result = dict(ticker=ticker, source='Finnhub', marketCapUsd=None, peTtm=None,
                       peBasis=None, forwardEps=None)
@@ -63,7 +66,8 @@ def fundamentals(data, uid):
             result['marketCapUsd'] = positive(cap * 1_000_000)
         raw = fetch('/stock/metric', {'symbol':ticker, 'metric':'all'})
         metric = raw.get('metric')
-        if raw.get('symbol') == ticker and isinstance(metric, dict):
+        metric_symbol = raw.get('symbol')
+        if metric_symbol == ticker and isinstance(metric, dict):
             # Do not replace explicit nonpositive earnings with another definition.
             for field in ('peTTM', 'peExclExtraTTM', 'peBasicExclExtraTTM'):
                 if metric.get(field) is not None:
@@ -76,6 +80,15 @@ def fundamentals(data, uid):
         if usd and profile.get('country') == 'US':
             raw = fetch('/stock/eps-estimate', {'symbol':ticker, 'freq':'quarterly'})
             result['forwardEps'] = forward_eps(raw, ticker, dt.datetime.now(dt.timezone.utc).date())
+        # Keep partial snapshots out of the shared 30-minute success cache.
+        if (profile.get('ticker') != ticker or not profile.get('currency')
+                or (usd and result['marketCapUsd'] is None)
+                or not isinstance(metric, dict) or not metric
+                or metric_symbol != ticker):
+            raise Incomplete(result)
         return result
 
-    return cached(scope+('valuation-v1',ticker), 1800, load)
+    try:
+        return cached(scope+('valuation-v2',ticker), 1800, load)
+    except Incomplete as partial:
+        return dict(partial.args[0], retryable=True)

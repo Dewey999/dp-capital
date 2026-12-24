@@ -1,9 +1,7 @@
 {
-  "version": "20261224.143550.415",
+  "version": "20261224.165316.011",
   "notes": [
-    "Stabilize quote request scopes and explicit rate-limit recovery; preserve provider safeguards.",
-    "Reduce redundant chart visibility and timeframe control work without changing calculations.",
-    "Synchronize portfolio identity before new market history is loaded."
+    "Retry temporary Market Cap and trailing P/E outages while keeping available figures visible."
   ],
-  "fingerprint": "421c91c7a0910d8a9e479fd2b9e401b88c843f46e9782dcad1cc222da9852f21"
+  "fingerprint": "0f8648b1c42c93996e82dc7cd6fa3974cbf270229348915ffda806163d9d73ee"
 }

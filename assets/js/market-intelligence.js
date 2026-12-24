@@ -350,7 +350,8 @@ function dpRenderValuation(ticker){
  if(dpValFlight&&dpValFlight.ticker!==ticker)dpValCancel();
  const old=dpValCache.get(ticker),now=Date.now();
  if(old&&now>=old.at&&now-old.at<old.ttl){dpValPaint(old.data);return;}
- dpValPaint(null);
+ const retry=old?.retry && now>=old.at;
+ dpValPaint(retry?old.data:null);
  if(dpValFlight||marketBusy||app.hidden)return;
  const controller=new AbortController(),flight={ticker,controller,timer:null};
  dpValFlight=flight;
@@ -363,8 +364,18 @@ function dpRenderValuation(ticker){
    const r=await dpMarket('finn-valuation',{target:ticker},controller.signal);
    if(r.ticker===ticker&&r.source==='Finnhub'){data=r;ttl=1800000;}
   }catch{}
-  if(!active())return;
-  dpValFlight=null;dpValCache.delete(ticker);dpValCache.set(ticker,{data,ttl,at:Date.now()});
+  if(!active()){if(dpValFlight===flight)dpValFlight=null;return;}
+  // One delayed retry per failure cycle, including transport errors.
+  const failed=!data||data.retryable===true;
+  const schedule=failed&&!retry;
+  if(failed)ttl=schedule?60000:300000;
+  if(retry&&!data)data=old.data;
+  dpValFlight=null;dpValCache.delete(ticker);
+  const entry={data,ttl,at:Date.now(),retry:schedule};
+  dpValCache.set(ticker,entry);
+  if(schedule)setTimeout(()=>{
+   if(dpValCache.get(ticker)===entry&&marketContext?.ticker===ticker&&val('paTarget').toUpperCase()===ticker)dpRenderValuation(ticker);
+  },ttl);
   while(dpValCache.size>32)dpValCache.delete(dpValCache.keys().next().value);
   dpValPaint(data);
  },750);
