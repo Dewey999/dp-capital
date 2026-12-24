@@ -413,3 +413,6 @@ Baseline and rollback 0958dd9. Local mock request start 759 to 152 ms. Rapid cha
 
 ### 2026-12-24 — Company panel copy
 Baseline and rollback 9ac51f9. Shortened labels, grouped matching dates and collapsed chart sources and request details. Offline Chromium smoke_fundamental.py and smoke_sec_history.py passed. No production release. Next step is owner review.
+
+### 2026-12-24 — Company panel contrast
+Baseline 0dcf804. Added navy header, blue divider, stronger outline and shadow, and tinted earnings background. Updated CSS cache key. All 21 unified and fundamental refresh tests passed with full history. Offline smoke_fundamental.py passed on desktop and mobile in both modes. Owner approved release 20261224.174418.565. Verify live assets after merge. Roll back by reverting this change.

@@ -6,7 +6,7 @@
 <title>DP Capital — Trading & Intelligence</title>
 <link rel="icon" type="image/svg+xml" href="assets/dp-favicon.svg?v=1">
 <meta name="application-version" content="2.0">
-<meta name="dp-build" content="20261224.173227.180">
+<meta name="dp-build" content="20261224.174418.565">
 <meta name="referrer" content="no-referrer">
 
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -29,7 +29,7 @@
 <link rel="preload" as="script" href="client-services.js?v=livequotes2">
 <link rel="preload" as="style" href="assets/css/workspace-initial.css?v=header-controls1">
 <link rel="preload" as="style" href="assets/css/workspace.css?v=watch-toolbar2">
-<link rel="preload" as="style" href="assets/css/desktop-layout.css?v=fundamental-20-release1-panel1">
+<link rel="preload" as="style" href="assets/css/desktop-layout.css?v=fundamental-20-release1-panel2">
 <link rel="preload" as="style" href="assets/css/market-layout.css?v=claude-strikes-1-fundamental-20-release1">
 <link rel="preload" as="style" href="assets/css/market-final.css?v=watch-cards6">
 <link rel="preload" as="style" href="assets/css/price-chart.css?v=valuation-header-1">
@@ -507,7 +507,7 @@ resumeClock();
 
 <dialog id="dpUpdateDialog" aria-labelledby="dpUpdateTitle">
  <div class="dp-update-heading"><h3 id="dpUpdateTitle">Software Update</h3><form method="dialog"><button type="submit" aria-label="Close software update" class="dp-update-close">×</button></form></div>
- <p>Current version <strong id="dpUpdateCurrent">20261224.173227.180</strong></p>
+ <p>Current version <strong id="dpUpdateCurrent">20261224.174418.565</strong></p>
  <p id="dpUpdateStatus" role="status" aria-live="polite">Checking for updates…</p>
  <section id="dpUpdateNotes" hidden><h4 id="dpUpdateNotesTitle">Release notes</h4><ul id="dpUpdateNotesList"></ul></section>
  <p id="dpUpdateWarning" hidden>Finish any unsaved edits or active research before reloading. Saved account settings and credentials are not cleared.</p>
@@ -589,7 +589,7 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 
 <script src="assets/js/price-chart.js?v=26"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-6-val3-panel1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 <script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/workspace-initial.css?v=header-controls1"><link rel="stylesheet" href="assets/css/workspace.css?v=watch-toolbar2"></body>
-<link rel="stylesheet" href="assets/css/desktop-layout.css?v=fundamental-20-release1-panel1">
+<link rel="stylesheet" href="assets/css/desktop-layout.css?v=fundamental-20-release1-panel2">
 <script id="dp-desktop-fit-measure">
 (()=>{let pending=false;const fit=()=>{pending=false;const grid=document.querySelector('#proApp .v909-research-grid');if(!grid||!grid.getClientRects().length||innerWidth<1000)return;const card=grid.closest('.pro-card');if(!card)return;const cs=getComputedStyle(card);const inset=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderBottomWidth)||0);const h=Math.max(160,Math.floor(document.documentElement.clientHeight-(grid.getBoundingClientRect().top+window.scrollY)-inset-20));const v=h+'px';if(grid.style.getPropertyValue('--dp-grid-fit')!==v)grid.style.setProperty('--dp-grid-fit',v);};const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(fit);}};const start=()=>{const grid=document.querySelector('#proApp .v909-research-grid');if(!grid)return;const ro=new ResizeObserver(schedule);ro.observe(grid);for(const el of document.querySelectorAll('.topbar,#dpOverview,#proApp'))ro.observe(el);const mo=new MutationObserver(schedule);for(let el=grid;el;el=el.parentElement)mo.observe(el,{attributes:true,attributeFilter:['hidden','class']});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);schedule();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();
 </script>

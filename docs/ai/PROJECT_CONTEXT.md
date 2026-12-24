@@ -145,3 +145,5 @@ Incomplete Finnhub profile or metric responses bypass the server success cache. 
 Wait 150 ms after selection settles. Reuse unchanged snapshots and refresh the overview once per workspace render. Provider and recovery behavior unchanged.
 
 Company panel (2026-12-24, pending release). Financials shows the shared period once. Keep exceptions and freshness warnings visible. Chart details and data status expand on demand.
+
+Company panel styling (2026-12-24, approved for release). The navy drag header, blue divider, panel shadow and tinted earnings card distinguish the floating panel from the chart in both modes.
