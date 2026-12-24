@@ -311,6 +311,37 @@ with sync_playwright() as pw:
     page.wait_for_timeout(80)
     assert readout.is_hidden()
     assert page.locator('#dpPcCanvas').bounding_box()==box
+ # Simulate a watchlist burst with distinct synthetic provider snapshots.
+ page.evaluate("""()=>{
+  window.headerCalls=[];
+  const original=dpMarket;
+  dpMarket=async(name,body,...rest)=>{
+   const ticker=body.target;
+   if(name==='market'||name==='intraday')return {...await original(name,body,...rest),ticker};
+   if(name==='finn-search')return {candidates:[]};
+   if(name==='finn-quotes')return {quotes:{}};
+   if(!['finn-earnings','finn-valuation'].includes(name))return original(name,body,...rest);
+   headerCalls.push([ticker,name]);
+   const n=ticker.charCodeAt(1)-64;
+   return name==='finn-earnings'?{...body,ticker,events:[{date:new Date(Date.parse(body.from)+n*86400000).toISOString().slice(0,10)}]}:
+    {ticker,source:'Finnhub',marketCapUsd:n*1e9,peBasis:'peTTM',peTtm:n};
+  };
+  window.switchHeader=t=>{
+   const input=document.getElementById('paTarget');
+   input.value=t;input.dispatchEvent(new Event('input'));
+   document.getElementById('paFetch').click();
+  };
+ }""")
+ for c in 'ABCDEFGHIJKLMNOPQRST':
+    page.evaluate('t=>switchHeader(t)','Z'+c)
+    page.wait_for_function("!document.getElementById('paFetch').disabled",timeout=2000)
+ for symbol,n in [('ZT',20),('ZA',1),('ZT',20)]:
+    if symbol!=page.locator('#paTarget').input_value():
+        page.evaluate('t=>switchHeader(t)',symbol)
+    page.wait_for_function("""n=>document.getElementById('dpValCap').textContent==='$'+n+'B' &&
+      document.getElementById('dpValTrailing').textContent===n+'×' &&
+      document.getElementById('dpHeaderEarnNoteText').textContent.startsWith(n+' day')""",arg=n,timeout=4000)
+ assert sorted(page.evaluate('headerCalls'))==sorted([[t,path] for t in ('ZA','ZT') for path in ('finn-earnings','finn-valuation')])
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed')
  browser.close()

@@ -305,16 +305,32 @@ function dpUpcomingFor(ticker){
  });
  return entry;
 }
-function dpRenderHeaderEarnings(ticker){
+function dpRenderHeaderEarnings(ticker,settled=false){
  const host=$('dpHeaderEarnings');if(!host)return;
  host.hidden=!ticker;
- if(!ticker){host._earnKey='';return;}
+ const key=ticker&&authorized&&sameUser(activeUid)&&dpHasFinn()&&dpUpcomingReady?dpUpcomingKey(ticker):'';
+ if(host._earnKey!==key){
+  clearTimeout(host._earnTimer);host._earnTimer=null;host._earnEntry=null;host._earnKey=key;
+ }
+ if(!ticker)return;
  const show=(date,note,reserve=note)=>{txt('dpHeaderEarnDate',date);txt('dpHeaderEarnNoteText',note);const el=$('dpHeaderEarnNote');if(el.dataset.reserve!==reserve)el.dataset.reserve=reserve;};
  if(!authorized||!sameUser(activeUid)||!dpHasFinn()){host._earnKey='';show('Date unavailable','Connect Finnhub for dates');return;}
  if(!dpUpcomingReady){show('Date unavailable','');return;}
- const key=dpUpcomingKey(ticker),entry=dpUpcomingFor(ticker);
+ // Delay only a cold header lookup. Calendar and open-panel consumers share
+ // the same cache and can start their own request without waiting for this timer.
+ const cached=dpUpcomingCache?.get(key);
+ if(!settled&&!cached){
+  show('—','Checking date…');
+  if(host._earnTimer==null)host._earnTimer=setTimeout(()=>{
+   host._earnTimer=null;
+   if(host._earnKey===key&&!host.hidden&&val('paTarget').toUpperCase()===ticker&&dpUpcomingKey(ticker)===key)dpRenderHeaderEarnings(ticker,true);
+  },300);
+  return;
+ }
+ clearTimeout(host._earnTimer);host._earnTimer=null;
+ const entry=dpUpcomingFor(ticker);
  const paint=()=>{
-  if(!sameUser(activeUid)||dpUpcomingKey(ticker)!==key||val('paTarget').toUpperCase()!==ticker||host.hidden)return;
+  if(host._earnKey!==key||!sameUser(activeUid)||dpUpcomingKey(ticker)!==key||val('paTarget').toUpperCase()!==ticker||host.hidden)return;
   const e=entry.event;
   if(entry.status==='loading')show('—','Checking date…');
   else if(entry.status==='error')show('Date unavailable',entry.retryMs<300000?'Retrying…':'');
@@ -394,7 +410,17 @@ function dpRenderValuation(ticker){
   const schedule=failed&&!retry;
   const temporary=!data&&(!status||status===408||status>=500);
   if(failed)ttl=schedule?(temporary?15000:60000):300000;
-  if(retry&&!data){const age=Date.now()-old.at;if(age>=0&&age<300000){data=old.data;ttl=300000-age;}}
+  if(retry&&failed){
+   const age=Date.now()-old.at;
+   if(age>=0&&age<300000&&old.data){
+    // A failed profile retry can still return a valid metric. Keep the original
+    // USD cap only within its original window. Never mask a nonpositive P/E.
+    if(!data){data=old.data;ttl=300000-age;}
+    else if(!dpValPositive(data.marketCapUsd)&&dpValPositive(old.data.marketCapUsd)){
+     data={...data,marketCapUsd:old.data.marketCapUsd};ttl=300000-age;
+    }
+   }
+  }
   dpValFlight=null;dpValCache.delete(ticker);
   const entry={data,ttl,at:Date.now(),retry:schedule};
   dpValCache.set(ticker,entry);

@@ -89,3 +89,28 @@ test('upcoming retries a transient failure once, backs off and respects rate lim
   f.advance(299999);assert.equal(f.api.earn('NVDA'),next);
  }
 });
+test('rapid header changes fetch only settled symbols and reuse in-flight and cached dates',async()=>{
+ const nodes={},timers=new Map(),jobs=[];let seq=0;
+ const el=id=>nodes[id]??={dataset:{}};
+ const make=new Function('$','setTimeout','clearTimeout','dpMarket',`
+ let activeUid='one',dpCredentialGeneration=0,authorized=true,dpUpcomingReady=true,dpUpcomingCache,selected;
+ const sameUser=()=>true,dpHasFinn=()=>true,v909NYDay=()=>'2026-12-21',fiReady=false,
+ val=()=>selected,txt=(id,v)=>$(id).textContent=v,earnDate=d=>d,earnTiming={};
+ ${block('function dpUpcomingKey(','function dpHighlightSelectedTicker(')}
+ return {select(t){selected=t;dpRenderHeaderEarnings(t)},change(){dpCredentialGeneration++}};
+ `);
+ const api=make(el,(fn,ms)=>{assert.equal(ms,300);timers.set(++seq,fn);return seq},id=>timers.delete(id),
+ (path,data)=>new Promise(resolve=>jobs.push({data,resolve})));
+ const fire=async()=>{for(const [id,fn] of [...timers]){timers.delete(id);fn()}await flush()};
+ const finish=async(i,date)=>{const {data,resolve}=jobs[i];resolve({...data,ticker:data.target,events:[{date}]});await flush()};
+ for(let i=0;i<20;i++)api.select('T'+i);
+ api.select('AAA');api.select('AAA');assert.equal(timers.size,1);await fire();
+ assert.deepEqual(jobs.map(j=>j.data.target),['AAA']);
+ api.select('BBB');await fire();api.select('AAA');await fire();
+ assert.equal(jobs.length,2);await finish(1,'2027-01-02');
+ assert.equal(el('dpHeaderEarnDate').textContent,'—');
+ await finish(0,'2027-01-04');assert.equal(el('dpHeaderEarnDate').textContent,'2027-01-04');
+ api.select('BBB');assert.equal(el('dpHeaderEarnDate').textContent,'2027-01-02');
+ api.select('CCC');api.change();await fire();assert.equal(jobs.length,2);
+ api.select('DDD');api.select('');await fire();assert.equal(jobs.length,2);
+});
