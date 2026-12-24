@@ -1,8 +1,7 @@
 {
-  "version": "20261224.175647.855",
+  "version": "20261224.180535.653",
   "notes": [
-    "Market status and local time now share a compact badge. Hover for the countdown.",
-    "Support and Resistance have soft red and green backgrounds. Market cards show recent quote trends when space allows."
+    "Removed header mini charts and moved the reference price into the Price Chart header."
   ],
-  "fingerprint": "6b01b982013cc054a314c716a44aec5da3d60d1784a613c2c95b646a9df39a9c"
+  "fingerprint": "372837ba823e236c619efbbc4d2954215548c20cdc00e35a289f011fa4c6b380"
 }

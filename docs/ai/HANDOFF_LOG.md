@@ -419,3 +419,6 @@ Baseline 0dcf804. Added navy header, blue divider, stronger outline and shadow, 
 
 ## 2026-12-24 — Dashboard accents
 From d7f2b6d on ui/clock-levels. Local session badge with countdown on hover, tinted structural panels and per-card recent quote trends. Header controls unchanged. Chromium tests/smoke.py and node --check assets/js/market-intelligence.js passed. Checked mock layouts at 390, 950 and 1440 px. Owner approved release 20261224.175647.855. All 209 unit tests and release integrity passed. Verify Pages after publication.
+
+## 2026-12-24 — Remove header charts
+From c5a7d9a, restored the original quote renderer and removed sparkline styling. Release integrity, all 209 unit tests and Chromium smoke passed. Reference price now shares the chart readout slot. Mock layout and hover checks passed at 1920, 1024 and 390 px. Owner approved publication of 20261224.180535.653.

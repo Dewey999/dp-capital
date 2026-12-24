@@ -148,4 +148,4 @@ Company panel (2026-12-24, pending release). Financials shows the shared period 
 
 Company panel styling (2026-12-24, approved for release). The navy drag header, blue divider, panel shadow and tinted earnings card distinguish the floating panel from the chart in both modes.
 
-Dashboard overview sparklines use up to 40 observed quotes per card, starting with a previous-close comparison when available. Narrow labels omit the sparkline. The session badge retains local time and exposes the countdown on hover.
+Dashboard overview cards show quotes without mini charts. The reference price shares the chart header with the inspection readout. The session badge retains local time and exposes the countdown on hover.
