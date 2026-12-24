@@ -1,0 +1,81 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const src=fs.readFileSync('assets/js/market-intelligence.js','utf8');
+const block=(start,end)=>src.slice(src.indexOf(start),src.indexOf(end,src.indexOf(start)));
+const code=[
+ block('function dpUpcomingKey(','function dpRenderHeaderEarnings('),
+ block('function fiFresh(','function fiSourcePin('),
+ block('function earnCurrent(','function fiKpi('),
+ block('async function earnFetch(','function fiConsensusSource(')
+].join('\n');
+const flush=()=>new Promise(r=>setImmediate(r));
+function fixture(){
+ let now=10000,day='2026-12-21',uid='A',gen=0,ticker='NVDA',finn=true,busy=false,allowed=true;
+ const timers=new Map(),listeners=new Map(),jobs=[],renders=[],fiJobs=[];let seq=0;
+ const marketPage={hidden:false},app={hidden:false,querySelector:()=>marketPage},document={hidden:false,addEventListener:(name,fn)=>listeners.set(name,fn)},earnPanel={hidden:false};
+ const env={Date:class extends Date{static now(){return now}},app,document,earnPanel,v909NYDay:()=>day,validTicker:v=>!!v,sameUser:()=>allowed,dpHasFinn:()=>finn,val:()=>ticker,
+ dpMarket:(path,target,signal)=>new Promise((resolve,reject)=>jobs.push({path,target,signal,resolve,reject})),
+ dpApi:(path,{body,signal})=>new Promise((resolve,reject)=>jobs.push({path,target:JSON.parse(body),signal,resolve,reject})),
+ setTimeout:fn=>{timers.set(++seq,fn);return seq;},clearTimeout:id=>timers.delete(id)};
+ const api=new Function('env','renders','fiJobs',`
+ const {Date,app,document,earnPanel,v909NYDay,validTicker,sameUser,dpHasFinn,val,dpMarket,dpApi,setTimeout,clearTimeout}=env;
+ let activeUid='A',dpCredentialGeneration=0,earnStock={ticker:'NVDA'},authorized=true,marketBusy=false,fiEnabled=true;
+ let earnRefreshTimer=null,earnLastAttempt=null,fiLastAttempt=null,earnFlight,earnData,earnDataKey='',fiFlight=null,dpUpcomingCache;
+ const earnCache=new Map(),FI_AUTO_SUCCESS_MS=1800000,FI_AUTO_RECOVERY_MS=300000;
+ function fiCurrent(){return JSON.stringify([activeUid,dpCredentialGeneration,earnStock?.ticker]);}
+ function fiFetch(){const key=fiCurrent();fiJobs.push(key);fiLastAttempt={key,at:Date.now(),ok:true};}
+ function earnRender(loading,partial){renders.push({loading,partial,key:earnDataKey,data:{...earnData}});}
+ ${code}
+ return {start:earnAutoRefresh,schedule:earnScheduleAutoRefresh,stop:earnStopAutoRefresh,earn:dpUpcomingFor,receipt:(...a)=>fiAttemptReceipt(...a),state:()=>({earnFlight,earnLastAttempt,fiLastAttempt,earnDataKey,earnData,earnCache}),setScope(u,g,t){activeUid=u;dpCredentialGeneration=g;earnStock={ticker:t}},setBusy(v){marketBusy=v},setFI(v){fiEnabled=v},failFI(){fiLastAttempt={key:fiCurrent(),at:Date.now(),ok:false}},disable(){authorized=false},setFiFlight(){fiFlight={key:fiCurrent()}}};
+ `)(env,renders,fiJobs);
+ return {api,jobs,renders,fiJobs,timers,app,marketPage,document,earnPanel,advance:ms=>now+=ms,day:v=>day=v,scope:(u,g,t)=>{ticker=t;api.setScope(u,g,t);},visibility:v=>{document.hidden=v;listeners.get('visibilitychange')()},allow:v=>allowed=v,runTimer:()=>{const [id,fn]=timers.entries().next().value||[];if(fn){timers.delete(id);fn();}},settle({fail='',event='2026-12-21',eps=1.2}={}){for(const job of jobs.filter(j=>!j.done)){job.done=true;if(job.path===fail){job.reject(Error('provider unavailable'));continue;}if(job.path==='sec-financials'){job.resolve({ok:true,json:async()=>({ticker:job.target.target,metrics:{}})});continue;}if(job.path==='finn-earnings'){job.resolve({ticker:job.target.target,from:job.target.from,to:job.target.to,events:[{date:event,estimates:{dilutedEps:eps}}]});continue;}job.resolve({periods:[]});}}};
+}
+test('only explicit visible popup schedules; one timer; hidden, closed, busy and unauthorized are silent',()=>{
+ const f=fixture();f.earnPanel.hidden=true;f.api.schedule();f.api.start();assert.equal(f.timers.size,0);assert.equal(f.jobs.length,0);
+ f.earnPanel.hidden=false;f.api.setBusy(true);f.api.schedule();f.api.schedule();assert.equal(f.timers.size,1);f.runTimer();assert.equal(f.jobs.length,0);assert.equal(f.timers.size,1);
+ f.visibility(true);assert.equal(f.timers.size,0);f.api.start();assert.equal(f.jobs.length,0);
+ f.api.disable();f.visibility(false);assert.equal(f.jobs.length,0);f.api.stop();
+});
+test('same ticker complete TTL, exact expiry, shared upcoming dedup and refreshed EPS estimate',async()=>{
+ const f=fixture();f.api.start();f.api.start();await flush();assert.equal(f.jobs.length,3);assert.equal(f.fiJobs.length,1);
+ const entry=f.api.earn('NVDA');assert.equal(f.api.earn('NVDA'),entry);f.settle();await flush();
+ assert.equal(f.api.state().earnData.upcoming.estimates.dilutedEps,1.2);f.advance(1799999);f.api.start();assert.equal(f.jobs.length,3);
+ f.advance(1);f.api.start();await flush();assert.equal(f.jobs.length,6);assert.equal(f.fiJobs.length,2);f.settle({eps:1.5});await flush();assert.equal(f.api.state().earnData.upcoming.estimates.dilutedEps,1.5);
+});
+test('partial failures recover at five minute cadence; successful upcoming cache stays shared',async()=>{
+ const f=fixture();f.api.start();await flush();f.settle({fail:'sec-financials'});await flush();f.api.failFI();assert.equal(f.api.state().earnLastAttempt.ok,false);
+ f.advance(299999);f.api.start();assert.equal(f.jobs.length,3);assert.equal(f.fiJobs.length,1);
+ f.advance(1);f.api.start();await flush();assert.equal(f.jobs.length,5);assert.equal(f.fiJobs.length,2);f.settle();await flush();assert.equal(f.api.state().earnLastAttempt.ok,true);
+});
+test('New York day rollover replaces upcoming event and stale in-flight account/ticker cannot commit',async()=>{
+ const f=fixture();f.api.start();await flush();f.day('2026-12-22');f.api.start();await flush();assert.equal(f.jobs.length,6);
+ assert.ok(f.jobs[0].signal.aborted);assert.equal(f.jobs.filter(j=>j.path==='finn-earnings').at(-1).target.from,'2026-12-22');
+ f.scope('B',1,'TSLA');f.api.start();await flush();assert.equal(f.jobs.length,9);f.settle({event:'2026-12-25',eps:2});await flush();
+ assert.match(f.api.state().earnDataKey,/TSLA/);assert.equal(f.api.state().earnData.sec.ticker,'TSLA');assert.equal(f.api.state().earnCache.size,1);
+});
+test('wall clock reversal invalidates complete cache and malformed calendar is error-cached',async()=>{
+ const f=fixture();f.api.start();await flush();const calendar=f.jobs.find(j=>j.path==='finn-earnings');calendar.done=true;calendar.resolve({ticker:'NVDA',from:calendar.target.from,to:calendar.target.to});f.settle();await flush();assert.equal(f.api.state().earnLastAttempt.ok,false);
+ f.advance(-1);f.api.start();await flush();assert.equal(f.jobs.length,6);f.settle();await flush();
+});
+test('no automatic detailed SEC work unless explicitly enabled, and active FI flight deduplicates',async()=>{
+ const f=fixture();f.api.setFI(false);f.api.start();await flush();f.settle();await flush();assert.equal(f.fiJobs.length,0);
+ f.api.setFI(true);f.api.setFiFlight();f.api.start();assert.equal(f.fiJobs.length,0);
+});
+
+test('mixed cached/new core and filing cannot extend age of oldest proof',()=>{
+ const f=fixture(),api=f.api;
+ assert.deepEqual(api.receipt('K',true,{core:{at:1000},filings:{at:9000}},10000),{key:'K',at:1000,ok:true});
+ assert.deepEqual(api.receipt('K',false,{core:{at:1000},filings:{at:9000}},10000),{key:'K',at:10000,ok:false});
+ assert.deepEqual(api.receipt('K',true,{core:{at:1000}},10000),{key:'K',at:10000,ok:false});
+});
+test('malformed history cannot be success-cached for 30 minutes',async()=>{
+ const f=fixture();f.api.start();await flush();const history=f.jobs.find(j=>j.path==='finn-eps-history');history.done=true;history.resolve({ticker:'NVDA'});f.settle();await flush();assert.equal(f.api.state().earnLastAttempt.ok,false);
+ f.advance(300000);f.api.start();await flush();assert.equal(f.jobs.length,5);f.settle();await flush();assert.equal(f.api.state().earnLastAttempt.ok,true);
+});
+
+test('market ancestor hidden suppresses and stops scheduling, returning resumes',async()=>{
+ const f=fixture();f.api.schedule();assert.equal(f.timers.size,1);
+ f.marketPage.hidden=true;f.runTimer();assert.equal(f.timers.size,0);assert.equal(f.jobs.length,0);
+ f.marketPage.hidden=false;f.api.start();f.api.schedule();await flush();assert.equal(f.jobs.length,3);assert.equal(f.timers.size,1);f.settle();await flush();
+ assert.match(src,/if\(fiReady\)earnStopAutoRefresh\(\);/);
+ assert.match(src,/scheduleEarningsLayout\(\);if\(fiReady\)\{earnAutoRefresh\(\);earnScheduleAutoRefresh\(\);\}/);
+});

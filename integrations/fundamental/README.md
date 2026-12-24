@@ -1,0 +1,3 @@
+# Fundamental Intelligence production candidate (not deployed)
+
+Frozen Phase 20 SEC accounting and source selection. Three strict offline installers apply to a **fresh verified copy** of the current `dpCapitalV1Api` source, in this order: `install_sec_fundamentals.py`, `install_sec_filing_details.py`, `install_sec_reliability.py`. Do not deploy the historical backend archive. Verify current server source, auth, routes, configuration, SEC aggregate access budget and rollback first. No optional RTDB gate, new key, paid service, dependency, or Vault change is part of this candidate. Do not publish the frontend before the required backend compatibility and serving smoke gates are satisfied. See the private owner release review for details and original frozen evidence.
