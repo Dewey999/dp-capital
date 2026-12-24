@@ -1117,6 +1117,31 @@ def historical_40f_annual(facts,submissions,annual,cik,asof):
               "witnesses":[{"end":k,"values":{f:oldmap[k][f] for f in fields},"legacyAccession":oldmap[k]["accession"],"domesticAccession":annualmap[k]["accession"]} for k in sorted(comparable,reverse=True)]}
     return admitted,evidence
 
+# Verified consolidated statement bases. SIC 61/62 alone does not imply a bank.
+# Scope to reviewed fiscal periods. Never substitute partial ASC606 for a broker.
+REVIEWED_REVENUE = {
+    (1783879, "HOOD", "6211"): "Total net revenues",
+    (1679788, "COIN", "6199"): "Total revenue including other revenue",
+    (1050446, "MSTR", "6199"): "Total revenues",
+}
+
+def reviewed_financial_rows(facts, asof, cik, ticker, sic):
+    basis = REVIEWED_REVENUE.get((cik, ticker, sic))
+    if not basis:
+        return None, []
+    tags = ("Revenues",)
+    if ticker == "MSTR":
+        tags += ("RevenueFromContractWithCustomerExcludingAssessedTax",)
+    pool = records(facts, tags, "USD", asof)
+    values = {}
+    for r in pool:
+        values.setdefault(r[:4], set()).add(r[6])
+    if ticker == "MSTR":
+        pool = [r for r in pool if r[5] == tags[1]]
+    eligible = [r for r in pool if r[9] in FORMS and dt.date(2021,1,1) <= r[0]
+                and r[1] <= dt.date(2026,9,30) and len(values[r[:4]]) == 1]
+    return basis, eligible
+
 def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     asof = asof or dt.datetime.now(dt.timezone.utc).date()
     empty = dict(ticker=ticker,source="SEC EDGAR",asOf=asof.isoformat(),profile={"sector": None},
@@ -1168,6 +1193,8 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     relevant.update(("RevenuesNetOfInterestExpense","InterestIncomeExpenseNet","NoninterestIncome","CostOfRevenue","CostOfGoodsAndServicesSold","RegulatedAndUnregulatedOperatingRevenue","ProfitLoss","NetIncomeLossAttributableToNoncontrollingInterest","NetIncomeLossAvailableToCommonStockholdersBasic"))
     if valid_submissions and re.fullmatch(r"49[0-9]{2}",str(submissions.get("sic",""))):
         relevant.update(("RegulatedOperatingRevenueElectricNonNuclear","RegulatedOperatingRevenueGas","UnregulatedOperatingRevenue"))
+    if ticker == "HOOD" and cik == 1783879:
+        relevant.add("PaymentsToAcquireOtherProductiveAssets")
     for tag in relevant.intersection(facts):
         node=facts[tag];units=node.get("units") if isinstance(node,dict) else None
         if not isinstance(units,dict) or any(not isinstance(arr,list) or any(not isinstance(row,dict) for row in arr) for arr in units.values()):
@@ -1183,6 +1210,13 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     financial=industry=="bank_or_financial" or (industry=="unknown" and bool(banking))
     insurance=industry=="insurance"
     rows["revenue"]=banking if financial else total_revenue_rows(facts,asof,cik)
+    reviewed = None
+    if financial and not banking and empty.get("identityVerified") is True and not empty["partial"]:
+        reviewed, totals = reviewed_financial_rows(facts, asof, cik, ticker, str(submissions.get("sic")))
+        if reviewed and totals:
+            rows["revenue"] = totals
+        else:
+            reviewed = None
     utility=False
     sic=str(submissions.get("sic",""))
     if valid_submissions and empty.get("identityVerified") is True and len(sic)==4 and sic.isdecimal() and sic.startswith("49"):
@@ -1237,7 +1271,20 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
         empty["limitations"].append("Insurance gross margin is not reconstructed from premium/service cost subtotals; only directly reported gross profit is shown.")
     if any(r[5]=="PaymentsToAcquireProductiveAssets" for r in rows["capex"]):
         empty["limitations"].append("FCF may use issuer-reported purchases of productive assets (including intangible assets), not just PP&E; source tag is disclosed.")
-    if financial:
+    if reviewed:
+        empty["profile"]["revenueBasis"] = reviewed + " (USD)"
+        empty["limitations"].append("Issuer-specific consolidated revenue through September 2026. Funding and customer balances are excluded from generic debt unless independently verified.")
+        # Preserve only reviewed statement lines. Brokerage cash flows can
+        # reflect customer movements and do not measure distributable cash.
+        if ticker == "HOOD":
+            rows["capex"] = records(facts, ("PaymentsToAcquireOtherProductiveAssets",), "USD", asof)
+            empty["limitations"].append("HOOD FCF is calculated operating cash flow less purchases of property, software and equipment. Customer activity affects operating cash flow.")
+        if ticker == "COIN":
+            rows["capex"] = []
+        for key in ("grossProfit","operatingIncome","ocf","capex"):
+            rows[key] = [r for r in rows[key] if r[9] in FORMS and
+                         dt.date(2021,1,1) <= r[0] and r[1] <= dt.date(2026,9,30)]
+    elif financial:
         empty["limitations"].append("Financial-company revenue uses GAAP net interest plus noninterest income; industrial gross/operating margin and free cash flow may not be comparable. Reported debt excludes customer deposits; net cash and debt/equity do not describe total funding leverage.")
         # Cash flow of a lending business is not directly comparable with industrial
         # operating free cash flow. Avoid publishing an industrial-style FCF on loans.
