@@ -1,7 +1,7 @@
 {
-  "version": "20261224.180535.653",
+  "version": "20261224.201359.760",
   "notes": [
-    "Removed header mini charts and moved the reference price into the Price Chart header."
+    "Keep market cap and trailing P/E consistent during retries and synchronize upcoming earnings dates across views."
   ],
-  "fingerprint": "372837ba823e236c619efbbc4d2954215548c20cdc00e35a289f011fa4c6b380"
+  "fingerprint": "5d2103fd46b5dd665c9a9bbde9a6947e81e061a398d1a76d9fe32eb37196096a"
 }

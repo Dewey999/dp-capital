@@ -78,3 +78,21 @@ test('short debounce only fetches the final selection and reuses unchanged snaps
  const cap=f.el('dpValCap');assert.equal(cap.textContent,'$3.47T');
  Object.freeze(cap);f.select('CCC');f.flush();assert.equal(f.requests.length,1);
 });
+test('late retry cannot revive an expired partial valuation',async()=>{
+ const f=fixture();f.select('AAA');f.flush();
+ f.requests[0].resolve({...data(),peTtm:null,retryable:true});await tick();
+ f.advance(310000);f.select('AAA');f.flush();
+ assert.equal(f.el('dpValCap').textContent,'N/A');
+ f.requests[1].reject(Error('offline'));await tick();
+ assert.equal(f.el('dpValCap').textContent,'N/A');
+});
+test('earnings panel follows the current header entry across refresh and day rollover',()=>{
+ const body=js.slice(js.indexOf('function earnPaintUpcoming('),js.indexOf("  txt('earnQuarter'"));
+ const read=new Function('dpUpcomingCache','day',`const dpHasFinn=()=>true,earnStock={ticker:'AAA'},dpUpcomingKey=t=>day+t;
+ ${body}return event?.date;}return earnPaintUpcoming({upcoming:{date:'2027-01-01'}});`);
+ const cache=new Map([['1AAA',{status:'ready',event:{date:'2027-01-12'}}]]);
+ assert.equal(read(cache,1),'2027-01-12');
+ cache.set('1AAA',{status:'loading'});assert.equal(read(cache,1),undefined);
+ cache.set('1AAA',{status:'ready',event:{date:'2027-01-13'}});
+ assert.equal(read(cache,1),'2027-01-13');assert.equal(read(cache,2),undefined);
+});

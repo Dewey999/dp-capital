@@ -422,3 +422,6 @@ From d7f2b6d on ui/clock-levels. Local session badge with countdown on hover, ti
 
 ## 2026-12-24 — Remove header charts
 From c5a7d9a, restored the original quote renderer and removed sparkline styling. Release integrity, all 209 unit tests and Chromium smoke passed. Reference price now shares the chart readout slot. Mock layout and hover checks passed at 1920, 1024 and 390 px. Owner approved publication of 20261224.180535.653.
+
+## 2026-12-24 stock header refresh
+Baseline and rollback a135adf. Unified retry visibility for market cap and trailing P/E and shared upcoming earnings date across views. node --test tests/unit/*.js passed 211 tests. Local only. Verify signed-in Mac behavior before release.
