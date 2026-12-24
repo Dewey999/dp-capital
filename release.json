@@ -1,7 +1,7 @@
 {
-  "version": "20261224.171353.785",
+  "version": "20261224.173227.180",
   "notes": [
-    "Start Market Cap and P/E requests sooner and skip redundant header updates."
+    "Simplified company financials and grouped chart details and sources."
   ],
-  "fingerprint": "70b801bc8ddc34875d7861163390bdf1ec96a1fd5b55efaa7b1b94704d884a27"
+  "fingerprint": "3e2472c974e07f57ec1aad5431ea15922a7856e2606be13e7fdce577f311731b"
 }

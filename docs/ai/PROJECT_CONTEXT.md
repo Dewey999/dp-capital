@@ -143,3 +143,5 @@ Incomplete Finnhub profile or metric responses bypass the server success cache. 
 
 ### 2026-12-24 Faster valuation header
 Wait 150 ms after selection settles. Reuse unchanged snapshots and refresh the overview once per workspace render. Provider and recovery behavior unchanged.
+
+Company panel (2026-12-24, pending release). Financials shows the shared period once. Keep exceptions and freshness warnings visible. Chart details and data status expand on demand.
