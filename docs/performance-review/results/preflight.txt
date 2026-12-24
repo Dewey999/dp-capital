@@ -1,0 +1,2 @@
+baseline {'rowWorkMs': 0.8, 'paintMedian': 14.9, 'paintP95': 56.3, 'updates': 79, 'emitted': 80, 'requests': 6, 'vaultStart': 711.2, 'finn': 1102.6, 'alpaca': 1116.3, 'claude': 1116.5, 'first': 304, 'switchMs': 215.4}
+candidate {'rowWorkMs': 0.7, 'paintMedian': 15.6, 'paintP95': 51, 'updates': 77, 'emitted': 80, 'requests': 6, 'vaultStart': 547.4, 'finn': 831.1, 'alpaca': 841.7, 'claude': 841.8, 'first': 290.3, 'switchMs': 222}

@@ -1,0 +1,8 @@
+chromium mixed baseline {"ui": 1013.8, "finn": 1402.5, "claude": 1524.2, "quotes": 1894.1, "alpaca": 2316.8, "snapshot": 2592.7, "finnRequests": 3.0, "finnSymbols": 18.0, "vaultRequests": 1.0, "snapshotRequests": 1.0}
+chromium mixed candidate {"ui": 1007.8, "finn": 1396.2, "claude": 1504.8, "quotes": 1902.2, "alpaca": 2307.2, "snapshot": 2543.4, "finnRequests": 3.0, "finnSymbols": 18.0, "vaultRequests": 1.0, "snapshotRequests": 1.0}
+chromium uniform baseline {"ui": 1113.8, "finn": 1513.9, "quotes": 1538.1, "claude": 1631.7, "alpaca": 2434.6, "snapshot": 2652.7, "finnRequests": 3.0, "finnSymbols": 18.0, "vaultRequests": 1.0, "snapshotRequests": 1.0}
+chromium uniform candidate {"ui": 823.5, "finn": 1234.9, "quotes": 1239.8, "claude": 1353.6, "alpaca": 2148.8, "snapshot": 2358.6, "finnRequests": 3.0, "finnSymbols": 18.0, "vaultRequests": 1.0, "snapshotRequests": 1.0}
+webkit mixed baseline {"ui": 974.0, "finn": 1178.5, "claude": 1283.5, "quotes": 1701.5, "alpaca": 2107.5, "snapshot": 2319.0, "finnRequests": 3.0, "finnSymbols": 18.0, "vaultRequests": 1.0, "snapshotRequests": 1.0}
+webkit mixed candidate {"ui": 1095.0, "finn": 1300.0, "claude": 1433.5, "quotes": 1814.0, "alpaca": 2231.5, "snapshot": 2432.0, "finnRequests": 3.0, "finnSymbols": 18.0, "vaultRequests": 1.0, "snapshotRequests": 1.0}
+webkit uniform baseline {"ui": 1315.0, "finn": 1603.0, "quotes": 1603.0, "claude": 1683.5, "alpaca": 2531.0, "snapshot": 2727.5, "finnRequests": 3.0, "finnSymbols": 18.0, "vaultRequests": 1.0, "snapshotRequests": 1.0}
+webkit uniform candidate {"ui": 776.0, "finn": 1000.0, "quotes": 1000.0, "claude": 1115.5, "alpaca": 1924.0, "snapshot": 2135.5, "finnRequests": 3.0, "finnSymbols": 18.0, "vaultRequests": 1.0, "snapshotRequests": 1.0}
