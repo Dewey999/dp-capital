@@ -173,3 +173,13 @@ html[data-watch=on] body #proApp .v909-research-grid:has(.v909-research-content>
 #proApp #dpStrikeLevels #dpSLDateGrid button[aria-pressed=true]{background:var(--text);color:var(--card)}
 #proApp #dpStrikeLevels #dpSLDateGrid button:disabled{opacity:.32;cursor:default}
 #proApp #dpStrikeLevels #dpSLDateDialog button:focus-visible,#proApp #dpStrikeLevels .dp-sl-dte>button:focus-visible,#proApp #dpStrikeLevels .dp-sl-segments button:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+
+/* Company Information: preserve the existing header slot and intrinsic note width. */
+#proApp #dpHeaderEarnings #dpHeaderEarnNote{display:grid}
+#proApp #dpHeaderEarnings #dpHeaderEarnNote::before{content:attr(data-reserve);visibility:hidden;pointer-events:none;grid-area:1/1}
+#proApp #dpHeaderEarnings #dpHeaderEarnNoteText{grid-area:1/1}
+html body #proApp #dpHeaderEarnings #earnOpen{display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:1px}
+#proApp #dpHeaderEarnings #earnOpen svg:first-child{width:14px;height:15px}
+#proApp #dpHeaderEarnings #earnOpen .fi-chevron{width:7px;height:10px}
+html body #proApp #dpHeaderEarnings #earnOpen[aria-expanded=true]{background:color-mix(in srgb,var(--card) 90%,#508acb)!important;border-color:#508acb!important;color:#508acb}
+#proApp #dpHeaderEarnings #earnOpen[aria-expanded=true] .fi-chevron{transform:rotate(180deg)}

@@ -58,3 +58,8 @@ test('failed backend is negatively cached, retries after five minutes, sign-out 
  f.advance(300001);f.select('AAA');f.flush();assert.equal(f.requests.length,2);
  f.allow(false);f.select('AAA');assert.equal(f.requests[1].signal.aborted,true);
 });
+test('clock reversal invalidates valuation TTL; no stale P/E mislabeled as current',async()=>{
+ const f=fixture();f.select('AAA');f.flush();f.requests[0].resolve(data());await tick();
+ f.advance(-1);f.select('AAA');assert.equal(f.el('dpValTrailing').textContent,'N/A');f.flush();assert.equal(f.requests.length,2);
+ f.requests[1].resolve({...data(),peTtm:35});await tick();assert.equal(f.el('dpValTrailing').textContent,'35×');
+});

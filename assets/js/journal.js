@@ -2015,9 +2015,14 @@ function finnCrypto(manual=false){return Promise.all(dpOverviewCryptoPairs().map
 const v105SessionFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function v105Regular(now=Date.now()){const a=Object.fromEntries(v105SessionFormat.formatToParts(now).map(x=>[x.type,x.value]));const m=Number(a.hour)*60+Number(a.minute);return !['Sat','Sun'].includes(a.weekday)&&m>=570&&m<960;}
 function v105Fresh(q,now=Date.now()){return !!q&&Number.isFinite(q.updatedAt)&&now-q.updatedAt>=-1000&&now-q.updatedAt<60000;}
+// Selection and fallback share a symbol while either quote request is in flight.
+let dpSelectionFinnFlight=null,dpQuoteRefreshSymbols=null;
 async function refreshQuotes(force=false){
  if(!authorized||!dpHasFinn()||document.hidden||Date.now()<quoteRetryAt)return;
  const all=dpPollingSymbols();if(!all.length)return;if(quoteRefresh)return quoteRefresh;
+ const selected=dpSelectionFinnFlight;
+ if(selected?.active()){const i=all.indexOf(selected.symbol);if(i>=0)all.splice(i,1);}
+ if(!all.length)return;
  const now=Date.now();if(now-lastQuoteSync<2000)return;
  v106PollSpend=v106PollSpend.filter(t=>now-t<60000);
  const batches=[],attempted=new Set(),day=dpQuoteDay(),regular=v105Regular(now);
@@ -2035,6 +2040,7 @@ async function refreshQuotes(force=false){
  const active=()=>authorized&&auth.currentUser?.uid===uid&&uid===activeUid&&generation===dpCredentialGeneration&&epoch===finnEpoch&&!controller.signal.aborted;
  lastQuoteSync=now;
  for(const sym of attempted){finnPollAt.set(sym,now);v106PollSpend.push(now);}
+ dpQuoteRefreshSymbols=attempted;
  quoteRefresh=(async()=>{
   let limited=false,failed=false,success=false;
   await Promise.all(batches.map(async symbols=>{
@@ -2053,7 +2059,7 @@ async function refreshQuotes(force=false){
    if(!success&&!(finnSocket?.readyState===1&&finnRelayReady))finnState('limited','REST fallback unavailable; reconnecting');
   }else if(success&&!limited)dpBackoff=0;
  })();
- try{await quoteRefresh}finally{quoteRefresh=null;if(quoteController===controller)quoteController=null;}
+ try{await quoteRefresh}finally{quoteRefresh=null;dpQuoteRefreshSymbols=null;if(quoteController===controller)quoteController=null;}
 }
 window.addEventListener('pagehide',()=>{dpWatchCacheSave();dpStopStreams();});
 function dpStreamTick(){const verified=dpHasFinn(),warming=finnVerifying&&dpVaultUsing('finnhub');
