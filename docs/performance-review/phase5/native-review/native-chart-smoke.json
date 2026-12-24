@@ -1,0 +1,84 @@
+{
+  "scope": "Actual Linux Chrome local file component smoke; not Windows/macOS native and not full app or authentication",
+  "artifactSha256": "cd49bead47d2b13c0bc6bf0d796df1263d4a0340853511d6ef46191bcc83f300",
+  "version": "151.0.7922.34",
+  "steps": [
+    {
+      "case": "exact source, inert file URL, CSP script hash and nonblank canvas",
+      "pass": true
+    },
+    {
+      "case": "timeframe 1D",
+      "pass": true,
+      "readout": "10:00 AM \u00b7 Developing quote-only \u00b7 observed O $114.82 H $114.82 L $114.82 C $114.82 \u00b7 V unavailable \u00b7 Quote $114.82 \u00b7 10:00 AM ET"
+    },
+    {
+      "case": "timeframe 1W",
+      "pass": true,
+      "readout": "12-14 9:30 AM ET \u00b7 O $114.16 H $114.47 L $113.95 C $114.25 V 29.37K"
+    },
+    {
+      "case": "timeframe 1M",
+      "pass": true,
+      "readout": "2026-12-11 \u00b7 O $110.97 H $112.50 L $110.30 C $111.78 V 5.05M"
+    },
+    {
+      "case": "timeframe 3M",
+      "pass": true,
+      "readout": "2026-12-11 \u00b7 O $110.97 H $112.50 L $110.30 C $111.78 V 5.05M"
+    },
+    {
+      "case": "timeframe 6M",
+      "pass": true,
+      "readout": "2026-12-11 \u00b7 O $110.97 H $112.50 L $110.30 C $111.78 V 5.05M"
+    },
+    {
+      "case": "timeframe YTD",
+      "pass": true,
+      "readout": "2026-12-11 \u00b7 O $110.97 H $112.50 L $110.30 C $111.78 V 5.05M"
+    },
+    {
+      "case": "timeframe 1Y",
+      "pass": true,
+      "readout": "2026-12-11 \u00b7 O $110.97 H $112.50 L $110.30 C $111.78 V 5.05M"
+    },
+    {
+      "case": "timeframe MAX",
+      "pass": true,
+      "readout": "2026-12-11 \u00b7 O $110.97 H $112.50 L $110.30 C $111.78 V 5.05M"
+    },
+    {
+      "case": "line/candle, keyboard zoom/reset/hover, S/R and volume, Expand/Escape",
+      "pass": true
+    },
+    {
+      "case": "two explicit synthetic series selections distinct chart",
+      "pass": true
+    },
+    {
+      "case": "light/dark/OLED and wide/compact/narrow, 390px viewport no horizontal overflow",
+      "pass": true
+    },
+    {
+      "case": "bounded local quote pulse start/stop only",
+      "pass": true
+    },
+    {
+      "case": "browser callback diagnostic explicit physical-display limitation",
+      "pass": true,
+      "cadenceNotNative": "120 foreground requestAnimationFrame intervals: median 16.70 ms; p95 16.80 ms; approx callback rate 59.9 Hz. Browser callback cadence ONLY, not physical display refresh, input-to-pixel latency or production performance."
+    },
+    {
+      "case": "zero observed external request attempts and page/console errors",
+      "pass": true,
+      "localRequestCount": 1
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "requests": [
+    {
+      "scheme": "file"
+    }
+  ]
+}

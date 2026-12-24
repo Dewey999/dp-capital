@@ -1,0 +1,29 @@
+{
+  "runtimeCommit": "41f810a92c0994fb820035e1497206e066b90542",
+  "runtimeTree": "d860647a484810578775a331517e483fa15da0da",
+  "assetSha256": {
+    "index.html": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331",
+    "assets/js/price-chart.js": "7850dfe8fbf92ab66356e3e1c415fdeeb2ac75c4c65cc4021560a7ec838d1c8e",
+    "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+    "assets/css/price-chart.css": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68",
+    "assets/css/base.css": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1",
+    "assets/css/workspace.css": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6"
+  },
+  "markupSha256": {
+    "priceRefs": "2476994dd2ec3a7eb573f86a74e97aca3046392d3a19461ee3d5c3fa68ce63a9",
+    "priceChart": "03dad0ba95b497b2cdf981460b1f6e672adfca61b6e22bbf537e9b942722f817"
+  },
+  "embeddedThemeRulesSha256": "aea8ca9153f2053eab6e40e41521324403c5da6ff213a9a0b4639208e027665e",
+  "fixtureWrapperSha256": "787bd4cdfabeea490c6e13ec2be3103aff424c9eb6788673c6f6bbb9dc9ca252",
+  "fixtureControllerSha256": "8709633bcef8200fa6652e48674b90a7cd961b0bdca2123687005c4549dfd462",
+  "syntheticClock": "2026-12-14 15:00:00 UTC",
+  "noLiveApp": true,
+  "htmlSha256": "cd49bead47d2b13c0bc6bf0d796df1263d4a0340853511d6ef46191bcc83f300",
+  "bytes": 74814,
+  "scriptHashes": [
+    "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+    "7850dfe8fbf92ab66356e3e1c415fdeeb2ac75c4c65cc4021560a7ec838d1c8e",
+    "8709633bcef8200fa6652e48674b90a7cd961b0bdca2123687005c4549dfd462"
+  ],
+  "contentSecurityPolicy": "default-src 'none'; script-src 'sha256-9jCGmUf6X/ivSo8jsZp7VZn2AsgY1FHV9qW3LdhqIkM=' 'sha256-eFDf6Pv5KrZjVuPhxBX97rKsdcTGXMQCFWCn7IONHI4=' 'sha256-hwljO874IA+mZS5IZ0uQp82WGwvcohI2hwBcRUnf1GI='; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'"
+}

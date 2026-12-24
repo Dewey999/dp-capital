@@ -81,3 +81,5 @@ See [complete Phase 3 research and reproduction index](phase3/README.md), [four-
 Corrected public runtime `41f810a92c0994fb820035e1497206e066b90542` retains prior performance improvements, fixes inherited provider/portfolio races, and preserves V5.1.1/SEC assets. Available offline tests and matched five-version research complete; deployment **NO-GO** with native/live and concurrent timing gates outstanding. Read [Phase 4 review](phase4/README.md).
 
 - [Phase 5 final release qualification](phase5/README.md) — isolated checkpoint from exact Phase 4 runtime.
+
+**Phase 5:** [Final qualification](phase5/README.md), exact Phase 4 candidate retained, targeted measurements and native/live gates; NO-GO.

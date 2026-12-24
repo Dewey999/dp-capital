@@ -1,0 +1,685 @@
+<!doctype html><html lang="en" data-mode="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DP Capital — Offline chart component review (synthetic only)</title><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-9jCGmUf6X/ivSo8jsZp7VZn2AsgY1FHV9qW3LdhqIkM=&#x27; &#x27;sha256-eFDf6Pv5KrZjVuPhxBX97rKsdcTGXMQCFWCn7IONHI4=&#x27; &#x27;sha256-hwljO874IA+mZS5IZ0uQp82WGwvcohI2hwBcRUnf1GI=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; font-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; worker-src &#x27;none&#x27;; media-src &#x27;none&#x27;; manifest-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;"><meta name="referrer" content="no-referrer"><style>:root{ color-scheme: dark; --bg: #08090c; --bg-glow: rgba(59, 130, 246, 0.10); --card: #111319; --card-top: rgba(255, 255, 255, 0.04); --border: #232733; --border-hover: #373d4e; --text: #f3f4f7; --muted: #9aa0b0; --faint: #6a7082; --input: #0a0c10; --green: #22c55e; --red: #ff4545; --red-text: var(--red); --accent: #3b82f6; --accent-soft: rgba(59, 130, 246, 0.14); --green-soft: rgba(34, 197, 94, 0.14); --red-soft: color-mix(in srgb,var(--red) 14%,transparent); --glow-green: rgba(34, 197, 94, 0.30); --glow-red: color-mix(in srgb,var(--red) 30%,transparent); --row-hover: rgba(255, 255, 255, 0.035); --row-alt: rgba(255, 255, 255, 0.015); --put-bg: rgba(251, 191, 36, 0.14); --put-fg: #fbbf24; --call-bg: rgba(96, 165, 250, 0.16); --call-fg: #60a5fa; --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px rgba(0, 0, 0, 0.35); --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --serif: "Fraunces", Georgia, "Times New Roman", serif; }
+:root[data-mode="light"]{ color-scheme: light; --bg: #f3f4f8; --bg-glow: rgba(59, 130, 246, 0.10); --card: #ffffff; --card-top: rgba(255, 255, 255, 0); --border: #e2e4ec; --border-hover: #c8ccda; --text: #14161d; --muted: #5f6475; --faint: #8b90a0; --input: #f5f6fa; --green: #16a34a; --red: #cf1515; --red-text: var(--red); --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.09); --green-soft: rgba(22, 163, 74, 0.12); --red-soft: color-mix(in srgb,var(--red) 10%,transparent); --glow-green: transparent; --glow-red: transparent; --row-hover: rgba(20, 22, 40, 0.04); --row-alt: rgba(20, 22, 40, 0.02); --put-bg: rgba(217, 119, 6, 0.12); --put-fg: #b45309; --call-bg: rgba(37, 99, 235, 0.10); --call-fg: #1d4ed8; --shadow: 0 1px 2px rgba(20, 22, 50, 0.06), 0 10px 30px rgba(20, 22, 50, 0.06); }
+:root[data-theme=mono][data-mode=dark]{--bg:#000;--card:#000;--input:#000;--border:#262626;--border-hover:#414141;--text:#f4f4f4;--muted:#aaa;--faint:#858585;--card-top:transparent;--bg-glow:transparent;--shadow:none;--row-hover:#141414;--row-alt:#000;--v904-focus:#929292}
+#proApp #dpStockIdentity{align-items:center;flex-wrap:nowrap;gap:8px}
+#proApp #dpStockIdentity>.v102-stock-details{flex:0 1 auto;min-width:0}
+#proApp #dpStockIdentity #dpHeaderEarnings{flex:0 0 auto;max-width:24%;margin-left:0;padding-left:12px}
+#proApp #dpPriceRefs{display:grid;grid-template-columns:minmax(84px,.52fr) minmax(120px,1.25fr) minmax(120px,1.25fr) minmax(190px,1.18fr);flex:1 1 0;min-width:0;align-items:center}
+#proApp .dp-pr-cell{min-width:0;display:grid;gap:2px;border-left:1px solid var(--border);padding:0 8px;font-variant-numeric:tabular-nums}
+#proApp .dp-pr-cell small{font-size:10px;color:var(--muted);line-height:1.2}
+#proApp .dp-pr-cell b{font-size:12px;white-space:nowrap;line-height:1.2}
+#proApp .dp-pr-ends{display:flex;justify-content:space-between;gap:5px}
+#proApp .dp-pr-track{height:4px;border-radius:4px;background:var(--border);position:relative;margin:5px 3px}
+#proApp .dp-pr-track[hidden]{display:none}
+#proApp .dp-pr-track i{position:absolute;top:50%;left:var(--pos,50%);width:9px;height:9px;transform:translate(-50%,-50%);border:1px solid var(--card);border-radius:50%;background:var(--text)}
+#proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,.92fr) minmax(0,3.25fr) minmax(0,.92fr);align-items:start}
+#proApp #v122Tech #dpPriceChart{display:flex;flex-direction:column;min-width:0;gap:5px;padding:10px!important}
+#proApp .dp-pc-head,#proApp .dp-pc-footer,#proApp .dp-pc-periods{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
+#proApp .dp-pc-head strong{font-size:13px}
+#proApp #dpPcSource,#proApp #dpPcStamp{color:var(--muted);font-size:10px;margin-left:auto;min-width:0;overflow-wrap:anywhere}
+#proApp #dpPriceChart button{font:inherit;font-size:11px;color:var(--muted);background:transparent;border:1px solid transparent;padding:3px 7px;border-radius:6px;cursor:pointer}
+#proApp #dpPriceChart button:hover{color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}
+#proApp #dpPriceChart button[aria-pressed=true]{color:var(--text);background:var(--card);border-color:var(--border);box-shadow:0 1px 2px rgba(0,0,0,.06);font-weight:600}
+#proApp .dp-pc-plot{height:clamp(190px,22vh,280px);min-height:0;flex:0 0 auto;position:relative;overflow:hidden;min-width:0}
+#proApp #dpPcCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}
+#proApp #dpPcEmpty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:12px;pointer-events:none}
+#proApp #dpPcEmpty[hidden]{display:none}
+#proApp #dpPcReadout{min-height:13px;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#proApp .dp-pc-footer label{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--muted);white-space:nowrap}
+#proApp .dp-pc-footer input{width:13px;height:13px;margin:0;accent-color:var(--text)}
+#proApp #dpPriceChart.dp-pc-expanded{position:fixed;inset:4vh 4vw;z-index:10000;background:var(--card);border:1px solid var(--border);box-shadow:0 0 0 100vmax #0008;max-width:none}
+#proApp #dpPriceChart.dp-pc-expanded .dp-pc-plot{height:0;min-height:0;flex:1 1 0}
+@container(max-width:1200px){#proApp #dpStockIdentity{flex-wrap:wrap}#proApp #dpPriceRefs{flex:1 0 100%;grid-template-columns:minmax(84px,.52fr) minmax(120px,1.25fr) minmax(120px,1.25fr) minmax(190px,1.18fr)}#proApp .dp-pr-cell:first-child{border-left:0;padding-left:0}}
+@container(max-width:760px){#proApp #v122Tech>.v902-range-results{grid-template-columns:repeat(2,minmax(0,1fr))}#proApp #v122Tech #dpPriceChart{grid-column:1/-1;grid-row:2}#proApp .dp-pc-plot{height:210px}}
+@container(max-width:620px){#proApp #dpPriceRefs{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);row-gap:9px}#proApp .dp-pr-cell:nth-child(odd){border-left:0;padding-left:0}}
+@container(max-width:500px){#proApp #dpStockIdentity #dpHeaderEarnings{max-width:none;flex:1 1 auto;border-top:0;padding-top:0}#proApp .dp-pr-summary b{white-space:normal;overflow-wrap:anywhere}}
+@container(max-width:420px){#proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,1fr)}#proApp #v122Tech #dpPriceChart{grid-row:2}}
+#proApp #dpPrDayLow,#proApp #dpPrYearLow{color:var(--red)}
+#proApp #dpPrDayHigh,#proApp #dpPrYearHigh{color:var(--green)}
+#proApp .dp-pr-track{background:linear-gradient(90deg,var(--red),var(--border) 50%,var(--green));height:3px}
+#proApp #dpPriceChart .dp-pc-axis-tag{position:absolute;z-index:2;pointer-events:none;white-space:nowrap;background:var(--text);color:var(--card);padding:2px 5px;border-radius:3px;font-size:11px;line-height:14px;font-variant-numeric:tabular-nums;font-weight:600}
+#proApp #dpPriceChart .dp-pc-axis-tag[hidden]{display:none!important}
+#proApp #dpPriceChart .dp-pc-head,#proApp #dpPriceChart .dp-pc-footer{gap:5px}
+#proApp #dpPriceChart #dpPcReadout{font-size:11px}
+
+/* Keep structural cards content-sized instead of stretching to the chart. */
+#proApp #v122Tech>.v902-range-results>.dp-ir-support,#proApp #v122Tech>.v902-range-results>.dp-ir-resistance{align-self:start;height:auto;min-height:0;padding:10px 12px!important;gap:4px;grid-auto-rows:max-content}
+#proApp #v122Tech>.v902-range-results>.dp-ir-support .v114-secondary,#proApp #v122Tech>.v902-range-results>.dp-ir-resistance .v114-secondary{padding-top:7px;margin-top:3px;gap:3px}
+#proApp .dp-pr-track[data-marker=unavailable] i{visibility:hidden}
+#proApp .dp-pr-track[data-marker=below] i{background:var(--red)}
+#proApp .dp-pr-track[data-marker=above] i{background:var(--green)}
+
+/* Shared axis rail and reset control. */
+#proApp #dpPriceChart .dp-pc-axis-tag{box-sizing:border-box;height:18px;line-height:18px;padding:0 5px;transform:translateY(-50%);text-align:center;overflow:hidden;font-variant-numeric:tabular-nums}
+#proApp #dpPriceChart .dp-pc-price-tag{text-align:right}
+#proApp #dpPriceChart #dpPcLivePrice{background:var(--green);color:#fff}
+#proApp #dpPriceChart #dpPcReadout{line-height:16px;min-height:16px;font-variant-numeric:tabular-nums}
+#proApp #dpPriceChart .dp-pc-footer{gap:8px;min-height:24px;align-items:center}
+#proApp #dpPriceChart #dpPcReset{padding:3px 7px;border:1px solid var(--border);min-height:22px;color:var(--text);font-weight:550;white-space:nowrap}
+#proApp #dpPriceChart #dpPcReset:disabled{opacity:.45;cursor:default;background:transparent;color:var(--muted)}
+#proApp #dpPriceChart #dpPcReset:not(:disabled):hover{background:var(--border)}
+
+/* Compact toolbar and properly aligned, equally sized structural panels. */
+#proApp #dpPriceChart #dpPcSource[hidden]{display:none!important}
+#proApp #dpPriceChart #dpPcExpand{margin-left:auto}
+#proApp #dpPriceChart .dp-pc-types{display:inline-flex;gap:3px;align-items:center;border-left:1px solid var(--border);padding-left:7px;margin-left:3px}
+#proApp #dpPriceChart .dp-pc-periods button{min-height:24px;display:inline-flex;align-items:center;justify-content:center}
+#proApp #dpPriceChart .dp-pc-footer label,#proApp #dpPriceChart #dpPcReset{height:24px;min-height:24px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;margin:0}
+#proApp #dpPriceChart #dpPcReset{padding:0 7px}
+#proApp #dpPriceChart #dpPcHoverVolume{background:var(--text);color:var(--card)}
+#proApp #v122Tech>.v902-range-results{align-items:stretch}
+#proApp #v122Tech>.v902-range-results>.dp-ir-support,#proApp #v122Tech>.v902-range-results>.dp-ir-resistance{align-self:stretch;grid-template-rows:auto repeat(4,minmax(min-content,1fr));grid-auto-rows:auto;gap:0;padding:10px 12px!important}
+#proApp #v122Tech .dp-struct-tier{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:5px 0}
+#proApp #v122Tech .dp-struct-tier+.dp-struct-tier{border-top:1px solid var(--border)}
+#proApp #v122Tech .dp-struct-distance{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+#proApp #v122Tech .dp-ir-support .dp-struct-distance{color:var(--red)}
+#proApp #v122Tech .dp-ir-resistance .dp-struct-distance{color:var(--green)}
+#proApp #v122Tech .dp-struct-tier small[id$="Status"]{display:none}
+#proApp #v122Tech>.v902-range-results>#dpPriceChart:not(.dp-pc-expanded){align-self:stretch}
+@container(max-width:420px){#proApp #v122Tech>.v902-range-results>.dp-ir-support,#proApp #v122Tech>.v902-range-results>.dp-ir-resistance{grid-template-rows:auto;align-self:start}}
+
+/* Axis tags center on the identical CSS-pixel coordinate used by the canvas. */
+#proApp #dpPriceChart .dp-pc-price-tag{transform:translateY(-50%);margin:0;border:0;box-sizing:border-box;line-height:18px;height:18px}
+
+#proApp #v122Tech .dp-ir-support .dp-struct-distance[data-unavailable=true],#proApp #v122Tech .dp-ir-resistance .dp-struct-distance[data-unavailable=true]{color:var(--muted);font-weight:400}
+
+/* The quote guide is neutral; the price tag reflects change from previous close. */
+#proApp #dpPriceChart #dpPcLivePrice[data-direction=down]{background:var(--red);color:#fff}
+#proApp #dpPriceChart #dpPcLivePrice[data-direction=flat]{background:var(--muted);color:var(--card)}
+
+/* Details on demand: no permanent explanatory footer lines. */
+#proApp .dp-compact-info{position:relative;flex:none;margin:0;padding:0;color:var(--muted)}
+#proApp .dp-compact-info>summary{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:24px;height:24px;border:1px solid transparent;border-radius:5px;cursor:pointer;list-style:none;line-height:1}
+#proApp .dp-compact-info>summary::-webkit-details-marker{display:none}
+#proApp .dp-compact-info>summary:hover,#proApp .dp-compact-info[open]>summary{color:var(--text);border-color:var(--border)}
+#proApp .dp-compact-info-body{position:absolute;z-index:20;right:0;bottom:calc(100% + 5px);width:min(300px,70vw);padding:10px;display:grid;gap:6px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-weight:400;font-size:11px;box-shadow:0 4px 14px #0003}
+#proApp .dp-compact-info:not([open])>.dp-compact-info-body{display:none}
+#proApp #dpPriceChart .dp-pc-info{margin-left:auto}
+#proApp #dpPriceChart #dpPcDeveloping{font-size:10px;color:var(--muted);margin-left:auto}
+#proApp #dpPriceChart #dpPcDeveloping:not([hidden])+.dp-pc-info{margin-left:0}
+#proApp #dpPriceChart .dp-compact-info-body :is(#dpPcReadout,#dpPcStamp){white-space:normal;overflow:visible;min-height:0;margin:0;line-height:1.35;font-size:11px}
+/* Place bar details in the title row, outside the plotting area. Reserve
+   the mobile readout row even when idle so hover never shifts the canvas. */
+#proApp #dpPriceChart .dp-pc-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;container-type:inline-size;container-name:dp-chart-header}
+#proApp #dpPriceChart .dp-pc-head strong{grid-column:1;grid-row:1}
+#proApp #dpPriceChart #dpPcExpand{grid-column:3;grid-row:1}
+#proApp #dpPriceChart #dpPcHoverReadout{grid-column:2;grid-row:1;display:block;min-width:0;height:13px;line-height:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums;pointer-events:none}
+#proApp #dpPriceChart #dpPcHoverReadout[hidden]{display:block!important;visibility:hidden}
+#proApp #dpPriceChart #dpPcDeveloping[hidden]{display:none!important}
+@container dp-chart-header (max-width:600px){
+ #proApp #dpPriceChart #dpPcHoverReadout{grid-column:1/-1;grid-row:2;height:26px;white-space:normal;overflow-wrap:anywhere;text-align:left}
+}
+@container dp-chart-header (max-width:270px){
+ #proApp #dpPriceChart #dpPcHoverReadout{height:39px}
+}
+#proApp #dpStrikeLevels .dp-sl-info{margin-right:auto}
+#proApp #dpStrikeLevels .dp-sl-info .dp-compact-info-body{left:0;right:auto;top:calc(100% + 5px);bottom:auto}
+#proApp #dpStrikeLevels .dp-sl-info .dp-sl-foot{margin:0;font-size:11px}
+#proApp #dpStrikeLevels .dp-sl-info .dp-sl-foot[hidden]{display:none}
+
+/* Compact selected-stock header: valuation left, ranges center, prices and volume right. */
+#proApp #dpValuation[hidden]{display:none!important}
+#proApp .dp-pr-summary{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-items:start}
+#proApp .dp-pr-pair{min-width:0;display:grid;gap:2px}
+
+/* Independent fixture wrapper only. Actual chart stylesheet is embedded separately unchanged. */
+*{box-sizing:border-box}html{background:var(--bg);color:var(--text)}body{margin:0;color:var(--text);background:var(--bg);font:14px/1.5 var(--sans,system-ui,sans-serif)}.fixture-shell{max-width:1300px;margin:0 auto;padding:20px 24px 34px}.fixture-banner{border:1px solid var(--border);background:var(--card);padding:14px 16px;border-radius:10px;margin:0 0 16px}.fixture-badge{margin:0 0 2px;color:var(--accent);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}.fixture-banner h1{font-size:20px;margin:0 0 4px;line-height:1.4}.fixture-banner p{margin:0;color:var(--muted)}.fixture-banner code,.fixture-metadata code{overflow-wrap:anywhere}.fixture-controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start;margin:0 0 12px}.fixture-controls fieldset{border:0;padding:0;margin:0;display:flex;gap:4px;flex-wrap:wrap;min-width:0}.fixture-controls legend{font-size:11px;color:var(--muted);margin-bottom:4px}.fixture-controls button,.fixture-actions button{font:inherit;font-size:12px;border:1px solid var(--border);color:var(--text);background:var(--card);border-radius:6px;padding:6px 9px;cursor:pointer}.fixture-controls button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}button:focus-visible,summary:focus-visible,#dpPcCanvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.fixture-status{margin:0 0 10px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}.fixture-actions{margin-top:14px}.fixture-result{color:var(--muted);font-size:12px;margin:6px 0}.fixture-caption{color:var(--muted);font-size:11px;margin:6px 0}.fixture-error{color:var(--red);font-weight:600}.fixture-metadata{font-size:12px;color:var(--muted);margin-top:16px}.fixture-metadata summary{cursor:pointer}.fixture-metadata dl{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:4px 10px;margin:10px 0}.fixture-metadata dt{font-weight:600}.fixture-metadata dd{margin:0;overflow-wrap:anywhere}.fixture-panel{max-width:var(--fixture-width,1120px);width:100%;container-type:inline-size;margin:0 auto}.fixture-card{border:1px solid var(--border);background:var(--card);padding:8px;border-radius:10px;min-width:0;margin:0 0 8px;color:var(--text)}#proApp #dpPriceRefs{grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 0}#proApp #dpPriceRefs .dp-pr-cell{border-left:0}#proApp #dpPriceRefs .dp-pr-cell[hidden]{display:none!important}#proApp #dpPriceChart{border:1px solid var(--border);background:var(--card);border-radius:10px}#proApp .dp-pc-plot{height:clamp(210px,35vh,420px)}#proApp #dpPriceChart .dp-pc-periods{margin:0}#proApp #dpPriceChart .dp-pc-info summary{list-style:none;cursor:pointer}#proApp #dpPriceChart .dp-pc-info svg{display:block}#proApp #dpPriceChart .dp-pc-footer{font-size:12px}#proApp #dpPriceChart .dp-pc-head small{color:var(--muted)}#proApp #dpPriceChart #dpPcReadout{font-variant-numeric:tabular-nums}#proApp #dpPriceChart #dpPcCanvas{outline:none}#proApp #dpPriceChart #dpPcCanvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}@container(max-width:520px){#proApp #dpPriceRefs{grid-template-columns:1fr 1fr}#proApp .dp-pr-summary{grid-column:1/-1}}@media(max-width:500px){.fixture-shell{padding:12px 10px 22px}.fixture-metadata dl{display:block}.fixture-metadata dd{margin-bottom:8px}.fixture-banner h1{font-size:17px}}
+</style></head><body><main class="fixture-shell"><header class="fixture-banner"><p class="fixture-badge">OFFLINE COMPONENT FIXTURE · SYNTHETIC ONLY</p><h1>DP Capital — Phase 4 chart review</h1><p>Exact published chart/calendar code and extracted chart markup, with local test bars and illustrative zones only. Not the full dashboard, not live market data, not a trading signal. No login, keys, telemetry or provider connection. Native interaction review only.</p></header><div class="fixture-controls"><fieldset><legend>Synthetic series (not your watchlist)</legend><button type="button" data-fixture-ticker="DEMO-A" aria-pressed="true">DEMO-A</button><button type="button" data-fixture-ticker="DEMO-B" aria-pressed="false">DEMO-B</button></fieldset><fieldset><legend>Component appearance</legend><button type="button" data-fixture-theme="light" aria-pressed="false">Light</button><button type="button" data-fixture-theme="dark" aria-pressed="true">Dark</button><button type="button" data-fixture-theme="oled" aria-pressed="false">OLED</button></fieldset><fieldset><legend>Review available panel width</legend><button type="button" data-fixture-width="1120px" aria-pressed="true">Wide</button><button type="button" data-fixture-width="720px" aria-pressed="false">Compact</button><button type="button" data-fixture-width="420px" aria-pressed="false">Narrow</button></fieldset><fieldset><legend>Optional local pulse</legend><button type="button" id="fixturePulse" aria-pressed="false">Start synthetic quote pulse</button></fieldset></div><p class="fixture-status" id="fixtureSelected" aria-live="polite"></p><p class="fixture-caption">Use the real chart's timeframe buttons, Candles/Line, S/R, Volume, and Expand. Ctrl/Command + wheel or keyboard +/− zoom; drag/pan, hover or arrow keys to inspect bars. Zones and quotes are computed only by this synthetic fixture, not Shelf Lean.</p><section id="proApp" class="fixture-panel"><div class="fixture-card"><div id="dpPriceRefs"><div class="dp-pr-cell" id="dpValuation" role="group" aria-label="Stock valuation · Finnhub" hidden><small>Market Cap</small><b id="dpValCap">N/A</b><small>P/E (TTM)</small><b id="dpValTrailing">N/A</b></div><div class="dp-pr-cell"><small id="dpPrDayLabel">Day range · completed bars</small><div class="dp-pr-track" id="dpPrDayTrack" role="img" hidden><i></i></div><div class="dp-pr-ends"><b id="dpPrDayLow">—</b><b id="dpPrDayHigh">—</b></div></div><div class="dp-pr-cell"><small id="dpPrYearLabel">52-week range</small><div class="dp-pr-track" id="dpPrYearTrack" role="img" hidden><i></i></div><div class="dp-pr-ends"><b id="dpPrYearLow">—</b><b id="dpPrYearHigh">—</b></div></div><div class="dp-pr-cell dp-pr-summary" role="group" aria-label="Price and volume"><div class="dp-pr-pair"><small>Previous close</small><b id="dpPrPrev">—</b><small>Open</small><b id="dpPrOpen">—</b></div><div class="dp-pr-pair"><small>Session volume</small><b id="dpPrVol">—</b><small>Avg. volume (20D)</small><b id="dpPrAvg">—</b></div></div></div></div><section id="v122Tech"><div id="dpPriceChart"><div class="dp-pc-head"><strong>Price Chart</strong><small id="dpPcSource" hidden></small><small id="dpPcHoverReadout" hidden></small><button type="button" id="dpPcExpand" aria-label="Expand chart">⛶</button></div><div class="dp-pc-periods" role="group" aria-label="Price chart period"><button type="button" data-pc-period="1D" aria-pressed="true">1D</button><button type="button" data-pc-period="1W" aria-pressed="false">1W</button><button type="button" data-pc-period="1M" aria-pressed="false">1M</button><button type="button" data-pc-period="3M" aria-pressed="false">3M</button><button type="button" data-pc-period="6M" aria-pressed="false">6M</button><button type="button" data-pc-period="YTD" aria-pressed="false">YTD</button><button type="button" data-pc-period="1Y" aria-pressed="false">1Y</button><button type="button" data-pc-period="MAX" aria-pressed="false">MAX</button><div class="dp-pc-types" role="group" aria-label="Chart type"><button type="button" id="dpPcType" data-pc-type="candles" aria-pressed="true">Candles</button><button type="button" id="dpPcLine" data-pc-type="line" aria-pressed="false">Line</button></div></div><div class="dp-pc-plot"><canvas id="dpPcCanvas" tabindex="0" aria-label="Price chart; arrow keys inspect bars, plus and minus zoom"></canvas><div id="dpPcEmpty" role="status">Select a stock</div><span id="dpPcLivePrice" class="dp-pc-axis-tag dp-pc-price-tag" hidden></span><span id="dpPcHoverPrice" class="dp-pc-axis-tag dp-pc-price-tag" hidden></span><span id="dpPcHoverTime" class="dp-pc-axis-tag" hidden></span><span id="dpPcHoverVolume" class="dp-pc-axis-tag" hidden></span></div><div class="dp-pc-footer"><label><input id="dpPcSR" type="checkbox" checked> S/R</label><label><input id="dpPcVolume" type="checkbox" checked> Volume</label><button type="button" id="dpPcReset" disabled title="Restore the selected period’s default zoom and position">Reset view</button><small id="dpPcDeveloping" hidden>Developing</small><details class="dp-compact-info dp-pc-info"><summary aria-label="Chart data details" title="Chart data details"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></summary><div class="dp-compact-info-body"><strong>Chart data</strong><small id="dpPcReadout"></small><small id="dpPcStamp"></small><small>Developing prices are quote observations, not completed OHLCV bars. Volume is unavailable for developing bars.</small></div></details></div></div></section></section><section class="fixture-actions"><button type="button" id="fixtureCadence">Check local browser frame callbacks (optional)</button><p id="fixtureResult" class="fixture-result" role="status">Not measured. This is not a physical screen refresh-rate assertion.</p><p id="fixtureError" class="fixture-error" role="alert" hidden></p></section><details class="fixture-metadata"><summary>Exact source provenance &amp; safety</summary><p>Chart/calendar scripts embedded byte-for-byte, chart CSS embedded unchanged, two component subtrees extracted from the pinned public index. Independent wrapper/controller generates synthetic bars in memory. No production origin guard modified; full application, true authentication, provider integration, native Dock web app and production latency not qualified. Meta CSP permits only these exact script hashes and denies connections, all external resource loading and forms.</p><dl><dt>Published runtime</dt><dd><code>41f810a92c0994fb820035e1497206e066b90542</code></dd><dt>Tree</dt><dd><code>d860647a484810578775a331517e483fa15da0da</code></dd><dt>Synthetic clock</dt><dd><code>2026-12-14 15:00:00 UTC</code></dd><dt>index.html</dt><dd><code>6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331</code></dd><dt>assets/js/price-chart.js</dt><dd><code>7850dfe8fbf92ab66356e3e1c415fdeeb2ac75c4c65cc4021560a7ec838d1c8e</code></dd><dt>assets/js/exchange-calendar.js</dt><dd><code>f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243</code></dd><dt>assets/css/price-chart.css</dt><dd><code>80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68</code></dd><dt>assets/css/base.css</dt><dd><code>c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1</code></dd><dt>assets/css/workspace.css</dt><dd><code>85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6</code></dd><dt>Extracted price refs markup</dt><dd><code>2476994dd2ec3a7eb573f86a74e97aca3046392d3a19461ee3d5c3fa68ce63a9</code></dd><dt>Extracted chart markup</dt><dd><code>03dad0ba95b497b2cdf981460b1f6e672adfca61b6e22bbf537e9b942722f817</code></dd><dt>Fixture controller</dt><dd><code>8709633bcef8200fa6652e48674b90a7cd961b0bdca2123687005c4549dfd462</code></dd></dl></details></main><script>(function(root){
+'use strict';
+// NYSE equity sessions. Includes the January 9, 2025 national day of mourning.
+// Session list copied from the reviewed market clock, NYSE 2023–2028.
+// Dates outside the published coverage fail closed; do not guess holidays.
+const DAY=86400000;
+const holidays=new Set([
+ '2023-01-02','2023-01-16','2023-02-20','2023-04-07','2023-05-29','2023-06-19','2023-07-04','2023-09-04','2023-11-23','2023-12-25',
+ '2024-01-01','2024-01-15','2024-02-19','2024-03-29','2024-05-27','2024-06-19','2024-07-04','2024-09-02','2024-11-28','2024-12-25',
+ '2025-01-01','2025-01-09','2025-01-20','2025-02-17','2025-04-18','2025-05-26','2025-06-19','2025-07-04','2025-09-01','2025-11-27','2025-12-25',
+ '2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25','2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24','2028-01-17','2028-02-21','2028-04-14','2028-05-29','2028-06-19','2028-07-04','2028-09-04','2028-11-23','2028-12-25']);
+const early=new Set(['2023-07-03','2023-11-24','2024-07-03','2024-11-29','2024-12-24','2025-07-03','2025-11-28','2025-12-24','2026-11-27','2026-12-24','2027-11-26','2028-07-03','2028-11-24']);
+const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function parts(now){return Object.fromEntries(fmt.formatToParts(now).map(x=>[x.type,x.value]));}
+function key(t){return new Date(t).toISOString().slice(0,10);}
+function dateMs(s){
+ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return NaN;
+ const t=Date.parse(s+'T00:00:00Z');return Number.isFinite(t)&&key(t)===s?t:NaN;
+}
+function session(day){
+ const t=dateMs(day);if(!Number.isFinite(t)||day<'2023-01-01'||day>'2028-12-31')return null;
+ const weekday=new Date(t).getUTCDay();
+ return weekday!==0&&weekday!==6&&!holidays.has(day);
+}
+function easternInstant(day,minutes){
+ const t=dateMs(day);if(!Number.isFinite(t))return NaN;
+ const wall=t+minutes*60000;let guess=wall;
+ for(let i=0;i<4;i++){const p=parts(guess),observed=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second),delta=wall-observed;if(!delta)return guess;guess+=delta;}
+ return NaN;
+}
+// Cache only dates inside this schedule revision.
+const schedule=new Map();
+function hours(day){
+ if(session(day)!==true)return null;
+ if(!schedule.has(day))schedule.set(day,Object.freeze({open:easternInstant(day,570),close:easternInstant(day,early.has(day)?780:960)}));
+ return schedule.get(day);
+}
+function closeTime(day){return hours(day)?.close??null;}
+function state(now){
+ if(!Number.isSafeInteger(now)||Math.abs(now)>8640000000000000)return {market:'unknown'};
+ const p=parts(now),day=p.year+'-'+p.month+'-'+p.day,h=hours(day);
+ return {day,market:!h?(session(day)===null?'unknown':'closed'):now<h.open?'premarket':now<h.close?'regular':'afterhours'};
+}
+function horizon(issueTimestamp,dte){
+ const {day,market}=state(issueTimestamp);
+ if(market!=='regular'||!Number.isInteger(dte)||dte<1||dte>90)return null;
+ const expectedSessions=[];
+ // Only full daily candles strictly after issue. Never silently substitute a different expiration.
+ for(let i=1;i<=dte;i++){
+  const date=key(dateMs(day)+DAY*i);
+  if(session(date)===null)return null;
+  if(session(date))expectedSessions.push(date);
+ }
+ if(!expectedSessions.length||expectedSessions.at(-1)!==key(dateMs(day)+DAY*dte))return null;
+ return {issueSession:day,expirationDate:key(dateMs(day)+DAY*dte),expectedSessions};
+}
+// For a fixed New York calendar date, the completed-session suffix changes
+// only at that day's exact close. Keep one bounded window per JS context.
+// Return a copy, including on the first call, so callers can mutate safely.
+let completedWindow=null;
+function expectedCompleted(now,count=61){
+ if(!Number.isFinite(now)||!Number.isSafeInteger(count)||count<1||count>750)return null;
+ const p=parts(now),today=p.year+'-'+p.month+'-'+p.day,days=[];
+ const close=closeTime(today),closed=close!==null&&now>=close;
+ if(completedWindow?.today===today&&completedWindow.closed===closed&&completedWindow.days.length>=count)
+  return completedWindow.days.slice(-count);
+ for(let t=dateMs(today);days.length<count;t-=DAY){
+  const day=key(t),isSession=session(day);
+  if(isSession===null)return null;
+  // Only today's New York session can still be incomplete. All earlier
+  // local dates precede now; avoid converting open/close on each prior day.
+  if(isSession&&(day!==today||closed))days.push(day);
+ }
+ completedWindow={today,closed,days:days.reverse()};
+ return days.slice();
+}
+function inspectRecent(bars,now,count=61){
+ const expected=expectedCompleted(now,count);
+ if(!expected)return {ok:false,reason:'Session calendar coverage unavailable',expectedLast:null,missing:[]};
+ const expectedLast=expected.at(-1);
+ const no=(reason,missing=[])=>({ok:false,reason,expectedLast,missing});
+ if(!Array.isArray(bars)||!bars.length)return no('No completed daily bars',expected);
+ // Generic full-history OHLC and adjustment integrity checks still apply upstream.
+ let previous='';
+ for(const b of bars){
+  if(!b||!Number.isFinite(dateMs(b.date))||b.date<=previous)return no('Invalid, duplicate or unordered history');
+  previous=b.date;
+ }
+ if(bars.at(-1).date>expectedLast)return no('History contains a not-yet-completed or future session');
+ const seen=new Set(bars.map(b=>b.date)),missing=expected.filter(day=>!seen.has(day));
+ if(bars.at(-1).date!==expectedLast)return no('Latest completed session missing',missing);
+ const recent=bars.filter(b=>b.date>=expected[0]).map(b=>b.date);
+ if(missing.length)return no('Recent exchange sessions missing',missing);
+ if(recent.length!==expected.length||recent.some((day,i)=>day!==expected[i]))return no('Unexpected non-session date in recent history');
+ return {ok:true,reason:'Exact completed-session coverage verified',expectedLast,missing:[]};
+}
+const api={state,hours,horizon,session,closeTime,expectedCompleted,inspectRecent};
+if(typeof module==='object'&&module.exports)module.exports=api;
+else root.dpExchange=Object.freeze(api);
+})(globalThis);
+</script><script>/* Display only; provider OHLCV remains unchanged. Quote-only overlay is not provider OHLCV. */
+(function(root){
+'use strict';
+const valid=b=>b&&[b.open,b.high,b.low,b.close,b.volume].every(Number.isFinite)&&b.low>0&&b.volume>=0&&b.low<=Math.min(b.open,b.close)&&b.high>=Math.max(b.open,b.close);
+const stamp=b=>{const r=b.timestamp??b.time??b.date??b.t;return typeof r==='number'?(r<1e12?r*1000:r):typeof r==='string'&&r.includes('T')?Date.parse(r):NaN;};
+function intraday(r,ticker,cal,now){if(r?.ticker!==ticker||!Array.isArray(r.bars)||typeof r.day!=='string'||r.day>cal.state(now).day)return [];const h=cal.hours(r.day);if(!h)return [];const m=new Map();for(const b of r.bars){const t=stamp(b);if(valid(b)&&t>=h.open&&t<h.close&&t<=now)m.set(t,{...b,t});}return [...m.values()].sort((a,b)=>a.t-b.t);}
+function weekRows(r,ticker,feed,cal,now){
+ if(r?.chartVersion!=='week-v1'||r.ticker!==ticker||r.intervalMinutes!==30||r.adjustment!=='split'||
+    !['sip','iex'].includes(r.feed)||r.feed!==String(feed).toLowerCase()||!Array.isArray(r.bars))return [];
+ const sessions=cal.expectedCompleted(now,5);
+ if(!sessions)return [];
+ const {day,market}=cal.state(now),halfHour=1800000;
+ const byDay=new Map(sessions.map(d=>[d,new Map()]));
+ if(market==='regular')byDay.set(day,new Map());
+ for(const b of r.bars){
+  const t=stamp(b);
+  if(!valid(b)||!Number.isFinite(t)||t+halfHour>now)continue;
+  // US regular-session opens and closes are on the same UTC date.
+  const date=new Date(t).toISOString().slice(0,10),bucket=byDay.get(date);
+  if(!bucket)continue;
+  const h=cal.hours(date);
+  if(t>=h.open&&t+halfHour<=h.close&&(t-h.open)%halfHour===0)bucket.set(t,{...b,date,t});
+ }
+ const days=[...byDay.values()];
+ if(days.length>5&&!days.at(-1).size)days.pop();
+ const selected=days.slice(-5);
+ if(selected.some(d=>!d.size))return [];
+ return selected.flatMap(d=>[...d.values()].sort((a,b)=>a.t-b.t));
+}
+function dailyRows(rows){return (Array.isArray(rows)?rows:[]).filter(b=>valid(b)&&/^\d{4}-\d{2}-\d{2}$/.test(b.date)).sort((a,b)=>a.date.localeCompare(b.date));}
+function range(rows){if(!rows.length)return null;let low=Infinity,high=-Infinity,volume=0;for(const b of rows){low=Math.min(low,b.low);high=Math.max(high,b.high);volume+=b.volume;}return {low,high,volume};}
+function cutoff(day,n){return new Date(Date.parse(day+'T00:00:00Z')-n*86400000).toISOString().slice(0,10);}
+function select(rows,period,day){if(period==='MAX')return rows;const start=period==='YTD'?day.slice(0,4)+'-01-01':cutoff(day,{'1W':7,'1M':31,'3M':93,'6M':183,'1Y':365}[period]||7);return rows.filter(b=>b.date>=start&&b.date<=day);}
+const PRICE_PAD=12;
+function cursorPrice(y,low,high,height,pad=PRICE_PAD){return Number.isFinite(y)&&height>2*pad&&y>=pad&&y<=height-pad?high-(y-pad)/(height-2*pad)*(high-low):null;}
+function candleWidth(step){return Math.max(1,Math.min(40,step*.62));}
+// Keep fallback daily bars together on wide screens. The axes and S/R
+// overlays still span the full plot. Use this same origin for pointer hits.
+function plotSlots(pw,count,weekly){
+ const step=weekly?Math.min(pw/count,96):pw/count;
+ return {step,left:weekly?(pw-step*count)/2:0,width:weekly?Math.max(1,Math.min(20,step*.44)):candleWidth(step)};
+}
+// Left-align sparse five-minute sessions. Missing intervals occupy space but have no hover target.
+function intradaySlots(pw,rows){
+ const positions=rows.map(b=>Math.round((b.t-rows[0].t)/QUOTE_INTERVAL));
+ const span=positions.at(-1)+1,step=Math.min(56,pw/span);
+ return {positions,step,left:0,width:Math.max(1,Math.min(24,step*.62))};
+}
+function slotAt(x,{left,step,count,positions}){
+ const slot=Math.floor((x-left)/step);
+ if(positions)return positions.indexOf(slot);
+ return slot>=0&&slot<count?slot:-1;
+}
+function zoneDistance(z,p){if(!z||!Number.isFinite(z.low)||!Number.isFinite(z.high)||z.low<=0||z.high<z.low||!Number.isFinite(p)||p<=0)return null;return p<z.low?(z.low-p)/p*100:p>z.high?(z.high-p)/p*100:0;}
+const volumeFmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:4});
+function fullVolume(v){return Number.isFinite(v)&&v>=0?volumeFmt.format(v):'—';}
+function rangeMarker(r,p){if(!r||!Number.isFinite(r.low)||!Number.isFinite(r.high)||r.low<=0||r.high<r.low)return null;if(!Number.isFinite(p)||p<=0)return {position:null,status:'unavailable'};return {position:p<r.low?0:p>r.high?100:r.high===r.low?50:Math.max(0,Math.min(100,(p-r.low)/(r.high-r.low)*100)),status:p<r.low?'below':p>r.high?'above':'within'};}
+const AXIS=72,TAG_H=18;
+// Reserve the cursor/live-price column on wider layouts, between the
+// structural captions and the static grid scale. Small charts overlay it
+// inside the plot, leaving the structural and static axis labels intact.
+function priceRails(w,{axisWidth,tagWidth:neededTag,gutterWidth}){
+ const axis=Math.min(Math.floor(w*.45),Math.max(28,axisWidth)),axisLeft=w-axis;
+ const rail=w>=500?neededTag+4:0;
+ const gutter=Math.min(gutterWidth,Math.floor((axisLeft-rail)*.22));
+ const pw=axisLeft-rail-gutter,tagWidth=Math.max(1,Math.min(neededTag,rail?rail-4:pw-2));
+ const tagLeft=rail?axisLeft-rail+2:Math.max(0,pw-tagWidth-1);
+ return {axisLeft,gutter,pw,tagLeft,tagWidth};
+}
+function compactLevelCaption(z){
+ const id=z.label.split(' · ')[0];
+ return z.estimated?id+' · Vol. ref':z.recovered?id+(z.label.includes('Tent.')?' · Tent':' · Hist'):z.rank===3?id+' · Major':id;
+}
+function viewWindow(total,width,limit=Infinity,offset=0){const normal=Math.min(total,Math.max(1,Math.floor((width-AXIS)/3))),count=Math.min(total,Number.isFinite(limit)?Math.max(1,limit):normal),back=Math.min(Math.max(0,offset),Math.max(0,total-count));return {normal,count,back,changed:count!==normal||back!==0};}
+function axisPrice(p){return Number.isFinite(p)?'$'+p.toFixed(Math.abs(p)<1?4:Math.abs(p)<10?3:2):'—';}
+// Round only the grid interval. Keep the chart bounds, quote tags and
+// candle coordinates on the original continuous price scale.
+function priceTicks(lo,hi,height){
+ const span=hi-lo;
+ if(!Number.isFinite(span)||span<=0||!Number.isFinite(height)||height<=0)return [];
+ // Prefer the same density on every timeframe. Short charts may fit fewer
+ // labels; keep their text clear and choose natural decimal intervals.
+ const spacing=TAG_H,target=Math.max(1,Math.min(5,Math.floor(height/spacing)+1));
+ const raw=span/Math.max(1,target-1),exponent=Math.floor(Math.log10(raw)),unit=10**exponent;
+ const factors=[.1,.2,.25,.5,1,2,2.5,5,10,20];
+ let best=null;
+ for(const factor of factors){
+  const step=factor*unit;
+  if(!Number.isFinite(step)||step<=0)continue;
+  const first=Math.ceil(Math.max(0,lo)/step-1e-10),last=Math.floor(hi/step+1e-10);
+  const count=last-first+1;
+  if(count<1||count>13||(count>1&&height*(step/span)<spacing))continue;
+  const distance=Math.abs(count-target),intervalDistance=Math.abs(Math.log(step/raw));
+  if(!best||distance<best.distance||(distance===best.distance&&intervalDistance<best.intervalDistance))
+   best={factor,step,distance,intervalDistance};
+ }
+ if(!best)return [];
+ const {factor,step}=best;
+ const decimals=factor===.25?2:factor<1||factor===2.5?1:factor>=10?-1:0;
+ const digits=Math.max(0,Math.min(100,-exponent+decimals));
+ const first=Math.ceil(Math.max(0,lo)/step-1e-10),last=Math.floor(hi/step+1e-10),ticks=[];
+ for(let i=0;i<14&&first+i<=last;i++){
+  const price=Number(((first+i)*step).toFixed(digits));
+  if(price<lo||price>hi||ticks.at(-1)?.price===price)continue;
+  const label='$'+price.toFixed(digits).replace(/(\.\d*?[1-9])0+$|\.0+$/,'$1');
+  ticks.push({price,label});
+ }
+ return ticks.reverse();
+}
+function timeTag(center,width,plotWidth){const size=Math.min(width,plotWidth);return {left:Math.max(0,Math.min(plotWidth-size,center-size/2)),width:size};}
+const TIERS=['Immediate','Intermediate','Intermediate 2','Major structural'];
+// Only these level fields affect the canvas; fresh analytical snapshots may
+// contain new distance/source evidence without changing any drawable geometry.
+function sameChartLevels(a,b){
+ if(a===b)return true;
+ if(!a||!b)return false;
+ for(const side of ['support','resistance']){
+  const left=a[side]||[],right=b[side]||[];
+  if(left.length!==right.length)return false;
+  for(let i=0;i<left.length;i++){
+   const l=left[i],r=right[i];
+   if(l===r)continue;
+   if(!l||!r||l.tier!==r.tier||l.low!==r.low||l.high!==r.high||l.estimated!==r.estimated||l.recovered!==r.recovered||l.kind!==r.kind)return false;
+  }
+ }
+ return true;
+}
+
+function validZone(z){return !!z&&Number.isFinite(z.low)&&Number.isFinite(z.high)&&z.low>0&&z.high>=z.low;}
+function structuralBounds(lo,hi,levels,pad){
+ const span=hi-lo,cap=span*.5;
+ if(!Number.isFinite(span)||span<=0)return {lo,hi};
+ let low=lo,high=hi;
+ for(const side of ['support','resistance']){
+  const z=levels?.[side]?.find(x=>x.tier==='Immediate');
+  if(!validZone(z)||z.estimated)continue;
+  if(z.low-pad>=lo-cap&&z.high+pad<=hi+cap){low=Math.min(low,z.low-pad);high=Math.max(high,z.high+pad);}
+ }
+ return {lo:low,hi:high};
+}
+function chartZones(levels,lo,hi){
+ const zones=[];
+ for(const side of ['support','resistance'])for(const z of levels?.[side]||[]){
+  const rank=TIERS.indexOf(z.tier);
+  if(!validZone(z)||rank<0||z.high<lo||z.low>hi)continue;
+  const boundary=z.high<=hi?z.high:z.low>=lo?z.low:null;
+  zones.push({side,rank,low:Math.max(lo,z.low),high:Math.min(hi,z.high),boundary,label:(side==='support'?'S':'R')+(rank+1)+' · '+(z.estimated?'Vol. ref':(rank===3?'Major':z.tier)+(z.recovered?(z.kind==='tentative'?' · Tent. ref':' · Hist. ref'):'')),...(z.recovered?{recovered:true}:{}),...(z.estimated?{estimated:true}:{})});
+ }
+ return zones;
+}
+function chartLabelRows(zones,y,priceH){
+ const occupied=[],labels=[];
+ for(const z of [...zones].sort((a,b)=>Number(!!a.estimated)-Number(!!b.estimated)||a.rank-b.rank||b.boundary-a.boundary)){
+  if(z.boundary===null)continue;
+  const bottom=y(z.boundary)-2,top=bottom-10;
+  if(top<0||bottom>priceH||occupied.some(r=>top<r.bottom+2&&bottom>r.top-2))continue;
+  occupied.push({top,bottom});labels.push({...z,bottom});
+ }
+ return labels;
+}
+const QUOTE_INTERVAL=300000,QUOTE_FRESH=120000;
+function observedQuote(previous,q,hours,now){
+ const t=Date.parse(q?.asOf),p=q?.price;
+ if(!hours||!Number.isFinite(t)||!Number.isFinite(p)||p<=0||t<hours.open||t>=hours.close||t>now)return null;
+ const bucket=hours.open+Math.floor((t-hours.open)/QUOTE_INTERVAL)*QUOTE_INTERVAL;
+ if(previous&&t<previous.asOf)return previous;
+ if(previous?.t===bucket){
+  if(t===previous.asOf&&p===previous.close)return previous;
+  return {...previous,high:Math.max(previous.high,p),low:Math.min(previous.low,p),close:p,asOf:t};
+ }
+ return {t:bucket,asOf:t,open:p,high:p,low:p,close:p,volume:null,quoteOnly:true};
+}
+function developingQuote(bars,observed,q,hours,now){
+ const last=bars.at(-1),t=Date.parse(q?.asOf);
+ if(!last||!observed||!hours||now<hours.open||now>=hours.close||t!==observed.asOf||q?.price!==observed.close||now-t>QUOTE_FRESH||t>now||observed.t<last.t+QUOTE_INTERVAL||last.t<hours.open||last.t>=hours.close)return null;
+ return observed;
+}
+if(typeof module==='object'&&module.exports){module.exports={weekRows,intraday,dailyRows,range,select,cursorPrice,rangeMarker,viewWindow,axisPrice,priceTicks,priceRails,compactLevelCaption,timeTag,candleWidth,plotSlots,intradaySlots,slotAt,zoneDistance,fullVolume,structuralBounds,chartZones,chartLabelRows,observedQuote,developingQuote};return;}
+const $=id=>document.getElementById(id),c=$('dpPcCanvas');if(!c)return;
+const host=$('dpPriceChart'),ctx=c.getContext('2d'),fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}),tf=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
+const money=v=>Number.isFinite(v)&&v>0?fmt.format(v):'—',vol=v=>Number.isFinite(v)&&v>=0?compact.format(v):'—',set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v;};
+let s={},daily=[],hist=null,bars=[],barRange=null,day='',source='',attempt=0,flight=null,failed=false,period='1D',line=false,frame=0,hover=-1,hoverY=NaN,limit=Infinity,offset=0,drag=null,shown=[],geometry=null,stats=null,statsDay='',observed=null;
+let selectedDays=null,developingRows=null,viewportData=null,timeLabels=new WeakMap();
+// These are one-entry render caches scoped to the current chart. All source
+// arrays are replaced (never updated in place) by the validated loaders.
+function shownData(a,count,back){
+ if(viewportData?.source===a&&viewportData.count===count&&viewportData.back===back)return viewportData;
+ const end=a.length-back,rows=a.slice(end-count,end);
+ let low=Infinity,high=-Infinity,maxV=1;
+ for(const b of rows)if(!b.quoteOnly){low=Math.min(low,b.low);high=Math.max(high,b.high);maxV=Math.max(maxV,b.volume);}
+ const range=low===Infinity?rows[0]:{low,high};
+ return viewportData={source:a,count,back,rows,range,maxV};
+}
+function withDeveloping(base,quote){
+ if(!quote){developingRows=null;return base;}
+ if(developingRows?.base!==base||developingRows.quote!==quote)developingRows={base,quote,rows:[...base,quote]};
+ return developingRows.rows;
+}
+function barTime(b){
+ const stamp=period==='1D'&&b.quoteOnly?b.asOf:b.t;
+ let entry=timeLabels.get(b);
+ if(!entry||entry.stamp!==stamp){entry={stamp,label:tf.format(new Date(stamp))};timeLabels.set(b,entry);}
+ return entry.label;
+}
+const visible=()=>!!s.scope&&!document.hidden&&!$('proApp').hidden&&!$('v122Tech').hidden&&!!host.getClientRects().length;
+function collapse(){host.classList.remove('dp-pc-expanded');$('dpPcExpand').setAttribute('aria-label','Expand chart');}
+function assign(node,key,value){if(node[key]!==value)node[key]=value;}
+function hideHover(){ assign($('dpPcHoverPrice'),'hidden',true);assign($('dpPcHoverTime'),'hidden',true);assign($('dpPcHoverVolume'),'hidden',true); assign($('dpPcHoverReadout'),'hidden',true); }
+function resetView(){hover=-1;hoverY=NaN;drag=null;hideHover();limit=Infinity;offset=0;assign($('dpPcReset'),'disabled',true);paint();}
+let week=[],weekFlight=null,weekAttempt=0,weekKey='';
+function loadWeek(){
+ if(period!=='1W'||!s.canLoad||!s.loadWeek||weekFlight||!visible())return;
+ const now=Date.now(),key=root.dpExchange.state(now).day+'|'+Math.floor(now/1800000);
+ if(weekKey===key&&now-weekAttempt<60000)return;
+ weekKey=key;weekAttempt=now;
+ const f=weekFlight=new AbortController(),{scope,ticker,feed,loadWeek:request}=s;
+ const current=()=>weekFlight===f&&scope===s.scope;
+ Promise.resolve().then(()=>request(f.signal)).then(r=>{
+  if(current())week=weekRows(r,ticker,feed,root.dpExchange,Date.now());
+ }).catch(()=>{if(current())week=[];}).finally(()=>{
+  if(!current())return;
+  weekFlight=null;
+  if(period==='1W')paint();
+ });
+ paint();
+}
+function reset(){clearTimeout(openingTimer);weekFlight?.abort();weekFlight=null;week=[];weekAttempt=0;weekKey='';observed=null;assign($('dpPcLivePrice'),'hidden',true);flight?.abort();flight=null;daily=[];hist=null;bars=[];barRange=null;shown=[];geometry=null;selectedDays=developingRows=viewportData=null;timeLabels=new WeakMap();day='';source='';attempt=0;failed=false;stats=null;statsDay='';collapse();resetView();}
+function bar(id,r,p,label){const e=$(id+'Track'),m=rangeMarker(r,p),outside=m?.status==='below'||m?.status==='above';assign(e,'hidden',!m);assign(e.dataset,'marker',m?.status||'unavailable');if(m?.position!=null)e.style.setProperty('--pos',m.position+'%');else e.style.removeProperty('--pos');const status=outside?' · '+m.status+' range':'';set(id+'Label',label+status);assign(e,'title',m?(m.position==null?'Current reference price unavailable':money(p)+(outside?' — '+m.status+' observed range':' — within observed range')):'Range unavailable');const aria=label+': '+money(r?.low)+' to '+money(r?.high)+(m?.position!=null?'; current '+e.title:'; current price unavailable');if(e.getAttribute?.('aria-label')!==aria)e.setAttribute('aria-label',aria);set(id+'Low',money(r?.low));set(id+'High',money(r?.high));}
+function refs(){const cal=root.dpExchange,today=cal.state(Date.now()).day;if(!today)return;const q=s.quote,h=cal.hours(today),t=Date.parse(q?.asOf),regular=h&&t>=h.open&&t<h.close&&t<=Date.now();if(statsDay!==today){statsDay=today;const start=cutoff(today,365),yr=daily.filter(b=>b.date>=start&&b.date<=today);stats={yr:range(yr),complete:daily.length>0&&daily[0].date<=cutoff(today,358),avg:daily.length>=20?range(daily.slice(-20)).volume/20:null};}const rows=day===today?bars:[],r=day===today?barRange:null;set('dpPrPrev',money(q?.previousClose));set('dpPrOpen',money(rows[0]?.t===h?.open?rows[0]?.open:null));bar('dpPrDay',r,regular?q?.price:NaN,'Day range · completed bars');bar('dpPrYear',stats.yr,q?.price,stats.complete?'52-week range':'Available range (≤52W)');set('dpPrVol',vol(r?.volume));set('dpPrAvg',vol(stats.avg));assign($('dpPrVol'),'title','Available completed regular-session bars; not a consolidated live total');assign($('dpPrYearLabel'),'title','Available split-adjusted daily bars through the last completed session. The current quote may be outside these observed bounds.');}
+function load(){loadWeek();if(!s.canLoad||flight||!visible())return;const now=Date.now(),delay=root.dpExchange.state(now).market==='regular'?60000:300000;if(attempt&&now-attempt<delay)return;attempt=now;const scope=s.scope,request=s.load,f=new AbortController();flight=f;failed=false;Promise.resolve().then(()=>request(f.signal)).then(r=>{if(flight!==f||scope!==s.scope)return;const next=intraday(r,s.ticker,root.dpExchange,Date.now());if(next.length){bars=next;barRange=range(next);day=r.day;source=String(r.source||'Alpaca');}else failed=true;}).catch(()=>{if(flight===f&&!f.signal.aborted)failed=true;}).finally(()=>{if(flight===f){flight=null;refs();paint();}});}
+function sync(next){
+ // A quote cannot change a daily candle. Keep reference fields current,
+ // including previous close, without rasterizing unchanged historical data.
+ const changed=s.scope!==next.scope;
+ if(changed)reset();
+ const dirty=changed||period==='1D'||hist!==next.history||!sameChartLevels(s.levels,next.levels)||
+   s.quote?.previousClose!==next.quote?.previousClose||!geometry;
+ s=next;const now=Date.now(),cal=root.dpExchange;observed=observedQuote(observed,s.quote,cal.hours(cal.state(now).day),now);updateDistances();if(hist!==s.history){hist=s.history;daily=dailyRows(hist);selectedDays=null;statsDay='';}const dayChanged=statsDay!==cal.state(now).day;refs();if(dirty||dayChanged)paint();load();}
+function updateDistances(){const p=s.quote?.price;for(const side of ['support','resistance']){const name=side==='support'?'Support':'Resistance';for(const [tier,id] of [['Immediate','v113'+name],['Intermediate','v114'+name+'Secondary'],['Intermediate 2','v116'+name+'Mid'],['Major structural','v115'+name+'Major']]){const z=s.levels?.[side]?.find(x=>x.tier===tier),d=zoneDistance(z,p),e=$(id+'Distance');if(!e)continue;const missing=!!s.levels&&!z;const distance=missing?'No eligible level':d===null?'—':d===0?'Inside zone':(d>0?'+':'−')+Math.abs(d).toFixed(2)+'%';const value=distance+(z?.estimated?' · Vol. ref':z?.recovered?(z.kind==='tentative'?' · Tent. ref':' · Hist. ref'):'');if(e.textContent!==value)e.textContent=value;assign(e.dataset,'unavailable',String(d===null));assign(e,'title',z?.estimated?'Estimated spacing reference · not observed structure or price forecast · excluded from strikes':z?.recovered?'Historical reference only · '+(z.kind==='tentative'?'tentative evidence':'multiple mature events')+' · predictive confirmation unverified · excluded from strikes':missing?'No separate eligible structural zone':d===null?'Current quote or structural level unavailable':'Distance from latest quote to nearest zone boundary');}}}
+function all(){
+ const now=Date.now(),cal=root.dpExchange,{day:today,market}=cal.state(now);
+ if(period==='1W'&&week.length)return week;
+ if(period!=='1D'){
+  if(!today)return [];
+  if(!selectedDays||selectedDays.period!==period||selectedDays.day!==today)selectedDays={period,day:today,rows:select(daily,period,today)};
+  return selectedDays.rows;
+ }
+ if(market==='regular'&&day!==today){
+  const h=cal.hours(today),q=observedQuote(null,s.quote,h,now);
+  return q&&now-q.asOf<=QUOTE_FRESH&&observed?.asOf===q.asOf?[observed]:[];
+ }
+ const q=day===today?developingQuote(bars,observed,s.quote,cal.hours(today),now):null;
+ return withDeveloping(bars,q);
+}
+let openingTimer;
+function checkOpening(now,h,preview){
+ clearTimeout(openingTimer);
+ if(!h||now<h.open||now>=h.close)return;
+ const first=h.open+QUOTE_INTERVAL+1500;
+ const retry=!s.canLoad?Infinity:attempt<h.open+QUOTE_INTERVAL?Math.max(now+1,first):attempt+60000;
+ const expire=preview?preview.asOf+QUOTE_FRESH+1:Infinity;
+ openingTimer=setTimeout(()=>{
+  if(!visible()||period!=='1D')return;
+  if(day!==root.dpExchange.state(Date.now()).day&&Date.now()<h.close&&Date.now()>=retry&&s.canLoad&&!flight){
+   if(attempt<h.open+QUOTE_INTERVAL)attempt=0;
+   load();
+  }
+  paint();
+ },Math.max(1,Math.min(flight?Infinity:retry,expire,h.close)-now));
+}
+function paint(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});}
+function draw(){if(!visible())return;const w=c.clientWidth,h=c.clientHeight;if(w<80||h<60)return;const dpr=Math.min(2,root.devicePixelRatio||1),bw=Math.round(w*dpr),bh=Math.round(h*dpr);if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh;}ctx.setTransform(bw/w,0,0,bh/h,0,0);ctx.clearRect(0,0,w,h);const a=all(),view=viewWindow(a.length,period==='1W'?Math.max(w,AXIS+3*a.length):w,limit,offset),data=shownData(a,view.count,view.back),rows=data.rows;offset=view.back;assign($('dpPcReset'),'disabled',!view.changed);shown=rows;const isWeek=period==='1W',multi=isWeek&&week.length>0;
+ const now=Date.now(),state=root.dpExchange.state(now),hToday=root.dpExchange.hours(state.day);
+ const waiting=period==='1D'&&state.market==='regular'&&day!==state.day;
+ const opening=waiting&&now<hToday.open+QUOTE_INTERVAL;
+ const preview=waiting&&rows[0]?.quoteOnly;
+ clearTimeout(openingTimer);
+ if(waiting&&(s.canLoad||preview))checkOpening(now,hToday,preview?rows[0]:null);
+ assign($('dpPcDeveloping'),'hidden',!isWeek&&!rows.at(-1)?.quoteOnly);
+ set('dpPcDeveloping',isWeek?(multi?'30m ET':weekFlight?'Loading 30m…':rows.length?'Daily fallback':'Unavailable'):preview?(opening?'Quote only · First bar at 9:35 ET':'Quote only · Waiting for bars'):'Developing');
+ assign($('dpPcEmpty'),'hidden',!!rows.length);set('dpPcSource',period==='1D'?(waiting?'Current session':source||'Alpaca intraday'):multi?'30m ET · completed regular-session bars · split basis':'Daily history · split basis');assign($('dpPcStamp'),'title',$('dpPcSource').textContent);set('dpPcStamp',period==='1D'?(waiting?(preview?'Quote only · No completed bars':'') :day?day+' ET · completed bars'+(rows.at(-1)?.quoteOnly?' + quote-only':'')+(failed?' · refresh unavailable':''):''):(rows.length?rows[0].date+' – '+rows.at(-1).date:''));if(!rows.length){set('dpPcEmpty',period==='1D'?(opening&&s.canLoad?'First 5-minute bar closes at 9:35 ET':flight?'Loading session bars…':s.canLoad?'Intraday bars unavailable':'Connect Alpaca'):'Historical bars unavailable');set('dpPcReadout','');geometry=null;hideHover();assign($('dpPcLivePrice'),'hidden',true);return;}
+const st=getComputedStyle(host),color=(k,f)=>st.getPropertyValue(k).trim()||f,muted=color('--muted','#888'),border=color('--border','#888'),text=color('--text','#888'),green=color('--green','#008c55'),red=color('--red','#d22');
+const ph=h-22,v=$('dpPcVolume').checked,priceH=v?ph*.79:ph,r=data.range,pad=Math.max((r.high-r.low)*.09,r.high*.0005,.01);let lo=r.low-pad,hi=r.high+pad;
+const q=s.quote,cal=root.dpExchange,session=cal.state(Date.now()),hours=cal.hours(session.day),qt=Date.parse(q?.asOf),live=period==='1D'&&(preview||day===session.day)&&hours&&qt>=hours.open&&qt<hours.close&&qt<=Date.now()&&Number.isFinite(q?.price)&&q.price>0&&offset===0;
+if(live){lo=Math.min(lo,q.price-pad);hi=Math.max(hi,q.price+pad);}for(const b of rows)if(b.quoteOnly){lo=Math.min(lo,b.low-pad);hi=Math.max(hi,b.high+pad);}const showSR=$('dpPcSR').checked;if(showSR&&offset===0)({lo,hi}=structuralBounds(lo,hi,s.levels,pad));const zones=showSR?chartZones(s.levels,lo,hi):[];
+const y=p=>PRICE_PAD+(hi-p)/(hi-lo)*(priceH-2*PRICE_PAD),ticks=priceTicks(lo,hi,priceH-2*PRICE_PAD);
+const labels=chartLabelRows(zones,y,priceH).map(z=>({...z,caption:compactLevelCaption(z)}));
+// Size each column from its actual text, not three fixed-width columns.
+// Keep these dimensions independent of the hovered value.
+const widthOf=(font,items,pad,min)=>{ctx.font=font;return Math.max(min,Math.ceil((Math.max(0,...items.map(t=>ctx.measureText(t).width))+pad)/4)*4);};
+const gridWidth=widthOf('11px system-ui',ticks.map(t=>t.label),12,28);
+const markerPrices=[lo,hi,...[.9999,9.999].filter(p=>p>=lo&&p<=hi),...(live?[q.price]:[])];
+const markerWidth=widthOf('600 11px system-ui',markerPrices.map(axisPrice),14,44);
+const levelWidth=labels.length?widthOf('10px system-ui',labels.map(z=>z.caption),8,0):0;
+const {gutter,pw,tagLeft,tagWidth}=priceRails(w,{axisWidth:gridWidth,tagWidth:markerWidth,gutterWidth:levelWidth});
+const weekly=isWeek&&!multi&&!line,{step,left,width:cw,positions}=period==='1D'?intradaySlots(pw,rows):plotSlots(pw,rows.length,weekly);
+const x=i=>left+((positions?.[i]??i)+.5)*step;const i=hover<0?rows.length-1:Math.min(hover,rows.length-1),b=rows[i],hy=hover>=0?(Number.isFinite(hoverY)?hoverY:y(b.close)):NaN,hp=cursorPrice(hy,lo,hi,priceH),ly=live?y(q.price):NaN,showLive=live&&(hp===null||Math.abs(hy-ly)>=TAG_H+2),volumeHover=v&&hover>=0&&Number.isFinite(hoverY)&&hoverY>=priceH&&hoverY<=ph;ctx.font='11px system-ui';ctx.textBaseline='middle';
+for(const {price:p,label} of ticks){const yy=y(p);ctx.strokeStyle=border;ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=muted;ctx.textAlign='right';ctx.fillText(label,w-6,yy);ctx.textAlign='left';}
+for(const z of zones){const top=y(z.high),bottom=y(z.low);ctx.fillStyle=z.side==='support'?red:green;ctx.globalAlpha=z.recovered?.035:.06;if(!z.estimated)ctx.fillRect(0,top,pw,Math.max(1,bottom-top));if(z.boundary!==null){const yy=y(z.boundary);ctx.lineWidth=.75;ctx.globalAlpha=z.estimated?.45:z.recovered?.36:.55;ctx.strokeStyle=z.estimated?muted:z.side==='support'?red:green;ctx.setLineDash(z.estimated?[2,5]:[4,4]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;}ctx.globalAlpha=1;}
+const maxV=data.maxV;if(line){
+ ctx.strokeStyle=text;ctx.lineWidth=1.5;ctx.beginPath();
+ const connected=i=>i>0&&i<rows.length&&(!positions||positions[i]===positions[i-1]+1);
+ rows.forEach((b,i)=>connected(i)?ctx.lineTo(x(i),y(b.close)):ctx.moveTo(x(i),y(b.close)));
+ ctx.stroke();ctx.lineWidth=1;
+ rows.forEach((b,i)=>{
+  if((connected(i)||connected(i+1))&&!(positions&&i===rows.length-1))return;
+  ctx.fillStyle=text;ctx.beginPath();ctx.arc(x(i),y(b.close),3,0,Math.PI*2);ctx.fill();
+ });
+}
+rows.forEach((b,i)=>{const xx=x(i),cc=b.close>=b.open?green:red;ctx.fillStyle=cc;ctx.strokeStyle=cc;if(!line){ctx.globalAlpha=b.quoteOnly?.65:1;ctx.beginPath();ctx.moveTo(xx,y(b.high));ctx.lineTo(xx,y(b.low));ctx.stroke();ctx.fillRect(xx-cw/2,Math.min(y(b.open),y(b.close)),cw,Math.max(1,Math.abs(y(b.open)-y(b.close))));ctx.globalAlpha=1;}if(v&&!b.quoteOnly){const vh=b.volume/maxV*(ph-priceH-3);ctx.globalAlpha=volumeHover&&i===hover?.95:.40;ctx.fillRect(xx-cw/2,ph-vh,cw,vh);ctx.globalAlpha=1;}});
+// Keep level identifiers in a dedicated gutter between the candles and price axis.
+ctx.font='10px system-ui';ctx.textAlign='left';ctx.textBaseline='bottom';
+for(const z of labels){
+ const id=z.label.split(' · ')[0],label=z.caption;
+ const caption=ctx.measureText(label).width+8<=gutter?label:(z.estimated?id+' · Vol':z.recovered?id+(z.label.includes('Tent.')?' · Tent':' · Hist'):id); if(ctx.measureText(caption).width+8>gutter)continue;
+ ctx.fillStyle=z.estimated?muted:z.side==='support'?red:green;
+ ctx.fillText(caption,pw+4,z.bottom);
+}
+ctx.font='11px system-ui';ctx.textBaseline='middle';
+if(live){ctx.strokeStyle=muted;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(pw+1,ly);ctx.stroke();ctx.setLineDash([]);}
+const placePrice=(id,p,yy,show)=>{const e=$(id);assign(e,'hidden',!show);if(show){set(id,axisPrice(p));e.style.left=tagLeft+'px';e.style.width=tagWidth+'px';e.style.top=yy+'px';}};
+placePrice('dpPcLivePrice',q?.price,ly,showLive);assign($('dpPcLivePrice').dataset,'direction',Number.isFinite(q?.previousClose)&&q.previousClose>0?q.price<q.previousClose?'down':q.price>q.previousClose?'up':'flat':'flat');
+const label=b=>period==='1D'?barTime(b):multi?b.date.slice(5)+' '+barTime(b)+' ET':b.date,first=label(rows[0]),last=label(rows.at(-1)),timeY=h-11;
+let tag=null;
+if(hover>=0){const xx=x(i);ctx.strokeStyle=muted;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(xx,0);ctx.lineTo(xx,ph);if(hp!==null){ctx.moveTo(0,hy);ctx.lineTo(pw+1,hy);}ctx.stroke();ctx.setLineDash([]);placePrice('dpPcHoverPrice',hp,hy,hp!==null);const vt=$('dpPcHoverVolume');assign(vt,'hidden',!volumeHover);if(volumeHover){const str=b.quoteOnly?'Volume unavailable (quote-only)':'Volume: '+fullVolume(b.volume);set('dpPcHoverVolume',str);ctx.font='600 11px system-ui';const vg=timeTag(xx,Math.ceil(ctx.measureText(str).width)+14,pw);ctx.font='11px system-ui';vt.style.width=vg.width+'px';vt.style.left=vg.left+'px';vt.style.top=Math.max(PRICE_PAD,priceH-10)+'px';}
+const tt=$('dpPcHoverTime'),str=label(b);ctx.font='600 11px system-ui';tag=timeTag(xx,Math.ceil(ctx.measureText(str).width)+12,pw);ctx.font='11px system-ui';set('dpPcHoverTime',str);tt.style.width=tag.width+'px';tt.style.left=tag.left+'px';tt.style.top=timeY+'px';assign(tt,'hidden',false);
+}else hideHover();
+ctx.fillStyle=muted;ctx.textBaseline='middle';ctx.textAlign='left';const fw=ctx.measureText(first).width,lw=ctx.measureText(last).width;
+if(positions){
+ // Anchor times to actual bars. Give the latest time priority on small screens.
+ let right=pw;
+ const stride=[1,2,3,6,12,24,48,78].find(n=>n*step>=64)||78;
+ for(let k=rows.length-1;k>=0;k--){
+  if(k!==rows.length-1&&positions[k]%stride)continue;
+  const title=label(rows[k]),width=ctx.measureText(title).width;
+  const start=Math.max(0,Math.min(pw-width,x(k)-width/2));
+  if(start+width>right||(tag&&start<tag.left+tag.width+4&&start+width>tag.left-4))continue;
+  ctx.fillText(title,start,timeY);right=start-8;
+ }
+}else if(multi){
+ ctx.textAlign='center';
+ let lastRight=-5;
+ for(let k=0;k<rows.length;){
+  let end=k+1;
+  while(end<rows.length&&rows[end].date===rows[k].date)end++;
+  const mid=(x(k)+x(end-1))/2,date=rows[k].date.slice(5).replace('-','/'),half=ctx.measureText(date).width/2+2;
+  if(mid-half>lastRight&&mid-half>=0&&mid+half<=pw&&(!tag||mid+half<tag.left||mid-half>tag.left+tag.width)){
+   ctx.fillText(date,mid,timeY);lastRight=mid+half;
+  }
+  k=end;
+ }
+ ctx.textAlign='left';
+}else if(weekly){
+ ctx.textAlign='center';
+ rows.forEach((row,k)=>{
+  const date=step>=52?row.date.slice(5).replace('-','/'):row.date.slice(8);
+  const mid=x(k),half=ctx.measureText(date).width/2+3;
+  if(half*2<=step&&(!tag||mid+half<tag.left||mid-half>tag.left+tag.width))ctx.fillText(date,mid,timeY);
+ });
+ ctx.textAlign='left';
+}else{
+if(!tag||tag.left>=fw+5)ctx.fillText(first,1,timeY);
+if(rows.length>1&&pw>=fw+lw+12&&(!tag||tag.left+tag.width<=pw-lw-5)){ctx.textAlign='right';ctx.fillText(last,pw-1,timeY);ctx.textAlign='left';}
+}
+set('dpPcReadout',label(b)+(b.quoteOnly?' · Developing quote-only · observed O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' · V unavailable':' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume))+(live?' · Quote '+axisPrice(q.price)+' · '+tf.format(new Date(qt))+' ET'+(Date.now()-qt>120000?' (last reported)':''):''));const readout=$('dpPcHoverReadout');assign(readout,'hidden',hover<0);if(hover>=0)set('dpPcHoverReadout',label(b)+(b.quoteOnly?' · Developing':'')+' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume));geometry={pw,step,ph,left,positions,count:rows.length};}
+function zoom(f){const n=all().length;if(!n)return;const viewWidth=period==='1W'?Math.max(c.clientWidth,AXIS+3*n):c.clientWidth,v=viewWindow(n,viewWidth,limit,offset),current=v.count;let next=Math.min(n,Math.max(Math.min(8,n),Math.round(current*f)));if(next===current)return;offset=Math.min(offset,Math.max(0,n-next));limit=next===v.normal?Infinity:next;hover=-1;hoverY=NaN;hideHover();assign($('dpPcReset'),'disabled',!viewWindow(n,viewWidth,limit,offset).changed);paint();}
+host.querySelectorAll('[data-pc-period]').forEach(b=>b.onclick=()=>{
+ period=b.dataset.pcPeriod;
+ host.querySelectorAll('[data-pc-period]').forEach(x=>{const pressed=String(x===b);if(x.getAttribute('aria-pressed')!==pressed)x.setAttribute('aria-pressed',pressed);});
+ resetView();load();
+});
+function setType(value){
+ const next=value==='line';
+ if(line===next)return false;
+ line=next;
+ host.querySelectorAll('[data-pc-type]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.pcType===(line?'line':'candles'))));
+ if(visible())paint();
+ return true;
+}
+host.querySelectorAll('[data-pc-type]').forEach(b=>b.onclick=()=>{
+ const value=b.dataset.pcType;
+ if(setType(value)&&typeof authorized!=='undefined'&&authorized&&typeof savePref==='function')savePref('priceChartType',value);
+});
+$('dpPcExpand').onclick=()=>{if(host.classList.contains('dp-pc-expanded'))collapse();else{host.classList.add('dp-pc-expanded');$('dpPcExpand').setAttribute('aria-label','Collapse chart');}paint();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){collapse();paint();}});
+$('dpPcSR').onchange=paint;$('dpPcVolume').onchange=paint;$('dpPcReset').onclick=resetView;
+c.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag={x:e.clientX,offset};c.setPointerCapture(e.pointerId);});
+c.addEventListener('pointermove',e=>{if(!geometry)return;if(drag)offset=Math.max(0,Math.min(Math.max(0,all().length-shown.length),drag.offset+Math.round((e.clientX-drag.x)/geometry.step)));const rect=c.getBoundingClientRect(),x=(e.clientX-rect.left)*c.clientWidth/rect.width,yy=(e.clientY-rect.top)*c.clientHeight/rect.height;hover=yy>=0&&yy<=geometry.ph?slotAt(x,geometry):-1;hoverY=hover>=0?yy:NaN;paint();});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(event,()=>{drag=null;});c.addEventListener('pointerleave',()=>{if(!drag){hover=-1;hoverY=NaN;hideHover();paint();}});
+c.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.deltaY>0?1.25:.8);},{passive:false});
+c.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();zoom(.8);}else if(e.key==='-'){e.preventDefault();zoom(1.25);}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();hoverY=NaN;hover=Math.max(0,Math.min(shown.length-1,(hover<0?shown.length-1:hover)+(e.key==='ArrowLeft'?-1:1)));paint();}});
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(!visible())collapse();paint();load();}).observe(c);
+document.addEventListener('dpAppearanceChanged',paint);document.addEventListener('visibilitychange',()=>{paint();load();});
+root.DPPriceChart={sync,setType};
+})(typeof window==='undefined'?globalThis:window);
+</script><script>/* LOCAL OFFLINE REVIEW ONLY. Synthetic values; no production authentication or data requests. */
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id),cal=window.dpExchange,chart=window.DPPriceChart;
+const fixtureTime=Date.parse('2026-12-14T15:00:00Z');
+let clock=fixtureTime,series='DEMO-A',pulse=null,n=0,sequence=0,frameBusy=false;
+// Freeze only this standalone component's synthetic clock. No system settings or production runtime changed.
+Date.now=()=>clock;
+const round=x=>Math.round(x*100)/100;
+const profile={'DEMO-A':{base:100,factor:1},'DEMO-B':{base:190,factor:1.6}};
+const histories={};
+function barsDaily(ticker){
+ const dates=cal.expectedCompleted(fixtureTime,260);if(!dates||!dates.length)throw Error('Fixture calendar coverage unavailable');
+ const {base,factor}=profile[ticker];
+ return dates.map((date,i)=>{const open=round(base+i*.025*factor+5.2*Math.sin(i/13)+1.1*Math.sin(i*.91)),close=round(open+(Math.sin(i*1.73)*.82+.05)*factor);return {date,open,high:round(Math.max(open,close)+.72*factor),low:round(Math.min(open,close)-.67*factor),close,volume:Math.round(2500000+1400000*(1+Math.sin(i/8)))};});
+}
+for(const t of Object.keys(profile))histories[t]=barsDaily(t);
+function sessionBars(ticker,day,interval,now){
+ const h=cal.hours(day);if(!h)return [];
+ const {factor}=profile[ticker],last=histories[ticker].at(-1).close;
+ const end=Math.min(h.close,now),rows=[];
+ for(let t=h.open,i=0;t+interval<=end;t+=interval,i++){
+   const daySeed=Number(day.slice(8)),open=round(last+factor*(.17*daySeed+.95*Math.sin(i*.52))),close=round(open+factor*.31*Math.sin(i*1.31+.3));
+   rows.push({time:new Date(t).toISOString(),open,close,high:round(Math.max(open,close)+.22*factor),low:round(Math.min(open,close)-.21*factor),volume:26000+((i*5621+daySeed*241)%40000)});
+ }
+ return rows;
+}
+function levelsFor(ticker){const p=histories[ticker].at(-1).close,tiers=['Immediate','Intermediate','Intermediate 2','Major structural'];return {support:tiers.map((tier,i)=>({tier,low:round(p*(.989-.022*i)),high:round(p*(.995-.022*i))})),resistance:tiers.map((tier,i)=>({tier,low:round(p*(1.011+.023*i)),high:round(p*(1.017+.023*i))}))};}
+const levelCache=Object.fromEntries(Object.keys(profile).map(t=>[t,levelsFor(t)]));
+function safeMock(signal,result){if(signal?.aborted)return Promise.reject(new DOMException('Synthetic fixture cancelled','AbortError'));return Promise.resolve(result);}
+function paintSynthetic(){
+ const ticker=series,history=histories[ticker],state=cal.state(clock),h=cal.hours(state.day),r=sessionBars(ticker,state.day,300000,clock),before=history.at(-1).close;
+ const quote={price:round((r.at(-1)?.close??before)+.25*Math.sin(n/3)),previousClose:before,asOf:new Date(Math.min(clock,h.close-1)).toISOString()};
+ const scope='LOCAL-OFFLINE-'+ticker+'-'+sequence;
+ chart.sync({scope,ticker,history,quote,levels:levelCache[ticker],canLoad:true,feed:'iex',
+  load:signal=>{const now=clock,day=cal.state(now).day;return safeMock(signal,{ticker,day,source:'OFFLINE SYNTHETIC OHLCV',bars:sessionBars(ticker,day,300000,now)});},
+  loadWeek:signal=>{const now=clock,state=cal.state(now),days=cal.expectedCompleted(now,5)||[];const list=state.market==='regular'?[...days,state.day]:days;return safeMock(signal,{ticker,chartVersion:'week-v1',intervalMinutes:30,adjustment:'split',feed:'iex',bars:list.flatMap(d=>sessionBars(ticker,d,1800000,now))});}
+ });
+ el('fixtureSelected').textContent=ticker+' · Synthetic reference '+quote.price.toFixed(2)+' · '+new Date(clock).toISOString();
+ for (const b of document.querySelectorAll('[data-fixture-ticker]'))b.setAttribute('aria-pressed',String(b.dataset.fixtureTicker===ticker));
+}
+function stopPulse(){if(pulse!==null)clearInterval(pulse);pulse=null;el('fixturePulse').textContent='Start synthetic quote pulse';el('fixturePulse').setAttribute('aria-pressed','false');}
+function choose(t){if(t===series)return;stopPulse();series=t;sequence++;n=0;clock=fixtureTime;paintSynthetic();}
+for(const b of document.querySelectorAll('[data-fixture-ticker]'))b.addEventListener('click',()=>choose(b.dataset.fixtureTicker));
+el('fixturePulse').addEventListener('click',()=>{if(pulse!==null){stopPulse();return;}el('fixturePulse').textContent='Stop synthetic quote pulse';el('fixturePulse').setAttribute('aria-pressed','true');let shots=0;pulse=setInterval(()=>{if(document.hidden||shots++>=60){stopPulse();return;}clock+=2500;n++;paintSynthetic();},1500);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPulse();});
+function appearance(theme){document.documentElement.dataset.mode=theme==='light'?'light':'dark';if(theme==='oled')document.documentElement.dataset.theme='mono';else delete document.documentElement.dataset.theme;document.dispatchEvent(new Event('dpAppearanceChanged'));for(const b of document.querySelectorAll('[data-fixture-theme]'))b.setAttribute('aria-pressed',String(b.dataset.fixtureTheme===theme));}
+for(const b of document.querySelectorAll('[data-fixture-theme]'))b.addEventListener('click',()=>appearance(b.dataset.fixtureTheme));
+for(const b of document.querySelectorAll('[data-fixture-width]'))b.addEventListener('click',()=>{el('proApp').style.setProperty('--fixture-width',b.dataset.fixtureWidth);for(const x of document.querySelectorAll('[data-fixture-width]'))x.setAttribute('aria-pressed',String(x===b));});
+el('fixtureCadence').addEventListener('click',()=>{
+ if(frameBusy)return;stopPulse();frameBusy=true;el('fixtureCadence').disabled=true;el('fixtureResult').textContent='Collecting foreground browser frame callback intervals…';const a=[];let prev;
+ const finish=text=>{frameBusy=false;el('fixtureCadence').disabled=false;el('fixtureResult').textContent=text;};
+ function sample(t){if(document.visibilityState!=='visible'){finish('Not measured: window was not visible.');return;}
+   if(prev!==undefined&&t>prev)a.push(t-prev);prev=t;
+   if(a.length<120){requestAnimationFrame(sample);return;}
+   a.sort((x,y)=>x-y);const med=(a[59]+a[60])/2,p95=a[Math.ceil(a.length*.95)-1];finish('120 foreground requestAnimationFrame intervals: median '+med.toFixed(2)+' ms; p95 '+p95.toFixed(2)+' ms; approx callback rate '+(1000/med).toFixed(1)+' Hz. Browser callback cadence ONLY, not physical display refresh, input-to-pixel latency or production performance.');
+ }
+ requestAnimationFrame(sample);
+});
+window.addEventListener('error',()=>{el('fixtureError').hidden=false;el('fixtureError').textContent='A local fixture or browser component error occurred. Do not interpret this as a production or live-provider test.';});
+window.addEventListener('unhandledrejection',()=>{el('fixtureError').hidden=false;el('fixtureError').textContent='A local fixture promise error occurred.';});
+paintSynthetic();document.querySelector('#dpPriceChart [data-pc-period="1Y"]').click();appearance('dark');
+})();
+</script></body></html>

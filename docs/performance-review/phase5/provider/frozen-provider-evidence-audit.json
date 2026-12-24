@@ -1,0 +1,200 @@
+{
+  "candidate": "41f810a92c0994fb820035e1497206e066b90542",
+  "productionAtPublishedBaseline": "cfd94a894113f879f390e5ab47fd94e3e2fc0492",
+  "documentationCommit": "74715b27ea108954bea8e19ca130a6ac6b60bcf9",
+  "runtimeSHA256": {
+    "main": {
+      "index.html": "aa9f9a03eee1c9fbac6d3467962cca653035307518fcef23e8442c4062ad1850",
+      "assets/js/journal.js": "66c1eb167d3af9be8a15be6f46a50e64ebe53fceed8c1d38c96584dec9906387",
+      "assets/js/market-intelligence.js": "32866ca3b6990f982f55484777d9fd706344ee5b0e14b09216dd4bec6c20c0c0",
+      "assets/js/price-chart.js": "939656e069b892768b769aba19293e44fc8b4a5a8e2a4b32d38bee66fa9b86c8",
+      "assets/js/software-update.js": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4",
+      "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba",
+      "release.json": "ff359d4a2473cd694096f8edefa3d3d0bb28c14500a6e1071bd388f15348aca9"
+    },
+    "p4": {
+      "index.html": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331",
+      "assets/js/journal.js": "2e7d9bd38c9875079c18d09ebcdcbd9cf4ea851083a5687b662c9aa4ab750af3",
+      "assets/js/market-intelligence.js": "5015e286cefab3ceb166cfd3d511e40d792a291af6179d825089771a654cf8e5",
+      "assets/js/price-chart.js": "7850dfe8fbf92ab66356e3e1c415fdeeb2ac75c4c65cc4021560a7ec838d1c8e",
+      "assets/js/software-update.js": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4",
+      "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba",
+      "release.json": "2871492d58b387950de202ccbe8dc9cf2d25e923850f420eb0ca5432f1e3bf6a"
+    }
+  },
+  "unchangedRouteAndOriginPolicy": {
+    "const dpProductionApi=": true,
+    "const dpVaultApi=": true,
+    "const dpVaultRelay=": true,
+    "const dpVaultPreview=": true,
+    "function dpVaultEligible()": true,
+    "function dpVaultUsing(provider)": true,
+    "function dpVaultProvider(path)": true,
+    "function dpCredentials()": true,
+    "if(location.origin!==": true
+  },
+  "identicalBootstrapOriginGuard": true,
+  "softwareUpdateBytesIdentical": true,
+  "clientServicesBytesIdentical": true,
+  "archivedFinalUnitTests": "207/207 pass",
+  "archivedFocusedProviderTests": "51/51 pass",
+  "archivedFinalHistoryScope": 8,
+  "archivedPortfolioForcedInterleavings": 3,
+  "archivedAdditionalPortfolioControls": 4,
+  "archivedSelectedQuoteWrongSymbolRejected": true,
+  "originalPortfolioFailureBaseline": {
+    "p3": {
+      "pass": 2,
+      "total": 3
+    },
+    "p4": {
+      "pass": 0,
+      "total": 3
+    }
+  },
+  "earlierIntegratedProviderBrowser": {
+    "p3": {
+      "targets": [
+        "OLDTEST",
+        "NEWTEST"
+      ],
+      "rateSteps": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "p4": {
+      "targets": [
+        "NEWTEST"
+      ],
+      "rateSteps": [
+        1,
+        1,
+        1,
+        2
+      ]
+    },
+    "exactFinalJournalBytes": false
+  },
+  "archivedExplicit429MockAttempts": {
+    "terminal-phase4-fi-main": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "terminal-phase4-fi-p1": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "terminal-phase4-fi-p2": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "terminal-phase4-fi-p3": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "terminal-network-phase4-backoff": [
+      [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        2
+      ]
+    ],
+    "terminal-phase4-root": [
+      [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        2
+      ]
+    ]
+  },
+  "archivedReconnectVM": {
+    "builds": 5,
+    "cyclesPerBuild": 100,
+    "rotationsPerBuild": 10,
+    "maxSocket": 1,
+    "endingSocketsLocksTimers": 0
+  },
+  "evidenceSHA256": {
+    "results/final2-safety/history-scope-browser.json": "34e9bfb7098886797169288670569c78dfe0cbed53508cee0f8ee23b78801c9c",
+    "provider-scope/history-account-cause-corrected.jsonl": "92a04e1e26cd0cc1d22e42495e5862c2cdf9c90a4f8707133d4765c1c1d956a7",
+    "provider-scope/history-account-extra-corrected.jsonl": "1ea038dc5811d55f3f7d3e8aeaea4abe914c3f7f0fea5e303338ea60d0f3ec64",
+    "results/final-safety/history-account-repeat.jsonl": "b64c8de43f0fc68b95be72922a3d30330c5bfb561baa92026d1b89564a40b081",
+    "provider-scope/provider-browser-p3.json": "b71e46618e3ad7f86f7fc3b55a12768dbe99ecf7ddb88651e91e20b8ef0edc12",
+    "provider-scope/provider-browser-p4-local.json": "33c227bea91fb926996eaa4c94db7b25b280d064cbbcf396462fb2629f92d08d",
+    "provider-scope/alpaca-backoff-full-with-integrated.jsonl": "e3c6a3ee5e892d14f7157a8539ce0b830b92cdecb64af43f2ce9d399e11cc48d",
+    "provider-scope/provider-reconnect-soak.jsonl": "52a9da6913709be4454dd1e7326fa698b6cd4a155fdbeb0ebf8f7e0bfa1f9dae",
+    "engine/final2-qualification/unit.tap": "9618d213144ea4f1b16302a80c70eb8bd5575be73cc3f7afd6bce846282fa8ec",
+    "provider-scope/scope-v3-full.log": "ba30149da38163d0bc64c6e020605db7fc07f14c36dcf47497a43971911d5367",
+    "results/final2-safety/selected-quote-dom.json": "5b3886d5ee5cb1d808422f864f250d802ab51c1f19ffe0a7e02fd1ea8f419324"
+  },
+  "scope": "offline archived evidence recount and exact source comparison; not fresh live/native qualification, not a repeated experiment"
+}

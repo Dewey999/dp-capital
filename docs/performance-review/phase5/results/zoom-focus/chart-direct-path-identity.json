@@ -1,0 +1,41 @@
+{
+  "refs": [
+    "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325",
+    "41f810a92c0994fb820035e1497206e066b90542"
+  ],
+  "identicalSections": {
+    "viewportCache": {
+      "bytes": 463,
+      "same": true,
+      "sha256": {
+        "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325": "5be88310e53aee231ab9052cd62242d7fac823445efe8e1cfdd297f12b6696e4",
+        "41f810a92c0994fb820035e1497206e066b90542": "5be88310e53aee231ab9052cd62242d7fac823445efe8e1cfdd297f12b6696e4"
+      }
+    },
+    "selectedRows": {
+      "bytes": 653,
+      "same": true,
+      "sha256": {
+        "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325": "cf4e6f07d8a420d094611357f45053940d64c20daf279b1f2c03db622f246799",
+        "41f810a92c0994fb820035e1497206e066b90542": "cf4e6f07d8a420d094611357f45053940d64c20daf279b1f2c03db622f246799"
+      }
+    },
+    "paintDrawZoom": {
+      "bytes": 11613,
+      "same": true,
+      "sha256": {
+        "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325": "71fc12654ade3685767fbd1de83c9361c65bc8d7eacc9638adbf5b5935bafecf",
+        "41f810a92c0994fb820035e1497206e066b90542": "71fc12654ade3685767fbd1de83c9361c65bc8d7eacc9638adbf5b5935bafecf"
+      }
+    },
+    "wheelAndKeyboard": {
+      "bytes": 466,
+      "same": true,
+      "sha256": {
+        "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325": "7699869a8f978b9c5dc49ef788bc5a63f3445a908e552eaa05a052deef0075eb",
+        "41f810a92c0994fb820035e1497206e066b90542": "7699869a8f978b9c5dc49ef788bc5a63f3445a908e552eaa05a052deef0075eb"
+      }
+    }
+  },
+  "note": "Chart source equality; not proof of equal browser work under other changed application state."
+}

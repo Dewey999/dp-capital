@@ -1,0 +1,864 @@
+{
+  "scope": "Public repo source and Git tree metadata only; local checks, no account/login/provider/market/2027 holdout. Source bytes are all local executable/style/HTML files covered by existing release fingerprint, not network transfer. Gzip6 is deterministic per-file compression, not measured Pages bandwidth. SEC pin indexes are separately on-demand, not startup.",
+  "versions": {
+    "main": {
+      "commit": "cfd94a894113f879f390e5ab47fd94e3e2fc0492",
+      "tree": "7d0f28e2f1a7722ef6c5a8a5ffd75c03c403d0e5",
+      "build": "20261224.075442.812",
+      "fingerprint": "3b3e0263486e61b13460a795b896096b98dc5be8000578a136f8891ddce2a7df",
+      "runtime_files": 20,
+      "runtime_raw_bytes": 1293440,
+      "runtime_gzip6_bytes": 445391,
+      "runtime": [
+        {
+          "path": "analysis-worker-refactor.js",
+          "raw": 766,
+          "gzip6": 456,
+          "sha256": "91fb4519bc045f640da9ea16ba5d7d089d38d39c01ab6b709f32400acf078ffb"
+        },
+        {
+          "path": "assets/css/base.css",
+          "raw": 124233,
+          "gzip6": 24456,
+          "sha256": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1"
+        },
+        {
+          "path": "assets/css/desktop-layout.css",
+          "raw": 18219,
+          "gzip6": 4432,
+          "sha256": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1"
+        },
+        {
+          "path": "assets/css/market-calendar.css",
+          "raw": 3768,
+          "gzip6": 1073,
+          "sha256": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6"
+        },
+        {
+          "path": "assets/css/market-final.css",
+          "raw": 8641,
+          "gzip6": 1918,
+          "sha256": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc"
+        },
+        {
+          "path": "assets/css/market-layout.css",
+          "raw": 17776,
+          "gzip6": 3707,
+          "sha256": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330"
+        },
+        {
+          "path": "assets/css/price-chart.css",
+          "raw": 12207,
+          "gzip6": 3072,
+          "sha256": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68"
+        },
+        {
+          "path": "assets/css/workspace-initial.css",
+          "raw": 15463,
+          "gzip6": 3720,
+          "sha256": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7"
+        },
+        {
+          "path": "assets/css/workspace.css",
+          "raw": 84185,
+          "gzip6": 15536,
+          "sha256": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6"
+        },
+        {
+          "path": "assets/js/account-and-watchlist.js",
+          "raw": 16504,
+          "gzip6": 5442,
+          "sha256": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849"
+        },
+        {
+          "path": "assets/js/exchange-calendar.js",
+          "raw": 5541,
+          "gzip6": 2231,
+          "sha256": "6d0b3ed2182bfa254c3ed9ebcaa726f694cda74001b8eca169c527ed1e6a7e25"
+        },
+        {
+          "path": "assets/js/journal-notes.js",
+          "raw": 13886,
+          "gzip6": 4992,
+          "sha256": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de"
+        },
+        {
+          "path": "assets/js/journal.js",
+          "raw": 133075,
+          "gzip6": 38318,
+          "sha256": "66c1eb167d3af9be8a15be6f46a50e64ebe53fceed8c1d38c96584dec9906387"
+        },
+        {
+          "path": "assets/js/market-calendar.mjs",
+          "raw": 12696,
+          "gzip6": 4819,
+          "sha256": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959"
+        },
+        {
+          "path": "assets/js/market-intelligence.js",
+          "raw": 597763,
+          "gzip6": 264138,
+          "sha256": "32866ca3b6990f982f55484777d9fd706344ee5b0e14b09216dd4bec6c20c0c0"
+        },
+        {
+          "path": "assets/js/price-chart.js",
+          "raw": 32442,
+          "gzip6": 11591,
+          "sha256": "939656e069b892768b769aba19293e44fc8b4a5a8e2a4b32d38bee66fa9b86c8"
+        },
+        {
+          "path": "assets/js/software-update.js",
+          "raw": 5171,
+          "gzip6": 1891,
+          "sha256": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4"
+        },
+        {
+          "path": "client-services.js",
+          "raw": 11706,
+          "gzip6": 4464,
+          "sha256": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+        },
+        {
+          "path": "index.html",
+          "raw": 109321,
+          "gzip6": 25741,
+          "sha256": "aa9f9a03eee1c9fbac6d3467962cca653035307518fcef23e8442c4062ad1850"
+        },
+        {
+          "path": "v9-engine-refactor.js",
+          "raw": 70077,
+          "gzip6": 23394,
+          "sha256": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27"
+        }
+      ],
+      "external_scripts": [
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"
+      ],
+      "external_styles": [],
+      "pin_index_count": 0,
+      "pin_index_raw_bytes": 0,
+      "pin_index_gzip6_bytes": 0
+    },
+    "p1": {
+      "commit": "ad7d0f20e9dc7f43bd538052fecde1b544ebfb7e",
+      "tree": "bb1751cfcde1167ad49383320e36aa45cf19c5c7",
+      "build": "20261224.120438.076",
+      "fingerprint": "bc046aa8fde3cda1201a9b70df2d462af2939b373f2a972acdf327487f744ff7",
+      "runtime_files": 20,
+      "runtime_raw_bytes": 1033487,
+      "runtime_gzip6_bytes": 280585,
+      "runtime": [
+        {
+          "path": "analysis-worker-refactor.js",
+          "raw": 766,
+          "gzip6": 455,
+          "sha256": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50"
+        },
+        {
+          "path": "assets/css/base.css",
+          "raw": 124233,
+          "gzip6": 24456,
+          "sha256": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1"
+        },
+        {
+          "path": "assets/css/desktop-layout.css",
+          "raw": 18219,
+          "gzip6": 4432,
+          "sha256": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1"
+        },
+        {
+          "path": "assets/css/market-calendar.css",
+          "raw": 3768,
+          "gzip6": 1073,
+          "sha256": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6"
+        },
+        {
+          "path": "assets/css/market-final.css",
+          "raw": 8641,
+          "gzip6": 1918,
+          "sha256": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc"
+        },
+        {
+          "path": "assets/css/market-layout.css",
+          "raw": 17776,
+          "gzip6": 3707,
+          "sha256": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330"
+        },
+        {
+          "path": "assets/css/price-chart.css",
+          "raw": 12207,
+          "gzip6": 3072,
+          "sha256": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68"
+        },
+        {
+          "path": "assets/css/workspace-initial.css",
+          "raw": 15463,
+          "gzip6": 3720,
+          "sha256": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7"
+        },
+        {
+          "path": "assets/css/workspace.css",
+          "raw": 84185,
+          "gzip6": 15536,
+          "sha256": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6"
+        },
+        {
+          "path": "assets/js/account-and-watchlist.js",
+          "raw": 16504,
+          "gzip6": 5442,
+          "sha256": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849"
+        },
+        {
+          "path": "assets/js/exchange-calendar.js",
+          "raw": 6059,
+          "gzip6": 2456,
+          "sha256": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2"
+        },
+        {
+          "path": "assets/js/journal-notes.js",
+          "raw": 13886,
+          "gzip6": 4992,
+          "sha256": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de"
+        },
+        {
+          "path": "assets/js/journal.js",
+          "raw": 133493,
+          "gzip6": 38416,
+          "sha256": "be6a3d88f75f146145ab4e3c884977857d9e5bb9ab760d7eac63b8bf42daedb4"
+        },
+        {
+          "path": "assets/js/market-calendar.mjs",
+          "raw": 12696,
+          "gzip6": 4819,
+          "sha256": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959"
+        },
+        {
+          "path": "assets/js/market-intelligence.js",
+          "raw": 336117,
+          "gzip6": 98763,
+          "sha256": "8a15162abb86568b54a29d7da71db6b76e40942ef01593f3836c5c127a291ce0"
+        },
+        {
+          "path": "assets/js/price-chart.js",
+          "raw": 33205,
+          "gzip6": 11826,
+          "sha256": "e52f6dd72cd6a200cbc9ce7aed3cdb232d94fd5216900a2d75e47cabdebaf2bb"
+        },
+        {
+          "path": "assets/js/software-update.js",
+          "raw": 5171,
+          "gzip6": 1891,
+          "sha256": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4"
+        },
+        {
+          "path": "client-services.js",
+          "raw": 11706,
+          "gzip6": 4464,
+          "sha256": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+        },
+        {
+          "path": "index.html",
+          "raw": 109315,
+          "gzip6": 25753,
+          "sha256": "025db1062a730d210bf74262d0006b3ab3752e59ecdb683493c2c158ee7fd2c3"
+        },
+        {
+          "path": "v9-engine-refactor.js",
+          "raw": 70077,
+          "gzip6": 23394,
+          "sha256": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27"
+        }
+      ],
+      "external_scripts": [
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"
+      ],
+      "external_styles": [],
+      "pin_index_count": 26,
+      "pin_index_raw_bytes": 266561,
+      "pin_index_gzip6_bytes": 165914
+    },
+    "p2": {
+      "commit": "98d73c400ac5da4ca5106488bef8cc2ece130dfa",
+      "tree": "4fef1bcb2f6e6abba55da0b0c1e4ce396efb4167",
+      "build": "20261224.123618.390",
+      "fingerprint": "c9df333b664e226d7ebde84d9a42003a525123d0d0c8975d8724b51504ec16be",
+      "runtime_files": 20,
+      "runtime_raw_bytes": 1035562,
+      "runtime_gzip6_bytes": 281267,
+      "runtime": [
+        {
+          "path": "analysis-worker-refactor.js",
+          "raw": 766,
+          "gzip6": 455,
+          "sha256": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50"
+        },
+        {
+          "path": "assets/css/base.css",
+          "raw": 124233,
+          "gzip6": 24456,
+          "sha256": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1"
+        },
+        {
+          "path": "assets/css/desktop-layout.css",
+          "raw": 18219,
+          "gzip6": 4432,
+          "sha256": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1"
+        },
+        {
+          "path": "assets/css/market-calendar.css",
+          "raw": 3768,
+          "gzip6": 1073,
+          "sha256": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6"
+        },
+        {
+          "path": "assets/css/market-final.css",
+          "raw": 8641,
+          "gzip6": 1918,
+          "sha256": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc"
+        },
+        {
+          "path": "assets/css/market-layout.css",
+          "raw": 17776,
+          "gzip6": 3707,
+          "sha256": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330"
+        },
+        {
+          "path": "assets/css/price-chart.css",
+          "raw": 12207,
+          "gzip6": 3072,
+          "sha256": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68"
+        },
+        {
+          "path": "assets/css/workspace-initial.css",
+          "raw": 15463,
+          "gzip6": 3720,
+          "sha256": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7"
+        },
+        {
+          "path": "assets/css/workspace.css",
+          "raw": 84185,
+          "gzip6": 15536,
+          "sha256": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6"
+        },
+        {
+          "path": "assets/js/account-and-watchlist.js",
+          "raw": 16504,
+          "gzip6": 5442,
+          "sha256": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849"
+        },
+        {
+          "path": "assets/js/exchange-calendar.js",
+          "raw": 6059,
+          "gzip6": 2456,
+          "sha256": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2"
+        },
+        {
+          "path": "assets/js/journal-notes.js",
+          "raw": 13886,
+          "gzip6": 4992,
+          "sha256": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de"
+        },
+        {
+          "path": "assets/js/journal.js",
+          "raw": 133685,
+          "gzip6": 38473,
+          "sha256": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb"
+        },
+        {
+          "path": "assets/js/market-calendar.mjs",
+          "raw": 12696,
+          "gzip6": 4819,
+          "sha256": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959"
+        },
+        {
+          "path": "assets/js/market-intelligence.js",
+          "raw": 337902,
+          "gzip6": 99366,
+          "sha256": "31aa1a0a35572ea892003a4799450e9acf5ca7908dcd7bc65cacd3b7d0325a49"
+        },
+        {
+          "path": "assets/js/price-chart.js",
+          "raw": 33303,
+          "gzip6": 11851,
+          "sha256": "2b679c0fa977e32f7cd05d048cf48d86fc3c2e45f9bf30bfad229e8909058d2e"
+        },
+        {
+          "path": "assets/js/software-update.js",
+          "raw": 5171,
+          "gzip6": 1891,
+          "sha256": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4"
+        },
+        {
+          "path": "client-services.js",
+          "raw": 11706,
+          "gzip6": 4464,
+          "sha256": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+        },
+        {
+          "path": "index.html",
+          "raw": 109315,
+          "gzip6": 25750,
+          "sha256": "a08ba5debc68c954f6fff318012660ec5f264d8a0b33ea27a10c1825d8a61344"
+        },
+        {
+          "path": "v9-engine-refactor.js",
+          "raw": 70077,
+          "gzip6": 23394,
+          "sha256": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27"
+        }
+      ],
+      "external_scripts": [
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"
+      ],
+      "external_styles": [],
+      "pin_index_count": 26,
+      "pin_index_raw_bytes": 266561,
+      "pin_index_gzip6_bytes": 165914
+    },
+    "p3": {
+      "commit": "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325",
+      "tree": "751d215bf1077b006cc89d705862ded6357846e7",
+      "build": "20261224.131941.819",
+      "fingerprint": "07e6a409129ab203388977951d45578a4dee94f37494b9436f5abe70d5a8df40",
+      "runtime_files": 20,
+      "runtime_raw_bytes": 1039122,
+      "runtime_gzip6_bytes": 282474,
+      "runtime": [
+        {
+          "path": "analysis-worker-refactor.js",
+          "raw": 766,
+          "gzip6": 456,
+          "sha256": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4"
+        },
+        {
+          "path": "assets/css/base.css",
+          "raw": 124233,
+          "gzip6": 24456,
+          "sha256": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1"
+        },
+        {
+          "path": "assets/css/desktop-layout.css",
+          "raw": 18219,
+          "gzip6": 4432,
+          "sha256": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1"
+        },
+        {
+          "path": "assets/css/market-calendar.css",
+          "raw": 3768,
+          "gzip6": 1073,
+          "sha256": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6"
+        },
+        {
+          "path": "assets/css/market-final.css",
+          "raw": 8641,
+          "gzip6": 1918,
+          "sha256": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc"
+        },
+        {
+          "path": "assets/css/market-layout.css",
+          "raw": 17776,
+          "gzip6": 3707,
+          "sha256": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330"
+        },
+        {
+          "path": "assets/css/price-chart.css",
+          "raw": 12207,
+          "gzip6": 3072,
+          "sha256": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68"
+        },
+        {
+          "path": "assets/css/workspace-initial.css",
+          "raw": 15463,
+          "gzip6": 3720,
+          "sha256": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7"
+        },
+        {
+          "path": "assets/css/workspace.css",
+          "raw": 84185,
+          "gzip6": 15536,
+          "sha256": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6"
+        },
+        {
+          "path": "assets/js/account-and-watchlist.js",
+          "raw": 16504,
+          "gzip6": 5442,
+          "sha256": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849"
+        },
+        {
+          "path": "assets/js/exchange-calendar.js",
+          "raw": 6210,
+          "gzip6": 2534,
+          "sha256": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243"
+        },
+        {
+          "path": "assets/js/journal-notes.js",
+          "raw": 13886,
+          "gzip6": 4992,
+          "sha256": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de"
+        },
+        {
+          "path": "assets/js/journal.js",
+          "raw": 133685,
+          "gzip6": 38473,
+          "sha256": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb"
+        },
+        {
+          "path": "assets/js/market-calendar.mjs",
+          "raw": 12696,
+          "gzip6": 4819,
+          "sha256": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959"
+        },
+        {
+          "path": "assets/js/market-intelligence.js",
+          "raw": 339428,
+          "gzip6": 99855,
+          "sha256": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262"
+        },
+        {
+          "path": "assets/js/price-chart.js",
+          "raw": 35186,
+          "gzip6": 12491,
+          "sha256": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631"
+        },
+        {
+          "path": "assets/js/software-update.js",
+          "raw": 5171,
+          "gzip6": 1891,
+          "sha256": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4"
+        },
+        {
+          "path": "client-services.js",
+          "raw": 11706,
+          "gzip6": 4464,
+          "sha256": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+        },
+        {
+          "path": "index.html",
+          "raw": 109315,
+          "gzip6": 25749,
+          "sha256": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a"
+        },
+        {
+          "path": "v9-engine-refactor.js",
+          "raw": 70077,
+          "gzip6": 23394,
+          "sha256": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27"
+        }
+      ],
+      "external_scripts": [
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"
+      ],
+      "external_styles": [],
+      "pin_index_count": 26,
+      "pin_index_raw_bytes": 266561,
+      "pin_index_gzip6_bytes": 165914
+    },
+    "p4": {
+      "commit": "41f810a92c0994fb820035e1497206e066b90542",
+      "tree": "d860647a484810578775a331517e483fa15da0da",
+      "build": "20261224.143550.415",
+      "fingerprint": "421c91c7a0910d8a9e479fd2b9e401b88c843f46e9782dcad1cc222da9852f21",
+      "runtime_files": 20,
+      "runtime_raw_bytes": 1041822,
+      "runtime_gzip6_bytes": 283286,
+      "runtime": [
+        {
+          "path": "analysis-worker-refactor.js",
+          "raw": 766,
+          "gzip6": 456,
+          "sha256": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4"
+        },
+        {
+          "path": "assets/css/base.css",
+          "raw": 124233,
+          "gzip6": 24456,
+          "sha256": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1"
+        },
+        {
+          "path": "assets/css/desktop-layout.css",
+          "raw": 18219,
+          "gzip6": 4432,
+          "sha256": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1"
+        },
+        {
+          "path": "assets/css/market-calendar.css",
+          "raw": 3768,
+          "gzip6": 1073,
+          "sha256": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6"
+        },
+        {
+          "path": "assets/css/market-final.css",
+          "raw": 8641,
+          "gzip6": 1918,
+          "sha256": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc"
+        },
+        {
+          "path": "assets/css/market-layout.css",
+          "raw": 17776,
+          "gzip6": 3707,
+          "sha256": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330"
+        },
+        {
+          "path": "assets/css/price-chart.css",
+          "raw": 12207,
+          "gzip6": 3072,
+          "sha256": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68"
+        },
+        {
+          "path": "assets/css/workspace-initial.css",
+          "raw": 15463,
+          "gzip6": 3720,
+          "sha256": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7"
+        },
+        {
+          "path": "assets/css/workspace.css",
+          "raw": 84185,
+          "gzip6": 15536,
+          "sha256": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6"
+        },
+        {
+          "path": "assets/js/account-and-watchlist.js",
+          "raw": 16504,
+          "gzip6": 5442,
+          "sha256": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849"
+        },
+        {
+          "path": "assets/js/exchange-calendar.js",
+          "raw": 6210,
+          "gzip6": 2534,
+          "sha256": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243"
+        },
+        {
+          "path": "assets/js/journal-notes.js",
+          "raw": 13886,
+          "gzip6": 4992,
+          "sha256": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de"
+        },
+        {
+          "path": "assets/js/journal.js",
+          "raw": 135008,
+          "gzip6": 38845,
+          "sha256": "2e7d9bd38c9875079c18d09ebcdcbd9cf4ea851083a5687b662c9aa4ab750af3"
+        },
+        {
+          "path": "assets/js/market-calendar.mjs",
+          "raw": 12696,
+          "gzip6": 4819,
+          "sha256": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959"
+        },
+        {
+          "path": "assets/js/market-intelligence.js",
+          "raw": 340729,
+          "gzip6": 100263,
+          "sha256": "5015e286cefab3ceb166cfd3d511e40d792a291af6179d825089771a654cf8e5"
+        },
+        {
+          "path": "assets/js/price-chart.js",
+          "raw": 35262,
+          "gzip6": 12520,
+          "sha256": "7850dfe8fbf92ab66356e3e1c415fdeeb2ac75c4c65cc4021560a7ec838d1c8e"
+        },
+        {
+          "path": "assets/js/software-update.js",
+          "raw": 5171,
+          "gzip6": 1891,
+          "sha256": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4"
+        },
+        {
+          "path": "client-services.js",
+          "raw": 11706,
+          "gzip6": 4464,
+          "sha256": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+        },
+        {
+          "path": "index.html",
+          "raw": 109315,
+          "gzip6": 25752,
+          "sha256": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331"
+        },
+        {
+          "path": "v9-engine-refactor.js",
+          "raw": 70077,
+          "gzip6": 23394,
+          "sha256": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27"
+        }
+      ],
+      "external_scripts": [
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"
+      ],
+      "external_styles": [],
+      "pin_index_count": 26,
+      "pin_index_raw_bytes": 266561,
+      "pin_index_gzip6_bytes": 165914,
+      "independent_readonly_commands": [
+        {
+          "command": "node engine-src/build.cjs --check",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": "node scripts/prepare-release.cjs --check",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    }
+  },
+  "protected_main_p4_tree_sha1": {
+    "assets/sec/history": "ecf51cc2ac20edac37823d6b4b94290bc2b02fe2",
+    "research19": "c31cc478e38324c49d214716ed809d9f9c1b9fd7",
+    "integrations": "21407f8c91db7324e12db2f91bc311ce5a814fea",
+    "integrations/fundamental": "0aea3652e2b85b7f10d6127366b6f0f8c7d9f330",
+    "engine-src": "c313087d294b4958d8158d09c394f4b8d29eee23",
+    "validation-status": "96e83a3b630e8a31774ae4049c39f0b89d9dfc41"
+  },
+  "sec_history_count": 4377,
+  "sec_pin_count": 26,
+  "sec_delta_main_to_p4": [
+    "A\tassets/sec/pins/A.json",
+    "A\tassets/sec/pins/B.json",
+    "A\tassets/sec/pins/C.json",
+    "A\tassets/sec/pins/D.json",
+    "A\tassets/sec/pins/E.json",
+    "A\tassets/sec/pins/F.json",
+    "A\tassets/sec/pins/G.json",
+    "A\tassets/sec/pins/H.json",
+    "A\tassets/sec/pins/I.json",
+    "A\tassets/sec/pins/J.json",
+    "A\tassets/sec/pins/K.json",
+    "A\tassets/sec/pins/L.json",
+    "A\tassets/sec/pins/M.json",
+    "A\tassets/sec/pins/N.json",
+    "A\tassets/sec/pins/O.json",
+    "A\tassets/sec/pins/P.json",
+    "A\tassets/sec/pins/Q.json",
+    "A\tassets/sec/pins/R.json",
+    "A\tassets/sec/pins/S.json",
+    "A\tassets/sec/pins/T.json",
+    "A\tassets/sec/pins/U.json",
+    "A\tassets/sec/pins/V.json",
+    "A\tassets/sec/pins/W.json",
+    "A\tassets/sec/pins/X.json",
+    "A\tassets/sec/pins/Y.json",
+    "A\tassets/sec/pins/Z.json"
+  ],
+  "tracked_package_manifest_blob_ids": {
+    "main": {
+      "validation-status/package.json": "c1707ab13105a613331ba65a9a2577eea4fc8ae7"
+    },
+    "p1": {
+      "perf/package-lock.json": "29cb304d3abab151a44b07407e1c4685d9f17d08",
+      "perf/package.json": "b757d0dd7419e7627f8302c63a68f30b7818827f",
+      "validation-status/package.json": "c1707ab13105a613331ba65a9a2577eea4fc8ae7"
+    },
+    "p2": {
+      "perf/package-lock.json": "29cb304d3abab151a44b07407e1c4685d9f17d08",
+      "perf/package.json": "b757d0dd7419e7627f8302c63a68f30b7818827f",
+      "validation-status/package.json": "c1707ab13105a613331ba65a9a2577eea4fc8ae7"
+    },
+    "p3": {
+      "perf/package-lock.json": "29cb304d3abab151a44b07407e1c4685d9f17d08",
+      "perf/package.json": "b757d0dd7419e7627f8302c63a68f30b7818827f",
+      "validation-status/package.json": "c1707ab13105a613331ba65a9a2577eea4fc8ae7"
+    },
+    "p4": {
+      "perf/package-lock.json": "29cb304d3abab151a44b07407e1c4685d9f17d08",
+      "perf/package.json": "b757d0dd7419e7627f8302c63a68f30b7818827f",
+      "validation-status/package.json": "c1707ab13105a613331ba65a9a2577eea4fc8ae7"
+    }
+  },
+  "phase4_docs_head": "74715b27ea108954bea8e19ca130a6ac6b60bcf9",
+  "phase4_docs_runtime_equal_to_frozen": true,
+  "main_ancestor_of_p4": true,
+  "phase4_final2_receipt_count": 14,
+  "phase4_final2_receipts": {
+    "benchmark-component-parity.json": "01596cd9fb4e667a1e9bef0e0ac93db8f711c820659cd337eab553566a8e8feb",
+    "calendar-integrated.json": "7a356ec8fbde61b495f8da415734a5b909a86b6e3866ea39e8fbc7365cf17ff1",
+    "engine-contract-p1.json": "ef37dca5237d2b4adcf2a905963bb06d5ae8e9c1ea48eaf7375100b313bc34d3",
+    "engine-contract-p2.json": "ef37dca5237d2b4adcf2a905963bb06d5ae8e9c1ea48eaf7375100b313bc34d3",
+    "engine-contract-p3.json": "87e60dac1f7291115ad9a6a2cc8d3617ac8a4e81aaa6490479ed765cd5e9d725",
+    "engine-contract-p4.json": "87e60dac1f7291115ad9a6a2cc8d3617ac8a4e81aaa6490479ed765cd5e9d725",
+    "historical-reopen.json": "50b6e9261538c48e4078926945e653bbc0be8b01f61c5c8e0a84570ec051aa4b",
+    "calendar-exhaustive.txt": "e7ef632a6cec0927afd7be46b95437b3adfe150b5a188a7fa4cacf21264a5121",
+    "codex-worker.txt": "01d672a5a28c16bf3eefbc6352621fac7a1a325b92ccbafa84d58bcd60ea8013",
+    "engine-build.txt": "b5d3b195f1b6c8f0769a0d4c95e3e83b55325177b5db631877cca87b35514997",
+    "protected-archives.txt": "5e88ca38573ad1353187549fe8c7f1e30c0a90153c9298790e41a344b00de6ae",
+    "release-fingerprint.txt": "68facc272649974481026f008e0f165b492b10b2da0fdab112f1f1bff345c639",
+    "unit.tap": "9618d213144ea4f1b16302a80c70eb8bd5575be73cc3f7afd6bce846282fa8ec",
+    "reproduce-qualification.sh": "0c668650e66fe6a4d090149c48b6055a029f88f4d22baffb6d974e06ea76f471"
+  },
+  "unit_pass": 207,
+  "contracts": {
+    "p1": {
+      "messages": 155,
+      "rejectedProtocol": 5,
+      "fullParity": 150,
+      "initialTransfers": 25,
+      "subsequentReuse": 125,
+      "descriptiveBacktests": 42,
+      "fallback": 12,
+      "strictSuffix": 8,
+      "withheld": 66,
+      "live": 21,
+      "completedClose": 7
+    },
+    "p2": {
+      "messages": 155,
+      "rejectedProtocol": 5,
+      "fullParity": 150,
+      "initialTransfers": 25,
+      "subsequentReuse": 125,
+      "descriptiveBacktests": 42,
+      "fallback": 12,
+      "strictSuffix": 8,
+      "withheld": 66,
+      "live": 21,
+      "completedClose": 7
+    },
+    "p3": {
+      "messages": 155,
+      "rejectedProtocol": 5,
+      "fullParity": 150,
+      "initialTransfers": 25,
+      "subsequentReuse": 125,
+      "descriptiveBacktests": 42,
+      "fallback": 12,
+      "strictSuffix": 8,
+      "withheld": 66,
+      "live": 21,
+      "completedClose": 7
+    },
+    "p4": {
+      "messages": 155,
+      "rejectedProtocol": 5,
+      "fullParity": 150,
+      "initialTransfers": 25,
+      "subsequentReuse": 125,
+      "descriptiveBacktests": 42,
+      "fallback": 12,
+      "strictSuffix": 8,
+      "withheld": 66,
+      "live": 21,
+      "completedClose": 7
+    }
+  },
+  "codex_worker_exact": 120,
+  "calendar_exhaustive": 20820,
+  "calendar_integrated": 3042,
+  "historical_validation_reopen": 16,
+  "final_local_receipt_runtime_tree_equal_to_public": true,
+  "analytical_benchmark_components_equal_public": true,
+  "p5_alias_if_unchanged": "Retain P4 measured runtime; only assert exact alias after P5 final runtime diff or tree comparison."
+}

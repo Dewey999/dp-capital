@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tmp/dp-phase5-browser/test-native-chart-fixture.py", line 46, in <module>
+    target=p.locator(f'[data-pc-period="{period}"]');assert target.count()==1,period;target.click();loaded();frames();assert target.get_attribute('aria-pressed')=='true';steps.append({'case':'timeframe '+period,'pass':True,'readout':p.locator('#dpPcReadout').text_content()})
+                                                                                                    ^^^^^^^^
+  File "/tmp/dp-phase5-browser/test-native-chart-fixture.py", line 44, in loaded
+    def loaded():wait("document.querySelector('#dpPcEmpty').hidden&&document.querySelector('#dpPcReadout').textContent.includes(' · O $')&&!document.querySelector('#dpPcReadout').textContent.includes('NaN')")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dp-phase5-browser/test-native-chart-fixture.py", line 37, in wait
+    raise AssertionError('Local fixture condition timed out: '+expression)
+AssertionError: Local fixture condition timed out: document.querySelector('#dpPcEmpty').hidden&&document.querySelector('#dpPcReadout').textContent.includes(' · O $')&&!document.querySelector('#dpPcReadout').textContent.includes('NaN')
