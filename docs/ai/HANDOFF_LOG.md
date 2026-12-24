@@ -440,3 +440,6 @@ Baseline 85cb01f. Display build date, preserve full ID comparisons. All five sof
 
 ## 2026-12-24 Selected stock fundamentals
 Baseline f6e787e. Intermittent missing fields reproduced across symbols on the live site, followed by recovery. Provider error code unconfirmed. Added timeouts where supported, pending states and a second bounded retry. All 217 JS tests and 5 Python valuation tests passed. Mocked Chromium selection WMT → AAPL → MSFT → WMT passed. Pending release. Verify on production after approval.
+
+## 2026-12-24 — Open Positions hover
+Baseline `39f846229c4a130e82377ffef2a0ecd718be20ff`. Scoped CSS adds the existing neutral hover surface to clickable position summaries and collapsed cards, highlights the expanded border, and adds keyboard focus treatment. No Journal JavaScript, engine, provider, authentication or backend changes. Engine bundle and release fingerprint checks passed; 217/217 JS unit tests passed with full history. Offline synthetic Journal smoke passed light, dark and system appearance at 1440 and 390 px in Linux Chrome for Testing 151; row isolation, unchanged geometry, native expansion, keyboard focus and collapse verified. Native Safari/Edge and signed-in checks not run. Pending owner release approval; revert this small patch and regenerate release metadata for rollback.
