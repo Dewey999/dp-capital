@@ -17,7 +17,8 @@ for(let i=0;i<5;i++){const rows=i%2?[[next,b],[old,a]]:[[old,a],[next,b]];for(co
 assert.equal(new Set([...a,...b].map(x=>x.sum)).size,1);
 const median=rows=>rows.map(x=>x.ms).sort((a,b)=>a-b)[2];
 const html0=read(baseline,'index.html'),html1=read(root,'index.html');
-const image=Buffer.from(html0.toString().match(/data:image\/webp;base64,([^"]+)/)[1],'base64');
+const inline=html0.toString().match(/data:image\/webp;base64,([^"]+)/);
+const image=inline?Buffer.from(inline[1],'base64'):read(baseline,'assets/dp-login-logo.webp');
 assert.deepEqual(image,read(root,'assets/dp-login-logo.webp'));
 const sizes=buf=>({raw:buf.length,gzip:zlib.gzipSync(buf).length});
 console.log(JSON.stringify({dateParity:times.length,calendarFormatMedianMs:{baseline:median(a),candidate:median(b)},initialHtmlBytes:{baseline:sizes(html0),candidate:sizes(html1)},loginLogoBytes:image.length},null,2));

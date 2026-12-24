@@ -66,9 +66,14 @@ def main():
     parser.add_argument('--missing', action='store_true')
     args = parser.parse_args()
     issuers = {r['ticker']: int(r['cik_str']) for r in json.loads(args.directory.read_bytes()).values()}
-    before, block = SCRIPT.read_text().split('const fiHistoryPins={\n')
-    block, after = block.split('};', 1)
-    pins = {line.split(':')[0].strip().strip("'"):line.rstrip(',') for line in block.splitlines()}
+    before, block = SCRIPT.read_text().split('const fiHistoryPins=')
+    block, after = block.split(';', 1)
+    pins = {}
+    for letter, digest in json.loads(block).items():
+        raw = (HISTORY.parent/'pins'/f'{letter}.json').read_bytes()
+        if digest != 'sha256-'+base64.b64encode(hashlib.sha256(raw).digest()).decode():
+            raise ValueError(f'Changed history index {letter}')
+        pins.update(json.loads(raw))
     jobs = []
     for ticker in args.symbols or issuers:
         if not re.fullmatch('[A-Z]+(?:-[A-Z]+)?', ticker):
@@ -82,14 +87,20 @@ def main():
         for i, (ticker, raw) in enumerate(pool.map(build, jobs, chunksize=4), 1):
             if raw:
                 pin = base64.b64encode(hashlib.sha256(raw).digest()).decode()
-                pins[ticker] = f" '{ticker}':'sha256-{pin}'" if '-' in ticker else f" {ticker}:'sha256-{pin}'"
+                pins[ticker] = 'sha256-'+pin
                 (HISTORY/f'{ticker}.json').write_bytes(raw)
                 count += 1
             elif args.symbols:
                 print('Skipped incomplete or unverified history', ticker)
             if i % 500 == 0:
                 print(i, 'checked,', count, 'saved', flush=True)
-    SCRIPT.write_text(before+'const fiHistoryPins={\n'+',\n'.join(sorted(pins.values()))+'\n};'+after)
+    index = {}
+    for letter in sorted({key[0] for key in pins}):
+        shard = {k:v for k,v in sorted(pins.items()) if k.startswith(letter)}
+        raw = json.dumps(shard, separators=(',', ':')).encode()
+        (HISTORY.parent/'pins'/f'{letter}.json').write_bytes(raw)
+        index[letter] = 'sha256-'+base64.b64encode(hashlib.sha256(raw).digest()).decode()
+    SCRIPT.write_text(before+'const fiHistoryPins='+json.dumps(index,separators=(',',':'))+';'+after)
     print(len(jobs), 'checked,', count, 'saved')
 
 

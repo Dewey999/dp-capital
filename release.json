@@ -1,7 +1,9 @@
 {
-  "version": "20261224.075442.812",
+  "version": "20261224.143550.415",
   "notes": [
-    "Expand saved SEC statements across the SEC ticker directory and show verified annual reports when quarters are unavailable."
+    "Stabilize quote request scopes and explicit rate-limit recovery; preserve provider safeguards.",
+    "Reduce redundant chart visibility and timeframe control work without changing calculations.",
+    "Synchronize portfolio identity before new market history is loaded."
   ],
-  "fingerprint": "3b3e0263486e61b13460a795b896096b98dc5be8000578a136f8891ddce2a7df"
+  "fingerprint": "421c91c7a0910d8a9e479fd2b9e401b88c843f46e9782dcad1cc222da9852f21"
 }

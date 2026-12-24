@@ -1,9 +1,17 @@
 const test=require('node:test'), assert=require('node:assert/strict');
 const fs=require('node:fs'),crypto=require('node:crypto');
 const src=fs.readFileSync('assets/js/market-intelligence.js','utf8');
-const {pins,use}=new Function(src.match(/function fiDateKey.*$/m)[0]+src.match(/const fiNum=.*$/m)[0]+
+const {pins:index,use}=new Function(src.match(/function fiDateKey.*$/m)[0]+src.match(/const fiNum=.*$/m)[0]+
  src.slice(src.indexOf('const fiHistoryPins='),src.indexOf('async function fiPublicHistory('))+
  'return {pins:fiHistoryPins,use:fiUseHistory}')();
+const pins={};
+for(const [letter,digest] of Object.entries(index)){
+ const raw=fs.readFileSync('assets/sec/pins/'+letter+'.json');
+ assert.equal('sha256-'+crypto.createHash('sha256').update(raw).digest('base64'),digest);
+ const shard=JSON.parse(raw);
+ assert.ok(Object.keys(shard).every(k=>k[0]===letter));
+ Object.assign(pins,shard);
+}
 test('every reviewed issuer has a pinned, public SEC history file',()=>{
  assert.ok(pins.TOST && pins.PLTR && pins.NBIS);
  assert.deepEqual(Object.keys(pins).sort(),fs.readdirSync('assets/sec/history').map(name=>name.replace('.json','')).sort());

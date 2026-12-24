@@ -6,7 +6,7 @@
 <title>DP Capital — Trading & Intelligence</title>
 <link rel="icon" type="image/svg+xml" href="assets/dp-favicon.svg?v=1">
 <meta name="application-version" content="2.0">
-<meta name="dp-build" content="20261224.075442.812">
+<meta name="dp-build" content="20261224.143550.415">
 <meta name="referrer" content="no-referrer">
 
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -20,11 +20,11 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js">
-<link rel="preload" as="script" href="assets/js/journal.js?v=google-login-1-fundamental-20-release1">
-<link rel="preload" as="script" href="assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-annual-history">
+<link rel="preload" as="script" href="assets/js/journal.js?v=google-login-1-fundamental-20-terminal5">
+<link rel="preload" as="script" href="assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-6">
 <link rel="preload" as="script" href="assets/js/account-and-watchlist.js?v=google-login-1">
-<link rel="preload" as="script" href="assets/js/price-chart.js?v=22">
-<link rel="preload" as="script" href="assets/js/exchange-calendar.js?v=2">
+<link rel="preload" as="script" href="assets/js/price-chart.js?v=26">
+<link rel="preload" as="script" href="assets/js/exchange-calendar.js?v=4">
 <link rel="preload" as="script" href="v9-engine-refactor.js?v=v5.1.1-history3">
 <link rel="preload" as="script" href="client-services.js?v=livequotes2">
 <link rel="preload" as="style" href="assets/css/workspace-initial.css?v=header-controls1">
@@ -402,11 +402,11 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 <script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="assets/js/exchange-calendar.js?v=2"></script>
+<script src="assets/js/exchange-calendar.js?v=4"></script>
 <script src="v9-engine-refactor.js?v=v5.1.1-history3" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
 <script src="client-services.js?v=livequotes2" onerror="window.dpStartup.fail('Missing client services. Verify the matching client-services.js file was published.');"></script>
 
-<script src="assets/js/journal.js?v=google-login-1-fundamental-20-release1" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/journal.js?v=google-login-1-fundamental-20-terminal5" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 
 
 
@@ -507,7 +507,7 @@ resumeClock();
 
 <dialog id="dpUpdateDialog" aria-labelledby="dpUpdateTitle">
  <div class="dp-update-heading"><h3 id="dpUpdateTitle">Software Update</h3><form method="dialog"><button type="submit" aria-label="Close software update" class="dp-update-close">×</button></form></div>
- <p>Current version <strong id="dpUpdateCurrent">20261224.075442.812</strong></p>
+ <p>Current version <strong id="dpUpdateCurrent">20261224.143550.415</strong></p>
  <p id="dpUpdateStatus" role="status" aria-live="polite">Checking for updates…</p>
  <section id="dpUpdateNotes" hidden><h4 id="dpUpdateNotesTitle">Release notes</h4><ul id="dpUpdateNotesList"></ul></section>
  <p id="dpUpdateWarning" hidden>Finish any unsaved edits or active research before reloading. Saved account settings and credentials are not cleared.</p>
@@ -587,7 +587,7 @@ host.addEventListener('keydown',e=>{const grip=e.target.closest('.watch-grip');i
 </script>
 
 
-<script src="assets/js/price-chart.js?v=22"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-annual-history" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
+<script src="assets/js/price-chart.js?v=26"></script><script id="dp-pro-crossplatform" src="assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-6" onerror="window.dpStartup.fail('Dashboard script could not load. Reload and try again.');"></script>
 <script>document.addEventListener('pointerdown',()=>document.body.classList.add('v904-pointer'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.remove('v904-pointer')},true);</script><script>if(!window.dpStartup.failed){try{dpStartAuth();}catch(e){console.error("DP Capital auth startup",e);window.dpStartup.fail("Authentication failed to initialize. Check the internet connection and Firebase configuration.");}}</script><link rel="stylesheet" href="assets/css/workspace-initial.css?v=header-controls1"><link rel="stylesheet" href="assets/css/workspace.css?v=watch-toolbar2"></body>
 <link rel="stylesheet" href="assets/css/desktop-layout.css?v=fundamental-20-release1">
 <script id="dp-desktop-fit-measure">
