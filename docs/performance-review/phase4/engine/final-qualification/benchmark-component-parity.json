@@ -1,0 +1,22 @@
+{
+  "runtime_commit": "1aae702340c244cbcc8cfef47c3308460c65d8f3",
+  "runtime_tree": "bf3386049c42376685a99df43b51e8c98b1093ed",
+  "final_component_sha256": {
+    "worker": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+    "cal": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+    "engine": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27"
+  },
+  "studies": {
+    "vm": {
+      "sampled_phase4_head": "9d9a94b3e6c5b7d0c24a11da308519b2f7ebd331",
+      "same_analytical_component_hashes": true,
+      "blocks": 60
+    },
+    "worker": {
+      "sampled_phase4_head": "9d9a94b3e6c5b7d0c24a11da308519b2f7ebd331",
+      "same_analytical_component_hashes": true,
+      "blocks": 60
+    }
+  },
+  "scope": "Only the analytical engine, calendar, browser worker script; no whole-dashboard benchmark transfer."
+}

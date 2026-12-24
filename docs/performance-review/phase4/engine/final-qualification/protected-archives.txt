@@ -1,0 +1,33 @@
+HEAD 1aae702340c244cbcc8cfef47c3308460c65d8f3
+TREE bf3386049c42376685a99df43b51e8c98b1093ed
+cfd94a894113f879f390e5ab47fd94e3e2fc0492
+7d0f28e2f1a7722ef6c5a8a5ffd75c03c403d0e5
+ad7d0f20e9dc7f43bd538052fecde1b544ebfb7e
+bb1751cfcde1167ad49383320e36aa45cf19c5c7
+98d73c400ac5da4ca5106488bef8cc2ece130dfa
+4fef1bcb2f6e6abba55da0b0c1e4ce396efb4167
+9e1e30430e9832a326c74c6ed5cbf5dec9fa9325
+751d215bf1077b006cc89d705862ded6357846e7
+bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-main/v9-engine-refactor.js
+91fb4519bc045f640da9ea16ba5d7d089d38d39c01ab6b709f32400acf078ffb  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-main/analysis-worker-refactor.js
+6d0b3ed2182bfa254c3ed9ebcaa726f694cda74001b8eca169c527ed1e6a7e25  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-main/assets/js/exchange-calendar.js
+bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-p1/v9-engine-refactor.js
+6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-p1/analysis-worker-refactor.js
+5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-p1/assets/js/exchange-calendar.js
+bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-p2/v9-engine-refactor.js
+6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-p2/analysis-worker-refactor.js
+5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-p2/assets/js/exchange-calendar.js
+bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-p3/v9-engine-refactor.js
+2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-p3/analysis-worker-refactor.js
+f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/../terminal-phase4-fi-p3/assets/js/exchange-calendar.js
+bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/v9-engine-refactor.js
+2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/analysis-worker-refactor.js
+f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243  /workspace/scratch/c3999e5d50fe/terminal-phase4-final/assets/js/exchange-calendar.js
+FROZEN ENGINE SOURCES, FINAL WORKER AND CALENDAR MATCH
+ALL PHASE 3 PROTECTED ARCHIVE TREES BYTE-IDENTICAL
+SEC HISTORY MEMBER COUNT 4377
+SEC PIN MEMBER COUNT 26
+SEC TREE 5b58d0a8d00b22b93f12f5593568e98a4d642d66
+RESEARCH19 TREE c31cc478e38324c49d214716ed809d9f9c1b9fd7
+FUNDAMENTAL TREE 0aea3652e2b85b7f10d6127366b6f0f8c7d9f330
+ENGINE SOURCE TREE c313087d294b4958d8158d09c394f4b8d29eee23

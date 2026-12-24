@@ -1,0 +1,431 @@
+{
+  "n": 19,
+  "caseRows": [
+    {
+      "case": "prime",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "earnRender": 3,
+        "fiRender": 11,
+        "earnDraw": 9,
+        "fiFetch": 1
+      },
+      "experimentCounts": {
+        "earnRender": 3,
+        "fiRender": 11,
+        "earnDraw": 9,
+        "fiFetch": 1
+      }
+    },
+    {
+      "case": "degraded-warm",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 1,
+        "fiRender": 4,
+        "earnDraw": 4,
+        "earnRender": 3
+      },
+      "experimentCounts": {
+        "fiFetch": 1,
+        "earnRender": 3,
+        "fiRender": 3,
+        "earnDraw": 3
+      }
+    },
+    {
+      "case": "earnings-recovery-success",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 2,
+        "fiRender": 8,
+        "earnDraw": 8,
+        "earnRender": 6
+      },
+      "experimentCounts": {
+        "fiFetch": 2,
+        "earnRender": 6,
+        "fiRender": 6,
+        "earnDraw": 6
+      }
+    },
+    {
+      "case": "complete-warm",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 1,
+        "earnRender": 1,
+        "fiRender": 1,
+        "earnDraw": 1
+      },
+      "experimentCounts": {
+        "fiFetch": 1,
+        "earnRender": 1,
+        "fiRender": 1,
+        "earnDraw": 1
+      }
+    },
+    {
+      "case": "expired-filing-inflight",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 1,
+        "fiRender": 5,
+        "earnDraw": 5,
+        "earnRender": 3
+      },
+      "experimentCounts": {
+        "fiFetch": 1,
+        "fiRender": 5,
+        "earnDraw": 5,
+        "earnRender": 3
+      }
+    },
+    {
+      "case": "expired-filing-failed",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 1,
+        "fiRender": 6,
+        "earnDraw": 6,
+        "earnRender": 3
+      },
+      "experimentCounts": {
+        "fiFetch": 1,
+        "fiRender": 6,
+        "earnDraw": 6,
+        "earnRender": 3
+      }
+    },
+    {
+      "case": "filing-recovery",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 2,
+        "fiRender": 12,
+        "earnDraw": 12,
+        "earnRender": 6
+      },
+      "experimentCounts": {
+        "fiFetch": 2,
+        "fiRender": 12,
+        "earnDraw": 12,
+        "earnRender": 6
+      }
+    },
+    {
+      "case": "expired-core-failure",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 3,
+        "fiRender": 20,
+        "earnDraw": 20,
+        "earnRender": 9
+      },
+      "experimentCounts": {
+        "fiFetch": 3,
+        "fiRender": 20,
+        "earnDraw": 20,
+        "earnRender": 9
+      }
+    },
+    {
+      "case": "expired-core-recovery",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 4,
+        "fiRender": 27,
+        "earnDraw": 27,
+        "earnRender": 12
+      },
+      "experimentCounts": {
+        "fiFetch": 4,
+        "fiRender": 27,
+        "earnDraw": 27,
+        "earnRender": 12
+      }
+    },
+    {
+      "case": "late-old-generation-rejected",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 6,
+        "fiRender": 40,
+        "earnDraw": 40,
+        "earnRender": 18
+      },
+      "experimentCounts": {
+        "fiFetch": 6,
+        "fiRender": 40,
+        "earnDraw": 40,
+        "earnRender": 18
+      }
+    },
+    {
+      "case": "geometry-1440x900-light",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 7,
+        "fiRender": 44,
+        "earnDraw": 46,
+        "earnRender": 21
+      },
+      "experimentCounts": {
+        "fiFetch": 7,
+        "fiRender": 43,
+        "earnDraw": 45,
+        "earnRender": 21
+      }
+    },
+    {
+      "case": "geometry-1440x900-dark",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 8,
+        "fiRender": 48,
+        "earnDraw": 50,
+        "earnRender": 24
+      },
+      "experimentCounts": {
+        "fiFetch": 8,
+        "fiRender": 46,
+        "earnDraw": 48,
+        "earnRender": 24
+      }
+    },
+    {
+      "case": "geometry-390x844-light",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 9,
+        "fiRender": 52,
+        "earnDraw": 54,
+        "earnRender": 27
+      },
+      "experimentCounts": {
+        "fiFetch": 9,
+        "fiRender": 49,
+        "earnDraw": 51,
+        "earnRender": 27
+      }
+    },
+    {
+      "case": "geometry-390x844-dark",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 10,
+        "fiRender": 56,
+        "earnDraw": 58,
+        "earnRender": 30
+      },
+      "experimentCounts": {
+        "fiFetch": 10,
+        "fiRender": 52,
+        "earnDraw": 54,
+        "earnRender": 30
+      }
+    },
+    {
+      "case": "geometry-1024x768-light",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 11,
+        "fiRender": 60,
+        "earnDraw": 62,
+        "earnRender": 33
+      },
+      "experimentCounts": {
+        "fiFetch": 11,
+        "fiRender": 55,
+        "earnDraw": 57,
+        "earnRender": 33
+      }
+    },
+    {
+      "case": "geometry-1024x768-dark",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 12,
+        "fiRender": 64,
+        "earnDraw": 66,
+        "earnRender": 36
+      },
+      "experimentCounts": {
+        "fiFetch": 12,
+        "fiRender": 58,
+        "earnDraw": 60,
+        "earnRender": 36
+      }
+    },
+    {
+      "case": "exact-expiry-before-render",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 14,
+        "fiRender": 76,
+        "earnDraw": 78,
+        "earnRender": 42
+      },
+      "experimentCounts": {
+        "fiFetch": 14,
+        "fiRender": 69,
+        "earnDraw": 71,
+        "earnRender": 42
+      }
+    },
+    {
+      "case": "backward-clock-revalidation",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 15,
+        "fiRender": 84,
+        "earnDraw": 86,
+        "earnRender": 45
+      },
+      "experimentCounts": {
+        "fiFetch": 15,
+        "fiRender": 77,
+        "earnDraw": 79,
+        "earnRender": 45
+      }
+    },
+    {
+      "case": "ttl-crossing-during-render",
+      "identical": {
+        "visible": true,
+        "state": true,
+        "requests": true,
+        "delta": true,
+        "box": true
+      },
+      "controlCounts": {
+        "fiFetch": 17,
+        "fiRender": 92,
+        "earnDraw": 94,
+        "earnRender": 51
+      },
+      "experimentCounts": {
+        "fiFetch": 17,
+        "fiRender": 83,
+        "earnDraw": 85,
+        "earnRender": 51
+      }
+    }
+  ],
+  "totals": {
+    "core": 6,
+    "filing": 8,
+    "upcoming": 7,
+    "history": 20
+  },
+  "tooling": "real local dashboard fixture, synthetic only; original control expectation error corrected before running experiment",
+  "errors": []
+}

@@ -1,0 +1,170 @@
+{
+  "name": "p3.cpuprofile.json.gz",
+  "samples": 2443,
+  "wallUS": 6942923,
+  "sampleIntervalsUS": 6942353,
+  "selfByFileUS": {
+    "(program)": 2937712,
+    "(idle)": 1834103,
+    "(unattributed JS)": 1475995,
+    "journal.js": 241991,
+    "market-intelligence.js": 180708,
+    "price-chart.js": 164374,
+    "(garbage collector)": 65432,
+    "exchange-calendar.js": 39986,
+    "(anonymous)": 2052
+  },
+  "topSelfFunctionsUS": [
+    {
+      "file": "(program)",
+      "fn": "(program)",
+      "us": 2937712
+    },
+    {
+      "file": "(idle)",
+      "fn": "(idle)",
+      "us": 1834103
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "getClientRects",
+      "us": 595289
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "requestAnimationFrame",
+      "us": 351809
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "getPropertyValue",
+      "us": 259895
+    },
+    {
+      "file": "market-intelligence.js",
+      "fn": "dpSetUI",
+      "us": 116670
+    },
+    {
+      "file": "journal.js",
+      "fn": "paintWatchlist",
+      "us": 107570
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "measureText",
+      "us": 71919
+    },
+    {
+      "file": "(garbage collector)",
+      "fn": "(garbage collector)",
+      "us": 65432
+    },
+    {
+      "file": "journal.js",
+      "fn": "dpHasKeys",
+      "us": 61847
+    },
+    {
+      "file": "price-chart.js",
+      "fn": "draw",
+      "us": 57799
+    },
+    {
+      "file": "market-intelligence.js",
+      "fn": "window.dpSyncOverviewRow",
+      "us": 42199
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "toggle",
+      "us": 40674
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "setAttribute",
+      "us": 37670
+    },
+    {
+      "file": "price-chart.js",
+      "fn": "(anonymous)",
+      "us": 36918
+    },
+    {
+      "file": "journal.js",
+      "fn": "dpCredentials",
+      "us": 24526
+    },
+    {
+      "file": "price-chart.js",
+      "fn": "set",
+      "us": 15252
+    },
+    {
+      "file": "market-intelligence.js",
+      "fn": "paintOverview",
+      "us": 14554
+    },
+    {
+      "file": "exchange-calendar.js",
+      "fn": "parts",
+      "us": 14500
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "querySelector",
+      "us": 12995
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "serialize",
+      "us": 11863
+    },
+    {
+      "file": "exchange-calendar.js",
+      "fn": "session",
+      "us": 10847
+    },
+    {
+      "file": "exchange-calendar.js",
+      "fn": "dateMs",
+      "us": 10737
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "setTimeout",
+      "us": 10643
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "fillRect",
+      "us": 9974
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "click",
+      "us": 9781
+    },
+    {
+      "file": "(unattributed JS)",
+      "fn": "getElementById",
+      "us": 8804
+    },
+    {
+      "file": "journal.js",
+      "fn": "w.onmessage",
+      "us": 8353
+    },
+    {
+      "file": "price-chart.js",
+      "fn": "cutoff",
+      "us": 7672
+    },
+    {
+      "file": "journal.js",
+      "fn": "(anonymous)",
+      "us": 7420
+    }
+  ],
+  "limitation": "Samples of main renderer CPU profile with GC pseudo-frame and idle; excludes other process threads and physical display. Sampling overhead is not a qualifying timing."
+}

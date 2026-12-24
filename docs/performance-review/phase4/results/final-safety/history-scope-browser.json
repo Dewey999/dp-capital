@@ -1,0 +1,8 @@
+{"kind": "same", "expected": 1, "providerReads": 1, "previousReads": 1, "synchronousChartSyncsWithRows": 4, "feedMatches": true, "rows": 210, "pass": true, "errors": []}
+{"kind": "clock", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": true, "rows": 210, "pass": true, "errors": []}
+{"kind": "feed", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": true, "rows": 210, "pass": true, "errors": []}
+{"kind": "gen", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": true, "rows": 210, "pass": true, "errors": []}
+{"kind": "account", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": false, "rows": 0, "pass": false, "errors": []}
+{"kind": "expiry", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": true, "rows": 210, "pass": true, "errors": []}
+{"kind": "future", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": true, "rows": 210, "pass": true, "errors": []}
+{"kind": "scope-switch", "expected": 3, "providerReads": 3, "previousReads": 2, "synchronousChartSyncsWithRows": 0, "feedMatches": true, "rows": 210, "pass": true, "errors": []}

@@ -25,14 +25,14 @@ async function caseRun(root,wrapped){
  h.advance(1000);h.hidden=true;h.stop();h.hidden=false;h.sync();await flush();const foreground=snap();
  h.advance(1000);h.symbols=['QQQ','SPY','NVDA'];h.sync();await flush();const listChange=snap();
  h.advance(1000);h.watch=false;h.sync();h.watch=true;h.sync();await flush();const reopen=snap();
- h.failure=0;h.advance(120000);h.sync();await flush();const recovery=snap();assert.equal(recovery.price,105);
+ h.failure=0;h.advance(120000);h.sync();await flush();const recovery=snap();assert.equal(recovery.price,105);assert.equal(h.quotes.SPY.price,101);
  h.stop();const stopped={rows:h.rows(),timers:h.timers()};assert.deepEqual(stopped,{rows:0,timers:0});return {wrapped,first,foreground,listChange,reopen,recovery,stopped,requests:h.requests};
 }
 async function controls(root){
  const tests=[];
  for(const mode of ['rotate','account']){const h=harness(root);h.sync();await flush();h.advance(1000);h[mode]();const cleared=h.carry()===null;h.failure=0;h.sync();await flush();tests.push({mode,requests:h.requests.length,price:h.price('SPY'),cleared,carry:h.carry()});assert.equal(h.requests.length,2);assert.equal(h.price('SPY'),105);assert.equal(cleared,true);assert.equal(h.carry(),null);h.stop();}
  for(const code of [401,403,503]){const h=harness(root,{code});h.sync();await flush();h.hidden=true;h.stop();h.hidden=false;h.sync();await flush();tests.push({code,requests:h.requests.length,price:h.price('SPY'),carry:h.carry()});assert.equal(h.requests.length,2);assert.equal(h.carry(),null);h.stop();}
- const feed=harness(root);feed.sync();await flush();feed.feed='sip';feed.failure=0;feed.sync();await flush();tests.push({mode:'feed switch',requests:feed.requests.length,carry:feed.carry()});assert.equal(feed.requests.length,2);assert.equal(feed.carry(),null);feed.stop();
+ for(const mode of ['feed switch','vault route switch']){const feed=harness(root);feed.sync();await flush();if(mode==='feed switch')feed.feed='sip';else feed.vault=false;feed.failure=0;feed.sync();await flush();tests.push({mode,requests:feed.requests.length,carry:feed.carry()});assert.equal(feed.requests.length,2);assert.equal(feed.carry(),null);feed.stop();}
  const good=harness(root,{code:0});good.sync();await flush();const initialTimer=good.timers();good.hidden=true;good.stop();const stopped=good.timers();good.hidden=false;good.sync();await flush();tests.push({mode:'ordinary success recreate',requests:good.requests.length,timers:[initialTimer,stopped,good.timers()],carry:good.carry()});assert.equal(good.requests.length,2);assert.deepEqual([initialTimer,stopped,good.timers()],[1,0,1]);assert.equal(good.carry(),null);good.stop();
  for(const mode of ['hide','rotate','account']){const h=harness(root);h.defer=true;h.sync();assert.equal(h.late.length,1);if(mode==='hide'){h.hidden=true;h.stop();h.hidden=false;}else h[mode]();assert.equal(h.late[0].signal.aborted,true);h.late[0].reject(Object.assign(Error('Provider HTTP 429'),{httpStatus:503}));await flush();const settledCarry=h.carry();h.defer=false;h.failure=0;h.sync();await flush();tests.push({mode:'late stale '+mode,requests:h.requests.length,carryAfterRejected:settledCarry,price:h.price('SPY')});assert.equal(settledCarry,null);assert.equal(h.requests.length,2);assert.equal(h.price('SPY'),105);h.stop();}
  return tests;

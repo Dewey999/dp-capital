@@ -1,0 +1,66 @@
+{
+  "main": [
+    {
+      "domMs": 22.505,
+      "dispatchWallMs": 27.703,
+      "dispatchThreadCpuMs": 26.537
+    },
+    {
+      "domMs": 12.953,
+      "dispatchWallMs": 13.807,
+      "dispatchThreadCpuMs": 13.774
+    },
+    {
+      "domMs": 159.622,
+      "dispatchWallMs": 162.591,
+      "dispatchThreadCpuMs": 162.501
+    },
+    {
+      "domMs": 48.71,
+      "dispatchWallMs": 53.993,
+      "dispatchThreadCpuMs": 53.964
+    },
+    {
+      "domMs": 116.722,
+      "dispatchWallMs": 118.958,
+      "dispatchThreadCpuMs": 118.92
+    },
+    {
+      "domMs": 33.498,
+      "dispatchWallMs": 37.694,
+      "dispatchThreadCpuMs": 37.662
+    }
+  ],
+  "p2": [
+    {
+      "domMs": 35.924,
+      "dispatchWallMs": 41.303,
+      "dispatchThreadCpuMs": 41.252
+    },
+    {
+      "domMs": 28.672,
+      "dispatchWallMs": 36.576,
+      "dispatchThreadCpuMs": 34.148
+    },
+    {
+      "domMs": 15.19,
+      "dispatchWallMs": 17.352,
+      "dispatchThreadCpuMs": 15.63
+    },
+    {
+      "domMs": 25.837,
+      "dispatchWallMs": 28.514,
+      "dispatchThreadCpuMs": 25.08
+    },
+    {
+      "domMs": 16.792,
+      "dispatchWallMs": 19.928,
+      "dispatchThreadCpuMs": 19.89
+    },
+    {
+      "domMs": 20.529,
+      "dispatchWallMs": 27.466,
+      "dispatchThreadCpuMs": 27.435
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "original": {
+    "cases": 384,
+    "visibilityReads": 512,
+    "requests": 28,
+    "paints": 32,
+    "refs": 24
+  },
+  "guarded": {
+    "cases": 384,
+    "visibilityReads": 112,
+    "requests": 28,
+    "paints": 32,
+    "refs": 24
+  },
+  "matched": 384,
+  "limit": "Control-flow visibility-read counts, not forced style recalculations or timing. Actual canLoad/flight/cooldown predicates, mock responses, no network."
+}

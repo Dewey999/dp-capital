@@ -1,0 +1,1 @@
+Pilot1 exit 1: inaccessible lexical dpLastPainted in probe; use chart sync observed levels instead. Not scored.

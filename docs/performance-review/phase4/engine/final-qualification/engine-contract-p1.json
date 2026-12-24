@@ -1,0 +1,1571 @@
+{
+  "scope": "All synthetic 2026 OHLC; Node synchronous public entry points and two separate real Node message-transport workers loading actual browser worker scripts through importScripts adaptation; not native Edge or Safari.",
+  "engineSHA256": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+  "baselineWorkerSHA256": "91fb4519bc045f640da9ea16ba5d7d089d38d39c01ab6b709f32400acf078ffb",
+  "candidateWorkerSHA256": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50",
+  "counts": {
+    "messages": 155,
+    "rejectedProtocol": 5,
+    "fullParity": 150,
+    "initialTransfers": 25,
+    "subsequentReuse": 125,
+    "descriptiveBacktests": 42,
+    "fallback": 12,
+    "strictSuffix": 8,
+    "withheld": 66,
+    "live": 21,
+    "completedClose": 7
+  },
+  "cases": {
+    "normal": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "long": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": true,
+        "spot": 117.0478198647245,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": true,
+        "spot": 117.0478198647245,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": true,
+        "spot": 117.0478198647245,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": true,
+        "spot": 117.0478198647245,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 117.0478198647245,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 117.0478198647245,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "exact60": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": true,
+        "spot": 97.95899919244658,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": true,
+        "spot": 97.95899919244658,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": true,
+        "spot": 97.95899919244658,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": true,
+        "spot": 97.95899919244658,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 97.95899919244658,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 97.95899919244658,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "short59": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "empty": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "weakUnsupported": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "IEX": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "missingQuote": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "oldQuote": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "futureQuote": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "wrongQuoteSymbol": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "previousCloseMismatch": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "beforeEarlyClose": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "live",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "atEarlyClose": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "completed-close",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "completed-close",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "completed-close",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "completed-close",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "completed-close",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "earlyCloseWithStaleHistory": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "weekend": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "completed-close",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": true,
+        "spot": 101.7327398825741,
+        "basis": "completed-close",
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 101.7327398825741,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "missingLast": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "duplicateLast": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "missingMiddle": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "negativeVolume": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "badOHLC": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "longSplitSuffix": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": 203.4654797651482,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": true,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": 203.4654797651482,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": true,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 203.4654797651482,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": true,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": 203.4654797651482,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": true,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 203.4654797651482,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 203.4654797651482,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "shortSplitSuffix": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "largeMove": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": 142.42583583560372,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": true,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": 142.42583583560372,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": true,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 142.42583583560372,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": true,
+        "backtest": true
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": 142.42583583560372,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": true,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": 142.42583583560372,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": false,
+        "backtest": true
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": 142.42583583560372,
+        "basis": null,
+        "fallback": true,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ],
+    "scopeRetagged": [
+      {
+        "dte": 4,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 4,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 7,
+        "bt": true,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      },
+      {
+        "dte": 0,
+        "bt": false,
+        "eval": false,
+        "spot": null,
+        "basis": null,
+        "fallback": false,
+        "strictSuffix": false,
+        "backtest": false
+      }
+    ]
+  }
+}

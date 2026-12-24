@@ -2,7 +2,8 @@
 // Isolated closure witness. Actual chart entrypoint, fake providers/DOM. No
 // browser timing, accounts, credential access or real market observations.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-async function replay(root){
+async function replay(root,{cycles=30,dailyBars=25}={}){
+ assert.ok(Number.isInteger(cycles)&&cycles>=1&&cycles<=2000);assert.ok(Number.isInteger(dailyBars)&&dailyBars>=25&&dailyBars<=750);
  const read=f=>fs.readFileSync(path.join(root,'assets/js',f+'.js'),'utf8');
  let source=read('price-chart');
  // Only in the isolated fixture, not an application debug surface.
@@ -19,7 +20,7 @@ async function replay(root){
  const tick=()=>new Promise(setImmediate);
  let account='A',ticker='AAA',price=100,state=0;
  const requests=[],bar=(p,d)=>({date:d,open:p,low:p-1,high:p+1,close:p,volume:p*30});
- const daily=(p)=>Array.from(rootCtx.dpExchange.expectedCompleted(now,25)).map(d=>bar(p,d));
+ const daily=(p)=>Array.from(rootCtx.dpExchange.expectedCompleted(now,dailyBars)).map(d=>bar(p,d));
  function provider(scope,symbol,signal){return new Promise(resolve=>requests.push({scope,symbol,signal,resolve}));}
  function sync(hist){const scope=account+'|'+ticker,symbol=ticker;chart.sync({ticker,scope,history:hist,quote:{price,asOf:new Date(now).toISOString(),previousClose:price},levels:{},canLoad:true,feed:'iex',load:signal=>provider(scope,symbol,signal)});}
  function resolve(r,p){const day=rootCtx.dpExchange.state(now).day;r.resolve({ticker:r.symbol,day,bars:[{...bar(p,day),time:rootCtx.dpExchange.hours(day).open}]});}
@@ -33,7 +34,7 @@ async function replay(root){
  const after=chart.witness();assert.equal(after.scope,'C|BBB');assert.equal(after.selectedDays,null);assert.equal(after.viewportData,null);assert.equal(after.developingRows,null);assert.equal(after.bars.length,0);assert.equal(after.shown.length,0);assert.equal(after.geometry,null);assert.notEqual(after.timeLabels,before.timeLabels);
  hidden=false;events.visibilitychange();await tick();current=requests.at(-1);resolve(current,300);await tick();frame();
  let maxView=0,maxPicked=0,owners=0,checked=0,maxActive=0;
- for(let i=0;i<30;i++){
+ for(let i=0;i<cycles;i++){
    const prev=chart.witness();account='U'+i;ticker='T'+i;price=400+i;const hist=daily(price);ctrl(i%2?'1D':'1Y');sync(hist);await tick();
    const fresh=chart.witness();assert.notEqual(fresh.timeLabels,prev.timeLabels);assert.equal(fresh.selectedDays,null);assert.equal(fresh.viewportData,null);assert.equal(fresh.developingRows,null);assert.equal(fresh.shown.length,0);assert.equal(fresh.geometry,null);
    let r=requests.at(-1);assert.equal(r.scope,account+'|'+ticker);resolve(r,price);await tick();frame();
@@ -43,7 +44,7 @@ async function replay(root){
    maxView=Math.max(maxView,w.viewportData.rows.length);maxPicked=Math.max(maxPicked,w.selectedDays?.rows.length||0);maxActive=Math.max(maxActive,Number(!!w.flight)+Number(!!w.weekFlight));owners++;
    assert.equal(listenerCount,ls,'event listener accumulation');
  }
- return {scopeChanges:owners,cacheResetAssertions:checked,lateAbortedResponseRejected:true,hiddenOwnerReset:true,maxViewportRows:maxView,maxSelectedRows:maxPicked,perScopeFlightCountAfterSettlement:maxActive,initialListeners:ls,finalListeners:listenerCount,providerCalls:requests.length};
+ return {dailyBars,scopeChanges:owners,cacheResetAssertions:checked,lateAbortedResponseRejected:true,hiddenOwnerReset:true,maxViewportRows:maxView,maxSelectedRows:maxPicked,perScopeFlightCountAfterSettlement:maxActive,initialListeners:ls,finalListeners:listenerCount,providerCalls:requests.length};
 }
 module.exports={replay};
-if(require.main===module)replay(process.argv[2]||'.').then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(e);process.exitCode=1});
+if(require.main===module)replay(process.argv[2]||'.',{cycles:Number(process.env.DP_CHART_CYCLES||30),dailyBars:Number(process.env.DP_CHART_DAILY_BARS||25)}).then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(e);process.exitCode=1});

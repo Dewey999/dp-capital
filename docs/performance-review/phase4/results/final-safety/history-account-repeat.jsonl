@@ -1,0 +1,6 @@
+{"order": 1, "arm": "p3", "result": {"kind": "account", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": false, "rows": 0, "pass": false, "errors": []}}
+{"order": 2, "arm": "p4", "result": {"kind": "account", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": false, "rows": 0, "pass": false, "errors": []}}
+{"order": 3, "arm": "p4", "result": {"kind": "account", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": false, "rows": 0, "pass": false, "errors": []}}
+{"order": 4, "arm": "p3", "result": {"kind": "account", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": true, "rows": 210, "pass": true, "errors": []}}
+{"order": 5, "arm": "p3", "result": {"kind": "account", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": true, "rows": 210, "pass": true, "errors": []}}
+{"order": 6, "arm": "p4", "result": {"kind": "account", "expected": 2, "providerReads": 2, "previousReads": 1, "synchronousChartSyncsWithRows": 0, "feedMatches": false, "rows": 0, "pass": false, "errors": []}}

@@ -1,0 +1,85 @@
+{
+  "seed": 20261224,
+  "orders": [
+    [
+      "p2",
+      "guard",
+      "p3a",
+      "p3b"
+    ],
+    [
+      "p3b",
+      "p3a",
+      "guard",
+      "p2"
+    ],
+    [
+      "guard",
+      "p3b",
+      "p2",
+      "p3a"
+    ],
+    [
+      "p3a",
+      "p2",
+      "p3b",
+      "guard"
+    ]
+  ],
+  "framesPerMode": 60,
+  "modeAlternation": "traffic-first on even blocks, quiet-first on odd; same for all arms within block",
+  "sourceSHA256": {
+    "p2": {
+      "index.html": "a08ba5debc68c954f6fff318012660ec5f264d8a0b33ea27a10c1825d8a61344",
+      "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+      "assets/js/market-intelligence.js": "31aa1a0a35572ea892003a4799450e9acf5ca7908dcd7bc65cacd3b7d0325a49",
+      "assets/js/price-chart.js": "2b679c0fa977e32f7cd05d048cf48d86fc3c2e45f9bf30bfad229e8909058d2e",
+      "assets/js/exchange-calendar.js": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+      "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+      "analysis-worker-refactor.js": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50",
+      "release.json": "65bf5904a0f1b9abf9d51fe5acbe78c94cc6e5857ca4dddaa888ab9f0f6f06b4"
+    },
+    "p3a": {
+      "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+      "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+      "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+      "assets/js/price-chart.js": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+      "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+      "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+      "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+      "release.json": "d01f81380a4d83c873754732adee3dd499447816f469f60a60a58dc2daa05885"
+    },
+    "p3b": {
+      "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+      "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+      "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+      "assets/js/price-chart.js": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+      "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+      "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+      "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+      "release.json": "d01f81380a4d83c873754732adee3dd499447816f469f60a60a58dc2daa05885"
+    },
+    "guard": {
+      "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+      "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+      "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+      "assets/js/price-chart.js": "680d4279d01d6796321aeffc7b78770a75deff6a9f82867287694044466b765b",
+      "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+      "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+      "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+      "release.json": "d01f81380a4d83c873754732adee3dd499447816f469f60a60a58dc2daa05885"
+    }
+  },
+  "fixtureSHA256": "1189486387f9b29d275249b2acdb8db26fb91defb1057960b05f3489ca093476",
+  "scenarioSHA256": "d46ffe77d4c2f37bd49cb4bf32536abeb8f6e45bd5cb27edb0a5d825e8f3cd0b",
+  "runnerSHA256": "e86864455dd042f01fa0a85e0d8005ab8cebc2bc1f1067253a2fccabbcfefedf",
+  "browser": "Google Chrome for Testing 151.0.7922.34",
+  "playwright": "Version 1.62.0",
+  "environment": {
+    "uname": "Linux 6.18.64",
+    "cpu_count": 9,
+    "DPR": 2,
+    "network": "no IPv4 default route or external IPv6; offline mock SDK, market and identity; no live requests"
+  },
+  "profiled": false
+}

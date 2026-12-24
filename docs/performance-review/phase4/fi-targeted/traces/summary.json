@@ -1,0 +1,5021 @@
+{
+  "p2": {
+    "n": 12,
+    "rows": [
+      {
+        "cycle": 1,
+        "markSpanMs": 15.774,
+        "clickDispatchWallMs": 17.301,
+        "clickDispatchThreadCpuMs": 16.178,
+        "dispatchWallMinusThreadCpuMs": 1.123,
+        "layoutMs": 5.494,
+        "styleMs": 6.428,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.5
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 9.100000000093132
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 2.099999999627471
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.1000000000931323
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.3999999994412065
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 12.399999999906868
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 2,
+        "markSpanMs": 17.074,
+        "clickDispatchWallMs": 18.232,
+        "clickDispatchThreadCpuMs": 18.197,
+        "dispatchWallMinusThreadCpuMs": 0.035,
+        "layoutMs": 6.99,
+        "styleMs": 5.583,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 10.399999999906868
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.0
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.5
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 1.8000000002793968
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.099999999627471
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.2000000001862645
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 14.800000000279397
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 3,
+        "markSpanMs": 16.809,
+        "clickDispatchWallMs": 19.509,
+        "clickDispatchThreadCpuMs": 19.472,
+        "dispatchWallMinusThreadCpuMs": 0.037,
+        "layoutMs": 7.594,
+        "styleMs": 5.296,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 11.0
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.8999999994412065
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.6000000005587935
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 1.1000000000931323
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 3.400000000372529
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.8999999999068677
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 2.2999999998137355
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 15.0
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 4,
+        "markSpanMs": 29.555,
+        "clickDispatchWallMs": 32.009,
+        "clickDispatchThreadCpuMs": 31.974,
+        "dispatchWallMinusThreadCpuMs": 0.035,
+        "layoutMs": 13.985,
+        "styleMs": 7.344,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.6000000000931323
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 18.5
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.5999999991618097
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 1.0
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 3.8999999999068677
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.7000000001862645
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 3.7999999998137355
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 26.800000000279397
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 5,
+        "markSpanMs": 25.212,
+        "clickDispatchWallMs": 30.173,
+        "clickDispatchThreadCpuMs": 30.105,
+        "dispatchWallMinusThreadCpuMs": 0.068,
+        "layoutMs": 13.204,
+        "styleMs": 6.171,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 17.59999999962747
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.0
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.7000000001862645
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 4.899999999906868
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 1.1000000000931323
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 7.1000000005587935
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 2.8999999999068677
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 4.800000000279397
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 22.5
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 6,
+        "markSpanMs": 18.242,
+        "clickDispatchWallMs": 19.641,
+        "clickDispatchThreadCpuMs": 19.606,
+        "dispatchWallMinusThreadCpuMs": 0.035,
+        "layoutMs": 8.049,
+        "styleMs": 6.85,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 11.399999999906868
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.9999999995343387
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.5
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 2.5000000004656613
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.5
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.7000000001862645
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 16.0
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 7,
+        "markSpanMs": 18.346,
+        "clickDispatchWallMs": 19.575,
+        "clickDispatchThreadCpuMs": 19.543,
+        "dispatchWallMinusThreadCpuMs": 0.032,
+        "layoutMs": 7.194,
+        "styleMs": 6.512,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.8000000002793968
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 10
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.0
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 1.0
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.6999999997206032
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 2.7000000001862645
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.6000000000931323
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.5
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 15.699999999720603
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 8,
+        "markSpanMs": 23.496,
+        "clickDispatchWallMs": 26.289,
+        "clickDispatchThreadCpuMs": 26.255,
+        "dispatchWallMinusThreadCpuMs": 0.034,
+        "layoutMs": 11.011,
+        "styleMs": 8.865,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 14.5
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.5
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 2.0
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.8000000002793968
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.6000000000931323
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 21.199999999720603
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 9,
+        "markSpanMs": 95.003,
+        "clickDispatchWallMs": 97.506,
+        "clickDispatchThreadCpuMs": 98.47,
+        "dispatchWallMinusThreadCpuMs": -0.964,
+        "layoutMs": 37.051,
+        "styleMs": 37.84,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 2.1000000000931323
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 58.60000000009313
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.0
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 2.099999999627471
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 1.6000000000931323
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 10.700000000186265
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.4999999995343387
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.8000000002793968
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 16.799999999813735
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 12.5
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 6.399999999906868
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 82.09999999962747
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 10,
+        "markSpanMs": 106.394,
+        "clickDispatchWallMs": 111.964,
+        "clickDispatchThreadCpuMs": 112.727,
+        "dispatchWallMinusThreadCpuMs": -0.763,
+        "layoutMs": 17.729,
+        "styleMs": 70.399,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 59.0
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 26.100000000093132
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.8000000007450581
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.4999999990686774
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.39999999944120646
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 2.3999999999068677
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.3999999999068677
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.599999999627471
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 97.1999999997206
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 11,
+        "markSpanMs": 43.007,
+        "clickDispatchWallMs": 46.578,
+        "clickDispatchThreadCpuMs": 44.28,
+        "dispatchWallMinusThreadCpuMs": 2.298,
+        "layoutMs": 10.336,
+        "styleMs": 19.222,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 2.7000000001862645
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 23.799999999813735
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 1.900000000372529
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 1.0999999991618097
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 2.1000000005587935
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.5
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 6.2999999998137355
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 3.8000000002793968
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 4.2999999998137355
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 1.2000000001862645
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 39.10000000009313
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 12,
+        "markSpanMs": 27.623,
+        "clickDispatchWallMs": 32.011,
+        "clickDispatchThreadCpuMs": 31.976,
+        "dispatchWallMinusThreadCpuMs": 0.035,
+        "layoutMs": 12.597,
+        "styleMs": 7.476,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.8999999999068677
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 15.300000000279397
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 1.1000000005587935
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 4.199999999254942
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.5000000004656613
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.6999999997206032
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 7.0
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.5
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 6.0
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 21.300000000279397
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      }
+    ],
+    "median": {
+      "markSpanMs": 24.354,
+      "clickDispatchWallMs": 28.231,
+      "clickDispatchThreadCpuMs": 28.18,
+      "dispatchWallMinusThreadCpuMs": 0.035,
+      "layoutMs": 10.6735,
+      "styleMs": 7.0969999999999995,
+      "minorGcMs": 0.0,
+      "majorGcMs": 0.0,
+      "renderMemoHits": 65.0,
+      "renderMemoMisses": 2.0
+    },
+    "functionInclusive": {
+      "earnDockAnchor": {
+        "medianCount": 1.0,
+        "medianMs": 0.5500000000465661
+      },
+      "earnPosition": {
+        "medianCount": 1.0,
+        "medianMs": 0.10000000009313226
+      },
+      "earnDefaultPosition": {
+        "medianCount": 1.0,
+        "medianMs": 14.900000000139698
+      },
+      "fiSameRender": {
+        "medianCount": 67.0,
+        "medianMs": 0.09999999986030161
+      },
+      "earnIdentity": {
+        "medianCount": 1.0,
+        "medianMs": 0.05000000004656613
+      },
+      "fiWarmCore": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiClear": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiPaintOverview": {
+        "medianCount": 4.0,
+        "medianMs": 0.7500000004656613
+      },
+      "fiProfit": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiQuarterRows": {
+        "medianCount": 14.0,
+        "medianMs": 0.0
+      },
+      "fiBalanceView": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiDraw": {
+        "medianCount": 4.0,
+        "medianMs": 0.6500000001396984
+      },
+      "fiReactionUI": {
+        "medianCount": 4.0,
+        "medianMs": 0.5000000002328306
+      },
+      "earnSourcesRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.3000000002793968
+      },
+      "fiStatementRows": {
+        "medianCount": 4.0,
+        "medianMs": 0.10000000009313226
+      },
+      "fiLatestStatement": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiForeignRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.05000000004656613
+      },
+      "fiForeignQuarterRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiLatestHealth": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiSectorHealth": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiBreakdown": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiList": {
+        "medianCount": 16.0,
+        "medianMs": 0.049999999813735485
+      },
+      "fiRender": {
+        "medianCount": 4.0,
+        "medianMs": 3.0500000002793968
+      },
+      "earnDraw": {
+        "medianCount": 4.0,
+        "medianMs": 0.10000000009313226
+      },
+      "fiFetch": {
+        "medianCount": 1.0,
+        "medianMs": 1.5500000000465661
+      },
+      "earnRender": {
+        "medianCount": 3.0,
+        "medianMs": 2.0
+      },
+      "earnFetch": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "earnOpen": {
+        "medianCount": 1.0,
+        "medianMs": 21.25
+      }
+    },
+    "requests": [
+      1,
+      1
+    ],
+    "earningsBefore": {
+      "upcoming": 1,
+      "history": 2
+    },
+    "earningsAfter": {
+      "upcoming": 1,
+      "history": 14
+    },
+    "earningsCacheOK": false,
+    "retained": {
+      "expected": "$62B|$19B|$1.90|N/A|32.50\u00d7|$40B|$11B|$12.8B",
+      "expectedChart": "Revenue \u00b7 quarterly \u00b7 USD",
+      "expectedBars": "$20B|$26B|$32B|$38B|$44B|$50B|$56B|$62B"
+    }
+  },
+  "p3": {
+    "n": 12,
+    "rows": [
+      {
+        "cycle": 1,
+        "markSpanMs": 22.998,
+        "clickDispatchWallMs": 25.812,
+        "clickDispatchThreadCpuMs": 25.775,
+        "dispatchWallMinusThreadCpuMs": 0.037,
+        "layoutMs": 9.009,
+        "styleMs": 8.484,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.5
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 12.5
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 1.1999999997206032
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 2.6000000000931323
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.6000000000931323
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.599999999627471
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 19.100000000093132
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 2,
+        "markSpanMs": 20.783,
+        "clickDispatchWallMs": 22.513,
+        "clickDispatchThreadCpuMs": 22.485,
+        "dispatchWallMinusThreadCpuMs": 0.028,
+        "layoutMs": 8.618,
+        "styleMs": 9.194,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 14.300000000279397
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.0
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.5
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.6000000000931323
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 1.9000000008381903
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.599999999627471
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.5000000004656613
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 17.5
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 3,
+        "markSpanMs": 21.017,
+        "clickDispatchWallMs": 23.266,
+        "clickDispatchThreadCpuMs": 22.805,
+        "dispatchWallMinusThreadCpuMs": 0.461,
+        "layoutMs": 8.551,
+        "styleMs": 9.29,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.40000000037252903
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 13.799999999813735
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.599999999627471
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 2.2000000001862645
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.8999999999068677
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 2.1000000000931323
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 18
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 4,
+        "markSpanMs": 19.127,
+        "clickDispatchWallMs": 22.071,
+        "clickDispatchThreadCpuMs": 22.037,
+        "dispatchWallMinusThreadCpuMs": 0.034,
+        "layoutMs": 4.088,
+        "styleMs": 9.733,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 2.0
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 10.700000000186265
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 3.099999999627471
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.7000000001862645
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 3.1000000000931323
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 1.7999999998137355
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 17.699999999720603
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 5,
+        "markSpanMs": 25.294,
+        "clickDispatchWallMs": 26.834,
+        "clickDispatchThreadCpuMs": 26.799,
+        "dispatchWallMinusThreadCpuMs": 0.035,
+        "layoutMs": 8.814,
+        "styleMs": 11.725,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 16.800000000279397
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 2.2000000001862645
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.6000000000931323
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 4.100000000093132
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 2.8999999999068677
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.7000000001862645
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 23.59999999962747
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 6,
+        "markSpanMs": 37.885,
+        "clickDispatchWallMs": 42.311,
+        "clickDispatchThreadCpuMs": 41.112,
+        "dispatchWallMinusThreadCpuMs": 1.199,
+        "layoutMs": 15.38,
+        "styleMs": 14.833,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 1.5
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 24.300000000279397
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.599999999627471
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 2.1000000000931323
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.5
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.6999999997206032
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 4.099999999627471
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.6000000000931323
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 3.1999999997206032
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 31.299999999813735
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 7,
+        "markSpanMs": 45.293,
+        "clickDispatchWallMs": 55.764,
+        "clickDispatchThreadCpuMs": 47.301,
+        "dispatchWallMinusThreadCpuMs": 8.463,
+        "layoutMs": 21.531,
+        "styleMs": 16.274,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.8000000002793968
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.7000000001862645
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 29.899999999906868
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 1.599999999627471
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 2.0000000004656613
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 1.7999999998137355
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.6999999997206032
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.40000000037252903
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 7.0
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 1.1999999997206032
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 3.7999999998137355
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 5.0
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 40.89999999990687
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 8,
+        "markSpanMs": 56.246,
+        "clickDispatchWallMs": 63.045,
+        "clickDispatchThreadCpuMs": 63.008,
+        "dispatchWallMinusThreadCpuMs": 0.037,
+        "layoutMs": 19.131,
+        "styleMs": 25.681,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 9.100000000093132
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 30.0
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.6000000000931323
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.40000000037252903
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 1.2999999998137355
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.6000000000931323
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 1.0
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 1.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 7.600000000093132
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.7000000001862645
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 3.400000000372529
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 7.199999999720603
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 50.299999999813735
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 9,
+        "markSpanMs": 24.412,
+        "clickDispatchWallMs": 26.125,
+        "clickDispatchThreadCpuMs": 26.091,
+        "dispatchWallMinusThreadCpuMs": 0.034,
+        "layoutMs": 7.508,
+        "styleMs": 10.438,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 12.600000000093132
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.0
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.7999999998137355
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 1.5
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 4.1000000005587935
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 2.900000000372529
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 2.8000000002793968
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 19.399999999906868
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 10,
+        "markSpanMs": 26.746,
+        "clickDispatchWallMs": 29.954,
+        "clickDispatchThreadCpuMs": 29.919,
+        "dispatchWallMinusThreadCpuMs": 0.035,
+        "layoutMs": 6.82,
+        "styleMs": 10.887,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.5
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 15.300000000279397
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.5000000004656613
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 4.499999999534339
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 1.1999999997206032
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 1.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 7.899999999906868
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 2
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 6.500000000465661
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 24.600000000093132
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 11,
+        "markSpanMs": 14.52,
+        "clickDispatchWallMs": 16.12,
+        "clickDispatchThreadCpuMs": 16.088,
+        "dispatchWallMinusThreadCpuMs": 0.032,
+        "layoutMs": 4.945,
+        "styleMs": 4.675,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 6.400000000372529
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.7000000006519258
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 2.200000001117587
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.900000000372529
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 2.3999999999068677
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 12.0
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 12,
+        "markSpanMs": 14.702,
+        "clickDispatchWallMs": 21.041,
+        "clickDispatchThreadCpuMs": 21.004,
+        "dispatchWallMinusThreadCpuMs": 0.037,
+        "layoutMs": 3.917,
+        "styleMs": 8.109,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 10.5
+          },
+          "fiSameRender": {
+            "n": 67,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiPaintOverview": {
+            "n": 4,
+            "inclusiveMs": 0.39999999944120646
+          },
+          "fiProfit": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 14,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 4,
+            "inclusiveMs": 0.4999999995343387
+          },
+          "fiReactionUI": {
+            "n": 4,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "earnSourcesRender": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiStatementRows": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestStatement": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiSectorHealth": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 4,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 16,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 4,
+            "inclusiveMs": 1.699999999254942
+          },
+          "earnDraw": {
+            "n": 4,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.2000000001862645
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.099999999627471
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 13.600000000093132
+          }
+        },
+        "renderMemoHits": 65,
+        "renderMemoMisses": 2
+      }
+    ],
+    "median": {
+      "markSpanMs": 23.705,
+      "clickDispatchWallMs": 25.9685,
+      "clickDispatchThreadCpuMs": 25.933,
+      "dispatchWallMinusThreadCpuMs": 0.036000000000000004,
+      "layoutMs": 8.5845,
+      "styleMs": 10.0855,
+      "minorGcMs": 0.0,
+      "majorGcMs": 0.0,
+      "renderMemoHits": 65.0,
+      "renderMemoMisses": 2.0
+    },
+    "functionInclusive": {
+      "earnDockAnchor": {
+        "medianCount": 1.0,
+        "medianMs": 0.4500000001862645
+      },
+      "earnPosition": {
+        "medianCount": 1.0,
+        "medianMs": 0.10000000009313226
+      },
+      "earnDefaultPosition": {
+        "medianCount": 1.0,
+        "medianMs": 14.050000000046566
+      },
+      "fiSameRender": {
+        "medianCount": 67.0,
+        "medianMs": 0.1500000001396984
+      },
+      "earnIdentity": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiWarmCore": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiClear": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiPaintOverview": {
+        "medianCount": 4.0,
+        "medianMs": 0.44999999995343387
+      },
+      "fiProfit": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiQuarterRows": {
+        "medianCount": 14.0,
+        "medianMs": 0.0
+      },
+      "fiBalanceView": {
+        "medianCount": 4.0,
+        "medianMs": 0.049999999813735485
+      },
+      "fiDraw": {
+        "medianCount": 4.0,
+        "medianMs": 0.650000000372529
+      },
+      "fiReactionUI": {
+        "medianCount": 4.0,
+        "medianMs": 0.39999999990686774
+      },
+      "earnSourcesRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.3000000002793968
+      },
+      "fiStatementRows": {
+        "medianCount": 4.0,
+        "medianMs": 0.049999999813735485
+      },
+      "fiLatestStatement": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiForeignRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiForeignQuarterRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.05000000004656613
+      },
+      "fiLatestHealth": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiSectorHealth": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiBreakdown": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiList": {
+        "medianCount": 16.0,
+        "medianMs": 0.0
+      },
+      "fiRender": {
+        "medianCount": 4.0,
+        "medianMs": 3.599999999627471
+      },
+      "earnDraw": {
+        "medianCount": 4.0,
+        "medianMs": 0.10000000009313226
+      },
+      "fiFetch": {
+        "medianCount": 1.0,
+        "medianMs": 1.6000000000931323
+      },
+      "earnRender": {
+        "medianCount": 3.0,
+        "medianMs": 2.6000000000931323
+      },
+      "earnFetch": {
+        "medianCount": 1.0,
+        "medianMs": 0.049999999813735485
+      },
+      "earnOpen": {
+        "medianCount": 1.0,
+        "medianMs": 19.25
+      }
+    },
+    "requests": [
+      1,
+      1
+    ],
+    "earningsBefore": {
+      "upcoming": 1,
+      "history": 2
+    },
+    "earningsAfter": {
+      "upcoming": 1,
+      "history": 14
+    },
+    "earningsCacheOK": false,
+    "retained": {
+      "expected": "$62B|$19B|$1.90|N/A|32.50\u00d7|$40B|$11B|$12.8B",
+      "expectedChart": "Revenue \u00b7 quarterly \u00b7 USD",
+      "expectedBars": "$20B|$26B|$32B|$38B|$44B|$50B|$56B|$62B"
+    }
+  },
+  "fx": {
+    "n": 12,
+    "rows": [
+      {
+        "cycle": 1,
+        "markSpanMs": 10.834,
+        "clickDispatchWallMs": 12.796,
+        "clickDispatchThreadCpuMs": 12.755,
+        "dispatchWallMinusThreadCpuMs": 0.041,
+        "layoutMs": 4.02,
+        "styleMs": 3.81,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 5.600000000093132
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 0.40000000037252903
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 1.7000000001862645
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 2.5
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 8.100000000093132
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 2,
+        "markSpanMs": 11.725,
+        "clickDispatchWallMs": 13.181,
+        "clickDispatchThreadCpuMs": 13.148,
+        "dispatchWallMinusThreadCpuMs": 0.033,
+        "layoutMs": 3.077,
+        "styleMs": 5.644,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 1.2000000001862645
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 6.600000000093132
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 0.8999999999068677
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 1.7000000001862645
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 2.0000000004656613
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 10.5
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 3,
+        "markSpanMs": 15.184,
+        "clickDispatchWallMs": 18.252,
+        "clickDispatchThreadCpuMs": 18.149,
+        "dispatchWallMinusThreadCpuMs": 0.103,
+        "layoutMs": 6.515,
+        "styleMs": 5.305,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 9.400000000372529
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 0.4999999995343387
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 0.40000000037252903
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 0.5000000004656613
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 0.7999999998137355
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 3.1000000000931323
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 3.5000000004656613
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 13.599999999627471
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 4,
+        "markSpanMs": 18.509,
+        "clickDispatchWallMs": 19.722,
+        "clickDispatchThreadCpuMs": 19.69,
+        "dispatchWallMinusThreadCpuMs": 0.032,
+        "layoutMs": 10.694,
+        "styleMs": 4.927,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 13.699999999720603
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.0
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 1.5
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 2.0
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 16.700000000186265
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 5,
+        "markSpanMs": 19.095,
+        "clickDispatchWallMs": 20.44,
+        "clickDispatchThreadCpuMs": 20.404,
+        "dispatchWallMinusThreadCpuMs": 0.036,
+        "layoutMs": 8.534,
+        "styleMs": 7.612,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 14.299999999813735
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 0.5000000004656613
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 1.8000000002793968
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 2.1000000000931323
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 17.300000000279397
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 6,
+        "markSpanMs": 9.685,
+        "clickDispatchWallMs": 10.68,
+        "clickDispatchThreadCpuMs": 10.644,
+        "dispatchWallMinusThreadCpuMs": 0.036,
+        "layoutMs": 3.67,
+        "styleMs": 3.985,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 6.2000000001862645
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.0
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 0.39999999944120646
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 1.3999999994412065
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.4999999995343387
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 8.299999999813735
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 7,
+        "markSpanMs": 24.855,
+        "clickDispatchWallMs": 26.12,
+        "clickDispatchThreadCpuMs": 26.583,
+        "dispatchWallMinusThreadCpuMs": -0.463,
+        "layoutMs": 8.272,
+        "styleMs": 12.647,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.7000000001862645
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 17.100000000093132
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.0
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 1.3000000002793968
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 0.2999999993480742
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 1.1999999997206032
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 1.4999999995343387
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 21.5
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 8,
+        "markSpanMs": 19.139,
+        "clickDispatchWallMs": 21.508,
+        "clickDispatchThreadCpuMs": 21.204,
+        "dispatchWallMinusThreadCpuMs": 0.304,
+        "layoutMs": 8.93,
+        "styleMs": 5.828,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 2.1000000000931323
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 12.799999999813735
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 1.0000000004656613
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 0.7999999998137355
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 2.3000000002793968
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 2.799999999348074
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 16.899999999906868
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 9,
+        "markSpanMs": 84.139,
+        "clickDispatchWallMs": 89.202,
+        "clickDispatchThreadCpuMs": 88.422,
+        "dispatchWallMinusThreadCpuMs": 0.78,
+        "layoutMs": 48.987,
+        "styleMs": 30.617,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.5
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 76.0
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 3.7000000001862645
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 0.8999999999068677
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 0.7000000001862645
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 0.599999999627471
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 6.099999999627471
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 6.5
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 81.89999999990687
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 10,
+        "markSpanMs": 46.856,
+        "clickDispatchWallMs": 51.426,
+        "clickDispatchThreadCpuMs": 50.66,
+        "dispatchWallMinusThreadCpuMs": 0.766,
+        "layoutMs": 19.312,
+        "styleMs": 9.439,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 1.6000000000931323
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 25.5
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.0
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 15.100000000093132
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 2.900000000372529
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 0.4999999990686774
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 3.8999999994412065
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 0.3000000002793968
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 4.5
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 45.39999999990687
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 11,
+        "markSpanMs": 29.978,
+        "clickDispatchWallMs": 31.419,
+        "clickDispatchThreadCpuMs": 30.804,
+        "dispatchWallMinusThreadCpuMs": 0.615,
+        "layoutMs": 12.889,
+        "styleMs": 12.627,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 22.200000000186265
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 0.2999999998137355
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 0.5
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 1.1000000000931323
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.20000000018626451
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 2.5
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 3.0
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.6000000000931323
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 28.5
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      },
+      {
+        "cycle": 12,
+        "markSpanMs": 26.055,
+        "clickDispatchWallMs": 27.515,
+        "clickDispatchThreadCpuMs": 27.48,
+        "dispatchWallMinusThreadCpuMs": 0.035,
+        "layoutMs": 4.691,
+        "styleMs": 12.21,
+        "minorGcMs": 0.0,
+        "majorGcMs": 0.0,
+        "calls": {
+          "earnDockAnchor": {
+            "n": 1,
+            "inclusiveMs": 1.5
+          },
+          "earnPosition": {
+            "n": 1,
+            "inclusiveMs": 0
+          },
+          "earnDefaultPosition": {
+            "n": 1,
+            "inclusiveMs": 13.599999999627471
+          },
+          "fiSameRender": {
+            "n": 52,
+            "inclusiveMs": 0.0
+          },
+          "earnIdentity": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiWarmCore": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiClear": {
+            "n": 1,
+            "inclusiveMs": 0.0
+          },
+          "fiFetch": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiPaintOverview": {
+            "n": 3,
+            "inclusiveMs": 0.5
+          },
+          "fiProfit": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiQuarterRows": {
+            "n": 11,
+            "inclusiveMs": 0.0
+          },
+          "fiBalanceView": {
+            "n": 3,
+            "inclusiveMs": 0.19999999972060323
+          },
+          "fiDraw": {
+            "n": 3,
+            "inclusiveMs": 0.39999999990686774
+          },
+          "fiReactionUI": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnSourcesRender": {
+            "n": 3,
+            "inclusiveMs": 1.8000000002793968
+          },
+          "fiStatementRows": {
+            "n": 3,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiLatestStatement": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiForeignRender": {
+            "n": 3,
+            "inclusiveMs": 0.09999999962747097
+          },
+          "fiForeignQuarterRender": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiLatestHealth": {
+            "n": 3,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "fiSectorHealth": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiBreakdown": {
+            "n": 3,
+            "inclusiveMs": 0.0
+          },
+          "fiList": {
+            "n": 12,
+            "inclusiveMs": 0.0
+          },
+          "fiRender": {
+            "n": 3,
+            "inclusiveMs": 3.099999999627471
+          },
+          "earnDraw": {
+            "n": 3,
+            "inclusiveMs": 2.8999999999068677
+          },
+          "earnRender": {
+            "n": 3,
+            "inclusiveMs": 6.199999999720603
+          },
+          "earnFetch": {
+            "n": 1,
+            "inclusiveMs": 0.10000000009313226
+          },
+          "earnOpen": {
+            "n": 1,
+            "inclusiveMs": 23.100000000093132
+          }
+        },
+        "renderMemoHits": 50,
+        "renderMemoMisses": 2
+      }
+    ],
+    "median": {
+      "markSpanMs": 19.116999999999997,
+      "clickDispatchWallMs": 20.974,
+      "clickDispatchThreadCpuMs": 20.804000000000002,
+      "dispatchWallMinusThreadCpuMs": 0.0385,
+      "layoutMs": 8.403,
+      "styleMs": 6.720000000000001,
+      "minorGcMs": 0.0,
+      "majorGcMs": 0.0,
+      "renderMemoHits": 50.0,
+      "renderMemoMisses": 2.0
+    },
+    "functionInclusive": {
+      "earnDockAnchor": {
+        "medianCount": 1.0,
+        "medianMs": 0.4000000001396984
+      },
+      "earnPosition": {
+        "medianCount": 1.0,
+        "medianMs": 0.09999999986030161
+      },
+      "earnDefaultPosition": {
+        "medianCount": 1.0,
+        "medianMs": 13.649999999674037
+      },
+      "fiSameRender": {
+        "medianCount": 52.0,
+        "medianMs": 0.09999999986030161
+      },
+      "earnIdentity": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiWarmCore": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiClear": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiFetch": {
+        "medianCount": 1.0,
+        "medianMs": 0.20000000018626451
+      },
+      "fiPaintOverview": {
+        "medianCount": 3.0,
+        "medianMs": 0.3499999998603016
+      },
+      "fiProfit": {
+        "medianCount": 3.0,
+        "medianMs": 0.0
+      },
+      "fiQuarterRows": {
+        "medianCount": 11.0,
+        "medianMs": 0.0
+      },
+      "fiBalanceView": {
+        "medianCount": 3.0,
+        "medianMs": 0.0
+      },
+      "fiDraw": {
+        "medianCount": 3.0,
+        "medianMs": 0.40000000037252903
+      },
+      "fiReactionUI": {
+        "medianCount": 3.0,
+        "medianMs": 0.20000000018626451
+      },
+      "earnSourcesRender": {
+        "medianCount": 3.0,
+        "medianMs": 0.30000000004656613
+      },
+      "fiStatementRows": {
+        "medianCount": 3.0,
+        "medianMs": 0.049999999813735485
+      },
+      "fiLatestStatement": {
+        "medianCount": 3.0,
+        "medianMs": 0.0
+      },
+      "fiForeignRender": {
+        "medianCount": 3.0,
+        "medianMs": 0.09999999962747097
+      },
+      "fiForeignQuarterRender": {
+        "medianCount": 3.0,
+        "medianMs": 0.0
+      },
+      "fiLatestHealth": {
+        "medianCount": 3.0,
+        "medianMs": 0.0
+      },
+      "fiSectorHealth": {
+        "medianCount": 3.0,
+        "medianMs": 0.0
+      },
+      "fiBreakdown": {
+        "medianCount": 3.0,
+        "medianMs": 0.0
+      },
+      "fiList": {
+        "medianCount": 12.0,
+        "medianMs": 0.0
+      },
+      "fiRender": {
+        "medianCount": 3.0,
+        "medianMs": 2.0500000002793968
+      },
+      "earnDraw": {
+        "medianCount": 3.0,
+        "medianMs": 0.05000000004656613
+      },
+      "earnRender": {
+        "medianCount": 3.0,
+        "medianMs": 2.649999999674037
+      },
+      "earnFetch": {
+        "medianCount": 1.0,
+        "medianMs": 0.049999999813735485
+      },
+      "earnOpen": {
+        "medianCount": 1.0,
+        "medianMs": 17.100000000093132
+      }
+    },
+    "requests": [
+      1,
+      1
+    ],
+    "earningsBefore": {
+      "upcoming": 1,
+      "history": 2
+    },
+    "earningsAfter": {
+      "upcoming": 1,
+      "history": 14
+    },
+    "earningsCacheOK": false,
+    "retained": {
+      "expected": "$62B|$19B|$1.90|N/A|32.50\u00d7|$40B|$11B|$12.8B",
+      "expectedChart": "Revenue \u00b7 quarterly \u00b7 USD",
+      "expectedBars": "$20B|$26B|$32B|$38B|$44B|$50B|$56B|$62B"
+    }
+  }
+}

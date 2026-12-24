@@ -1,0 +1,13 @@
+{
+  "dailyBars": 750,
+  "scopeChanges": 300,
+  "cacheResetAssertions": 300,
+  "lateAbortedResponseRejected": true,
+  "hiddenOwnerReset": true,
+  "maxViewportRows": 242,
+  "maxSelectedRows": 251,
+  "perScopeFlightCountAfterSettlement": 0,
+  "initialListeners": 11,
+  "finalListeners": 11,
+  "providerCalls": 303
+}

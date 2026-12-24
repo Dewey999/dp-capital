@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/dp-phase4-browser/phase4-fi-guards.py", line 106, in <module>
+    exec(compile(setup+code,'phase4-fi-guards.py','exec'),{'__name__':'__main__','__file__':str(h/'tests/smoke_fundamental.py')})
+  File "phase4-fi-guards.py", line 198, in <module>
+  File "phase4-fi-guards.py", line 158, in record
+AssertionError: ('geometry-1440x900-dark', {'case': 'geometry-1440x900-dark', 'state': {'matched': True, 'history': True, 'receipt': {'ok': True, 'at': 1797260400000}, 'parts': {'core': 'cached', 'filings': 'cached'}, 'fiFlight': False, 'earnFlight': False, 'coreWarm': True, 'filingsWarm': True, 'earningsWarm': False, 'oldGenerationCachePresent': True, 'shown': True, 'focused': 'earnClose', 'aria': 'true'}, 'visible': {'values': '$62B|$19B|$1.90|N/A|32.50×|$40B|$11B|$12.8B', 'bars': '$20B|$26B|$32B|$38B|$44B|$50B|$56B|$62B', 'label': 'Revenue · quarterly · USD', 'status': 'SEC statements: cached · Filing details: cached · 2026-12-13', 'earnStatus': 'Some provider data is unavailable.', 'segments': 'RevenueUSDReported segment A (fixture)$32B · 80.0%Reported segment B (fixture)$8B · 20.0%', 'expanded': [True, True, True]}, 'requests': {'core': 4, 'filing': 6, 'upcoming': 4, 'history': 11}, 'calls': {'fiFetch': 8, 'fiRender': 48, 'earnDraw': 50, 'earnRender': 24}})

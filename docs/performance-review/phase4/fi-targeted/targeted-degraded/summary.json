@@ -1,0 +1,1214 @@
+{
+  "attempted": 16,
+  "validPages": 15,
+  "invalid": [
+    {
+      "block": 1,
+      "arm": "p3",
+      "startedUTC": "2026-12-24T14:14:49.527047+00:00",
+      "hostBefore": {
+        "cpuTicksUser": 29857,
+        "cpuTicksSystem": 17107,
+        "cpuTicksIdle": 2051037,
+        "cpuTicksSteal": 180527,
+        "loadavg": [
+          2.25439453125,
+          2.0751953125,
+          1.42724609375
+        ]
+      },
+      "returncode": 1,
+      "valid": false,
+      "error": "Traceback (most recent call last):\n  File \"/tmp/dp-phase4-browser/phase4-fi-probe.py\", line 141, in <module>\n    exec(compile(setup+code,'fi-reopen.py','exec'),{'__name__':'__main__','__file__':str(h/'tests/smoke_fundamental.py'),'CYCLES':cycles})\n  File \"fi-reopen.py\", line 157, in <module>\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py\", line 9385, in evaluate\n    self._sync(\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py\", line 115, in _sync\n    return task.result()\n           ^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py\", line 472, in evaluate\n    return await self._main_frame.evaluate(expression, arg)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_frame.py\", line 345, in evaluate\n    await self._channel.send(\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py\", line 76, in send\n    return await self._connection.wrap_api_call(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py\", line 632, in wrap_api_call\n    raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nplaywright._impl._errors.Error: Page.evaluate: Error: fixture value/expanded-state mismatch: $62B|$19B|$1.90|N/A|N/A|$40B|$11B|$12.8B / Revenue \u00b7 quarterly \u00b7 USD / $20B|$26B|$32B|$38B|$44B|$50B|$56B|$62B\n    at eval (eval at evaluate (:311:30), <anonymous>:8:170)\n    at UtilityScript.evaluate (<anonymous>:318:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n",
+      "wallS": 2.842142008999872,
+      "childResourceS": {
+        "user": 1.9124339999999993,
+        "sys": 0.570316
+      },
+      "hostAfter": {
+        "cpuTicksUser": 30100,
+        "cpuTicksSystem": 17174,
+        "cpuTicksIdle": 2053091,
+        "cpuTicksSteal": 180858,
+        "loadavg": [
+          2.23388671875,
+          2.07373046875,
+          1.4306640625
+        ]
+      },
+      "finishedUTC": "2026-12-24T14:14:52.369665+00:00"
+    }
+  ],
+  "results": {
+    "p2": {
+      "metrics": {
+        "domMs": {
+          "n": 60,
+          "median": 25.399999999906868,
+          "p95": 70.10000000009313,
+          "p99": null,
+          "MAD": 9.149999999674037,
+          "tail150": 0
+        },
+        "handlerMs": {
+          "n": 60,
+          "median": 28.300000000046566,
+          "p95": 87.20000000018626,
+          "p99": null,
+          "MAD": 9.200000000186265,
+          "tail150": 1
+        },
+        "firstReadyRafMs": {
+          "n": 60,
+          "median": 34.60000000009313,
+          "p95": 111.60000000009313,
+          "p99": null,
+          "MAD": 10.5,
+          "tail150": 1
+        },
+        "secondReadyRafMs": {
+          "n": 60,
+          "median": 45.0999999998603,
+          "p95": 169.89999999990687,
+          "p99": null,
+          "MAD": 15.300000000046566,
+          "tail150": 4
+        }
+      },
+      "nPages": 4,
+      "secCalls": [
+        4,
+        4
+      ],
+      "earningsRetries": {
+        "upcoming": 0,
+        "history": 60
+      },
+      "warmEarningsProof": 0
+    },
+    "p3": {
+      "metrics": {
+        "domMs": {
+          "n": 45,
+          "median": 30.199999999720603,
+          "p95": 72.5,
+          "p99": null,
+          "MAD": 8.800000000279397,
+          "tail150": 0
+        },
+        "handlerMs": {
+          "n": 45,
+          "median": 34,
+          "p95": 99,
+          "p99": null,
+          "MAD": 10.899999999906868,
+          "tail150": 0
+        },
+        "firstReadyRafMs": {
+          "n": 45,
+          "median": 44.299999999813735,
+          "p95": 115.09999999962747,
+          "p99": null,
+          "MAD": 13.600000000093132,
+          "tail150": 0
+        },
+        "secondReadyRafMs": {
+          "n": 45,
+          "median": 60,
+          "p95": 150.5,
+          "p99": null,
+          "MAD": 20.5,
+          "tail150": 3
+        }
+      },
+      "nPages": 3,
+      "secCalls": [
+        3,
+        3
+      ],
+      "earningsRetries": {
+        "upcoming": 0,
+        "history": 45
+      },
+      "warmEarningsProof": 0
+    },
+    "p3clone": {
+      "metrics": {
+        "domMs": {
+          "n": 60,
+          "median": 27.600000000093132,
+          "p95": 91.10000000009313,
+          "p99": null,
+          "MAD": 8.100000000093132,
+          "tail150": 2
+        },
+        "handlerMs": {
+          "n": 60,
+          "median": 32.35000000009313,
+          "p95": 97.60000000009313,
+          "p99": null,
+          "MAD": 9.449999999953434,
+          "tail150": 2
+        },
+        "firstReadyRafMs": {
+          "n": 60,
+          "median": 39.9000000001397,
+          "p95": 113.70000000018626,
+          "p99": null,
+          "MAD": 11.200000000186265,
+          "tail150": 3
+        },
+        "secondReadyRafMs": {
+          "n": 60,
+          "median": 55.9000000001397,
+          "p95": 177.79999999981374,
+          "p99": null,
+          "MAD": 17.600000000093132,
+          "tail150": 5
+        }
+      },
+      "nPages": 4,
+      "secCalls": [
+        4,
+        4
+      ],
+      "earningsRetries": {
+        "upcoming": 0,
+        "history": 60
+      },
+      "warmEarningsProof": 0
+    },
+    "fx": {
+      "metrics": {
+        "domMs": {
+          "n": 60,
+          "median": 28.550000000046566,
+          "p95": 78.20000000018626,
+          "p99": null,
+          "MAD": 12.50000000023283,
+          "tail150": 0
+        },
+        "handlerMs": {
+          "n": 60,
+          "median": 32.550000000046566,
+          "p95": 81,
+          "p99": null,
+          "MAD": 13.650000000139698,
+          "tail150": 0
+        },
+        "firstReadyRafMs": {
+          "n": 60,
+          "median": 41.549999999813735,
+          "p95": 98.90000000037253,
+          "p99": null,
+          "MAD": 18.649999999906868,
+          "tail150": 1
+        },
+        "secondReadyRafMs": {
+          "n": 60,
+          "median": 53.949999999953434,
+          "p95": 163.20000000018626,
+          "p99": null,
+          "MAD": 20.75,
+          "tail150": 4
+        }
+      },
+      "nPages": 4,
+      "secCalls": [
+        4,
+        4
+      ],
+      "earningsRetries": {
+        "upcoming": 0,
+        "history": 60
+      },
+      "warmEarningsProof": 0
+    }
+  },
+  "pairwise": {
+    "p2\u2192p3": {
+      "domMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 27,
+          "p95": 85.79999999981374,
+          "p99": null,
+          "MAD": 10.399999999906868,
+          "tail150": 0
+        },
+        "b": {
+          "n": 45,
+          "median": 30.199999999720603,
+          "p95": 72.5,
+          "p99": null,
+          "MAD": 8.800000000279397,
+          "tail150": 0
+        },
+        "medianPageDelta": -0.09999999962747097,
+        "medianPageDeltaCI95": [
+          -5.399999999906868,
+          10.700000000186265
+        ],
+        "eachPageDelta": [
+          -5.399999999906868,
+          10.700000000186265,
+          -0.09999999962747097
+        ],
+        "p95Delta": -13.299999999813735,
+        "p95DeltaCI95": [
+          -77.60000000009313,
+          52.200000000651926
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 11.851851850817052
+      },
+      "handlerMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 32.799999999813735,
+          "p95": 90.10000000009313,
+          "p99": null,
+          "MAD": 10.899999999441206,
+          "tail150": 1
+        },
+        "b": {
+          "n": 45,
+          "median": 34,
+          "p95": 99,
+          "p99": null,
+          "MAD": 10.899999999906868,
+          "tail150": 0
+        },
+        "medianPageDelta": -3.7999999998137355,
+        "medianPageDeltaCI95": [
+          -6.000000000465661,
+          11.700000000186265
+        ],
+        "eachPageDelta": [
+          -6.000000000465661,
+          11.700000000186265,
+          -3.7999999998137355
+        ],
+        "p95Delta": 8.899999999906868,
+        "p95DeltaCI95": [
+          -112.6000000005588,
+          58.8000000002794
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 3.6585365859545194
+      },
+      "firstReadyRafMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 38.799999999813735,
+          "p95": 137.70000000018626,
+          "p99": null,
+          "MAD": 11.5,
+          "tail150": 1
+        },
+        "b": {
+          "n": 45,
+          "median": 44.299999999813735,
+          "p95": 115.09999999962747,
+          "p99": null,
+          "MAD": 13.600000000093132,
+          "tail150": 0
+        },
+        "medianPageDelta": -3.5,
+        "medianPageDeltaCI95": [
+          -8.100000000093132,
+          21.199999999720603
+        ],
+        "eachPageDelta": [
+          -8.100000000093132,
+          21.199999999720603,
+          -3.5
+        ],
+        "p95Delta": -22.600000000558794,
+        "p95DeltaCI95": [
+          -234.90000000037253,
+          18.90000000037253
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 14.175257732026814
+      },
+      "secondReadyRafMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 51.200000000186265,
+          "p95": 181.10000000009313,
+          "p99": null,
+          "MAD": 18.5,
+          "tail150": 4
+        },
+        "b": {
+          "n": 45,
+          "median": 60,
+          "p95": 150.5,
+          "p99": null,
+          "MAD": 20.5,
+          "tail150": 3
+        },
+        "medianPageDelta": 0.7000000001862645,
+        "medianPageDeltaCI95": [
+          -19.5,
+          28.600000000558794
+        ],
+        "eachPageDelta": [
+          -19.5,
+          28.600000000558794,
+          0.7000000001862645
+        ],
+        "p95Delta": -30.600000000093132,
+        "p95DeltaCI95": [
+          -454.8000000002794,
+          21.700000000186265
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 17.187499999573674
+      }
+    },
+    "p2\u2192p3clone": {
+      "domMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 25.399999999906868,
+          "p95": 70.10000000009313,
+          "p99": null,
+          "MAD": 9.149999999674037,
+          "tail150": 0
+        },
+        "b": {
+          "n": 60,
+          "median": 27.600000000093132,
+          "p95": 91.10000000009313,
+          "p99": null,
+          "MAD": 8.100000000093132,
+          "tail150": 2
+        },
+        "medianPageDelta": -2.5499999998137355,
+        "medianPageDeltaCI95": [
+          -5.2999999998137355,
+          15.200000000186265
+        ],
+        "eachPageDelta": [
+          15.200000000186265,
+          -5.2999999998137355,
+          -0.8999999999068677,
+          -4.199999999720603
+        ],
+        "p95Delta": 21.0,
+        "p95DeltaCI95": [
+          -50.0,
+          64.6999999997206
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 8.661417323599728
+      },
+      "handlerMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 28.300000000046566,
+          "p95": 87.20000000018626,
+          "p99": null,
+          "MAD": 9.200000000186265,
+          "tail150": 1
+        },
+        "b": {
+          "n": 60,
+          "median": 32.35000000009313,
+          "p95": 97.60000000009313,
+          "p99": null,
+          "MAD": 9.449999999953434,
+          "tail150": 2
+        },
+        "medianPageDelta": -1.8999999999068677,
+        "medianPageDeltaCI95": [
+          -7.5,
+          18.399999999906868
+        ],
+        "eachPageDelta": [
+          18.399999999906868,
+          -2.6000000000931323,
+          -1.1999999997206032,
+          -7.5
+        ],
+        "p95Delta": 10.399999999906868,
+        "p95DeltaCI95": [
+          -50.50000000046566,
+          61.59999999962747
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 14.310954063745228
+      },
+      "firstReadyRafMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 34.60000000009313,
+          "p95": 111.60000000009313,
+          "p99": null,
+          "MAD": 10.5,
+          "tail150": 1
+        },
+        "b": {
+          "n": 60,
+          "median": 39.9000000001397,
+          "p95": 113.70000000018626,
+          "p99": null,
+          "MAD": 11.200000000186265,
+          "tail150": 3
+        },
+        "medianPageDelta": 0.0,
+        "medianPageDeltaCI95": [
+          -6.5,
+          22.700000000186265
+        ],
+        "eachPageDelta": [
+          22.700000000186265,
+          -4.7999999998137355,
+          4.7999999998137355,
+          -6.5
+        ],
+        "p95Delta": 2.1000000000931323,
+        "p95DeltaCI95": [
+          -67.40000000037253,
+          73.8999999994412
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 15.317919075237851
+      },
+      "secondReadyRafMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 45.0999999998603,
+          "p95": 169.89999999990687,
+          "p99": null,
+          "MAD": 15.300000000046566,
+          "tail150": 4
+        },
+        "b": {
+          "n": 60,
+          "median": 55.9000000001397,
+          "p95": 177.79999999981374,
+          "p99": null,
+          "MAD": 17.600000000093132,
+          "tail150": 5
+        },
+        "medianPageDelta": -0.7999999998137355,
+        "medianPageDeltaCI95": [
+          -13.600000000093132,
+          52.5
+        ],
+        "eachPageDelta": [
+          52.5,
+          -13.600000000093132,
+          5.300000000279397,
+          -6.899999999906868
+        ],
+        "p95Delta": 7.899999999906868,
+        "p95DeltaCI95": [
+          -72.29999999981374,
+          79.99999999953434
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 23.946784923088348
+      }
+    },
+    "p2\u2192fx": {
+      "domMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 25.399999999906868,
+          "p95": 70.10000000009313,
+          "p99": null,
+          "MAD": 9.149999999674037,
+          "tail150": 0
+        },
+        "b": {
+          "n": 60,
+          "median": 28.550000000046566,
+          "p95": 78.20000000018626,
+          "p99": null,
+          "MAD": 12.50000000023283,
+          "tail150": 0
+        },
+        "medianPageDelta": 3.5000000004656613,
+        "medianPageDeltaCI95": [
+          -3.7999999998137355,
+          6.199999999720603
+        ],
+        "eachPageDelta": [
+          6.199999999720603,
+          1.1000000005587935,
+          -3.7999999998137355,
+          5.900000000372529
+        ],
+        "p95Delta": 8.100000000093132,
+        "p95DeltaCI95": [
+          -30.800000000279397,
+          38.700000000186265
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 12.401574803745063
+      },
+      "handlerMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 28.300000000046566,
+          "p95": 87.20000000018626,
+          "p99": null,
+          "MAD": 9.200000000186265,
+          "tail150": 1
+        },
+        "b": {
+          "n": 60,
+          "median": 32.550000000046566,
+          "p95": 81,
+          "p99": null,
+          "MAD": 13.650000000139698,
+          "tail150": 0
+        },
+        "medianPageDelta": 2.9000000001396984,
+        "medianPageDeltaCI95": [
+          -5.0,
+          4.7999999998137355
+        ],
+        "eachPageDelta": [
+          4.7999999998137355,
+          2.7999999998137355,
+          -5.0,
+          3.0000000004656613
+        ],
+        "p95Delta": -6.2000000001862645,
+        "p95DeltaCI95": [
+          -37.8000000002794,
+          36.39999999990687
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 15.01766784449825
+      },
+      "firstReadyRafMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 34.60000000009313,
+          "p95": 111.60000000009313,
+          "p99": null,
+          "MAD": 10.5,
+          "tail150": 1
+        },
+        "b": {
+          "n": 60,
+          "median": 41.549999999813735,
+          "p95": 98.90000000037253,
+          "p99": null,
+          "MAD": 18.649999999906868,
+          "tail150": 1
+        },
+        "medianPageDelta": 5.75,
+        "medianPageDeltaCI95": [
+          -3.5000000004656613,
+          16.399999999906868
+        ],
+        "eachPageDelta": [
+          6.699999999720603,
+          16.399999999906868,
+          -3.5000000004656613,
+          4.800000000279397
+        ],
+        "p95Delta": -12.699999999720603,
+        "p95DeltaCI95": [
+          -19.0,
+          35.8000000002794
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 20.08670520145057
+      },
+      "secondReadyRafMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 45.0999999998603,
+          "p95": 169.89999999990687,
+          "p99": null,
+          "MAD": 15.300000000046566,
+          "tail150": 4
+        },
+        "b": {
+          "n": 60,
+          "median": 53.949999999953434,
+          "p95": 163.20000000018626,
+          "p99": null,
+          "MAD": 20.75,
+          "tail150": 4
+        },
+        "medianPageDelta": 5.899999999906868,
+        "medianPageDeltaCI95": [
+          -5.0,
+          21.100000000093132
+        ],
+        "eachPageDelta": [
+          21.100000000093132,
+          6,
+          -5.0,
+          5.7999999998137355
+        ],
+        "p95Delta": -6.699999999720603,
+        "p95DeltaCI95": [
+          -74.89999999990687,
+          54.60000000009313
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 19.623059867229586
+      }
+    },
+    "p3\u2192p3clone": {
+      "domMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 30.199999999720603,
+          "p95": 72.5,
+          "p99": null,
+          "MAD": 8.800000000279397,
+          "tail150": 0
+        },
+        "b": {
+          "n": 45,
+          "median": 25,
+          "p95": 134.79999999981374,
+          "p99": null,
+          "MAD": 6.5,
+          "tail150": 2
+        },
+        "medianPageDelta": -4.100000000093132,
+        "medianPageDeltaCI95": [
+          -11.600000000093132,
+          0.10000000009313226
+        ],
+        "eachPageDelta": [
+          0.10000000009313226,
+          -11.600000000093132,
+          -4.100000000093132
+        ],
+        "p95Delta": 62.299999999813735,
+        "p95DeltaCI95": [
+          -57.200000000651926,
+          160.5
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": -17.218543045591762
+      },
+      "handlerMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 34,
+          "p95": 99,
+          "p99": null,
+          "MAD": 10.899999999906868,
+          "tail150": 0
+        },
+        "b": {
+          "n": 45,
+          "median": 28.100000000093132,
+          "p95": 135.89999999990687,
+          "p99": null,
+          "MAD": 7.100000000093132,
+          "tail150": 2
+        },
+        "medianPageDelta": -3.7000000001862645,
+        "medianPageDeltaCI95": [
+          -12.899999999906868,
+          3.400000000372529
+        ],
+        "eachPageDelta": [
+          3.400000000372529,
+          -12.899999999906868,
+          -3.7000000001862645
+        ],
+        "p95Delta": 36.89999999990687,
+        "p95DeltaCI95": [
+          -63.40000000037253,
+          175.3000000002794
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": -17.35294117619667
+      },
+      "firstReadyRafMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 44.299999999813735,
+          "p95": 115.09999999962747,
+          "p99": null,
+          "MAD": 13.600000000093132,
+          "tail150": 0
+        },
+        "b": {
+          "n": 45,
+          "median": 35.6999999997206,
+          "p95": 154.59999999962747,
+          "p99": null,
+          "MAD": 9.799999999348074,
+          "tail150": 3
+        },
+        "medianPageDelta": -3.0,
+        "medianPageDeltaCI95": [
+          -16.399999999906868,
+          3.3000000002793968
+        ],
+        "eachPageDelta": [
+          3.3000000002793968,
+          -16.399999999906868,
+          -3.0
+        ],
+        "p95Delta": 39.5,
+        "p95DeltaCI95": [
+          -82.20000000018626,
+          168.6999999997206
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": -19.413092551081924
+      },
+      "secondReadyRafMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 60,
+          "p95": 150.5,
+          "p99": null,
+          "MAD": 20.5,
+          "tail150": 3
+        },
+        "b": {
+          "n": 45,
+          "median": 51.10000000009313,
+          "p95": 198.10000000009313,
+          "p99": null,
+          "MAD": 14.899999999906868,
+          "tail150": 4
+        },
+        "medianPageDelta": -7.600000000093132,
+        "medianPageDeltaCI95": [
+          -23.300000000279397,
+          5.899999999906868
+        ],
+        "eachPageDelta": [
+          5.899999999906868,
+          -23.300000000279397,
+          -7.600000000093132
+        ],
+        "p95Delta": 47.60000000009313,
+        "p95DeltaCI95": [
+          -115.20000000018626,
+          174.79999999981374
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": -14.83333333317811
+      }
+    },
+    "p3\u2192fx": {
+      "domMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 30.199999999720603,
+          "p95": 72.5,
+          "p99": null,
+          "MAD": 8.800000000279397,
+          "tail150": 0
+        },
+        "b": {
+          "n": 45,
+          "median": 31.600000000093132,
+          "p95": 79.5,
+          "p99": null,
+          "MAD": 12.699999999720603,
+          "tail150": 0
+        },
+        "medianPageDelta": 6.0,
+        "medianPageDeltaCI95": [
+          -14.5,
+          6.500000000465661
+        ],
+        "eachPageDelta": [
+          6.500000000465661,
+          -14.5,
+          6.0
+        ],
+        "p95Delta": 7.0,
+        "p95DeltaCI95": [
+          -53.00000000046566,
+          32.10000000009313
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 4.635761590680398
+      },
+      "handlerMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 34,
+          "p95": 99,
+          "p99": null,
+          "MAD": 10.899999999906868,
+          "tail150": 0
+        },
+        "b": {
+          "n": 45,
+          "median": 33.40000000037253,
+          "p95": 84.60000000009313,
+          "p99": null,
+          "MAD": 13.500000000465661,
+          "tail150": 0
+        },
+        "medianPageDelta": 6.800000000279397,
+        "medianPageDeltaCI95": [
+          -16.700000000186265,
+          8.800000000279397
+        ],
+        "eachPageDelta": [
+          8.800000000279397,
+          -16.700000000186265,
+          6.800000000279397
+        ],
+        "p95Delta": -14.399999999906868,
+        "p95DeltaCI95": [
+          -54.200000000186265,
+          30.40000000037253
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": -1.764705881257267
+      },
+      "firstReadyRafMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 44.299999999813735,
+          "p95": 115.09999999962747,
+          "p99": null,
+          "MAD": 13.600000000093132,
+          "tail150": 0
+        },
+        "b": {
+          "n": 45,
+          "median": 41.700000000186265,
+          "p95": 135.60000000009313,
+          "p99": null,
+          "MAD": 18.300000000279397,
+          "tail150": 1
+        },
+        "medianPageDelta": 8.300000000279397,
+        "medianPageDeltaCI95": [
+          -24.700000000186265,
+          24.5
+        ],
+        "eachPageDelta": [
+          24.5,
+          -24.700000000186265,
+          8.300000000279397
+        ],
+        "p95Delta": 20.50000000046566,
+        "p95DeltaCI95": [
+          -51.40000000037253,
+          95.40000000037253
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": -5.869074491283078
+      },
+      "secondReadyRafMs": {
+        "nPagePairs": 3,
+        "a": {
+          "n": 45,
+          "median": 60,
+          "p95": 150.5,
+          "p99": null,
+          "MAD": 20.5,
+          "tail150": 3
+        },
+        "b": {
+          "n": 45,
+          "median": 53.5,
+          "p95": 181.09999999962747,
+          "p99": null,
+          "MAD": 21.0,
+          "tail150": 4
+        },
+        "medianPageDelta": 5.099999999627471,
+        "medianPageDeltaCI95": [
+          -33.60000000055879,
+          25.5
+        ],
+        "eachPageDelta": [
+          25.5,
+          -33.60000000055879,
+          5.099999999627471
+        ],
+        "p95Delta": 30.59999999962747,
+        "p95DeltaCI95": [
+          -117.20000000018626,
+          109.0
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": -10.833333333333329
+      }
+    },
+    "p3clone\u2192fx": {
+      "domMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 27.600000000093132,
+          "p95": 91.10000000009313,
+          "p99": null,
+          "MAD": 8.100000000093132,
+          "tail150": 2
+        },
+        "b": {
+          "n": 60,
+          "median": 28.550000000046566,
+          "p95": 78.20000000018626,
+          "p99": null,
+          "MAD": 12.50000000023283,
+          "tail150": 0
+        },
+        "medianPageDelta": 1.7500000002328306,
+        "medianPageDeltaCI95": [
+          -9.000000000465661,
+          10.100000000093132
+        ],
+        "eachPageDelta": [
+          -9.000000000465661,
+          6.400000000372529,
+          -2.8999999999068677,
+          10.100000000093132
+        ],
+        "p95Delta": -12.899999999906868,
+        "p95DeltaCI95": [
+          -82.0,
+          34.1999999997206
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 3.442028985326906
+      },
+      "handlerMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 32.35000000009313,
+          "p95": 97.60000000009313,
+          "p99": null,
+          "MAD": 9.449999999953434,
+          "tail150": 2
+        },
+        "b": {
+          "n": 60,
+          "median": 32.550000000046566,
+          "p95": 81,
+          "p99": null,
+          "MAD": 13.650000000139698,
+          "tail150": 0
+        },
+        "medianPageDelta": 0.7999999998137355,
+        "medianPageDeltaCI95": [
+          -13.600000000093132,
+          10.500000000465661
+        ],
+        "eachPageDelta": [
+          -13.600000000093132,
+          5.399999999906868,
+          -3.8000000002793968,
+          10.500000000465661
+        ],
+        "p95Delta": -16.600000000093132,
+        "p95DeltaCI95": [
+          -90,
+          32.6999999997206
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 0.618238021492612
+      },
+      "firstReadyRafMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 39.9000000001397,
+          "p95": 113.70000000018626,
+          "p99": null,
+          "MAD": 11.200000000186265,
+          "tail150": 3
+        },
+        "b": {
+          "n": 60,
+          "median": 41.549999999813735,
+          "p95": 98.90000000037253,
+          "p99": null,
+          "MAD": 18.649999999906868,
+          "tail150": 1
+        },
+        "medianPageDelta": 1.5,
+        "medianPageDeltaCI95": [
+          -16.00000000046566,
+          21.199999999720603
+        ],
+        "eachPageDelta": [
+          -16.00000000046566,
+          21.199999999720603,
+          -8.300000000279397,
+          11.300000000279397
+        ],
+        "p95Delta": -14.799999999813735,
+        "p95DeltaCI95": [
+          -84.1999999997206,
+          60.60000000009313
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": 4.135338345033235
+      },
+      "secondReadyRafMs": {
+        "nPagePairs": 4,
+        "a": {
+          "n": 60,
+          "median": 55.9000000001397,
+          "p95": 177.79999999981374,
+          "p99": null,
+          "MAD": 17.600000000093132,
+          "tail150": 5
+        },
+        "b": {
+          "n": 60,
+          "median": 53.949999999953434,
+          "p95": 163.20000000018626,
+          "p99": null,
+          "MAD": 20.75,
+          "tail150": 4
+        },
+        "medianPageDelta": 1.1999999997206032,
+        "medianPageDeltaCI95": [
+          -31.399999999906868,
+          19.600000000093132
+        ],
+        "eachPageDelta": [
+          -31.399999999906868,
+          19.600000000093132,
+          -10.300000000279397,
+          12.699999999720603
+        ],
+        "p95Delta": -14.599999999627471,
+        "p95DeltaCI95": [
+          -92.1999999997206,
+          60.50000000046566
+        ],
+        "p99Delta": null,
+        "p99DeltaCI95": [
+          null,
+          null
+        ],
+        "pooledMedianRelativePct": -3.488372093347747
+      }
+    }
+  }
+}

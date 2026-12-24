@@ -57,3 +57,25 @@ node --test tests/unit/test-sip-watch.js
 ```
 
 Raw `scope-v3-*.log`, `scope-v3-full.log`, `same-ms-v1.log`, `scope-claim-fixture-initial.log`, `alpaca-backoff-full.jsonl`, `alpaca-429-sip-unit.log` retained. Phase 4 integrated release must version changed asset URLs and prepare release metadata; root integrates only approved experiments. All actual native Edge, Safari, live auth/provider and release checks remain separate. No production deployment.
+
+## Additional unchanged direct SIP reconnect/lifetime witness
+
+`node provider-reconnect-soak.cjs /path/to/main /path/to/p1 /path/to/p2 /path/to/p3 /path/to/integrated` executes exact existing `client-services.js` `createStream` source in a VM with a synthetic clock, fake WebSocket/Web Locks and valid generated quotes, not actual browser networking. All five builds pass 100 reconnect failure/backoff/recovery cycles and ten account/generation rotations per build. Each opens 111 synthetic sockets (one initial + 100 reconnects + 10 owner rotations), never more than one active; admits exactly 100 intended trades and rejects older and stale socket callbacks with valid current synthetic timestamps. Final active sockets, pending timeout handles and held locks all zero. Separate lock-contention test shows existing 15-second retry, absent-lock REST-only fallback, and no socket/lock from stale asynchronous key-ID digest completion. Raw `provider-reconnect-soak.jsonl` includes exact counts, no account/credential values. This supports unchanged tested lifecycle semantics; not a real-hours soak, whole-browser/GPU/heap measurement, or distributed limit claim. No new change proposed.
+
+A final control repeat also explicitly changes the Vault route selector (IEX remains same), confirms no old 429 carry on the new route, and asserts the recovered Alpaca display quote leaves the original Finnhub canonical quote untouched. All six tested roots include the independently isolated C and locally integrated Phase 4; isolated and integrated outcomes agree. Raw `alpaca-backoff-full-with-integrated.jsonl`; source script is the final version for reproduction.
+
+The 120-iteration pending-claim test deliberately drives many **mock explicit connection-verification handlers at one fixed clock** to stress ownership/retention; it is not a valid market-data rate-limit workload. The unchanged normal planner/selected-request 42-symbol rolling tests are separate. No aggregate real-provider quota is established for concurrent manual tests, tabs, accounts or backend instances; no rate cap was relaxed by these changes.
+
+## Actual-entry physically disconnected browser semantic pair
+
+`provider-scope-watch-browser.py` (command in script header) ran P3 and the integrated local P4 in two fresh Linux Chrome for Testing Headless Shell 151.0.7922.34 pages, using Playwright 1.62.0, explicit empty OS network namespace assertions (no non-loopback network interface or route), blocked service workers, offline mode, DNS blocking and intercepted localhost-origin synthetic SDK/REST/WS. Removed all connection hints and rewrote Firebase script paths in the identical fixture transformation; no real SDK authentication/account access. Asset SHA256 is captured and checked unchanged during each execution. The integrated local P4 witness was before final chart/release-version lock (HTML still P3 version); exact journal/market/client/index digests in raw JSON pin the actually tested source. Do not claim the final release metadata/native/live gate from this witness.
+
+| Actual production-entry synthetic case | P3 | Integrated local P4 |
+|---|---|---|
+| Delayed shared token lookup, then synthetic Alpaca generation change and new request | OLDTEST and NEWTEST both invoked mock fetch; old result rejected afterward | **NEWTEST only** reaches mock fetch; old result rejected before dispatch |
+| Token lookups for those two requests | 1 | 1 |
+| Direct explicit 429 initial denial, stop/recreate same scoped session, changed watchlist, then exact expiry | 1 / 2 / 3 / 4 cumulative mock snapshot requests | **1 / 1 / 1 / 2** |
+| Recovery at unchanged expiry via existing scheduler | Valid synthetic Alpaca display quote | Same |
+| Uncaught page errors | 0 | 0 |
+
+This semantic pair calls the actual global market transport and watch-session functions in a loaded dashboard with a synthetic generation change and explicit session teardown/recreation. It does not represent a real credential edit, real background-tab visibility, physical-display latency, real provider quota or paid request. The accelerated source-only state-machine controls above independently cover actual cleanup scopes, wrapped 429, clock, ownership and lifecycle permutations. Raw `provider-browser-p3.json`, `provider-browser-p4-local.json`, stderr and fixture script retained. Both executions completed; `pass:false` on P3 is intentional negative behavior, not a fixture failure. No timing inference or exclusion.

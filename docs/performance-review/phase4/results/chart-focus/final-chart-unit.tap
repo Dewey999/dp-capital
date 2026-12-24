@@ -1,0 +1,34 @@
+✔ 1D uses fresh session quotes alone until completed bars arrive (274.137574ms)
+✔ 30 chart owner/ticker cycles reset one-entry render caches and keep listener count bounded (788.493382ms)
+✔ display-only chart hot-path preserves the exact generated canvas trace across live quote and interaction cases (5868.913601ms)
+✔ real sync path skips unchanged historical canvases with estimated levels but preserves live DOM and invalidation (480.065761ms)
+✔ chart restores synced type without a write or hidden chart repaint (145.90241ms)
+✔ only a changed authenticated user selection persists a chart preference (15.754099ms)
+✔ intraday rejects mismatched ticker, malformed, premarket and future data (56.432288ms)
+✔ daily range and period selection (1.608251ms)
+✔ crosshair price follows vertical plot geometry and excludes volume area (11.194049ms)
+✔ observed range stays visible for new lows, highs and unavailable quotes (2.546654ms)
+✔ reset state reflects effective zoom and pan and follows width (0.314524ms)
+✔ axis tags share precision and time labels stay inside plot (0.426068ms)
+✔ candle width is proportionate and bounded; nearest-zone distance uses actual quote (0.293893ms)
+✔ nearby immediate levels enter scale without pulling distant zones into view (0.482861ms)
+✔ visible labels preserve structural tier identity and skip overlapping text (15.597569ms)
+✔ quote-only candle tracks only observed prices and never invents volume (0.46796ms)
+✔ developing overlay is separate, reconciles with provider bars, rejects stale and invalid quotes (0.19011ms)
+✔ 1W uses regular completed half hours and exact exchange sessions (55.123019ms)
+✔ 1W adds the current session only after a completed interval and drops the oldest (0.65812ms)
+✔ 1W daily fallback keeps candles compact and hover aligned (0.150241ms)
+✔ rounded grid prices use natural steps without changing chart bounds or exact price tags (33.47971ms)
+✔ price ticks are unique, bounded, evenly spaced and adapt to height (1.549855ms)
+✔ compact monthly chart retains rounded labels when a coarse step leaves only two (0.209459ms)
+✔ all common chart ranges aim for the same readable tick density (0.426859ms)
+✔ separate price tag rail keeps static labels visible with and without S/R (18.502215ms)
+✔ compact rail preserves chart space and meaningful level identifiers (0.193996ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7729.444185

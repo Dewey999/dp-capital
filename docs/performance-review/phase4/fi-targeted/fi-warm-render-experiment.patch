@@ -1,0 +1,17 @@
+--- a/assets/js/market-intelligence.js
++++ b/assets/js/market-intelligence.js
+@@ -2796,8 +2796,13 @@
+   }
+   earnData = {};earnDataKey=key;
+   const hasWarmCore=fiEnabled&&fiWarmCore();
+-  if(hasWarmCore)void fiFetch();
++  // Complete cached SEC data is rendered synchronously by earnRender below.
++  if(hasWarmCore)void fiFetch(true);
+   earnRender(true);
++  // Preserve expired-cache recovery if a cache TTL crosses during that render.
++  const completedKey=fiCurrent();
++  if(hasWarmCore&&!fiFlight&&fiDataKey===completedKey&&fiLastAttempt?.key===completedKey&&fiParts.core==='cached'&&fiParts.filings==='cached')
++   fiLastAttempt=fiAttemptReceipt(completedKey,true,fiCache.get(completedKey));
+   if(fiEnabled&&!hasWarmCore)void fiFetch();
+   return earnFetch(request,ticker,key);
+ }

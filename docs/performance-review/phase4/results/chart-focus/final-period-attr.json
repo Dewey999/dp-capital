@@ -1,0 +1,31 @@
+{
+  "baseline": {
+    "switches": {
+      "writes": 720,
+      "changed": 180,
+      "reset": 90,
+      "load": 90
+    },
+    "same": {
+      "writes": 80,
+      "changed": 0,
+      "reset": 10,
+      "load": 10
+    }
+  },
+  "guarded": {
+    "switches": {
+      "writes": 180,
+      "changed": 180,
+      "reset": 90,
+      "load": 90
+    },
+    "same": {
+      "writes": 0,
+      "changed": 0,
+      "reset": 10,
+      "load": 10
+    }
+  },
+  "semantics": "100/100 exact active-button, view period, reset and load invocation trace"
+}

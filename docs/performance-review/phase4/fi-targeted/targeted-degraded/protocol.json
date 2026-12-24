@@ -1,0 +1,101 @@
+{
+  "protocol": "Phase4 FI expanded reopening in balanced fresh page blocks",
+  "startUTC": "2026-12-24T14:14:22.782682+00:00",
+  "sameFixtureCommit": "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325",
+  "fixtureHash": "222aa3e6a19245468cd33bc0641ad576bf2b0d40be82db4895910a7f0828ad2e",
+  "probeHash": "406c95504471dfe93c2d3d3b801b8ca1b9b6187f9a05d64d143b9922bfbad287",
+  "earningsMode": "degraded",
+  "cyclesPerFreshPage": 15,
+  "armSignatures": {
+    "p2": {
+      "commit": "98d73c400ac5da4ca5106488bef8cc2ece130dfa",
+      "fileSha256": {
+        "index.html": "a08ba5debc68c954f6fff318012660ec5f264d8a0b33ea27a10c1825d8a61344",
+        "assets/js/market-intelligence.js": "31aa1a0a35572ea892003a4799450e9acf5ca7908dcd7bc65cacd3b7d0325a49",
+        "assets/js/price-chart.js": "2b679c0fa977e32f7cd05d048cf48d86fc3c2e45f9bf30bfad229e8909058d2e",
+        "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "assets/js/exchange-calendar.js": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+        "assets/css/desktop-layout.css": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+        "release.json": "65bf5904a0f1b9abf9d51fe5acbe78c94cc6e5857ca4dddaa888ab9f0f6f06b4",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "analysis-worker-refactor.js": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50"
+      }
+    },
+    "p3": {
+      "commit": "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325",
+      "fileSha256": {
+        "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+        "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+        "assets/js/price-chart.js": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+        "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "assets/css/desktop-layout.css": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+        "release.json": "d01f81380a4d83c873754732adee3dd499447816f469f60a60a58dc2daa05885",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4"
+      }
+    },
+    "p3clone": {
+      "commit": "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325",
+      "fileSha256": {
+        "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+        "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+        "assets/js/price-chart.js": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+        "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "assets/css/desktop-layout.css": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+        "release.json": "d01f81380a4d83c873754732adee3dd499447816f469f60a60a58dc2daa05885",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4"
+      }
+    },
+    "fx": {
+      "commit": "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325",
+      "fileSha256": {
+        "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+        "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+        "assets/js/price-chart.js": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+        "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "assets/css/desktop-layout.css": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+        "release.json": "d01f81380a4d83c873754732adee3dd499447816f469f60a60a58dc2daa05885",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4"
+      },
+      "isolatedJsOverlay": {
+        "asset": "assets/js/market-intelligence.js",
+        "sha256": "ae35710d7b5a88b2028605528148d6a4ae66f5b1c0aeb22aae51cf3c7db7940b",
+        "baseSha256": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262"
+      }
+    }
+  },
+  "order": [
+    [
+      "fx",
+      "p2",
+      "p3",
+      "p3clone"
+    ],
+    [
+      "p3clone",
+      "p3",
+      "p2",
+      "fx"
+    ],
+    [
+      "p3",
+      "fx",
+      "p3clone",
+      "p2"
+    ],
+    [
+      "p2",
+      "p3clone",
+      "fx",
+      "p3"
+    ]
+  ],
+  "seed": 19931024,
+  "browser": "Google Chrome for Testing 151.0.7922.34",
+  "measurement": "Trusted open hidden-to exact attached current eight values/bar labels, expanded sections, cached status + known earnings where complete; browser-clock handler, DOM and RAF; exact core + filings and earnings retries; complete page-level cluster bootstrap; no slow or unfavorable page exclusions. Trace separate, not timed."
+}

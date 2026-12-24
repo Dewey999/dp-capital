@@ -1,0 +1,44 @@
+{
+  "publicCommit": "34a8115887ee23f4e61b11b32494658e27359a64",
+  "exactTree": "bf3386049c42376685a99df43b51e8c98b1093ed",
+  "runtimeChangedPaths": [
+    "assets/js/journal.js",
+    "assets/js/market-intelligence.js",
+    "assets/js/price-chart.js",
+    "index.html",
+    "release.json"
+  ],
+  "reviewOrOfflineTestPaths": 62,
+  "preservedGitObjects": {
+    "engine-src": "c313087d294b4958d8158d09c394f4b8d29eee23",
+    "v9-engine-refactor.js": "6e93b1c6a737991ce9dac3a8d5654cba747e62bd",
+    "assets/sec/history": "ecf51cc2ac20edac37823d6b4b94290bc2b02fe2",
+    "assets/js/software-update.js": "07f3eb3ba0a007b298be68193f15de9f3d18df9d",
+    "assets/js/account-and-watchlist.js": "ec7c394c2de5716a3d80c3e23af1422bcab32fd3",
+    "assets/css": "5adf5301cb278561461c6cceef62c62343c6e6c8",
+    "client-services.js": "f5cb0062c5f0b026e15e922f3715af49f95af856",
+    "assets/sec": "5b58d0a8d00b22b93f12f5593568e98a4d642d66",
+    "analysis-worker-refactor.js": "d8a71e8617c491e4686e47401b4680b2025a636e",
+    "assets/js/exchange-calendar.js": "21adb3315cb62b7d40486880db07f4218e7154c6"
+  },
+  "reviewedProviderPatchSHA256": {
+    "scopeV3": "e0a81cae884e11e81fef535876474ff9f516c5b5ce70fedcd3b910438cc701d2",
+    "explicit429": "4c75a70ee83322851891c5383c8f620b2a9208f64bf79efc2e6d9d49ea35ba15"
+  },
+  "journalExactPatchComposition": true,
+  "marketExactPatchComposition": true,
+  "unchangedMarketSuffixSHA256": "3d7039b7560f51938f53b2e1f5e54690608ccdcd6702b5a04eef497c8b1639bc",
+  "unchangedJournalBoundarySHA256": [
+    "3f840aa25e274610db7fd2128bf7085cd4399a75eab8834f60d4caad843d9e6a",
+    "bbc4756ea8fdba36c363b0423ace89df5a9003b58b7c1da037ee2a22831af0d9"
+  ],
+  "chartExactThreeGuardComposition": true,
+  "HTMLExactVersionOnly": true,
+  "manifest": {
+    "version": "20261224.142531.419",
+    "fingerprint": "2cd9c8cc067fe631021b1b3681b69b825c3ae9c9bd4740031bdc4b068a9b7a36",
+    "hashedAssets": 20,
+    "exactWorkingTree": true
+  },
+  "scope": "Read-only static equivalence and reviewed source compositions; no login, provider, paid call, backend change, actual display timing or holdout access. Does not substitute for integrated browser or native/live release gates."
+}
