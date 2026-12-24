@@ -1,0 +1,1 @@
+{"name":"dp-terminal-lab","private":true,"dependencies":{"@duckdb/duckdb-wasm":"1.32.0","@perspective-dev/client":"5.13.1","@perspective-dev/viewer":"5.13.1","@perspective-dev/viewer-datagrid":"5.13.1","esbuild":"0.25.12","lightweight-charts":"5.4.0"}}

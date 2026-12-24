@@ -1,0 +1,19 @@
+{
+  "dateParity": 2000,
+  "calendarFormatMedianMs": {
+    "baseline": 5.5301860000000005,
+    "candidate": 5.964241999999999
+  },
+  "initialHtmlBytes": {
+    "baseline": {
+      "raw": 109321,
+      "gzip": 25899
+    },
+    "candidate": {
+      "raw": 109315,
+      "gzip": 25905
+    }
+  },
+  "loginLogoBytes": 12196
+}
+PASS exact formatting and image parity; microbenchmark, not browser startup timing.

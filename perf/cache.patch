@@ -1,0 +1,19 @@
+--- a/sec_reliability.py
++++ b/sec_reliability.py
+@@ -58,0 +59 @@
++        self._next_expiry=math.inf
+@@ -97,2 +98,7 @@
+-                for k,(expires,_) in list(self._lru.items()):
+-                    if expires<=now:self._delete(k)
++                # A conservative lower bound skips scans when nothing can
++                # have expired. Invalidations may cause one early scan.
++                if now>=self._next_expiry:
++                    self._next_expiry=math.inf
++                    for k,(expires,_) in list(self._lru.items()):
++                        if expires<=now:self._delete(k)
++                        else:self._next_expiry=min(self._next_expiry,expires)
+@@ -133 +139,3 @@
+-                        self._lru[key]=(time.monotonic()+ttl,payload);self._size+=len(payload)
++                        expires=time.monotonic()+ttl
++                        self._next_expiry=min(self._next_expiry,expires)
++                        self._lru[key]=(expires,payload);self._size+=len(payload)

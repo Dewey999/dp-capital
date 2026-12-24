@@ -401,3 +401,6 @@ smoke passed for NBIS, PLTR, TOST and cache expiry. Production not changed.
 Next review dated coverage and release frontend separately from live backend.
 Rollback reference a70d6a7 with fresh release metadata.
 Owner authorized publication of dashboard build 20261224.075442.812. Pages baseline verified at a70d6a7. Cloud API release requires separate serving access.
+
+### 2026-12-24 — Isolated terminal performance review
+Serving baseline cfd94a8. Candidate runtime 6c79de7 adds account-scoped daily reuse, idle-worker reuse, incremental chart updates, sharded SEC metadata, calendar reuse and validated reopen behavior. No production merge, account login, cost change or live backend work. 185 Node tests and 120 exact original-to-worker comparisons passed. One journal timeout passed on three retries. Linux WebKit and Chromium mock tests only. Review perf/Measurements.md and perf/Review.md before native/live checks. Phase 19 and holdout untouched. Rollback and gates in perf/Release.md.

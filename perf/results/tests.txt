@@ -1,0 +1,31 @@
+Candidate runtime 6c79de7. Linux Chromium 156, mock providers, no account login.
+PASS engine
+PASS release
+PASS unit
+PASS test_foreign_annual
+PASS test_claude_reference_quote
+PASS test_valuation
+PASS smoke
+PASS smoke_account_vault
+PASS smoke_fundamental
+PASS smoke_google_login
+FAIL smoke_journal_notes
+PASS smoke_market_calendar
+PASS smoke_observation_panel
+PASS smoke_sec_history
+PASS reviewed_rules
+Journal reruns, exit status 0 indicates success
+notes 1 0
+notes 2 0
+notes 3 0
+ℹ tests 185
+ℹ suites 0
+ℹ pass 185
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21890.094545
+Linux WebKit 26.5 (WPE)
+Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed
+webkit mock login smoke passed

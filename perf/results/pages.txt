@@ -1,0 +1,14 @@
+public baseline changed assets bytes raw/gzip6 879180 342703
+candidate changed assets bytes raw/gzip6 619264 177915
+index.html ttfb_s total_s wire_body_bytes 0.314531 0.321271 26019
+index.html ttfb_s total_s wire_body_bytes 0.345562 0.350435 26019
+index.html ttfb_s total_s wire_body_bytes 0.107533 0.112872 26019
+release.json ttfb_s total_s wire_body_bytes 0.188689 0.188873 228
+release.json ttfb_s total_s wire_body_bytes 0.190777 0.191014 228
+release.json ttfb_s total_s wire_body_bytes 0.097928 0.098436 228
+assets/js/market-intelligence.js ttfb_s total_s wire_body_bytes 0.213355 0.240900 264889
+assets/js/market-intelligence.js ttfb_s total_s wire_body_bytes 0.108491 0.122444 264889
+assets/js/market-intelligence.js ttfb_s total_s wire_body_bytes 0.150190 0.183663 264889
+assets/sec/history/NBIS.json ttfb_s total_s wire_body_bytes 0.280453 0.280698 1215
+assets/sec/history/NBIS.json ttfb_s total_s wire_body_bytes 0.089586 0.089763 1215
+assets/sec/history/NBIS.json ttfb_s total_s wire_body_bytes 0.094811 0.095087 1215

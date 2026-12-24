@@ -137,3 +137,6 @@ preparation and integrity checks before publishing updated pins and files.
 There is no scheduled refresh. Each request downloads only the chosen history.
 Annual-only 20-F/40-F coverage is limited to supported USD US-GAAP reports.
 The server integration requires a separate release from Pages.
+
+### Terminal performance review candidate
+On perf/terminal-review, see perf/Review.md and perf/Release.md. History digests now use authenticated per-letter indexes under assets/sec/pins. The updated builder regenerates them and the root hashes together. Keep the runtime version, index files and statement files in sync. No changes were made to the engine specification, external data contracts or live cloud resources.

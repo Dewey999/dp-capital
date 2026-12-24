@@ -1,0 +1,4 @@
+baseline {"startupMs": 661.3, "authToVaultMs": 9.7, "hiddenRenders": 0, "hiddenRenderMs": 0, "totalRenderMs": 3.3}
+candidate {"startupMs": 616.4, "authToVaultMs": 11.4, "hiddenRenders": 0, "hiddenRenderMs": 0, "totalRenderMs": 4.3}
+PASS: no candidate hidden render; journal summary identical; nonowner dialog not created.
+Synthetic mock timings only; not live network latency or a production speed claim.
