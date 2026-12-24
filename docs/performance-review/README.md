@@ -73,3 +73,5 @@ See [Phase 2 review](phase2/README.md), [independent browser comparison](phase2/
 ## Phase 3 continuation (review only)
 
 See [complete Phase 3 research and reproduction index](phase3/README.md), [four-way qualification and verdict](phase3/Qualification.md), and [owner-dependent release gates](phase3/Release-Phase3.md). Prior branches and measurements remain intact. No production merge or deployment.
+
+- [Phase 4 stabilization](phase4/README.md) — isolated investigation from the frozen Phase 3 checkpoint.
