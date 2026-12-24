@@ -407,6 +407,7 @@ function clearOverview(){
  if(cards.length===overviewSymbols.length&&overviewSymbols.every(([t,n],i)=>cards[i].dataset.symbol===t&&cards[i].querySelector('.v904-market-label>small')?.textContent===n)){
   for(const [i,[t]] of overviewSymbols.entries()){
    const d=cards[i],price=d.querySelector('strong'),change=d.querySelector('.v902-change'),meta=d.querySelector('.dp-quote-meta');
+   overviewTrends.delete(d);d.querySelector('.quote-trend')?.remove();
    dpAnimateQuote(price,'',NaN,NaN,false);price.removeAttribute('class');dpSetUI(price,'textContent','—');
    dpSetUI(change,'className','v902-change');dpSetUI(change,'hidden',false);dpSetUI(change,'textContent','—');
    dpSetUI(meta,'textContent','');meta.removeAttribute('title');d.removeAttribute('title');d.removeAttribute('data-stale');
@@ -424,6 +425,41 @@ function clearOverview(){
 window.dpSyncOverviewRow=t=>{
  if(!app.hidden&&overviewSymbols.some(x=>x[0]===t))paintOverview(t);
 };
+// A bounded series of accepted quote updates, isolated to each card.
+const overviewTrends=new WeakMap();
+function paintOverviewTrend(card,quote){
+ const time=Date.parse(quote.asOf);
+ let samples=overviewTrends.get(card) || [];
+ const last=samples.at(-1);
+ if(last && (time<last.time || time-last.time>3600000))samples=[];
+ else if(last?.time===time)samples.pop();
+ samples.push({time,price:quote.price});
+ if(samples.length>40)samples.shift();
+ overviewTrends.set(card,samples);
+ const prices=samples.map(x=>x.price);
+ if(prices.length===1 && quote.previousClose>0)prices.unshift(quote.previousClose);
+ let svg=card.querySelector('.quote-trend');
+ if(prices.length<2){svg?.remove();return;}
+ const ns='http://www.w3.org/2000/svg';
+ if(!svg){
+  svg=document.createElementNS(ns,'svg');
+  svg.classList.add('quote-trend');
+  svg.setAttribute('viewBox','0 0 64 18');
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('role','img');
+  const line=document.createElementNS(ns,'polyline');
+  line.setAttribute('fill','none');
+  line.setAttribute('stroke','currentColor');
+  line.setAttribute('stroke-width','1.7');
+  line.setAttribute('stroke-linejoin','round');
+  svg.append(line);
+  card.querySelector('.v904-market-label').append(svg);
+ }
+ const min=Math.min(...prices),range=Math.max(...prices)-min;
+ svg.setAttribute('aria-label',samples.length===1?'Previous close to latest quote':'Recent quote updates');
+ svg.style.color=quote.price===prices[0]?'var(--muted)':quote.price>prices[0]?'var(--green)':'var(--red)';
+ svg.firstChild.setAttribute('points',prices.map((v,i)=>[64*i/(prices.length-1),range?16-14*(v-min)/range:9].join(',')).join(' '));
+}
 function paintOverview(t,q){
  const i=overviewSymbols.findIndex(x=>x[0]===t),d=$('dpOverview').children[i],old=overviewQuotes[t];
  const row=!t.includes('/')&&watchIsOn()&&getWatchSymbols().includes(t)?watchPrice(t):null;
@@ -433,7 +469,9 @@ function paintOverview(t,q){
   q={price:row.price,previousClose:row.prevClose,source:row.source,asOf:new Date(row.updatedAt).toISOString(),watchRow:true};
  }
  const stamp=Date.parse(q?.asOf);
- if(!d||!q||!Number.isFinite(q.price)||q.price<=0||!Number.isFinite(stamp))return;if(row||stamp>=(overviewTimes[t]||0)){overviewTimes[t]=stamp;overviewQuotes[t]=row?q:{...q,previousClose:q.previousClose>0?q.previousClose:old?.previousClose};}else if(q.previousClose>0&&old){overviewQuotes[t]={...old,previousClose:q.previousClose};}q=overviewQuotes[t];if(!q)return;const price=d.querySelector('strong');dpSetUI(price,'textContent',row?fmtPrice(q.price):money(q.price));dpAnimateQuote(price,t,q.price,Date.parse(q.asOf),Date.now()-Date.parse(q.asOf)<60000);const sm=d.querySelector('.v902-change'),change=row?row.pct:q.previousClose>0?100*(q.price/q.previousClose-1):NaN;dpSetUI(sm,'textContent',Number.isFinite(change)?(change>=0?'+':'')+change.toFixed(2)+'%'+(t.endsWith('/USD')?' · ~24h':' · Day'):t.endsWith('/USD')?'':'Change unavailable');dpSetUI(sm,'hidden',t.endsWith('/USD')&&!Number.isFinite(change));dpSetUI(sm,'className','v902-change '+(Number.isFinite(change)?change>=0?'pro-pos':'pro-neg':''));const meta=d.querySelector('.dp-quote-meta');dpSetUI(meta,'textContent',(Number.isFinite(Date.parse(q.asOf))?dpStockStamp.format(new Date(q.asOf)):'Invalid Date')+(Date.now()-Date.parse(q.asOf)>120000?' · Last reported':''));dpSetUI(meta,'title',quoteText(q));dpSetUI(d,'title',quoteText(q));d.dataset.stale=String(Date.now()-Date.parse(q.asOf)>120000);dpOverviewStamp();}
+ if(!d||!q||!Number.isFinite(q.price)||q.price<=0||!Number.isFinite(stamp))return;if(row||stamp>=(overviewTimes[t]||0)){overviewTimes[t]=stamp;overviewQuotes[t]=row?q:{...q,previousClose:q.previousClose>0?q.previousClose:old?.previousClose};}else if(q.previousClose>0&&old){overviewQuotes[t]={...old,previousClose:q.previousClose};}q=overviewQuotes[t];if(!q)return;
+ paintOverviewTrend(d,q);
+ const price=d.querySelector('strong');dpSetUI(price,'textContent',row?fmtPrice(q.price):money(q.price));dpAnimateQuote(price,t,q.price,Date.parse(q.asOf),Date.now()-Date.parse(q.asOf)<60000);const sm=d.querySelector('.v902-change'),change=row?row.pct:q.previousClose>0?100*(q.price/q.previousClose-1):NaN;dpSetUI(sm,'textContent',Number.isFinite(change)?(change>=0?'+':'')+change.toFixed(2)+'%'+(t.endsWith('/USD')?' · ~24h':' · Day'):t.endsWith('/USD')?'':'Change unavailable');dpSetUI(sm,'hidden',t.endsWith('/USD')&&!Number.isFinite(change));dpSetUI(sm,'className','v902-change '+(Number.isFinite(change)?change>=0?'pro-pos':'pro-neg':''));const meta=d.querySelector('.dp-quote-meta');dpSetUI(meta,'textContent',(Number.isFinite(Date.parse(q.asOf))?dpStockStamp.format(new Date(q.asOf)):'Invalid Date')+(Date.now()-Date.parse(q.asOf)>120000?' · Last reported':''));dpSetUI(meta,'title',quoteText(q));dpSetUI(d,'title',quoteText(q));d.dataset.stale=String(Date.now()-Date.parse(q.asOf)>120000);dpOverviewStamp();}
 async function refreshOverview(manual=false){if(!dpHasFinn()){if(manual)toast('Connect Finnhub in API settings.');return;}if(!authorized||document.hidden||app.hidden)return;if(overviewCredential!==dpCredentialGeneration){clearOverview();overviewCredential=dpCredentialGeneration;}if(manual)refreshQuotes(true);for(const [t] of overviewSymbols){const q=t.endsWith('/USD')?quotes[t]:dpSharedQuote(t);if(q||!t.includes('/'))paintOverview(t,q);}await finnCrypto(manual);}
 
 document.addEventListener('dpTradeInvalidated',e=>{const t=e.detail;if(marketContext?.ticker===t){marketContext={...marketContext,quote:null};renderWorkspace();}const i=overviewSymbols.findIndex(x=>x[0]===t);if(i>=0){delete overviewQuotes[t];dpOverviewStamp();const d=$('dpOverview').children[i];if(d){d.querySelector('strong').textContent='—';d.querySelector('.v902-change').hidden=false;d.querySelector('.v902-change').textContent='Awaiting fresh trade';d.querySelector('.dp-quote-meta').textContent='';d.removeAttribute('title');d.dataset.stale='false';}}});

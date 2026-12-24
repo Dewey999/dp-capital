@@ -9,6 +9,9 @@ function harness(){
  const matches=(el,s)=>s[0]==='.'?el.className.split(' ').includes(s.slice(1)):el.tag===s;
  class El{
   constructor(tag='div'){this.tag=tag;this.children=[];this.parent=null;this.dataset={};this.className='';this.textContent='';this.title='';this.hidden=false;created++;this.classList={add:(...c)=>this.className=[...new Set([...this.className.split(' ').filter(Boolean),...c])].join(' '),remove:(...c)=>this.className=this.className.split(' ').filter(x=>!c.includes(x)).join(' '),toggle:c=>this.className.split(' ').includes(c)?this.classList.remove(c):this.classList.add(c)};}
+  style={};
+  setAttribute(k,v){this[k]=v;}
+  remove(){this.parent.children=this.parent.children.filter(c=>c!==this);}
   get firstChild(){return this.children[0]||null;}
   append(...rows){for(const r of rows){r.parent=this;this.children.push(r);}}
   replaceChildren(...rows){this.children=[];this.append(...rows);}
@@ -21,7 +24,7 @@ function harness(){
  const market=read('assets/js/market-intelligence.js'),journal=read('assets/js/journal.js');
  return new Function('api',`
  const Date=class extends globalThis.Date{constructor(v){super(v??api.clock())}static now(){return api.clock()}};
- const $=id=>api.$(id),document={createElement:api.createElement},dpLogo=api.logo,dpLogoCache=api.logoCache,app={hidden:false};
+ const $=id=>api.$(id),document={createElement:api.createElement,createElementNS:(_,tag)=>api.createElement(tag)},dpLogo=api.logo,dpLogoCache=api.logoCache,app={hidden:false};
  const dpOverviewSelection=()=>[['SPY','Index'],['QQQ','Index 2'],['BTC/USD','Coin 1'],['ETH/USD','Coin 2']];
  let authorized=true;const dpWatchCacheRead=api.readCache,watchIsOn=()=>false,getWatchSymbols=()=>[],watchPrice=()=>null;
  const dpStockTime=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'UTC'}),dpStockStamp=new Intl.DateTimeFormat('en-US',{timeZone:'UTC'});
@@ -33,9 +36,12 @@ function harness(){
 const quote=(h,price=121,pc=100)=>({price,previousClose:pc,source:'Finnhub stock quote',asOf:h.stamp()});
 function readout(h){return h.host.children.map(d=>({symbol:d.dataset.symbol,name:d.querySelector('.v904-market-label>small').textContent,price:d.querySelector('strong').textContent,priceClass:d.querySelector('strong').className,change:d.querySelector('.v902-change').textContent,changeClass:d.querySelector('.v902-change').className,hidden:d.querySelector('.v902-change').hidden,meta:d.querySelector('.dp-quote-meta').textContent,metaTitle:d.querySelector('.dp-quote-meta').title,cardTitle:d.title,stale:d.dataset.stale}));}
 test('preserve overview nodes and images on identical layout across resets; reconstruct on actual change',()=>{
- const h=harness();h.reset();const cards=[...h.host.children],counts=h.counts();
+ const h=harness();h.reset();const cards=[...h.host.children];const beforePaint=h.counts();
  h.paint('SPY',quote(h)); h.advance(5);h.paint('SPY',quote(h,122));h.paint('BTC/USD',quote(h,20,null));
  assert.match(readout(h)[0].priceClass,/dp-price-up/);assert.equal(readout(h)[2].hidden,true);
+ assert.equal(cards[0].querySelector(".quote-trend").firstChild.points,"0,16 64,2");
+ const counts=h.counts();
+ assert.equal(counts.created,beforePaint.created+2); // One SVG and its polyline.
  h.reset();cards.forEach((d,i)=>assert.equal(h.host.children[i],d));assert.deepEqual(h.counts(),counts);
  assert.equal(h.latest.textContent,'Quotes unavailable');assert.deepEqual(h.state().quotes,{});assert.deepEqual(h.state().times,{});
  for(const r of readout(h))assert.deepEqual([r.price,r.priceClass,r.change,r.changeClass,r.hidden,r.meta,r.metaTitle,r.cardTitle,r.stale],['—','','—','v902-change',false,'','','',undefined]);
