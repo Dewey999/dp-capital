@@ -120,3 +120,9 @@ The local Phase 19 research replay uses Phase 20 commit 1c7163d as its comparato
 The subsequent owner-approved release integrates the SEC accounting changes and two date-specific prospectus supplements. The browser accepts these only for matching verified SEC core responses. Revalidate the data and integrity hashes before changing dates or filing scopes.
 
 Company Information serves dated public SEC history while refreshing. The existing per-account memory cache can supply a last successful statement for up to one day in the current session. The 17 reviewed issuer files are first-open aids with explicit as-of dates. They are not a scheduled feed. Never replace a live statement, combine financial periods across snapshots or use history to satisfy a successful network refresh.
+
+Saved SEC history now covers 55 tickers. To refresh selected issuers offline run
+`python scripts/build-sec-history.py company_tickers.json SEC_ROOT TOST DKNG`
+with current SEC files under submissions/ and api/xbrl/companyfacts/ in SEC_ROOT.
+The date reflects the build day. Check source currency and reporting periods before release.
+Re-run tests/unit/test-sec-history.js and tests/smoke_sec_history.py.
