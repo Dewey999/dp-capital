@@ -1,5 +1,7 @@
 # Phase 5 final matched comparison
 
+> **Deployment update (2026-12-24):** Owner subsequently explicitly waived the named native/live pre-deployment checks, accepted documented timing uncertainty, and authorized exact frozen P4 runtime. PR #72 merged, Pages run 51621510270 succeeded, actual public assets matched build `20261224.143550.415` (56/56). See [controlled deployment and rollback record](deployment/README.md). The historical qualification verdict and unavailable tests below remain as originally reported.
+
 No runtime modifications justified. **Phase 5 candidate is exact frozen Phase 4**, public runtime `41f810a92c0994fb820035e1497206e066b90542`. Phase 5 evidence-only branch; P4 legacy test results remain attached to exact same bytes. Do not manufacture another Phase 5 benchmark column or pool different protocols. The table below is the previous definitive five-version matched study, with P5 explicitly aliasing P4. New targeted P5 startup/cold and zoom repeat results are reported separately. Production still cfd94a894113f879f390e5ab47fd94e3e2fc0492.
 
 ## Phase 4 exact five-version matched benchmark (reused, not rerun)

@@ -1,0 +1,578 @@
+{
+  "version": {
+    "version": "20261224.143550.415",
+    "notes": [
+      "Stabilize quote request scopes and explicit rate-limit recovery; preserve provider safeguards.",
+      "Reduce redundant chart visibility and timeframe control work without changing calculations.",
+      "Synchronize portfolio identity before new market history is loaded."
+    ],
+    "fingerprint": "421c91c7a0910d8a9e479fd2b9e401b88c843f46e9782dcad1cc222da9852f21"
+  },
+  "checks": 56,
+  "passed": 56,
+  "allPassed": true,
+  "pinCount": 4377,
+  "results": [
+    {
+      "path": "analysis-worker-refactor.js",
+      "requestPath": "analysis-worker-refactor.js?v=v5.1.1-history3-calendar4",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+      "status": 200,
+      "bytes": 766,
+      "actualSHA256": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+      "match": true
+    },
+    {
+      "path": "assets/css/base.css",
+      "requestPath": "assets/css/base.css?v=claude-research-button-1-software-update-1",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1",
+      "status": 200,
+      "bytes": 124233,
+      "actualSHA256": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1",
+      "match": true
+    },
+    {
+      "path": "assets/css/desktop-layout.css",
+      "requestPath": "assets/css/desktop-layout.css?v=fundamental-20-release1",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+      "status": 200,
+      "bytes": 18219,
+      "actualSHA256": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1",
+      "match": true
+    },
+    {
+      "path": "assets/css/market-calendar.css",
+      "requestPath": "assets/css/market-calendar.css?v=1",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6",
+      "status": 200,
+      "bytes": 3768,
+      "actualSHA256": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6",
+      "match": true
+    },
+    {
+      "path": "assets/css/market-final.css",
+      "requestPath": "assets/css/market-final.css?v=watch-cards6",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc",
+      "status": 200,
+      "bytes": 8641,
+      "actualSHA256": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc",
+      "match": true
+    },
+    {
+      "path": "assets/css/market-layout.css",
+      "requestPath": "assets/css/market-layout.css?v=claude-strikes-1-fundamental-20-release1",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330",
+      "status": 200,
+      "bytes": 17776,
+      "actualSHA256": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330",
+      "match": true
+    },
+    {
+      "path": "assets/css/price-chart.css",
+      "requestPath": "assets/css/price-chart.css?v=valuation-header-1",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68",
+      "status": 200,
+      "bytes": 12207,
+      "actualSHA256": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68",
+      "match": true
+    },
+    {
+      "path": "assets/css/workspace-initial.css",
+      "requestPath": "assets/css/workspace-initial.css?v=header-controls1",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7",
+      "status": 200,
+      "bytes": 15463,
+      "actualSHA256": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7",
+      "match": true
+    },
+    {
+      "path": "assets/css/workspace.css",
+      "requestPath": "assets/css/workspace.css?v=watch-toolbar2",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6",
+      "status": 200,
+      "bytes": 84185,
+      "actualSHA256": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6",
+      "match": true
+    },
+    {
+      "path": "assets/js/account-and-watchlist.js",
+      "requestPath": "assets/js/account-and-watchlist.js?v=google-login-1",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+      "status": 200,
+      "bytes": 16504,
+      "actualSHA256": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+      "match": true
+    },
+    {
+      "path": "assets/js/exchange-calendar.js",
+      "requestPath": "assets/js/exchange-calendar.js?v=4",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+      "status": 200,
+      "bytes": 6210,
+      "actualSHA256": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+      "match": true
+    },
+    {
+      "path": "assets/js/journal-notes.js",
+      "requestPath": "assets/js/journal-notes.js?v=4",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de",
+      "status": 200,
+      "bytes": 13886,
+      "actualSHA256": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de",
+      "match": true
+    },
+    {
+      "path": "assets/js/journal.js",
+      "requestPath": "assets/js/journal.js?v=google-login-1-fundamental-20-terminal5",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "2e7d9bd38c9875079c18d09ebcdcbd9cf4ea851083a5687b662c9aa4ab750af3",
+      "status": 200,
+      "bytes": 135008,
+      "actualSHA256": "2e7d9bd38c9875079c18d09ebcdcbd9cf4ea851083a5687b662c9aa4ab750af3",
+      "match": true
+    },
+    {
+      "path": "assets/js/market-calendar.mjs",
+      "requestPath": "assets/js/market-calendar.mjs",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959",
+      "status": 200,
+      "bytes": 12696,
+      "actualSHA256": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959",
+      "match": true
+    },
+    {
+      "path": "assets/js/market-intelligence.js",
+      "requestPath": "assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-6",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "5015e286cefab3ceb166cfd3d511e40d792a291af6179d825089771a654cf8e5",
+      "status": 200,
+      "bytes": 340729,
+      "actualSHA256": "5015e286cefab3ceb166cfd3d511e40d792a291af6179d825089771a654cf8e5",
+      "match": true
+    },
+    {
+      "path": "assets/js/price-chart.js",
+      "requestPath": "assets/js/price-chart.js?v=26",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "7850dfe8fbf92ab66356e3e1c415fdeeb2ac75c4c65cc4021560a7ec838d1c8e",
+      "status": 200,
+      "bytes": 35262,
+      "actualSHA256": "7850dfe8fbf92ab66356e3e1c415fdeeb2ac75c4c65cc4021560a7ec838d1c8e",
+      "match": true
+    },
+    {
+      "path": "assets/js/software-update.js",
+      "requestPath": "assets/js/software-update.js?v=1",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4",
+      "status": 200,
+      "bytes": 5171,
+      "actualSHA256": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4",
+      "match": true
+    },
+    {
+      "path": "client-services.js",
+      "requestPath": "client-services.js?v=livequotes2",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba",
+      "status": 200,
+      "bytes": 11706,
+      "actualSHA256": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba",
+      "match": true
+    },
+    {
+      "path": "index.html",
+      "requestPath": "index.html",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331",
+      "status": 200,
+      "bytes": 109315,
+      "actualSHA256": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331",
+      "match": true
+    },
+    {
+      "path": "v9-engine-refactor.js",
+      "requestPath": "v9-engine-refactor.js?v=v5.1.1-history3",
+      "category": "fingerprint_asset",
+      "expectedSHA256": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+      "status": 200,
+      "bytes": 70077,
+      "actualSHA256": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+      "match": true
+    },
+    {
+      "path": "index.html",
+      "requestPath": "",
+      "category": "public_root",
+      "expectedSHA256": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331",
+      "status": 200,
+      "bytes": 109315,
+      "actualSHA256": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331",
+      "match": true
+    },
+    {
+      "path": "release.json",
+      "requestPath": "release.json",
+      "category": "release_manifest",
+      "expectedSHA256": "2871492d58b387950de202ccbe8dc9cf2d25e923850f420eb0ca5432f1e3bf6a",
+      "status": 200,
+      "bytes": 417,
+      "actualSHA256": "2871492d58b387950de202ccbe8dc9cf2d25e923850f420eb0ca5432f1e3bf6a",
+      "match": true
+    },
+    {
+      "path": "release.json",
+      "requestPath": "release.json?_dp_check=1798128558019",
+      "category": "software_update_fresh_manifest",
+      "expectedSHA256": "2871492d58b387950de202ccbe8dc9cf2d25e923850f420eb0ca5432f1e3bf6a",
+      "status": 200,
+      "bytes": 417,
+      "actualSHA256": "2871492d58b387950de202ccbe8dc9cf2d25e923850f420eb0ca5432f1e3bf6a",
+      "match": true
+    },
+    {
+      "path": "index.html",
+      "requestPath": "index.html?_dp_check=1798128558019",
+      "category": "software_update_fresh_html",
+      "expectedSHA256": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331",
+      "status": 200,
+      "bytes": 109315,
+      "actualSHA256": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/A.json",
+      "requestPath": "assets/sec/pins/A.json?v=vQZK3jDB2FGcYDzs",
+      "category": "SRI_index",
+      "expectedSHA256": "bd064ade30c1d8519c603cecebb2c31befab6e59587ca3b4d18f0f4d6613f664",
+      "status": 200,
+      "bytes": 24749,
+      "actualSHA256": "bd064ade30c1d8519c603cecebb2c31befab6e59587ca3b4d18f0f4d6613f664",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/B.json",
+      "requestPath": "assets/sec/pins/B.json?v=vwADOn1zdfyeVcm5",
+      "category": "SRI_index",
+      "expectedSHA256": "bf00033a7d7375fc9e55c9b98e7ce653fff6625a7a5c40a87aeeeccb57167a6d",
+      "status": 200,
+      "bytes": 15516,
+      "actualSHA256": "bf00033a7d7375fc9e55c9b98e7ce653fff6625a7a5c40a87aeeeccb57167a6d",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/C.json",
+      "requestPath": "assets/sec/pins/C.json?v=jd89DMH3tPszuPRv",
+      "category": "SRI_index",
+      "expectedSHA256": "8ddf3d0cc1f7b4fb33b8f46f9c66d64afed5905851fd00b1fb27933ee94d6906",
+      "status": 200,
+      "bytes": 24117,
+      "actualSHA256": "8ddf3d0cc1f7b4fb33b8f46f9c66d64afed5905851fd00b1fb27933ee94d6906",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/D.json",
+      "requestPath": "assets/sec/pins/D.json?v=d6wtqc0nrXwbzPev",
+      "category": "SRI_index",
+      "expectedSHA256": "77ac2da9cd27ad7c1bccf7afc7cda7b5d08c809d97130cce7d1d87ffddf6580c",
+      "status": 200,
+      "bytes": 8245,
+      "actualSHA256": "77ac2da9cd27ad7c1bccf7afc7cda7b5d08c809d97130cce7d1d87ffddf6580c",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/E.json",
+      "requestPath": "assets/sec/pins/E.json?v=P6vsD8DLg8t4QoNb",
+      "category": "SRI_index",
+      "expectedSHA256": "3fabec0fc0cb83cb7842835b961ab7fe004d122286059485b9a3257f7c7dd650",
+      "status": 200,
+      "bytes": 10206,
+      "actualSHA256": "3fabec0fc0cb83cb7842835b961ab7fe004d122286059485b9a3257f7c7dd650",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/F.json",
+      "requestPath": "assets/sec/pins/F.json?v=e9V2f1D%2FsTETGKWg",
+      "category": "SRI_index",
+      "expectedSHA256": "7bd5767f50ffb1311318a5a007ac88901b5ce05dcdeb1307159355bafcd78bc7",
+      "status": 200,
+      "bytes": 15230,
+      "actualSHA256": "7bd5767f50ffb1311318a5a007ac88901b5ce05dcdeb1307159355bafcd78bc7",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/G.json",
+      "requestPath": "assets/sec/pins/G.json?v=5XI%2Brn2b%2Ft7ZvHOA",
+      "category": "SRI_index",
+      "expectedSHA256": "e5723eae7d9bfeded9bc7380c5794588d2a24a38b0110a11eaf789f53e913f42",
+      "status": 200,
+      "bytes": 10838,
+      "actualSHA256": "e5723eae7d9bfeded9bc7380c5794588d2a24a38b0110a11eaf789f53e913f42",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/H.json",
+      "requestPath": "assets/sec/pins/H.json?v=a2ODCbdwviaJt9%2BE",
+      "category": "SRI_index",
+      "expectedSHA256": "6b638309b770be2689b7df842f8151ebea888e391cd39c7681a938f481142d12",
+      "status": 200,
+      "bytes": 8866,
+      "actualSHA256": "6b638309b770be2689b7df842f8151ebea888e391cd39c7681a938f481142d12",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/I.json",
+      "requestPath": "assets/sec/pins/I.json?v=cYYZq%2Bhstj6pB977",
+      "category": "SRI_index",
+      "expectedSHA256": "718619abe86cb63ea907defb350ff705d46e45f3dd64ec80dc06777aa1b54a42",
+      "status": 200,
+      "bytes": 9263,
+      "actualSHA256": "718619abe86cb63ea907defb350ff705d46e45f3dd64ec80dc06777aa1b54a42",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/J.json",
+      "requestPath": "assets/sec/pins/J.json?v=FwiDfFIvjlzvUIrn",
+      "category": "SRI_index",
+      "expectedSHA256": "1708837c522f8e5cef508ae78bba6144034e10d77442778a73cac356f439993e",
+      "status": 200,
+      "bytes": 3171,
+      "actualSHA256": "1708837c522f8e5cef508ae78bba6144034e10d77442778a73cac356f439993e",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/K.json",
+      "requestPath": "assets/sec/pins/K.json?v=JAb1xmXph3%2B6w6oo",
+      "category": "SRI_index",
+      "expectedSHA256": "2406f5c665e9877fbac3aa28670f60f72277b9fe5617ec2fadc9213d605c80bf",
+      "status": 200,
+      "bytes": 6138,
+      "actualSHA256": "2406f5c665e9877fbac3aa28670f60f72277b9fe5617ec2fadc9213d605c80bf",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/L.json",
+      "requestPath": "assets/sec/pins/L.json?v=MbDbJQdRzKFp%2FS3p",
+      "category": "SRI_index",
+      "expectedSHA256": "31b0db250751cca169fd2de9c2380f0eebc3995f014d4c1131c944334c82d53b",
+      "status": 200,
+      "bytes": 9799,
+      "actualSHA256": "31b0db250751cca169fd2de9c2380f0eebc3995f014d4c1131c944334c82d53b",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/M.json",
+      "requestPath": "assets/sec/pins/M.json?v=rDOf0urOS5Ako3tB",
+      "category": "SRI_index",
+      "expectedSHA256": "ac339fd2eace4b9024a37b41538c2fae2b21030f0bcbb94e14b955ea882a9033",
+      "status": 200,
+      "bytes": 15204,
+      "actualSHA256": "ac339fd2eace4b9024a37b41538c2fae2b21030f0bcbb94e14b955ea882a9033",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/N.json",
+      "requestPath": "assets/sec/pins/N.json?v=DG9DUyHLqhHA5j%2B7",
+      "category": "SRI_index",
+      "expectedSHA256": "0c6f435321cbaa11c0e63fbbe9fb18a35c9c04cd4299bcb41bbd71359d97b0ca",
+      "status": 200,
+      "bytes": 11386,
+      "actualSHA256": "0c6f435321cbaa11c0e63fbbe9fb18a35c9c04cd4299bcb41bbd71359d97b0ca",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/O.json",
+      "requestPath": "assets/sec/pins/O.json?v=jVm7nQV5XrGB41Gd",
+      "category": "SRI_index",
+      "expectedSHA256": "8d59bb9d05795eb181e3519dbce437a50d9e50019dcf8a1d03107bdc84210686",
+      "status": 200,
+      "bytes": 7053,
+      "actualSHA256": "8d59bb9d05795eb181e3519dbce437a50d9e50019dcf8a1d03107bdc84210686",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/P.json",
+      "requestPath": "assets/sec/pins/P.json?v=UjOXV5nC617sW%2FUG",
+      "category": "SRI_index",
+      "expectedSHA256": "5233975799c2eb5eec5bf5062a56c177dd4fc1e04180c35e6adf1e467d57fbc1",
+      "status": 200,
+      "bytes": 15187,
+      "actualSHA256": "5233975799c2eb5eec5bf5062a56c177dd4fc1e04180c35e6adf1e467d57fbc1",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/Q.json",
+      "requestPath": "assets/sec/pins/Q.json?v=iDWdT3WC8F0GNn6F",
+      "category": "SRI_index",
+      "expectedSHA256": "88359d4f7582f05d06367e85a49d8184f839beb81bcadcaaa8315c0848f04ec7",
+      "status": 200,
+      "bytes": 1947,
+      "actualSHA256": "88359d4f7582f05d06367e85a49d8184f839beb81bcadcaaa8315c0848f04ec7",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/R.json",
+      "requestPath": "assets/sec/pins/R.json?v=1BRTluCwRXeJfaJU",
+      "category": "SRI_index",
+      "expectedSHA256": "d4145396e0b04577897da254baa7da062a2f172791b3d6d3184edfb9e7f6030b",
+      "status": 200,
+      "bytes": 11157,
+      "actualSHA256": "d4145396e0b04577897da254baa7da062a2f172791b3d6d3184edfb9e7f6030b",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/S.json",
+      "requestPath": "assets/sec/pins/S.json?v=rYFzmpRl3WRRQMUh",
+      "category": "SRI_index",
+      "expectedSHA256": "ad81739a9465dd645140c52192f361e443e85043b440070750ed834e46634453",
+      "status": 200,
+      "bytes": 20041,
+      "actualSHA256": "ad81739a9465dd645140c52192f361e443e85043b440070750ed834e46634453",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/T.json",
+      "requestPath": "assets/sec/pins/T.json?v=YFDRi8Abtd7wqUKK",
+      "category": "SRI_index",
+      "expectedSHA256": "6050d18bc01bb5def0a9428ae7d9de0b5eb819a56d9c1c39bb6ea5a9ff9b9b27",
+      "status": 200,
+      "bytes": 12479,
+      "actualSHA256": "6050d18bc01bb5def0a9428ae7d9de0b5eb819a56d9c1c39bb6ea5a9ff9b9b27",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/U.json",
+      "requestPath": "assets/sec/pins/U.json?v=ytXxtALkFqjrdS9z",
+      "category": "SRI_index",
+      "expectedSHA256": "cad5f1b402e416a8eb752f73f4d93efc2a80cb5cbc7728102e2b52c5ba1f773b",
+      "status": 200,
+      "bytes": 5902,
+      "actualSHA256": "cad5f1b402e416a8eb752f73f4d93efc2a80cb5cbc7728102e2b52c5ba1f773b",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/V.json",
+      "requestPath": "assets/sec/pins/V.json?v=KztdIdXJuQIPhEv%2B",
+      "category": "SRI_index",
+      "expectedSHA256": "2b3b5d21d5c9b9020f844bfeda67dbd7000140a8f1c5cdfd702441da306b5832",
+      "status": 200,
+      "bytes": 6381,
+      "actualSHA256": "2b3b5d21d5c9b9020f844bfeda67dbd7000140a8f1c5cdfd702441da306b5832",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/W.json",
+      "requestPath": "assets/sec/pins/W.json?v=qDvYeOfqXF58HEe4",
+      "category": "SRI_index",
+      "expectedSHA256": "a83bd878e7ea5c5e7c1c47b83d91e17b3ec6d37ffbd561a6692393bb56d4007a",
+      "status": 200,
+      "bytes": 7605,
+      "actualSHA256": "a83bd878e7ea5c5e7c1c47b83d91e17b3ec6d37ffbd561a6692393bb56d4007a",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/X.json",
+      "requestPath": "assets/sec/pins/X.json?v=QiOKS1CxuVostzmX",
+      "category": "SRI_index",
+      "expectedSHA256": "42238a4b50b1b95a2cb73997e110b246973c6dcf983792326fdde1397a2db199",
+      "status": 200,
+      "bytes": 2618,
+      "actualSHA256": "42238a4b50b1b95a2cb73997e110b246973c6dcf983792326fdde1397a2db199",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/Y.json",
+      "requestPath": "assets/sec/pins/Y.json?v=bPZdO0Kv%2FEYJlnk6",
+      "category": "SRI_index",
+      "expectedSHA256": "6cf65d3b42affc460996793a1d5be75d560d5dd149b1103027c1e532ed8dfa5e",
+      "status": 200,
+      "bytes": 1096,
+      "actualSHA256": "6cf65d3b42affc460996793a1d5be75d560d5dd149b1103027c1e532ed8dfa5e",
+      "match": true
+    },
+    {
+      "path": "assets/sec/pins/Z.json",
+      "requestPath": "assets/sec/pins/Z.json?v=6qZud2PmVvYzA14j",
+      "category": "SRI_index",
+      "expectedSHA256": "eaa66e7763e656f633035e23c285c945216653575253960765b85694fb3b5e7d",
+      "status": 200,
+      "bytes": 2367,
+      "actualSHA256": "eaa66e7763e656f633035e23c285c945216653575253960765b85694fb3b5e7d",
+      "match": true
+    },
+    {
+      "path": "assets/sec/history/NVDA.json",
+      "requestPath": "assets/sec/history/NVDA.json?v=Js%2FG90%2FoGkqkuIVS",
+      "category": "SRI_report_sample",
+      "expectedSHA256": "26cfc6f74fe81a4aa4b8855227e5a148e8951f51d00f45e405c8e43856e80621",
+      "status": 200,
+      "bytes": 93278,
+      "actualSHA256": "26cfc6f74fe81a4aa4b8855227e5a148e8951f51d00f45e405c8e43856e80621",
+      "match": true
+    },
+    {
+      "path": "assets/sec/history/HOOD.json",
+      "requestPath": "assets/sec/history/HOOD.json?v=g8oBkHuX4%2FdV00L5",
+      "category": "SRI_report_sample",
+      "expectedSHA256": "83ca01907b97e3f755d342f9ec31fb1e39216c9d242180bd588d5ea2c046d502",
+      "status": 200,
+      "bytes": 79638,
+      "actualSHA256": "83ca01907b97e3f755d342f9ec31fb1e39216c9d242180bd588d5ea2c046d502",
+      "match": true
+    },
+    {
+      "path": "assets/sec/history/SPCX.json",
+      "requestPath": "assets/sec/history/SPCX.json?v=1NgpitsBtAUKCeBW",
+      "category": "SRI_report_sample",
+      "expectedSHA256": "d4d8298adb01b4050a09e05689453fa137835b9c5b0c93be41cbe720a13710e9",
+      "status": 200,
+      "bytes": 24134,
+      "actualSHA256": "d4d8298adb01b4050a09e05689453fa137835b9c5b0c93be41cbe720a13710e9",
+      "match": true
+    },
+    {
+      "path": "assets/sec/history/TSLA.json",
+      "requestPath": "assets/sec/history/TSLA.json?v=QI50aLMrMHPO%2FOBk",
+      "category": "SRI_report_sample",
+      "expectedSHA256": "408e7468b32b3073cefce064f828b0977b732ce5be89f29ad1dd7dc20586fa15",
+      "status": 200,
+      "bytes": 122568,
+      "actualSHA256": "408e7468b32b3073cefce064f828b0977b732ce5be89f29ad1dd7dc20586fa15",
+      "match": true
+    },
+    {
+      "path": "assets/sec/history/GOOGL.json",
+      "requestPath": "assets/sec/history/GOOGL.json?v=RE7CfRmQUy6yOvDz",
+      "category": "SRI_report_sample",
+      "expectedSHA256": "444ec27d1990532eb23af0f39c6fea23a7c6ba1259107e8230ff2395e7b644f4",
+      "status": 200,
+      "bytes": 100311,
+      "actualSHA256": "444ec27d1990532eb23af0f39c6fea23a7c6ba1259107e8230ff2395e7b644f4",
+      "match": true
+    },
+    {
+      "path": "assets/sec/history/SOFI.json",
+      "requestPath": "assets/sec/history/SOFI.json?v=DRC8pztEGsOXTjKr",
+      "category": "SRI_report_sample",
+      "expectedSHA256": "0d10bca73b441ac3974e32abf7163476b3a022032c51436b886cdde03807f32c",
+      "status": 200,
+      "bytes": 40428,
+      "actualSHA256": "0d10bca73b441ac3974e32abf7163476b3a022032c51436b886cdde03807f32c",
+      "match": true
+    }
+  ],
+  "scope": "Public static GET only. No Firebase, authentication, provider data or private session."
+}

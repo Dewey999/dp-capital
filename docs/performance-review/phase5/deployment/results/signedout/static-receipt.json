@@ -1,0 +1,153 @@
+{
+  "source": "PUBLIC_PAGES_GET",
+  "utc": "2026-12-24T16:12:33.805592+00:00",
+  "expectedCommit": "361297d17cbddc1f3b572cb5fa7263145bf4fdae",
+  "version": "20261224.143550.415",
+  "fingerprint": "421c91c7a0910d8a9e479fd2b9e401b88c843f46e9782dcad1cc222da9852f21",
+  "records": [
+    {
+      "path": "index.html",
+      "url": "https://dewey999.github.io/dp-capital/",
+      "bytes": 109315,
+      "sha256": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331"
+    },
+    {
+      "path": "release.json",
+      "url": "https://dewey999.github.io/dp-capital/release.json",
+      "bytes": 417,
+      "sha256": "2871492d58b387950de202ccbe8dc9cf2d25e923850f420eb0ca5432f1e3bf6a"
+    },
+    {
+      "path": "analysis-worker-refactor.js",
+      "url": "https://dewey999.github.io/dp-capital/analysis-worker-refactor.js?v=v5.1.1-history3-calendar4",
+      "bytes": 766,
+      "sha256": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4"
+    },
+    {
+      "path": "assets/css/base.css",
+      "url": "https://dewey999.github.io/dp-capital/assets/css/base.css?v=claude-research-button-1-software-update-1",
+      "bytes": 124233,
+      "sha256": "c01dbb496f75f09e6f064786006e53b7a41c14327cbedc4c2ba37394c7da0ed1"
+    },
+    {
+      "path": "assets/css/desktop-layout.css",
+      "url": "https://dewey999.github.io/dp-capital/assets/css/desktop-layout.css?v=fundamental-20-release1",
+      "bytes": 18219,
+      "sha256": "ed41fd76299196c613323efd4be0fe3910e67fc1d736ed146a5018f093a962c1"
+    },
+    {
+      "path": "assets/css/market-calendar.css",
+      "url": "https://dewey999.github.io/dp-capital/assets/css/market-calendar.css?v=1",
+      "bytes": 3768,
+      "sha256": "5a29e03a54d3d511283fb7718cdcadf9f6978feededcb12ef7b1e6fe87c717a6"
+    },
+    {
+      "path": "assets/css/market-final.css",
+      "url": "https://dewey999.github.io/dp-capital/assets/css/market-final.css?v=watch-cards6",
+      "bytes": 8641,
+      "sha256": "1cf869994f0fc232b952a4a118033a53f2de89e1083bf1fa4f5a7245bf64eafc"
+    },
+    {
+      "path": "assets/css/market-layout.css",
+      "url": "https://dewey999.github.io/dp-capital/assets/css/market-layout.css?v=claude-strikes-1-fundamental-20-release1",
+      "bytes": 17776,
+      "sha256": "bb7350ccb61f35a24e5809d9d9f0b0e58555e2569374ad87e1f4767809111330"
+    },
+    {
+      "path": "assets/css/price-chart.css",
+      "url": "https://dewey999.github.io/dp-capital/assets/css/price-chart.css?v=valuation-header-1",
+      "bytes": 12207,
+      "sha256": "80965c2fb4b93020a512258557f6177e2c7eaad688409a477cbabe8bc54b6f68"
+    },
+    {
+      "path": "assets/css/workspace-initial.css",
+      "url": "https://dewey999.github.io/dp-capital/assets/css/workspace-initial.css?v=header-controls1",
+      "bytes": 15463,
+      "sha256": "3c9466d142b4b721090eac056e6bf09464dd46d8a5c3dcf487aa03736fa8cbe7"
+    },
+    {
+      "path": "assets/css/workspace.css",
+      "url": "https://dewey999.github.io/dp-capital/assets/css/workspace.css?v=watch-toolbar2",
+      "bytes": 84185,
+      "sha256": "85254be1674d20ef6c92850e236cb72790a2c0ddf3ac681952b29edfe1aca9a6"
+    },
+    {
+      "path": "assets/js/account-and-watchlist.js",
+      "url": "https://dewey999.github.io/dp-capital/assets/js/account-and-watchlist.js?v=google-login-1",
+      "bytes": 16504,
+      "sha256": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849"
+    },
+    {
+      "path": "assets/js/exchange-calendar.js",
+      "url": "https://dewey999.github.io/dp-capital/assets/js/exchange-calendar.js?v=4",
+      "bytes": 6210,
+      "sha256": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243"
+    },
+    {
+      "path": "assets/js/journal-notes.js",
+      "url": "https://dewey999.github.io/dp-capital/assets/js/journal-notes.js?v=4",
+      "bytes": 13886,
+      "sha256": "1ba662bb8b77aa21aad10070f8be3212bb436bded7bebded4e630df910c145de"
+    },
+    {
+      "path": "assets/js/journal.js",
+      "url": "https://dewey999.github.io/dp-capital/assets/js/journal.js?v=google-login-1-fundamental-20-terminal5",
+      "bytes": 135008,
+      "sha256": "2e7d9bd38c9875079c18d09ebcdcbd9cf4ea851083a5687b662c9aa4ab750af3"
+    },
+    {
+      "path": "assets/js/market-calendar.mjs",
+      "url": "https://dewey999.github.io/dp-capital/assets/js/market-calendar.mjs?v=1",
+      "bytes": 12696,
+      "sha256": "10c7308b440fb130f232663204f6f93ea8d6fc8ba91040d085b1123112625959"
+    },
+    {
+      "path": "assets/js/market-intelligence.js",
+      "url": "https://dewey999.github.io/dp-capital/assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-6",
+      "bytes": 340729,
+      "sha256": "5015e286cefab3ceb166cfd3d511e40d792a291af6179d825089771a654cf8e5"
+    },
+    {
+      "path": "assets/js/price-chart.js",
+      "url": "https://dewey999.github.io/dp-capital/assets/js/price-chart.js?v=26",
+      "bytes": 35262,
+      "sha256": "7850dfe8fbf92ab66356e3e1c415fdeeb2ac75c4c65cc4021560a7ec838d1c8e"
+    },
+    {
+      "path": "assets/js/software-update.js",
+      "url": "https://dewey999.github.io/dp-capital/assets/js/software-update.js?v=1",
+      "bytes": 5171,
+      "sha256": "a165f24ec63b5461d59fa1f9a34a55e5ae0b0fe463a8602c6f565f576ea77ee4"
+    },
+    {
+      "path": "client-services.js",
+      "url": "https://dewey999.github.io/dp-capital/client-services.js?v=livequotes2",
+      "bytes": 11706,
+      "sha256": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+    },
+    {
+      "path": "index.html",
+      "url": "https://dewey999.github.io/dp-capital/index.html",
+      "bytes": 109315,
+      "sha256": "6bc48eefcd66293caf6e14c90d2081fbf7aeef652fe219a564f21f55acbad331"
+    },
+    {
+      "path": "v9-engine-refactor.js",
+      "url": "https://dewey999.github.io/dp-capital/v9-engine-refactor.js?v=v5.1.1-history3",
+      "bytes": 70077,
+      "sha256": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27"
+    },
+    {
+      "path": "assets/dp-login-logo.webp",
+      "url": "https://dewey999.github.io/dp-capital/assets/dp-login-logo.webp?v=1",
+      "bytes": 12196,
+      "sha256": "0c586569440ee4ad5748592ce504704c950a4db4ffee19177d2cc6e5751241ce"
+    },
+    {
+      "path": "assets/dp-favicon.svg",
+      "url": "https://dewey999.github.io/dp-capital/assets/dp-favicon.svg?v=1",
+      "bytes": 258,
+      "sha256": "054f1bd57e8fe1e9003138c73db43aa2773e51154f596d9e1aa57d8a3bec6408"
+    }
+  ]
+}

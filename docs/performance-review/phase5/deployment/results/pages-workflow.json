@@ -1,0 +1,117 @@
+{
+  "head_sha": "1eea251e0956a5b40c530e23cf08702cd32cc33a",
+  "run": {
+    "workflow_runs": [
+      {
+        "id": 51621510270,
+        "name": "pages build and deployment",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 243,
+        "jobs_url": "https://api.github.com/repos/Dewey999/dp-capital/actions/runs/51621510270/jobs",
+        "logs_url": "https://api.github.com/repos/Dewey999/dp-capital/actions/runs/51621510270/logs",
+        "workflow_id": 437382539
+      }
+    ]
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "id": 159558245267,
+        "name": "build",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 51621510270,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Upload artifact",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Post Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          }
+        ]
+      },
+      {
+        "id": 159558396892,
+        "name": "deploy",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 51621510270,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Deploy to GitHub Pages",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          }
+        ]
+      },
+      {
+        "id": 159558397015,
+        "name": "report-build-status",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 51621510270,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Report Build Status",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          }
+        ]
+      }
+    ]
+  }
+}

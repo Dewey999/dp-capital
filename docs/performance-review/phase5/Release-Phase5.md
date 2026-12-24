@@ -1,5 +1,7 @@
 # Phase 5 release decision, owner qualification and rollback
 
+> **Deployment update (2026-12-24):** Owner subsequently explicitly waived the named native/live pre-deployment checks, accepted documented timing uncertainty, and authorized exact frozen P4 runtime. PR #72 merged, Pages run 51621510270 succeeded, actual public assets matched build `20261224.143550.415` (56/56). See [controlled deployment and rollback record](deployment/README.md). The historical qualification verdict and unavailable tests below remain as originally reported.
+
 **NO-GO for production.** All available offline research/qualification completed. Retain **exact frozen Phase 4 runtime**, no Phase 5 runtime modification. Public candidate `41f810a92c0994fb820035e1497206e066b90542`, tree `d860647a484810578775a331517e483fa15da0da`, build `20261224.143550.415`, release fingerprint `421c91c7a0910d8a9e479fd2b9e401b88c843f46e9782dcad1cc222da9852f21`. Phase5 branch adds documentation and offline test/review tools only. Current production/verified immediate rollback `cfd94a894113f879f390e5ab47fd94e3e2fc0492`, build `20261224.075442.812`. Exact public asset rechecks, prior mathematical/backend/account/financial safety audit and no new dependencies remain intact. No attempted production deployment. See [direct comparison](Comparison.md).
 
 ## One consolidated owner-assisted session

@@ -1,5 +1,7 @@
 # DP Capital — Phase 5 final release qualification
 
+> **Deployment update (2026-12-24):** Owner subsequently explicitly waived the named native/live pre-deployment checks, accepted documented timing uncertainty, and authorized exact frozen P4 runtime. PR #72 merged, Pages run 51621510270 succeeded, actual public assets matched build `20261224.143550.415` (56/56). See [controlled deployment and rollback record](deployment/README.md). The historical qualification verdict and unavailable tests below remain as originally reported.
+
 **Complete offline qualification, NO-GO for production.** Six independent Astra 6.2 Ultra specialists and integrating lead completed the bounded investigation. The exact Phase 4 runtime is retained without modification: `41f810a92c0994fb820035e1497206e066b90542`, tree `d860647a484810578775a331517e483fa15da0da`, build `20261224.143550.415`, fingerprint `421c91c7a0910d8a9e479fd2b9e401b88c843f46e9782dcad1cc222da9852f21`. The isolated branch `perf/terminal-phase5` contains research documentation, offline tests and partial local UI fixture only. Current production `cfd94a894113f879f390e5ab47fd94e3e2fc0492` remains unchanged/verified rollback. No new architecture, FI work, deployment, account login, private data, paid calls, server changes or 2027 holdout access.
 
 ## Executive summary

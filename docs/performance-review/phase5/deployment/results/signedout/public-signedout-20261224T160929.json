@@ -1,0 +1,48 @@
+{
+  "scope": "Physically disconnected signed-out UI using PUBLIC_PAGES_GET snapshot; SDK callback stubbed; no live auth/provider/account/storage access or latency assertion",
+  "result": "PASS",
+  "publicVersion": "20261224.143550.415",
+  "staticReceiptRecords": 24,
+  "browser": "151.0.7922.34",
+  "observed": {
+    "version": "20261224.143550.415",
+    "updateCurrent": "20261224.143550.415",
+    "updateStatus": "You\u2019re up to date",
+    "authResolved": true,
+    "authenticated": false,
+    "dashboardReady": false,
+    "startupFailed": false,
+    "fixtureCalls": {
+      "init": 1,
+      "observer": 1,
+      "offline": 2,
+      "unexpected": 0
+    }
+  },
+  "fixtureServed": [
+    "index.html",
+    "assets/css/base.css",
+    "__offline_sdk__/10.14.1/firebase-app-compat.js",
+    "__offline_sdk__/10.14.1/firebase-database-compat.js",
+    "__offline_sdk__/10.14.1/firebase-auth-compat.js",
+    "assets/js/journal.js",
+    "assets/js/market-intelligence.js",
+    "assets/js/account-and-watchlist.js",
+    "assets/js/price-chart.js",
+    "assets/js/exchange-calendar.js",
+    "v9-engine-refactor.js",
+    "client-services.js",
+    "assets/css/workspace-initial.css",
+    "assets/css/workspace.css",
+    "assets/css/desktop-layout.css",
+    "assets/css/market-layout.css",
+    "assets/css/market-final.css",
+    "assets/css/price-chart.css",
+    "assets/js/software-update.js",
+    "assets/dp-login-logo.webp",
+    "release.json"
+  ],
+  "unapprovedAttempts": [],
+  "socketAttempts": [],
+  "pageErrors": []
+}
