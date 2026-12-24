@@ -1,0 +1,42 @@
+diff --git a/assets/js/journal.js b/assets/js/journal.js
+--- a/assets/js/journal.js
++++ b/assets/js/journal.js
+@@ -1840,8 +1840,11 @@
+ // Watchlist only. Keep the Finnhub quote contract for analysis and charts.
+ // The vault can request snapshots without exposing credentials to the browser.
+ const alpacaRows=new Map();
+-let watchSession=null;
++let watchSession=null,watchRateLimit=null;
+ function stopWatchAlpaca(){
++ // Explicit provider rate feedback belongs to the credential scope, not a
++ // transient watch session. Never retain it across a different user or key.
++ if(watchRateLimit&&(!authorized||auth.currentUser?.uid!==activeUid||watchRateLimit.uid!==activeUid||watchRateLimit.generation!==dpAlpacaGeneration))watchRateLimit=null;
+  const old=watchSession;
+  watchSession=null;
+  if(old?.wake)clearTimeout(old.wake);
+@@ -1883,12 +1886,14 @@
+  if(!symbols.length){stopWatchAlpaca();return;}
+  const vault=dpVaultUsing('alpaca'),uid=activeUid,generation=dpAlpacaGeneration;
+  const label=iex?'IEX':'SIP',expected=iex?'Alpaca IEX (single exchange)':'Alpaca SIP';
+- const day=dpQuoteDay(),id=JSON.stringify([uid,generation,vault,feed,day,symbols]);
++ const day=dpQuoteDay(),id=JSON.stringify([uid,generation,vault,feed,day,symbols]),now=Date.now(),scope=JSON.stringify([vault,feed]);
++ if(watchRateLimit&&(watchRateLimit.uid!==uid||watchRateLimit.generation!==generation||watchRateLimit.scope!==scope||now>=watchRateLimit.until))watchRateLimit=null;
+  if(watchSession?.id!==id){
+   stopWatchAlpaca();
+-  watchSession={id,feed,notes:new Map(),closes:new Map(),day,stream:vault||iex?null:DPV9.createStream(),retry:0};
++  watchSession={id,feed,notes:new Map(),closes:new Map(),day,stream:vault||iex?null:DPV9.createStream(),retry:watchRateLimit?.until??0};
++  if(watchSession.retry>now){watchSession.status=`${label} rate limited (429)`;for(const s of symbols)watchSession.notes.set(s,watchSession.status);}
+  }
+- const session=watchSession,now=Date.now();
++ const session=watchSession;
+  const active=()=>session===watchSession&&authorized&&uid===activeUid&&auth.currentUser?.uid===uid&&
+   generation===dpAlpacaGeneration&&v105AlpacaEnabled&&vault===dpVaultUsing('alpaca')&&!document.hidden&&watchIsOn();
+  function receive(sym,q){
+@@ -1973,6 +1978,7 @@
+    `${label} snapshots unavailable`+(Number.isInteger(code)?' (HTTP '+code+')':'');
+   for(const s of needed)session.notes.set(s,session.status);
+   session.retry=Date.now()+([401,403,429].includes(code)?120000:30000);
++  if(code===429&&active()&&!controller.signal.aborted)watchRateLimit={uid,generation,scope,until:session.retry};
+  }).finally(()=>{
+   clearTimeout(timer);
+   session.controller=null;

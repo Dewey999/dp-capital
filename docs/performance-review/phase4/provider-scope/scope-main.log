@@ -1,0 +1,87 @@
+✖ rotate raw or saved Finnhub credentials during shared token lookup: obsolete request never dispatches, current request dispatches once (3.864358ms)
+✖ Alpaca generation changes suppress obsolete request dispatch but preserve current independent Finnhub path (1.223962ms)
+✔ account switch, signout and already-dispatched response retain existing isolation (10.657539ms)
+✖ obsolete failed startup sibling may not erase current credential or account poll cooldown (2.390009ms)
+✖ current startup sibling failure only clears its own timestamp, not a newer successful dispatch (2.372603ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 297.449602
+
+✖ failing tests:
+
+test at tests/unit/test-provider-stale-scope.js:26:1
+✖ rotate raw or saved Finnhub credentials during shared token lookup: obsolete request never dispatches, current request dispatches once (3.864358ms)
+  AssertionError [ERR_ASSERTION]: obsolete same-account dispatch is forbidden
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/c3999e5d50fe/terminal-network-phase4/tests/unit/test-provider-stale-scope.js:31:43)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/test-provider-stale-scope.js:35:1
+✖ Alpaca generation changes suppress obsolete request dispatch but preserve current independent Finnhub path (1.223962ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (/workspace/scratch/c3999e5d50fe/terminal-network-phase4/tests/unit/test-provider-stale-scope.js:40:43)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/test-provider-stale-scope.js:63:1
+✖ obsolete failed startup sibling may not erase current credential or account poll cooldown (2.390009ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 1798124401000
+  
+      at TestContext.<anonymous> (/workspace/scratch/c3999e5d50fe/terminal-network-phase4/tests/unit/test-provider-stale-scope.js:67:102)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1798124401000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/test-provider-stale-scope.js:70:1
+✖ current startup sibling failure only clears its own timestamp, not a newer successful dispatch (2.372603ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 1798124400250
+  
+      at TestContext.<anonymous> (/workspace/scratch/c3999e5d50fe/terminal-network-phase4/tests/unit/test-provider-stale-scope.js:74:96)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1798124400250,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

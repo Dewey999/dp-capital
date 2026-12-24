@@ -1,0 +1,143 @@
+{
+  "seed": 20261224,
+  "orders": [
+    [
+      "p3a",
+      "p3",
+      "p2",
+      "main",
+      "p1",
+      "p3b"
+    ],
+    [
+      "p3",
+      "main",
+      "p3a",
+      "p3b",
+      "p2",
+      "p1"
+    ],
+    [
+      "main",
+      "p3b",
+      "p3",
+      "p1",
+      "p3a",
+      "p2"
+    ],
+    [
+      "p1",
+      "p2",
+      "p3b",
+      "p3a",
+      "main",
+      "p3"
+    ],
+    [
+      "p2",
+      "p3a",
+      "p1",
+      "p3",
+      "p3b",
+      "main"
+    ],
+    [
+      "p3b",
+      "p1",
+      "main",
+      "p2",
+      "p3",
+      "p3a"
+    ]
+  ],
+  "builds": {
+    "main": {
+      "ref": "cfd94a894113f879f390e5ab47fd94e3e2fc0492",
+      "sha256": {
+        "index.html": "aa9f9a03eee1c9fbac6d3467962cca653035307518fcef23e8442c4062ad1850",
+        "assets/js/market-intelligence.js": "32866ca3b6990f982f55484777d9fd706344ee5b0e14b09216dd4bec6c20c0c0",
+        "assets/js/price-chart.js": "939656e069b892768b769aba19293e44fc8b4a5a8e2a4b32d38bee66fa9b86c8",
+        "assets/js/exchange-calendar.js": "6d0b3ed2182bfa254c3ed9ebcaa726f694cda74001b8eca169c527ed1e6a7e25",
+        "assets/js/journal.js": "66c1eb167d3af9be8a15be6f46a50e64ebe53fceed8c1d38c96584dec9906387",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "analysis-worker-refactor.js": "91fb4519bc045f640da9ea16ba5d7d089d38d39c01ab6b709f32400acf078ffb",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+      }
+    },
+    "p1": {
+      "ref": "ad7d0f20e9dc7f43bd538052fecde1b544ebfb7e",
+      "sha256": {
+        "index.html": "025db1062a730d210bf74262d0006b3ab3752e59ecdb683493c2c158ee7fd2c3",
+        "assets/js/market-intelligence.js": "8a15162abb86568b54a29d7da71db6b76e40942ef01593f3836c5c127a291ce0",
+        "assets/js/price-chart.js": "e52f6dd72cd6a200cbc9ce7aed3cdb232d94fd5216900a2d75e47cabdebaf2bb",
+        "assets/js/exchange-calendar.js": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+        "assets/js/journal.js": "be6a3d88f75f146145ab4e3c884977857d9e5bb9ab760d7eac63b8bf42daedb4",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "analysis-worker-refactor.js": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+      }
+    },
+    "p2": {
+      "ref": "98d73c400ac5da4ca5106488bef8cc2ece130dfa",
+      "sha256": {
+        "index.html": "a08ba5debc68c954f6fff318012660ec5f264d8a0b33ea27a10c1825d8a61344",
+        "assets/js/market-intelligence.js": "31aa1a0a35572ea892003a4799450e9acf5ca7908dcd7bc65cacd3b7d0325a49",
+        "assets/js/price-chart.js": "2b679c0fa977e32f7cd05d048cf48d86fc3c2e45f9bf30bfad229e8909058d2e",
+        "assets/js/exchange-calendar.js": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+        "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "analysis-worker-refactor.js": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+      }
+    },
+    "p3": {
+      "ref": "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325",
+      "sha256": {
+        "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+        "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+        "assets/js/price-chart.js": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+        "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+      }
+    },
+    "p3a": {
+      "ref": "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325",
+      "sha256": {
+        "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+        "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+        "assets/js/price-chart.js": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+        "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+      }
+    },
+    "p3b": {
+      "ref": "9e1e30430e9832a326c74c6ed5cbf5dec9fa9325",
+      "sha256": {
+        "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+        "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+        "assets/js/price-chart.js": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+        "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "assets/js/account-and-watchlist.js": "2142fe12293a3fce432eb7aa77358425e144f976f868ed61d1339b8968dcf849",
+        "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+        "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+        "client-services.js": "3f58f1bd4e847671fe645884cf5cb298399fad0f01a2c1d45a7ed4d662ae55ba"
+      }
+    }
+  },
+  "profile": false,
+  "startupOnly": false,
+  "fixture": "fixed synthetic auth/RTDB and provider, disjoint COLD1 750 rows, COLD2 210 rows, cached return, no stream",
+  "browser": "chrome-headless-shell"
+}

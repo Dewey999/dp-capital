@@ -1,0 +1,75 @@
+Passed 13 managed vault cases
+✔ account vault management lifecycle (188.901674ms)
+✔ rotate raw or saved Finnhub credentials during shared token lookup: obsolete request never dispatches, current request dispatches once (57.180263ms)
+✔ Alpaca generation changes suppress obsolete request dispatch but preserve current independent Finnhub path (9.181042ms)
+✔ account switch, signout and already-dispatched response retain existing isolation (27.796419ms)
+✔ obsolete failed startup sibling may not erase current credential or account poll cooldown (36.535612ms)
+✔ current startup sibling failure only clears its own timestamp, not a newer successful dispatch (2.814469ms)
+✔ same-clock concurrent startup attempts never let a failed sibling erase a shared/current cooldown; unique failed attempt still retries (10.996032ms)
+✔ late mandatory verification success cannot move a newer poll timestamp backwards (2.710136ms)
+✔ concurrent provider auth shares only an in-flight lookup for the same user (2.575027ms)
+✔ saved Finnhub REST and relay overlap, but no subscriptions or connected status precede REST success (3.636959ms)
+✔ failed REST closes the prewarmed relay without subscribing or reporting connected (2.492195ms)
+✔ device/session keys do not open their direct WebSocket before REST verification (1.086578ms)
+✔ saved startup verifies SPY separately while requesting every ticker once (1.619562ms)
+✔ saved startup preserves all thirty ticker slots and device mode keeps existing batching (1.787329ms)
+✔ verified Alpaca starts snapshot scheduler immediately, never before Finnhub or on failed validation (1.723941ms)
+✔ connection descriptions are separate from status-pulse pseudo-elements (5.182652ms)
+✔ validated history renders without waiting for a slow quote; the late quote fills in without reloading history (21.295518ms)
+✔ pending shared quote batch does not block history or start a duplicate quote (7.225296ms)
+✔ superseded credentials/account cannot publish the late quote (8.58772ms)
+✔ abort propagates to the background quote even when chart already loaded (107.007403ms)
+✔ quote failure does not clear valid history (3.103814ms)
+{
+  "passed": 9,
+  "checks": [
+    "selection begins before poll: one WXYZ call, exact accepted quote and successful cooldown",
+    "selection begins and succeeds before poll: one WXYZ call",
+    "poll before selection missing quote: one WXYZ call, correct selected price",
+    "poll before selection stale baseline: one WXYZ call, correct selected price",
+    "selection network failure: no false cooldown, fallback runs",
+    "invalid provider payload: no false cooldown, fallback runs",
+    "cancel: old selected response ignored, fallback does not wait on stale flight",
+    "invalidate: old selected response ignored, fallback does not wait on stale flight",
+    "stream epoch changed: old selected in-flight guard no longer blocks current fallback"
+  ]
+}
+✔ selected and fallback quote work deduplicates both orders; failed, invalid, stale and aborted selection leaves fallback available (37.023529ms)
+✔ missing selected quote is not queued behind unrelated polls, and only waits for its own batch (40.70138ms)
+✔ rejected, mismatched and invalidated quotes never bypass canonical validation into the selected view (43.463439ms)
+✔ selected requests respect provider rate limit responses, HTTP errors and the shared rolling symbol budget (8.884375ms)
+✔ a new selection never waits on a previous account, credential generation or stream epoch batch (36.222641ms)
+✔ actual fallback dispatch and accepted selected quote release startup sibling cleanup ownership at exact same timestamp (0.805344ms)
+✔ SIP streams all watch symbols, preserves newer trades and isolates analytical quotes (14.703594ms)
+✔ vault rejects stale, future, mismatched and non-SIP data and accepts newer Finnhub per ticker (7.096276ms)
+✔ failed SIP access backs off while Finnhub remains available and switching feeds resets backoff (3.78106ms)
+✔ no overlapping snapshots or publication after teardown (1.785186ms)
+✔ snapshots skip fresh SPCX and poll quiet SPY again after the server cache window (2.394952ms)
+✔ wrapped provider denial backs off and only exposes a safe reason (1.106688ms)
+✔ per-row diagnostics distinguish missing, delayed, and superseded snapshots (2.166947ms)
+✔ IEX fills quiet watchlist rows, preserves Finnhub baseline and yields on a timestamp tie (2.113188ms)
+✔ IEX never replaces fresh Finnhub during a pending request (4.536021ms)
+✔ IEX rejects other feeds, stale data, clock skew and older trades (9.210576ms)
+✔ a fresh trade can use a same-session snapshot close without adopting an older price (1.953974ms)
+✔ an IEX close survives a switch back to a Finnhub trade and yields to the Finnhub close (1.892363ms)
+✔ missing or untrusted previous closes never manufacture change values (28.885174ms)
+REST fallback replay 5 symbols: {"base":{"firstMax":60000,"firstMin":60000,"maxGap":60000,"medianGap":60000,"covered":5,"requests":25},"next":{"firstMax":15000,"firstMin":9000,"maxGap":15000,"medianGap":9000,"covered":5,"requests":164}}
+REST fallback replay 25 symbols: {"base":{"firstMax":66000,"firstMin":60000,"maxGap":66000,"medianGap":60000,"covered":25,"requests":112},"next":{"firstMax":60000,"firstMin":15000,"maxGap":60000,"medianGap":39000,"covered":25,"requests":180}}
+Synthetic socket scheduling, excludes DOM paint: [{"watchlistScheduleMs":16,"marketEventMs":80},{"watchlistScheduleMs":4,"marketEventMs":80}]
+✔ recent REST is not a streaming signal; healthy trades suppress redundant polls (8.017331ms)
+✔ startup missing and forced quotes preserve prior planner caps (1.247385ms)
+✔ synthetic five-minute fallback replay: budget and fairness (16882.737628ms)
+✔ actual socket-to-watchlist scheduling baseline versus candidate; chart notification remains coalesced (4077.60607ms)
+✔ older and same-time REST cannot replace a stream price, but previous close can update (6.875622ms)
+✔ queued trades from disconnected sockets cannot publish, and removed symbols are ignored (2.405665ms)
+✔ subscription repair requires recent REST evidence, only affects stale symbol, and is bounded (3.190515ms)
+✔ one quiet ticker gets fallback independently of position and healthy peers (2.9434ms)
+✔ early repair requires trading after subscription and respects 90s cooldown (1.157671ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 49
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22443.121273

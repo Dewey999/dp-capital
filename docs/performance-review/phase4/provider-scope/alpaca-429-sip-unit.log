@@ -1,0 +1,21 @@
+✔ SIP streams all watch symbols, preserves newer trades and isolates analytical quotes (8.656194ms)
+✔ vault rejects stale, future, mismatched and non-SIP data and accepts newer Finnhub per ticker (3.274799ms)
+✔ failed SIP access backs off while Finnhub remains available and switching feeds resets backoff (1.005853ms)
+✔ no overlapping snapshots or publication after teardown (0.788493ms)
+✔ snapshots skip fresh SPCX and poll quiet SPY again after the server cache window (0.831696ms)
+✔ wrapped provider denial backs off and only exposes a safe reason (0.676678ms)
+✔ per-row diagnostics distinguish missing, delayed, and superseded snapshots (0.57658ms)
+✔ IEX fills quiet watchlist rows, preserves Finnhub baseline and yields on a timestamp tie (0.838056ms)
+✔ IEX never replaces fresh Finnhub during a pending request (0.59643ms)
+✔ IEX rejects other feeds, stale data, clock skew and older trades (0.964442ms)
+✔ a fresh trade can use a same-session snapshot close without adopting an older price (0.702175ms)
+✔ an IEX close survives a switch back to a Finnhub trade and yields to the Finnhub close (1.357492ms)
+✔ missing or untrusted previous closes never manufacture change values (0.837184ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 183.301738

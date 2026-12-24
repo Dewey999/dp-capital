@@ -1,0 +1,33 @@
+✔ rotate raw or saved Finnhub credentials during shared token lookup: obsolete request never dispatches, current request dispatches once (14.73119ms)
+✔ Alpaca generation changes suppress obsolete request dispatch but preserve current independent Finnhub path (14.422296ms)
+✔ account switch, signout and already-dispatched response retain existing isolation (15.499432ms)
+✔ obsolete failed startup sibling may not erase current credential or account poll cooldown (5.576514ms)
+✔ current startup sibling failure only clears its own timestamp, not a newer successful dispatch (1.399742ms)
+✖ same-clock concurrent startup attempts never let a failed sibling erase a shared/current cooldown; unique failed attempt still retries (2.407296ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 652.801964
+
+✖ failing tests:
+
+test at tests/unit/test-provider-stale-scope.js:78:1
+✖ same-clock concurrent startup attempts never let a failed sibling erase a shared/current cooldown; unique failed attempt still retries (2.407296ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/c3999e5d50fe/terminal-network-phase4/tests/unit/test-provider-stale-scope.js:81:161)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
