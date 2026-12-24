@@ -1,7 +1,7 @@
 {
-  "version": "20261224.204204.897",
+  "version": "20261224.205422.249",
   "notes": [
-    "Software Update now shows the release date. Hover over it for the full build ID."
+    "Stock searches show pending valuations and retry temporary earnings, market cap and P/E failures."
   ],
-  "fingerprint": "1adcf4cbc473c9b4623c3a85dba8886ba501ef9f3ec87f960eff9ded08296c4c"
+  "fingerprint": "caedc8520b8a7c940833f9f32a5d3e4259324e69c08e5d17d42a80818a617934"
 }
