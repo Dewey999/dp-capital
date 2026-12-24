@@ -1,7 +1,7 @@
 {
-  "version": "20261224.201359.760",
+  "version": "20261224.202207.830",
   "notes": [
-    "Keep market cap and trailing P/E consistent during retries and synchronize upcoming earnings dates across views."
+    "Retry temporary earnings and valuation failures sooner while keeping rate-limit and repeated failure backoff."
   ],
-  "fingerprint": "5d2103fd46b5dd665c9a9bbde9a6947e81e061a398d1a76d9fe32eb37196096a"
+  "fingerprint": "b456780f0a2f607f529c4d623b62a368a86c6b5b4771c98a083dd4bda1fc615b"
 }
