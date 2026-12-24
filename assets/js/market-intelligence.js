@@ -314,7 +314,15 @@ function dpRenderHeaderEarnings(ticker){
   else{const days=(Date.parse(e.date)-Date.parse(v909NYDay()))/86400000,parts=[days===0?'Today':days+' days',earnTiming[e.hour]].filter(Boolean);show(earnDate(e.date),[...parts,'Estimated'].join(' · '),[...parts,'Finnhub estimate'].join(' · '));}
  };
  paint();
- if(host._earnEntry!==entry){host._earnEntry=entry;entry.promise.then(paint,paint);}
+ if(host._earnEntry!==entry){
+  host._earnEntry=entry;
+  const sync=()=>{
+   if(host._earnEntry!==entry||dpUpcomingKey(ticker)!==key)return;
+   paint();
+   if(fiReady&&fiLiveOK()&&earnStock.ticker===ticker)earnPaintUpcoming(earnScopedData(),entry.status==='loading');
+  };
+  sync();entry.promise.then(sync,sync);
+ }
 }
 function dpHighlightSelectedTicker(ticker){
  const identity=document.getElementById('dpStockIdentity');if(!identity)return;
@@ -342,6 +350,11 @@ function dpValPaint(data){
  $('dpValCap').title=cap==='N/A'?'Finnhub market capitalization unavailable':'Finnhub USD market capitalization · cached provider snapshot';
  $('dpValTrailing').title=trailing==='N/A'?'Positive trailing P/E unavailable':'Finnhub · '+basis+' · cached provider snapshot';
 }
+// Both surfaces retain a partial snapshot only during its bounded retry window.
+function dpValVisible(entry,now){
+ const age=now-entry.at;
+ return age>=0&&age<(entry.retry?300000:entry.ttl)?entry.data:null;
+}
 function dpRenderValuation(ticker){
  const host=$('dpValuation');if(!host)return;
  const scope=authorized&&sameUser(activeUid)&&dpHasFinn()?JSON.stringify([activeUid,dpCredentialGeneration]):'';
@@ -354,7 +367,7 @@ function dpRenderValuation(ticker){
  const old=dpValCache.get(ticker),now=Date.now();
  if(old&&now>=old.at&&now-old.at<old.ttl){dpValPaint(old.data);return;}
  const retry=old?.retry && now>=old.at;
- dpValPaint(retry?old.data:null);
+ dpValPaint(old?dpValVisible(old,now):null);
  if(dpValFlight||marketBusy||app.hidden)return;
  const controller=new AbortController(),flight={ticker,controller,timer:null};
  dpValFlight=flight;
@@ -372,7 +385,7 @@ function dpRenderValuation(ticker){
   const failed=!data||data.retryable===true;
   const schedule=failed&&!retry;
   if(failed)ttl=schedule?60000:300000;
-  if(retry&&!data)data=old.data;
+  if(retry&&!data){const age=Date.now()-old.at;if(age>=0&&age<300000){data=old.data;ttl=300000-age;}}
   dpValFlight=null;dpValCache.delete(ticker);
   const entry={data,ttl,at:Date.now(),retry:schedule};
   dpValCache.set(ticker,entry);
@@ -1526,7 +1539,7 @@ function fiPaintOverview(){
  $('fiChange').className=fiNum(ch)?ch>=0?'pro-pos':'pro-neg':'';
  txt('fiQuoteStamp',qok?'Last reported quote · '+new Date(q.asOf).toLocaleString()+(age>7*86400000?' · stale for valuation':''):'Price unavailable');
  const cache=dpValCache.get(t);
- const v=dpHasFinn()&&dpValScope===JSON.stringify([activeUid,dpCredentialGeneration])&&cache&&Date.now()-cache.at>=0&&Date.now()-cache.at<cache.ttl&&cache.data?.ticker===t&&cache.data?.source==='Finnhub'?cache.data:null;
+ const v=dpHasFinn()&&dpValScope===JSON.stringify([activeUid,dpCredentialGeneration])&&cache?.data?.ticker===t&&cache.data.source==='Finnhub'?dpValVisible(cache,Date.now()):null;
  const cap=fiNum(v?.marketCapUsd)&&v.marketCapUsd>0?v.marketCapUsd:null;
  const peBasis={peTTM:'P/E (TTM)',peExclExtraTTM:'P/E (TTM, excl. extra.)',peBasicExclExtraTTM:'Basic P/E (TTM, excl. extra.)'}[v?.peBasis];
  const pe=fiNum(v?.peTtm)&&v.peTtm>0&&peBasis?v.peTtm:null;
@@ -2916,14 +2929,14 @@ function fiConsensusSource(){
  if(fiSameRender(host,[fiCurrent(),ticker]))return;host.replaceChildren();
  if(ticker==='TSLA'){const a=arLink('https://ir.tesla.com/','Issuer consensus and quarterly disclosures ↗');a.title='Historical issuer-compiled consensus archive; not an estimate for the next quarter. Check period and accounting basis independently.';host.append(a,fiNode('small',' · external archive, no values imported'));}
 }
-function earnRender(loading=false,partial=false) {
-  const scoped=earnScopedData();
-  const today=v909NYDay(),event = scoped.upcoming?.date>=today?scoped.upcoming:undefined;
+function earnPaintUpcoming(scoped,loading){
+  const entry=dpHasFinn()&&earnStock?dpUpcomingCache?.get(dpUpcomingKey(earnStock.ticker)):null;
+  const event=entry?.status==='ready'?entry.event:undefined;
   txt('earnQuarter',event?.quarter && event?.year ? 'Q'+event.quarter+' FY'+event.year : '');
   txt('earnRelease',event ? earnDate(event.date) : '—');
   txt('earnTiming',event ? [earnTiming[event.hour],'Estimated'].filter(Boolean).join(' · ') :
     loading ? 'Checking available dates…' : dpHasFinn() ? 'No date available' : 'Connect Finnhub for dates');
-  const days = event && (Date.parse(event.date)-Date.parse(today))/86400000;
+  const days = event && (Date.parse(event.date)-Date.parse(v909NYDay()))/86400000;
   txt('earnCountdown',Number.isFinite(days) && days >= 0 ? days === 0 ? 'Today' : 'In '+days+(days===1?' day':' days') : '');
   fiConsensusSource();
   for(const [key,id] of [['dilutedEps','Eps'],['revenue','Revenue']]){
@@ -2954,6 +2967,10 @@ function earnRender(loading=false,partial=false) {
       row.insertCell().textContent = Number.isFinite(sameBasis) ? pct(sameBasis) : 'N/A';
     }
   }
+}
+function earnRender(loading=false,partial=false) {
+  const scoped=earnScopedData();
+  earnPaintUpcoming(scoped,loading);
   txt('earnLoadStatus',loading ? 'Loading earnings data…' : partial ? 'Some provider data is unavailable.' : '');
   // Source rows and all disclosure writes share this render's actual loading
   // state. Paint the historical consensus canvas after those DOM writes so

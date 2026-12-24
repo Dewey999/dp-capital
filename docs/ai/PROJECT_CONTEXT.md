@@ -149,3 +149,6 @@ Company panel (2026-12-24, pending release). Financials shows the shared period 
 Company panel styling (2026-12-24, approved for release). The navy drag header, blue divider, panel shadow and tinted earnings card distinguish the floating panel from the chart in both modes.
 
 Dashboard overview cards show quotes without mini charts. The reference price shares the chart header with the inspection readout. The session badge retains local time and exposes the countdown on hover.
+
+## 2026-12-24 selected stock refresh candidate
+The header and overview share the same five-minute maximum partial valuation retry window. Upcoming estimates follow the header cache by user, credential generation, New York day and ticker.
