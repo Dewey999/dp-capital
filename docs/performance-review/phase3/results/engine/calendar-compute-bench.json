@@ -1,0 +1,920 @@
+{
+  "scope": "Fresh Node VM JS contexts, fixed clock, synthetic 750 completed daily bars, identical engine bytes. Cold calendar measures expectedCompleted(now,1) followed by expectedCompleted(now,750); coldSnapshot is first direct technicalSnapshot against that synthetic 750-bar input, no backtest. Context creation/source parse outside timed interval. Not provider/browser/network/worker startup latency. Four arms matched in 24 interleaved blocks randomized by fixed seed. Empirical nearest-rank p95, p99 withheld n<100; paired block bootstrap intervals descriptive.",
+  "sourceSHA256": {
+    "production": "6d0b3ed2182bfa254c3ed9ebcaa726f694cda74001b8eca169c527ed1e6a7e25",
+    "phase1": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+    "phase2": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+    "phase3": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243"
+  },
+  "engineSHA256": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+  "summary": {
+    "coldCalendar": {
+      "production": {
+        "n": 24,
+        "median": 50.69984049999994,
+        "p95": 126.59613999999965,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": -3.3601110000008703,
+        "paired95IntervalVsPhase2": [
+          -9.12532900000042,
+          5.457206999999471
+        ]
+      },
+      "phase1": {
+        "n": 24,
+        "median": 41.1827774999997,
+        "p95": 92.30163400000038,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": -4.843720500000018,
+        "paired95IntervalVsPhase2": [
+          -18.015964000000167,
+          2.825591999999233
+        ]
+      },
+      "phase2": {
+        "n": 24,
+        "median": 54.51375699999949,
+        "p95": 113.8208910000003,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": 0,
+        "paired95IntervalVsPhase2": [
+          0,
+          0
+        ]
+      },
+      "phase3": {
+        "n": 24,
+        "median": 7.711050000000796,
+        "p95": 31.80289300000004,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": -39.58448550000048,
+        "paired95IntervalVsPhase2": [
+          -54.74768199999744,
+          -34.60037700000066
+        ]
+      }
+    },
+    "warmCalendar": {
+      "production": {
+        "n": 24,
+        "median": 12.521348499999476,
+        "p95": 53.591112999999496,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": 12.47907049999958,
+        "paired95IntervalVsPhase2": [
+          11.109101000001829,
+          14.784928999999465
+        ]
+      },
+      "phase1": {
+        "n": 24,
+        "median": 0.030064500001572014,
+        "p95": 0.4180349999996906,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": 0.0008860000004915491,
+        "paired95IntervalVsPhase2": [
+          -0.00465699999995195,
+          0.005026999999245163
+        ]
+      },
+      "phase2": {
+        "n": 24,
+        "median": 0.028121500000452215,
+        "p95": 0.0783449999998993,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": 0,
+        "paired95IntervalVsPhase2": [
+          0,
+          0
+        ]
+      },
+      "phase3": {
+        "n": 24,
+        "median": 0.08801450000009936,
+        "p95": 2.1358549999999923,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": 0.05713350000041828,
+        "paired95IntervalVsPhase2": [
+          0.05094500000086555,
+          0.06688800000119954
+        ]
+      }
+    },
+    "coldSnapshot": {
+      "production": {
+        "n": 24,
+        "median": 113.53056550000065,
+        "p95": 257.78845500000034,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": 24.392853500001365,
+        "paired95IntervalVsPhase2": [
+          17.8869739999991,
+          35.42834200000016
+        ]
+      },
+      "phase1": {
+        "n": 24,
+        "median": 86.75952400000017,
+        "p95": 179.38653999999997,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": 4.099665499999901,
+        "paired95IntervalVsPhase2": [
+          -12.206184999999095,
+          14.713223000000653
+        ]
+      },
+      "phase2": {
+        "n": 24,
+        "median": 88.28347650000069,
+        "p95": 160.77726499999972,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": 0,
+        "paired95IntervalVsPhase2": [
+          0,
+          0
+        ]
+      },
+      "phase3": {
+        "n": 24,
+        "median": 50.25890999999956,
+        "p95": 320.3205619999999,
+        "p99": null,
+        "pairedMedianDifferenceVsPhase2": -35.83808000000067,
+        "paired95IntervalVsPhase2": [
+          -41.44568000000072,
+          -29.727011000000857
+        ]
+      }
+    }
+  },
+  "all": [
+    {
+      "block": 0,
+      "now": 1780932600000,
+      "order": [
+        "production",
+        "phase1",
+        "phase3",
+        "phase2"
+      ],
+      "measures": {
+        "production": {
+          "coldCalendar": 44.944885,
+          "warmCalendar": 10.968046999999956,
+          "coldSnapshot": 107.15092100000004
+        },
+        "phase1": {
+          "coldCalendar": 57.80154499999992,
+          "warmCalendar": 0.028001000000017484,
+          "coldSnapshot": 100.97656600000005
+        },
+        "phase3": {
+          "coldCalendar": 148.24775399999987,
+          "warmCalendar": 2.1358549999999923,
+          "coldSnapshot": 320.3205619999999
+        },
+        "phase2": {
+          "coldCalendar": 73.91059500000006,
+          "warmCalendar": 0.02995399999986148,
+          "coldSnapshot": 139.6307609999999
+        }
+      }
+    },
+    {
+      "block": 1,
+      "now": 1793653199999,
+      "order": [
+        "phase2",
+        "phase1",
+        "phase3",
+        "production"
+      ],
+      "measures": {
+        "phase2": {
+          "coldCalendar": 56.22659599999997,
+          "warmCalendar": 0.023613999999952284,
+          "coldSnapshot": 105.53038100000003
+        },
+        "phase1": {
+          "coldCalendar": 84.30578300000002,
+          "warmCalendar": 0.04286400000000867,
+          "coldSnapshot": 82.66383100000007
+        },
+        "phase3": {
+          "coldCalendar": 4.383686000000125,
+          "warmCalendar": 0.07462000000009539,
+          "coldSnapshot": 70.6321109999999
+        },
+        "production": {
+          "coldCalendar": 234.48789399999987,
+          "warmCalendar": 34.518810999999914,
+          "coldSnapshot": 257.78845500000034
+        }
+      }
+    },
+    {
+      "block": 2,
+      "now": 1797262200000,
+      "order": [
+        "phase2",
+        "phase1",
+        "phase3",
+        "production"
+      ],
+      "measures": {
+        "phase2": {
+          "coldCalendar": 129.63113500000009,
+          "warmCalendar": 0.030925999999908527,
+          "coldSnapshot": 126.17218099999991
+        },
+        "phase1": {
+          "coldCalendar": 92.30163400000038,
+          "warmCalendar": 0.026268999999956577,
+          "coldSnapshot": 179.38653999999997
+        },
+        "phase3": {
+          "coldCalendar": 10.696402999999918,
+          "warmCalendar": 0.08050900000034744,
+          "coldSnapshot": 436.08660299999974
+        },
+        "production": {
+          "coldCalendar": 73.80873900000006,
+          "warmCalendar": 28.647675000000163,
+          "coldSnapshot": 161.60052300000007
+        }
+      }
+    },
+    {
+      "block": 3,
+      "now": 1798135199999,
+      "order": [
+        "phase1",
+        "production",
+        "phase3",
+        "phase2"
+      ],
+      "measures": {
+        "phase1": {
+          "coldCalendar": 133.37036199999966,
+          "warmCalendar": 0.025947999999971216,
+          "coldSnapshot": 187.71923700000025
+        },
+        "production": {
+          "coldCalendar": 110.88206300000002,
+          "warmCalendar": 76.8019890000005,
+          "coldSnapshot": 244.65928900000017
+        },
+        "phase3": {
+          "coldCalendar": 16.588329000000158,
+          "warmCalendar": 0.07604200000059791,
+          "coldSnapshot": 91.27065399999992
+        },
+        "phase2": {
+          "coldCalendar": 103.06156699999974,
+          "warmCalendar": 0.02509699999973236,
+          "coldSnapshot": 97.29105600000003
+        }
+      }
+    },
+    {
+      "block": 4,
+      "now": 1798135200000,
+      "order": [
+        "phase1",
+        "phase2",
+        "phase3",
+        "production"
+      ],
+      "measures": {
+        "phase1": {
+          "coldCalendar": 39.34759800000029,
+          "warmCalendar": 0.038276000000223576,
+          "coldSnapshot": 80.59138799999982
+        },
+        "phase2": {
+          "coldCalendar": 82.59790299999986,
+          "warmCalendar": 0.0783449999998993,
+          "coldSnapshot": 139.35602199999994
+        },
+        "phase3": {
+          "coldCalendar": 18.65633500000058,
+          "warmCalendar": 0.10905000000002474,
+          "coldSnapshot": 84.13346999999976
+        },
+        "production": {
+          "coldCalendar": 51.57047999999941,
+          "warmCalendar": 53.591112999999496,
+          "coldSnapshot": 357.6280089999991
+        }
+      }
+    },
+    {
+      "block": 5,
+      "now": 1798221600000,
+      "order": [
+        "phase2",
+        "production",
+        "phase3",
+        "phase1"
+      ],
+      "measures": {
+        "phase2": {
+          "coldCalendar": 38.77326300000004,
+          "warmCalendar": 0.019810000000688888,
+          "coldSnapshot": 87.27413800000068
+        },
+        "production": {
+          "coldCalendar": 107.98638199999914,
+          "warmCalendar": 14.804739000000154,
+          "coldSnapshot": 121.80140400000073
+        },
+        "phase3": {
+          "coldCalendar": 6.222764000000097,
+          "warmCalendar": 0.07835599999998522,
+          "coldSnapshot": 54.282900000000154
+        },
+        "phase1": {
+          "coldCalendar": 41.598854999999276,
+          "warmCalendar": 0.0275709999996252,
+          "coldSnapshot": 113.3878079999995
+        }
+      }
+    },
+    {
+      "block": 6,
+      "now": 1780932600000,
+      "order": [
+        "production",
+        "phase2",
+        "phase3",
+        "phase1"
+      ],
+      "measures": {
+        "production": {
+          "coldCalendar": 81.28027600000041,
+          "warmCalendar": 32.83216300000004,
+          "coldSnapshot": 119.64816200000041
+        },
+        "phase2": {
+          "coldCalendar": 66.57097899999917,
+          "warmCalendar": 0.026488999999855878,
+          "coldSnapshot": 160.77726499999972
+        },
+        "phase3": {
+          "coldCalendar": 31.80289300000004,
+          "warmCalendar": 3.690085000000181,
+          "coldSnapshot": 77.68865100000039
+        },
+        "phase1": {
+          "coldCalendar": 68.34433999999965,
+          "warmCalendar": 0.4180349999996906,
+          "coldSnapshot": 104.96145199999955
+        }
+      }
+    },
+    {
+      "block": 7,
+      "now": 1793653199999,
+      "order": [
+        "phase3",
+        "phase1",
+        "phase2",
+        "production"
+      ],
+      "measures": {
+        "phase3": {
+          "coldCalendar": 13.537502000000131,
+          "warmCalendar": 0.1400260000000344,
+          "coldSnapshot": 58.43855600000006
+        },
+        "phase1": {
+          "coldCalendar": 62.8343789999999,
+          "warmCalendar": 0.03162700000029872,
+          "coldSnapshot": 108.68995900000027
+        },
+        "phase2": {
+          "coldCalendar": 113.8208910000003,
+          "warmCalendar": 0.05711499999961234,
+          "coldSnapshot": 960.2134329999999
+        },
+        "production": {
+          "coldCalendar": 126.59613999999965,
+          "warmCalendar": 12.445133999999598,
+          "coldSnapshot": 194.11972100000094
+        }
+      }
+    },
+    {
+      "block": 8,
+      "now": 1797262200000,
+      "order": [
+        "production",
+        "phase3",
+        "phase2",
+        "phase1"
+      ],
+      "measures": {
+        "production": {
+          "coldCalendar": 67.56136100000003,
+          "warmCalendar": 13.153968000000532,
+          "coldSnapshot": 98.06495499999983
+        },
+        "phase3": {
+          "coldCalendar": 4.368873999999778,
+          "warmCalendar": 0.07257700000081968,
+          "coldSnapshot": 37.85928299999978
+        },
+        "phase2": {
+          "coldCalendar": 62.10415400000056,
+          "warmCalendar": 0.07580099999904633,
+          "coldSnapshot": 95.9018500000002
+        },
+        "phase1": {
+          "coldCalendar": 60.270893999999316,
+          "warmCalendar": 0.05863699999827077,
+          "coldSnapshot": 170.4435859999994
+        }
+      }
+    },
+    {
+      "block": 9,
+      "now": 1798135199999,
+      "order": [
+        "phase1",
+        "production",
+        "phase2",
+        "phase3"
+      ],
+      "measures": {
+        "phase1": {
+          "coldCalendar": 54.50156199999947,
+          "warmCalendar": 0.02811199999996461,
+          "coldSnapshot": 114.69590699999935
+        },
+        "production": {
+          "coldCalendar": 38.80476099999942,
+          "warmCalendar": 7.655624999999418,
+          "coldSnapshot": 84.89797900000121
+        },
+        "phase2": {
+          "coldCalendar": 36.5221279999987,
+          "warmCalendar": 0.03549299999940558,
+          "coldSnapshot": 64.35239000000001
+        },
+        "phase3": {
+          "coldCalendar": 4.998836999999185,
+          "warmCalendar": 0.07901700000002165,
+          "coldSnapshot": 48.66049000000021
+        }
+      }
+    },
+    {
+      "block": 10,
+      "now": 1798135200000,
+      "order": [
+        "phase3",
+        "production",
+        "phase1",
+        "phase2"
+      ],
+      "measures": {
+        "phase3": {
+          "coldCalendar": 4.27514599999995,
+          "warmCalendar": 0.0718059999999241,
+          "coldSnapshot": 31.603853999999046
+        },
+        "production": {
+          "coldCalendar": 49.82920100000047,
+          "warmCalendar": 7.399096999999529,
+          "coldSnapshot": 176.59128599999895
+        },
+        "phase1": {
+          "coldCalendar": 39.97335100000055,
+          "warmCalendar": 0.028082000000722473,
+          "coldSnapshot": 69.82531099999869
+        },
+        "phase2": {
+          "coldCalendar": 36.32722599999943,
+          "warmCalendar": 0.029443000001265318,
+          "coldSnapshot": 73.04953399999977
+        }
+      }
+    },
+    {
+      "block": 11,
+      "now": 1798221600000,
+      "order": [
+        "phase3",
+        "production",
+        "phase2",
+        "phase1"
+      ],
+      "measures": {
+        "phase3": {
+          "coldCalendar": 27.187289999999848,
+          "warmCalendar": 0.0848150000001624,
+          "coldSnapshot": 36.60836999999992
+        },
+        "production": {
+          "coldCalendar": 52.51991300000009,
+          "warmCalendar": 12.597562999999354,
+          "coldSnapshot": 92.76220600000124
+        },
+        "phase2": {
+          "coldCalendar": 52.800917999999,
+          "warmCalendar": 0.027441000000180793,
+          "coldSnapshot": 76.14199399999961
+        },
+        "phase1": {
+          "coldCalendar": 33.79128599999967,
+          "warmCalendar": 0.028362000000925036,
+          "coldSnapshot": 90.85521700000027
+        }
+      }
+    },
+    {
+      "block": 12,
+      "now": 1780932600000,
+      "order": [
+        "phase2",
+        "production",
+        "phase3",
+        "phase1"
+      ],
+      "measures": {
+        "phase2": {
+          "coldCalendar": 41.983250999999655,
+          "warmCalendar": 0.027079999999841675,
+          "coldSnapshot": 77.9357799999998
+        },
+        "production": {
+          "coldCalendar": 37.5940470000005,
+          "warmCalendar": 13.157428000000436,
+          "coldSnapshot": 100.36148800000046
+        },
+        "phase3": {
+          "coldCalendar": 7.382873999998992,
+          "warmCalendar": 0.09121400000003632,
+          "coldSnapshot": 40.02060999999958
+        },
+        "phase1": {
+          "coldCalendar": 53.17326200000025,
+          "warmCalendar": 0.026518999999098014,
+          "coldSnapshot": 91.6901170000001
+        }
+      }
+    },
+    {
+      "block": 13,
+      "now": 1793653199999,
+      "order": [
+        "production",
+        "phase3",
+        "phase2",
+        "phase1"
+      ],
+      "measures": {
+        "production": {
+          "coldCalendar": 31.346480000000156,
+          "warmCalendar": 11.682499999998981,
+          "coldSnapshot": 86.21824299999935
+        },
+        "phase3": {
+          "coldCalendar": 4.647925999999643,
+          "warmCalendar": 0.1027219999996305,
+          "coldSnapshot": 38.08673799999997
+        },
+        "phase2": {
+          "coldCalendar": 33.64092900000105,
+          "warmCalendar": 0.03424999999879219,
+          "coldSnapshot": 67.81374900000083
+        },
+        "phase1": {
+          "coldCalendar": 37.65354400000069,
+          "warmCalendar": 0.024145999999745982,
+          "coldSnapshot": 65.49318499999936
+        }
+      }
+    },
+    {
+      "block": 14,
+      "now": 1797262200000,
+      "order": [
+        "phase2",
+        "phase1",
+        "production",
+        "phase3"
+      ],
+      "measures": {
+        "phase2": {
+          "coldCalendar": 43.9800209999994,
+          "warmCalendar": 0.026439000001118984,
+          "coldSnapshot": 71.02320000000145
+        },
+        "phase1": {
+          "coldCalendar": 37.51463999999942,
+          "warmCalendar": 0.028981999999814434,
+          "coldSnapshot": 62.53258499999902
+        },
+        "production": {
+          "coldCalendar": 32.15527699999984,
+          "warmCalendar": 16.019242000000304,
+          "coldSnapshot": 78.51030700000047
+        },
+        "phase3": {
+          "coldCalendar": 9.298584000000119,
+          "warmCalendar": 0.10159000000021479,
+          "coldSnapshot": 27.12724200000048
+        }
+      }
+    },
+    {
+      "block": 15,
+      "now": 1798135199999,
+      "order": [
+        "phase3",
+        "phase2",
+        "phase1",
+        "production"
+      ],
+      "measures": {
+        "phase3": {
+          "coldCalendar": 4.042934000000969,
+          "warmCalendar": 0.06387399999948684,
+          "coldSnapshot": 28.543206000000282
+        },
+        "phase2": {
+          "coldCalendar": 46.035869000001185,
+          "warmCalendar": 0.02697000000080152,
+          "coldSnapshot": 60.15063700000064
+        },
+        "phase1": {
+          "coldCalendar": 35.14264700000058,
+          "warmCalendar": 0.8010099999992235,
+          "coldSnapshot": 75.24594900000011
+        },
+        "production": {
+          "coldCalendar": 36.910540000000765,
+          "warmCalendar": 10.315136000001075,
+          "coldSnapshot": 78.03761099999974
+        }
+      }
+    },
+    {
+      "block": 16,
+      "now": 1798135200000,
+      "order": [
+        "production",
+        "phase3",
+        "phase1",
+        "phase2"
+      ],
+      "measures": {
+        "production": {
+          "coldCalendar": 33.37577399999827,
+          "warmCalendar": 10.712166000001162,
+          "coldSnapshot": 84.31338800000049
+        },
+        "phase3": {
+          "coldCalendar": 5.767194000000018,
+          "warmCalendar": 0.11573000000134925,
+          "coldSnapshot": 38.27103899999929
+        },
+        "phase1": {
+          "coldCalendar": 34.15752599999905,
+          "warmCalendar": 0.036803999999392545,
+          "coldSnapshot": 63.02371299999868
+        },
+        "phase2": {
+          "coldCalendar": 37.37958599999911,
+          "warmCalendar": 0.0286420000011276,
+          "coldSnapshot": 58.97716000000037
+        }
+      }
+    },
+    {
+      "block": 17,
+      "now": 1798221600000,
+      "order": [
+        "phase2",
+        "production",
+        "phase3",
+        "phase1"
+      ],
+      "measures": {
+        "phase2": {
+          "coldCalendar": 58.7021539999987,
+          "warmCalendar": 0.08649700000023586,
+          "coldSnapshot": 64.61986400000023
+        },
+        "production": {
+          "coldCalendar": 35.99690499999997,
+          "warmCalendar": 7.886655000000246,
+          "coldSnapshot": 89.57795800000167
+        },
+        "phase3": {
+          "coldCalendar": 8.121063000000504,
+          "warmCalendar": 0.13858500000060303,
+          "coldSnapshot": 30.762821000000258
+        },
+        "phase1": {
+          "coldCalendar": 39.29421000000002,
+          "warmCalendar": 0.031476000000111526,
+          "coldSnapshot": 77.66612900000109
+        }
+      }
+    },
+    {
+      "block": 18,
+      "now": 1780932600000,
+      "order": [
+        "production",
+        "phase1",
+        "phase2",
+        "phase3"
+      ],
+      "measures": {
+        "production": {
+          "coldCalendar": 36.64303099999961,
+          "warmCalendar": 13.90983099999903,
+          "coldSnapshot": 129.84191500000088
+        },
+        "phase1": {
+          "coldCalendar": 24.158165000000736,
+          "warmCalendar": 0.040098999999827356,
+          "coldSnapshot": 64.60661199999959
+        },
+        "phase2": {
+          "coldCalendar": 40.41573299999982,
+          "warmCalendar": 0.0335190000005241,
+          "coldSnapshot": 94.73050599999988
+        },
+        "phase3": {
+          "coldCalendar": 4.328240999999252,
+          "warmCalendar": 0.08018799999990733,
+          "coldSnapshot": 24.794182999999975
+        }
+      }
+    },
+    {
+      "block": 19,
+      "now": 1793653199999,
+      "order": [
+        "phase1",
+        "production",
+        "phase3",
+        "phase2"
+      ],
+      "measures": {
+        "phase1": {
+          "coldCalendar": 32.76764199999889,
+          "warmCalendar": 0.025568000000930624,
+          "coldSnapshot": 104.92246700000032
+        },
+        "production": {
+          "coldCalendar": 69.58800499999961,
+          "warmCalendar": 19.54903000000013,
+          "coldSnapshot": 136.39712800000052
+        },
+        "phase3": {
+          "coldCalendar": 12.11792400000013,
+          "warmCalendar": 0.1310940000003029,
+          "coldSnapshot": 74.76113699999951
+        },
+        "phase2": {
+          "coldCalendar": 99.27474099999927,
+          "warmCalendar": 0.054701000000932254,
+          "coldSnapshot": 100.76968899999883
+        }
+      }
+    },
+    {
+      "block": 20,
+      "now": 1797262200000,
+      "order": [
+        "production",
+        "phase2",
+        "phase3",
+        "phase1"
+      ],
+      "measures": {
+        "production": {
+          "coldCalendar": 48.730765999998766,
+          "warmCalendar": 12.237565999999788,
+          "coldSnapshot": 107.41296900000088
+        },
+        "phase2": {
+          "coldCalendar": 51.6782860000003,
+          "warmCalendar": 0.027441000000180793,
+          "coldSnapshot": 83.58535599999959
+        },
+        "phase3": {
+          "coldCalendar": 7.432321999998749,
+          "warmCalendar": 0.09366799999952491,
+          "coldSnapshot": 44.7081560000006
+        },
+        "phase1": {
+          "coldCalendar": 71.76664100000016,
+          "warmCalendar": 0.029734000001553795,
+          "coldSnapshot": 78.50468000000001
+        }
+      }
+    },
+    {
+      "block": 21,
+      "now": 1798135199999,
+      "order": [
+        "phase3",
+        "phase2",
+        "phase1",
+        "production"
+      ],
+      "measures": {
+        "phase3": {
+          "coldCalendar": 10.926668000000063,
+          "warmCalendar": 0.09164500000042608,
+          "coldSnapshot": 52.514924999999494
+        },
+        "phase2": {
+          "coldCalendar": 69.51516199999969,
+          "warmCalendar": 0.024756999999226537,
+          "coldSnapshot": 89.2928150000007
+        },
+        "phase1": {
+          "coldCalendar": 51.499197999999524,
+          "warmCalendar": 0.04742000000078406,
+          "coldSnapshot": 108.2688849999995
+        },
+        "production": {
+          "coldCalendar": 42.48413200000141,
+          "warmCalendar": 11.596064999999726,
+          "coldSnapshot": 125.77887999999984
+        }
+      }
+    },
+    {
+      "block": 22,
+      "now": 1798135200000,
+      "order": [
+        "phase3",
+        "production",
+        "phase2",
+        "phase1"
+      ],
+      "measures": {
+        "phase3": {
+          "coldCalendar": 6.752114999999321,
+          "warmCalendar": 0.08276200000000244,
+          "coldSnapshot": 51.85732999999891
+        },
+        "production": {
+          "coldCalendar": 55.78055900000072,
+          "warmCalendar": 10.368301000000429,
+          "coldSnapshot": 88.54086100000131
+        },
+        "phase2": {
+          "coldCalendar": 43.92815100000007,
+          "warmCalendar": 0.027600999999776832,
+          "coldSnapshot": 101.24280699999872
+        },
+        "phase1": {
+          "coldCalendar": 40.76670000000013,
+          "warmCalendar": 0.030395000001590233,
+          "coldSnapshot": 80.0546600000016
+        }
+      }
+    },
+    {
+      "block": 23,
+      "now": 1798221600000,
+      "order": [
+        "phase3",
+        "production",
+        "phase2",
+        "phase1"
+      ],
+      "measures": {
+        "phase3": {
+          "coldCalendar": 7.989778000002843,
+          "warmCalendar": 0.0835430000006454,
+          "coldSnapshot": 52.66015400000106
+        },
+        "production": {
+          "coldCalendar": 57.19562099999894,
+          "warmCalendar": 11.135751000001619,
+          "coldSnapshot": 120.49821000000156
+        },
+        "phase2": {
+          "coldCalendar": 62.73746000000028,
+          "warmCalendar": 0.026649999999790452,
+          "coldSnapshot": 74.32037199999832
+        },
+        "phase1": {
+          "coldCalendar": 36.091372999999294,
+          "warmCalendar": 0.031676999999035615,
+          "coldSnapshot": 79.64485100000093
+        }
+      }
+    }
+  ]
+}

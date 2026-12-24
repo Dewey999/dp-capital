@@ -1,0 +1,207 @@
+{
+  "scope": "Date-only public calendar, local Git source. Synthetic clock inputs only. No provider data/holdout.",
+  "sourceSHA256": {
+    "production": "6d0b3ed2182bfa254c3ed9ebcaa726f694cda74001b8eca169c527ed1e6a7e25",
+    "phase1": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+    "phase2": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+    "phase3": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243"
+  },
+  "calendarChecks": 1014,
+  "threeWayComparedChecks": 3042,
+  "reverseClockChecks": 507,
+  "defensiveCopyChecks": 302,
+  "metrics": [
+    {
+      "label": "production",
+      "n": 1,
+      "cold": {
+        "formatToParts": 9,
+        "isoString": 15
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 11
+      }
+    },
+    {
+      "label": "phase1",
+      "n": 1,
+      "cold": {
+        "formatToParts": 9,
+        "isoString": 16
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    },
+    {
+      "label": "phase2",
+      "n": 1,
+      "cold": {
+        "formatToParts": 9,
+        "isoString": 16
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    },
+    {
+      "label": "phase3",
+      "n": 1,
+      "cold": {
+        "formatToParts": 5,
+        "isoString": 12
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    },
+    {
+      "label": "production",
+      "n": 61,
+      "cold": {
+        "formatToParts": 249,
+        "isoString": 365
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 241
+      }
+    },
+    {
+      "label": "phase1",
+      "n": 61,
+      "cold": {
+        "formatToParts": 249,
+        "isoString": 366
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    },
+    {
+      "label": "phase2",
+      "n": 61,
+      "cold": {
+        "formatToParts": 249,
+        "isoString": 366
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    },
+    {
+      "label": "phase3",
+      "n": 61,
+      "cold": {
+        "formatToParts": 5,
+        "isoString": 182
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    },
+    {
+      "label": "production",
+      "n": 210,
+      "cold": {
+        "formatToParts": 845,
+        "isoString": 1246
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 824
+      }
+    },
+    {
+      "label": "phase1",
+      "n": 210,
+      "cold": {
+        "formatToParts": 845,
+        "isoString": 1247
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    },
+    {
+      "label": "phase2",
+      "n": 210,
+      "cold": {
+        "formatToParts": 845,
+        "isoString": 1247
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    },
+    {
+      "label": "phase3",
+      "n": 210,
+      "cold": {
+        "formatToParts": 5,
+        "isoString": 616
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    },
+    {
+      "label": "production",
+      "n": 750,
+      "cold": {
+        "formatToParts": 3005,
+        "isoString": 4446
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 2944
+      }
+    },
+    {
+      "label": "phase1",
+      "n": 750,
+      "cold": {
+        "formatToParts": 3005,
+        "isoString": 4447
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    },
+    {
+      "label": "phase2",
+      "n": 750,
+      "cold": {
+        "formatToParts": 3005,
+        "isoString": 4447
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    },
+    {
+      "label": "phase3",
+      "n": 750,
+      "cold": {
+        "formatToParts": 5,
+        "isoString": 2196
+      },
+      "warm": {
+        "formatToParts": 1,
+        "isoString": 1
+      }
+    }
+  ]
+}

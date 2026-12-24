@@ -14,3 +14,6 @@ Repository `Dewey999/dp-capital`, branch `perf/terminal-phase3`. Before experime
 ## Checkpoint structure
 
 All reproducible evidence, official references, source changes and final comparison live on the isolated branch under `docs/performance-review/phase3/` (supporting test scripts in `perf/` or `tests/`). Previous Phase 2 docs remain unchanged. Main and Phase1/2 worktrees pinned for paired replay. End with production GO/NO-GO and a single consolidated owner-dependent validation request if required.
+
+### Early isolated overview witness qualification
+The overview specialist's initial browser witness used intercepted synthetic HTTP/WebSocket and blocked DNS, without independently verified OS-level network namespace. No real account access was reported. Its DOM/control results are retained with that limitation; the integrated browser timing lane uses the stronger disconnected namespace. No retrospective claim of physical isolation for the early witness.

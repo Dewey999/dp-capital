@@ -1,0 +1,12 @@
+{
+  "scopeChanges": 30,
+  "cacheResetAssertions": 30,
+  "lateAbortedResponseRejected": true,
+  "hiddenOwnerReset": true,
+  "maxViewportRows": 25,
+  "maxSelectedRows": 25,
+  "perScopeFlightCountAfterSettlement": 0,
+  "initialListeners": 11,
+  "finalListeners": 11,
+  "providerCalls": 33
+}

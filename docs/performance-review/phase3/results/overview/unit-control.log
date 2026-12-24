@@ -1,0 +1,392 @@
+✖ preserve overview nodes and images on identical layout across resets; reconstruct on actual change (194.343244ms)
+✖ restore the current scoped last-reported cache, never carry old cached quotes through an empty reset (63.603195ms)
+✖ keep failed-logo retry TTL but avoid duplicate loaded or pending images (9.232975ms)
+✖ signed-out bootstrap and logout construct no quote cards or read the account cache, authorized restore is intact (19.759565ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1139.841281
+
+✖ failing tests:
+
+test at tests/unit/test-overview-reset.js:35:1
+✖ preserve overview nodes and images on identical layout across resets; reconstruct on actual change (194.343244ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be reference-equal to "expected":
+  + actual - expected
+  ... Skipped lines
+  
+    <ref *3> El {
+      children: [
+        <ref *2> El {
+          children: [
+            <ref *1> El {
+  ...
+          },
+  +       className: '',
+  -       className: 'dp-flash-alt dp-price-up',
+          dataset: {},
+          hidden: false,
+          parent: [Circular *3],
+          tag: 'strong',
+  +       textContent: '—',
+  -       textContent: '122.00',
+          title: ''
+        },
+        El {
+          children: [],
+          classList: {
+  ...
+          },
+  +       className: 'v902-change',
+  -       className: 'v902-change pro-pos',
+          dataset: {},
+          hidden: false,
+          parent: [Circular *3],
+          tag: 'small',
+  +       textContent: '—',
+  -       textContent: '+22.00% · Day',
+          title: ''
+        },
+        El {
+          children: [],
+          classList: {
+  ...
+          tag: 'small',
+  +       textContent: '',
+  +       title: ''
+  -       textContent: '12/24/2026',
+  -       title: 'Finnhub stock quote 2026-12-24T15:31:00.005Z'
+        }
+      ],
+      classList: {
+        add: [Function: add],
+        remove: [Function: remove],
+  ...
+      dataset: {
+  -     stale: 'false',
+        symbol: 'SPY'
+      },
+      hidden: false,
+      parent: <ref *7> El {
+        children: [
+  +       [Circular *3],
+          <ref *6> El {
+            children: [
+              <ref *5> El {
+                children: [
+                  <ref *4> El {
+  ...
+                    tag: 'b',
+  +                 textContent: 'QQQ',
+  -                 textContent: 'SPY',
+                    title: ''
+                  },
+                  El {
+                    children: [],
+                    classList: {
+  ...
+                    tag: 'small',
+  +                 textContent: 'Index 2',
+  -                 textContent: 'Index',
+                    title: ''
+                  }
+                ],
+                classList: {
+                  add: [Function: add],
+  ...
+            dataset: {
+  +           symbol: 'QQQ'
+  -           symbol: 'SPY'
+            },
+            hidden: false,
+            parent: [Circular *7],
+            tag: 'div',
+            textContent: '',
+  ...
+                    tag: 'b',
+  +                 textContent: 'BTC/USD',
+  -                 textContent: 'QQQ',
+                    title: ''
+                  },
+                  El {
+                    children: [],
+                    classList: {
+  ...
+                    tag: 'small',
+  +                 textContent: 'Coin 1',
+  -                 textContent: 'Index 2',
+                    title: ''
+                  }
+                ],
+                classList: {
+                  add: [Function: add],
+  ...
+            dataset: {
+  +           symbol: 'BTC/USD'
+  -           symbol: 'QQQ'
+            },
+            hidden: false,
+            parent: [Circular *7],
+            tag: 'div',
+            textContent: '',
+  ...
+                        parent: [Circular *11],
+  +                     tag: 'svg',
+  -                     tag: 'img',
+                        textContent: '',
+                        title: ''
+                      }
+                    ],
+                    classList: {
+  ...
+                    tag: 'b',
+  +                 textContent: 'ETH/USD',
+  -                 textContent: 'BTC/USD',
+                    title: ''
+                  },
+                  El {
+                    children: [],
+                    classList: {
+  ...
+                    tag: 'small',
+  +                 textContent: 'Coin 2',
+  -                 textContent: 'Coin 1',
+                    title: ''
+                  }
+                ],
+                classList: {
+                  add: [Function: add],
+  ...
+            dataset: {
+  -           symbol: 'BTC/USD'
+  -         },
+  -         hidden: false,
+  -         parent: [Circular *7],
+  -         tag: 'div',
+  -         textContent: '',
+  -         title: ''
+  -       },
+  -       <ref *16> El {
+  -         children: [
+  -           <ref *15> El {
+  -             children: [
+  -               <ref *14> El {
+  -                 children: [
+  -                   El {
+  -                     children: [],
+  -                     classList: {
+  -                       add: [Function: add],
+  -                       remove: [Function: remove],
+  -                       toggle: [Function: toggle]
+  -                     },
+  -                     className: '',
+  -                     dataset: {},
+  -                     hidden: false,
+  -                     parent: [Circular *14],
+  -                     tag: 'svg',
+  -                     textContent: '',
+  -                     title: ''
+  -                   }
+  -                 ],
+  -                 classList: {
+  -                   add: [Function: add],
+  -                   remove: [Function: remove],
+  -                   toggle: [Function: toggle]
+  -                 },
+  -                 className: 'v908-logo',
+  -                 dataset: {},
+  -                 hidden: false,
+  -                 parent: [Circular *15],
+  -                 tag: 'span',
+  -                 textContent: '',
+  -                 title: ''
+  -               },
+  -               El {
+  -                 children: [],
+  -                 classList: {
+  -                   add: [Function: add],
+  -                   remove: [Function: remove],
+  -                   toggle: [Function: toggle]
+  -                 },
+  -                 className: '',
+  -                 dataset: {},
+  -                 hidden: false,
+  -                 parent: [Circular *15],
+  -                 tag: 'b',
+  -                 textContent: 'ETH/USD',
+  -                 title: ''
+  -               },
+  -               El {
+  -                 children: [],
+  -                 classList: {
+  -                   add: [Function: add],
+  -                   remove: [Function: remove],
+  -                   toggle: [Function: toggle]
+  -                 },
+  -                 className: '',
+  -                 dataset: {},
+  -                 hidden: false,
+  -                 parent: [Circular *15],
+  -                 tag: 'small',
+  -                 textContent: 'Coin 2',
+  -                 title: ''
+  -               }
+  -             ],
+  -             classList: {
+  -               add: [Function: add],
+  -               remove: [Function: remove],
+  -               toggle: [Function: toggle]
+  -             },
+  -             className: 'v904-market-label',
+  -             dataset: {},
+  -             hidden: false,
+  -             parent: [Circular *16],
+  -             tag: 'div',
+  -             textContent: '',
+  -             title: ''
+  -           },
+  -           El {
+  -             children: [],
+  -             classList: {
+  -               add: [Function: add],
+  -               remove: [Function: remove],
+  -               toggle: [Function: toggle]
+  -             },
+  -             className: '',
+  -             dataset: {},
+  -             hidden: false,
+  -             parent: [Circular *16],
+  -             tag: 'strong',
+  -             textContent: '—',
+  -             title: ''
+  -           },
+  -           El {
+  -             children: [],
+  -             classList: {
+  -               add: [Function: add],
+  -               remove: [Function: remove],
+  -               toggle: [Function: toggle]
+  -             },
+  -             className: 'v902-change',
+  -             dataset: {},
+  -             hidden: false,
+  -             parent: [Circular *16],
+  -             tag: 'small',
+  -             textContent: '—',
+  -             title: ''
+  -           },
+  -           El {
+  -             children: [],
+  -             classList: {
+  -               add: [Function: add],
+  -               remove: [Function: remove],
+  -               toggle: [Function: toggle]
+  -             },
+  -             className: 'dp-quote-meta',
+  -             dataset: {},
+  -             hidden: false,
+  -             parent: [Circular *16],
+  -             tag: 'small',
+  -             textContent: '',
+  -             title: ''
+  -           }
+  -         ],
+  -         classList: {
+  -           add: [Function: add],
+  -           remove: [Function: remove],
+  -           toggle: [Function: toggle]
+  -         },
+  -         className: 'pro-stat v904-market-card v103-card',
+  -         dataset: {
+              symbol: 'ETH/USD'
+            },
+            hidden: false,
+            parent: [Circular *7],
+            tag: 'div',
+  ...
+      textContent: '',
+  +   title: ''
+  -   title: 'Finnhub stock quote 2026-12-24T15:31:00.005Z'
+    }
+  
+      at <checkout>/tests/unit/test-overview-reset.js:39:40
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (<checkout>/tests/unit/test-overview-reset.js:39:18)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [El],
+    expected: [El],
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/test-overview-reset.js:46:1
+✖ restore the current scoped last-reported cache, never carry old cached quotes through an empty reset (63.603195ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  12 !== 4
+  
+      at TestContext.<anonymous> (<checkout>/tests/unit/test-overview-reset.js:51:112)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 12,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/test-overview-reset.js:53:1
+✖ keep failed-logo retry TTL but avoid duplicate loaded or pending images (9.232975ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  8 !== 4
+  
+      at TestContext.<anonymous> (<checkout>/tests/unit/test-overview-reset.js:55:37)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/test-overview-reset.js:60:1
+✖ signed-out bootstrap and logout construct no quote cards or read the account cache, authorized restore is intact (19.759565ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  4 !== 0
+  
+      at TestContext.<anonymous> (<checkout>/tests/unit/test-overview-reset.js:61:169)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

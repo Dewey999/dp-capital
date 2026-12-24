@@ -1,0 +1,360 @@
+{
+  "main": {
+    "nCycles": 6,
+    "requestCounts": [
+      1,
+      1
+    ],
+    "retained": {
+      "expected": "$62B|$19B|$1.90|N/A|32.50\u00d7|$40B|$11B|$12.8B",
+      "expectedChart": "Revenue \u00b7 quarterly \u00b7 USD",
+      "expectedBars": "$20B|$26B|$32B|$38B|$44B|$50B|$56B|$62B"
+    },
+    "functionInclusive": {
+      "earnDockAnchor": {
+        "medianCount": 1.0,
+        "medianMs": 0.3499999999185093
+      },
+      "earnPosition": {
+        "medianCount": 1.0,
+        "medianMs": 0.09999999997671694
+      },
+      "earnDefaultPosition": {
+        "medianCount": 1.0,
+        "medianMs": 15.899999999965075
+      },
+      "fiSameRender": {
+        "medianCount": 67.0,
+        "medianMs": 0.05000000004656613
+      },
+      "earnIdentity": {
+        "medianCount": 1.0,
+        "medianMs": 0.04999999998835847
+      },
+      "fiWarmCore": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiClear": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiPaintOverview": {
+        "medianCount": 4.0,
+        "medianMs": 0.34999999997671694
+      },
+      "fiProfit": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiQuarterRows": {
+        "medianCount": 14.0,
+        "medianMs": 0.15000000002328306
+      },
+      "fiBalanceView": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiDraw": {
+        "medianCount": 4.0,
+        "medianMs": 0.49999999994179234
+      },
+      "fiReactionUI": {
+        "medianCount": 4.0,
+        "medianMs": 0.9500000001280569
+      },
+      "earnSourcesRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.3999999999650754
+      },
+      "fiStatementRows": {
+        "medianCount": 4.0,
+        "medianMs": 0.8000000000465661
+      },
+      "fiLatestStatement": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiForeignRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.09999999997671694
+      },
+      "fiForeignQuarterRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiLatestHealth": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiSectorHealth": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiBreakdown": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiList": {
+        "medianCount": 16.0,
+        "medianMs": 0.0
+      },
+      "fiRender": {
+        "medianCount": 4.0,
+        "medianMs": 4.449999999953434
+      },
+      "earnDraw": {
+        "medianCount": 4.0,
+        "medianMs": 0.09999999997671694
+      },
+      "fiFetch": {
+        "medianCount": 1.0,
+        "medianMs": 3.5
+      },
+      "earnRender": {
+        "medianCount": 3.0,
+        "medianMs": 3.5499999999883585
+      },
+      "earnOpen": {
+        "medianCount": 1.0,
+        "medianMs": 28.95000000001164
+      }
+    },
+    "traceRows": [
+      {
+        "cycle": 1,
+        "markSpanMs": 22.505,
+        "Layout": 10.326,
+        "UpdateLayoutTree": 4.475,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      },
+      {
+        "cycle": 2,
+        "markSpanMs": 12.953,
+        "Layout": 5.588,
+        "UpdateLayoutTree": 4.367,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      },
+      {
+        "cycle": 3,
+        "markSpanMs": 159.622,
+        "Layout": 36.369,
+        "UpdateLayoutTree": 59.06,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      },
+      {
+        "cycle": 4,
+        "markSpanMs": 48.71,
+        "Layout": 12.581,
+        "UpdateLayoutTree": 18.764,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      },
+      {
+        "cycle": 5,
+        "markSpanMs": 116.722,
+        "Layout": 17.912,
+        "UpdateLayoutTree": 87.069,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      },
+      {
+        "cycle": 6,
+        "markSpanMs": 33.498,
+        "Layout": 12.798,
+        "UpdateLayoutTree": 10.888,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      }
+    ],
+    "traceMedianMs": {
+      "markSpanMs": 41.104,
+      "Layout": 12.689499999999999,
+      "UpdateLayoutTree": 14.826,
+      "MinorGC": 0.0,
+      "MajorGC": 0.0
+    }
+  },
+  "p2": {
+    "nCycles": 6,
+    "requestCounts": [
+      1,
+      1
+    ],
+    "retained": {
+      "expected": "$62B|$19B|$1.90|N/A|32.50\u00d7|$40B|$11B|$12.8B",
+      "expectedChart": "Revenue \u00b7 quarterly \u00b7 USD",
+      "expectedBars": "$20B|$26B|$32B|$38B|$44B|$50B|$56B|$62B"
+    },
+    "functionInclusive": {
+      "earnDockAnchor": {
+        "medianCount": 1.0,
+        "medianMs": 0.29999999998835847
+      },
+      "earnPosition": {
+        "medianCount": 1.0,
+        "medianMs": 0.09999999997671694
+      },
+      "earnDefaultPosition": {
+        "medianCount": 1.0,
+        "medianMs": 13.25
+      },
+      "fiSameRender": {
+        "medianCount": 67.0,
+        "medianMs": 0.04999999998835847
+      },
+      "earnIdentity": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiWarmCore": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiClear": {
+        "medianCount": 1.0,
+        "medianMs": 0.0
+      },
+      "fiPaintOverview": {
+        "medianCount": 4.0,
+        "medianMs": 0.40000000002328306
+      },
+      "fiProfit": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiQuarterRows": {
+        "medianCount": 14.0,
+        "medianMs": 0.04999999998835847
+      },
+      "fiBalanceView": {
+        "medianCount": 4.0,
+        "medianMs": 0.04999999998835847
+      },
+      "fiDraw": {
+        "medianCount": 4.0,
+        "medianMs": 1.0500000000465661
+      },
+      "fiReactionUI": {
+        "medianCount": 4.0,
+        "medianMs": 0.7500000000582077
+      },
+      "earnSourcesRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.2000000000698492
+      },
+      "fiStatementRows": {
+        "medianCount": 4.0,
+        "medianMs": 0.04999999998835847
+      },
+      "fiLatestStatement": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiForeignRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.09999999997671694
+      },
+      "fiForeignQuarterRender": {
+        "medianCount": 4.0,
+        "medianMs": 0.09999999997671694
+      },
+      "fiLatestHealth": {
+        "medianCount": 4.0,
+        "medianMs": 0.04999999998835847
+      },
+      "fiSectorHealth": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiBreakdown": {
+        "medianCount": 4.0,
+        "medianMs": 0.0
+      },
+      "fiList": {
+        "medianCount": 16.0,
+        "medianMs": 0.04999999998835847
+      },
+      "fiRender": {
+        "medianCount": 4.0,
+        "medianMs": 6.650000000023283
+      },
+      "earnDraw": {
+        "medianCount": 4.0,
+        "medianMs": 0.09999999997671694
+      },
+      "fiFetch": {
+        "medianCount": 1.0,
+        "medianMs": 2.2499999999417923
+      },
+      "earnRender": {
+        "medianCount": 3.0,
+        "medianMs": 5.4500000000116415
+      },
+      "earnOpen": {
+        "medianCount": 1.0,
+        "medianMs": 21.0
+      }
+    },
+    "traceRows": [
+      {
+        "cycle": 1,
+        "markSpanMs": 35.924,
+        "Layout": 12.814,
+        "UpdateLayoutTree": 10.605,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      },
+      {
+        "cycle": 2,
+        "markSpanMs": 28.672,
+        "Layout": 13.462,
+        "UpdateLayoutTree": 9.862,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      },
+      {
+        "cycle": 3,
+        "markSpanMs": 15.19,
+        "Layout": 5.63,
+        "UpdateLayoutTree": 5.211,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      },
+      {
+        "cycle": 4,
+        "markSpanMs": 25.837,
+        "Layout": 6.688,
+        "UpdateLayoutTree": 10.575,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      },
+      {
+        "cycle": 5,
+        "markSpanMs": 16.792,
+        "Layout": 5.455,
+        "UpdateLayoutTree": 5.606,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      },
+      {
+        "cycle": 6,
+        "markSpanMs": 20.529,
+        "Layout": 9.31,
+        "UpdateLayoutTree": 7.605,
+        "MinorGC": 0.0,
+        "MajorGC": 0.0
+      }
+    ],
+    "traceMedianMs": {
+      "markSpanMs": 23.183,
+      "Layout": 7.9990000000000006,
+      "UpdateLayoutTree": 8.7335,
+      "MinorGC": 0.0,
+      "MajorGC": 0.0
+    }
+  }
+}

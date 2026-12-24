@@ -1,0 +1,9 @@
+test_inconsistent_preload (__main__.AssetGate.test_inconsistent_preload) ... ok
+test_matching_keys_do_not_require_unrelated_bumps (__main__.AssetGate.test_matching_keys_do_not_require_unrelated_bumps) ... ok
+test_stale_script_key (__main__.AssetGate.test_stale_script_key) ... ok
+test_stale_transitive_worker_import (__main__.AssetGate.test_stale_transitive_worker_import) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.009s
+
+OK

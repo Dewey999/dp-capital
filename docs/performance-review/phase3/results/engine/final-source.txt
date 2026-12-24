@@ -1,0 +1,17 @@
+Git head 81c46749892a13e36799f9b7c71d1ab686c19be8
+Verified pinned component SHA256
+bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27  <pinned-runtime>/production/v9-engine-refactor.js
+91fb4519bc045f640da9ea16ba5d7d089d38d39c01ab6b709f32400acf078ffb  <pinned-runtime>/production/analysis-worker-refactor.js
+6d0b3ed2182bfa254c3ed9ebcaa726f694cda74001b8eca169c527ed1e6a7e25  <pinned-runtime>/production/assets/js/exchange-calendar.js
+bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27  <pinned-runtime>/phase1/v9-engine-refactor.js
+6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50  <pinned-runtime>/phase1/analysis-worker-refactor.js
+5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2  <pinned-runtime>/phase1/assets/js/exchange-calendar.js
+bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27  <pinned-runtime>/phase2/v9-engine-refactor.js
+6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50  <pinned-runtime>/phase2/analysis-worker-refactor.js
+5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2  <pinned-runtime>/phase2/assets/js/exchange-calendar.js
+bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27  <checkout>/v9-engine-refactor.js
+2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4  <checkout>/analysis-worker-refactor.js
+f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243  <checkout>/assets/js/exchange-calendar.js
+d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262  assets/js/market-intelligence.js
+eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a  index.html
+d01f81380a4d83c873754732adee3dd499447816f469f60a60a58dc2daa05885  release.json

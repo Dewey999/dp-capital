@@ -1,0 +1,79 @@
+{
+  "orders": [
+    [
+      "main",
+      "p1",
+      "p3",
+      "p2"
+    ],
+    [
+      "p1",
+      "p2",
+      "main",
+      "p3"
+    ],
+    [
+      "p2",
+      "p3",
+      "p1",
+      "main"
+    ],
+    [
+      "p3",
+      "main",
+      "p2",
+      "p1"
+    ]
+  ],
+  "sourceSHA256": {
+    "main": {
+      "index.html": "aa9f9a03eee1c9fbac6d3467962cca653035307518fcef23e8442c4062ad1850",
+      "assets/js/journal.js": "66c1eb167d3af9be8a15be6f46a50e64ebe53fceed8c1d38c96584dec9906387",
+      "assets/js/market-intelligence.js": "32866ca3b6990f982f55484777d9fd706344ee5b0e14b09216dd4bec6c20c0c0",
+      "assets/js/price-chart.js": "939656e069b892768b769aba19293e44fc8b4a5a8e2a4b32d38bee66fa9b86c8",
+      "assets/js/exchange-calendar.js": "6d0b3ed2182bfa254c3ed9ebcaa726f694cda74001b8eca169c527ed1e6a7e25",
+      "release.json": "ff359d4a2473cd694096f8edefa3d3d0bb28c14500a6e1071bd388f15348aca9",
+      "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+      "analysis-worker-refactor.js": "91fb4519bc045f640da9ea16ba5d7d089d38d39c01ab6b709f32400acf078ffb"
+    },
+    "p1": {
+      "index.html": "025db1062a730d210bf74262d0006b3ab3752e59ecdb683493c2c158ee7fd2c3",
+      "assets/js/journal.js": "be6a3d88f75f146145ab4e3c884977857d9e5bb9ab760d7eac63b8bf42daedb4",
+      "assets/js/market-intelligence.js": "8a15162abb86568b54a29d7da71db6b76e40942ef01593f3836c5c127a291ce0",
+      "assets/js/price-chart.js": "e52f6dd72cd6a200cbc9ce7aed3cdb232d94fd5216900a2d75e47cabdebaf2bb",
+      "assets/js/exchange-calendar.js": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+      "release.json": "12c6501299eac1c4d6d7e69d14ea216af01a05de37ff275734951bdaf7d2cf3d",
+      "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+      "analysis-worker-refactor.js": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50"
+    },
+    "p2": {
+      "index.html": "a08ba5debc68c954f6fff318012660ec5f264d8a0b33ea27a10c1825d8a61344",
+      "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+      "assets/js/market-intelligence.js": "31aa1a0a35572ea892003a4799450e9acf5ca7908dcd7bc65cacd3b7d0325a49",
+      "assets/js/price-chart.js": "2b679c0fa977e32f7cd05d048cf48d86fc3c2e45f9bf30bfad229e8909058d2e",
+      "assets/js/exchange-calendar.js": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+      "release.json": "65bf5904a0f1b9abf9d51fe5acbe78c94cc6e5857ca4dddaa888ab9f0f6f06b4",
+      "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+      "analysis-worker-refactor.js": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50"
+    },
+    "p3": {
+      "index.html": "eae849ac47c21675cbbf3db4786e959ae0008d012ac2f596b1e89fdcdfad5a4a",
+      "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+      "assets/js/market-intelligence.js": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+      "assets/js/price-chart.js": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+      "assets/js/exchange-calendar.js": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+      "release.json": "d01f81380a4d83c873754732adee3dd499447816f469f60a60a58dc2daa05885",
+      "v9-engine-refactor.js": "bff98ef9daf576271ac1c963aa7242d81022dda69fbd6b9b360db3f401afdb27",
+      "analysis-worker-refactor.js": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4"
+    }
+  },
+  "fixtureSHA256": "1189486387f9b29d275249b2acdb8db26fb91defb1057960b05f3489ca093476",
+  "scenarioSHA256": "bf698aae8441c9f40fbe24050fed65cd5f1c272930527d5cfd51c6f6b63cd7ae",
+  "harnessSHA256": "0633536f4f56bad28c7189a1080dd85780ae252cc9bd803562e586162a333dd5",
+  "browser": "Google Chrome for Testing 151.0.7922.34",
+  "playwright": "Version 1.62.0",
+  "stress": false,
+  "DPR": 1,
+  "loops": 1,
+  "network": "namespace has no route; offline synthetic identity/provider; no live or authenticated traffic"
+}

@@ -1,0 +1,174 @@
+{
+  "cfd94a894113f879f390e5ab47fd94e3e2fc0492": {
+    "scannedCandidateAssets": 16,
+    "changedReferencedAssets": [
+      {
+        "path": "analysis-worker-refactor.js",
+        "before": "91fb4519bc045f640da9ea16ba5d7d089d38d39c01ab6b709f32400acf078ffb",
+        "after": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+        "oldKeys": [
+          "analysis-worker-refactor.js?v=v5.1.1-history3"
+        ],
+        "newKeys": [
+          "analysis-worker-refactor.js?v=v5.1.1-history3-calendar4"
+        ]
+      },
+      {
+        "path": "assets/js/exchange-calendar.js",
+        "before": "6d0b3ed2182bfa254c3ed9ebcaa726f694cda74001b8eca169c527ed1e6a7e25",
+        "after": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "oldKeys": [
+          "assets/js/exchange-calendar.js?v=2"
+        ],
+        "newKeys": [
+          "assets/js/exchange-calendar.js?v=4"
+        ]
+      },
+      {
+        "path": "assets/js/journal.js",
+        "before": "66c1eb167d3af9be8a15be6f46a50e64ebe53fceed8c1d38c96584dec9906387",
+        "after": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "oldKeys": [
+          "assets/js/journal.js?v=google-login-1-fundamental-20-release1"
+        ],
+        "newKeys": [
+          "assets/js/journal.js?v=google-login-1-fundamental-20-terminal2"
+        ]
+      },
+      {
+        "path": "assets/js/market-intelligence.js",
+        "before": "32866ca3b6990f982f55484777d9fd706344ee5b0e14b09216dd4bec6c20c0c0",
+        "after": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+        "oldKeys": [
+          "assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-annual-history"
+        ],
+        "newKeys": [
+          "assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-4"
+        ]
+      },
+      {
+        "path": "assets/js/price-chart.js",
+        "before": "939656e069b892768b769aba19293e44fc8b4a5a8e2a4b32d38bee66fa9b86c8",
+        "after": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+        "oldKeys": [
+          "assets/js/price-chart.js?v=22"
+        ],
+        "newKeys": [
+          "assets/js/price-chart.js?v=25"
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "ad7d0f20e9dc7f43bd538052fecde1b544ebfb7e": {
+    "scannedCandidateAssets": 16,
+    "changedReferencedAssets": [
+      {
+        "path": "analysis-worker-refactor.js",
+        "before": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50",
+        "after": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+        "oldKeys": [
+          "analysis-worker-refactor.js?v=v5.1.1-history3-calendar3"
+        ],
+        "newKeys": [
+          "analysis-worker-refactor.js?v=v5.1.1-history3-calendar4"
+        ]
+      },
+      {
+        "path": "assets/js/exchange-calendar.js",
+        "before": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+        "after": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "oldKeys": [
+          "assets/js/exchange-calendar.js?v=3"
+        ],
+        "newKeys": [
+          "assets/js/exchange-calendar.js?v=4"
+        ]
+      },
+      {
+        "path": "assets/js/journal.js",
+        "before": "be6a3d88f75f146145ab4e3c884977857d9e5bb9ab760d7eac63b8bf42daedb4",
+        "after": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+        "oldKeys": [
+          "assets/js/journal.js?v=google-login-1-fundamental-20-terminal1"
+        ],
+        "newKeys": [
+          "assets/js/journal.js?v=google-login-1-fundamental-20-terminal2"
+        ]
+      },
+      {
+        "path": "assets/js/market-intelligence.js",
+        "before": "8a15162abb86568b54a29d7da71db6b76e40942ef01593f3836c5c127a291ce0",
+        "after": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+        "oldKeys": [
+          "assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-2"
+        ],
+        "newKeys": [
+          "assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-4"
+        ]
+      },
+      {
+        "path": "assets/js/price-chart.js",
+        "before": "e52f6dd72cd6a200cbc9ce7aed3cdb232d94fd5216900a2d75e47cabdebaf2bb",
+        "after": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+        "oldKeys": [
+          "assets/js/price-chart.js?v=23"
+        ],
+        "newKeys": [
+          "assets/js/price-chart.js?v=25"
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "98d73c400ac5da4ca5106488bef8cc2ece130dfa": {
+    "scannedCandidateAssets": 16,
+    "changedReferencedAssets": [
+      {
+        "path": "analysis-worker-refactor.js",
+        "before": "6848a41da474de3ab1e6b5cfe7ca0535afb06afd5c2549aff594f121203d5b50",
+        "after": "2d4c74f4234a27b726600df8a6d7de4df0ce4e141031613a0a8a377c80bc57b4",
+        "oldKeys": [
+          "analysis-worker-refactor.js?v=v5.1.1-history3-calendar3"
+        ],
+        "newKeys": [
+          "analysis-worker-refactor.js?v=v5.1.1-history3-calendar4"
+        ]
+      },
+      {
+        "path": "assets/js/exchange-calendar.js",
+        "before": "5fe3e8b9b9c8c5b570cccbe3980243e0ca28d4204e94b6b25e3757373955a9f2",
+        "after": "f630869947fa5ff8af4a8f23b19a7b5599f602c818d451d5f6a5b72dd86a2243",
+        "oldKeys": [
+          "assets/js/exchange-calendar.js?v=3"
+        ],
+        "newKeys": [
+          "assets/js/exchange-calendar.js?v=4"
+        ]
+      },
+      {
+        "path": "assets/js/market-intelligence.js",
+        "before": "31aa1a0a35572ea892003a4799450e9acf5ca7908dcd7bc65cacd3b7d0325a49",
+        "after": "d1c3e70e5b93464ca532019e3f5b7f6b34d302e9257a2bd53579ad37d60a5262",
+        "oldKeys": [
+          "assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-3"
+        ],
+        "newKeys": [
+          "assets/js/market-intelligence.js?v=claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-4"
+        ]
+      },
+      {
+        "path": "assets/js/price-chart.js",
+        "before": "2b679c0fa977e32f7cd05d048cf48d86fc3c2e45f9bf30bfad229e8909058d2e",
+        "after": "780f463b558396f4b3357d0042042e3177491d10dfb079216098ef8aed890631",
+        "oldKeys": [
+          "assets/js/price-chart.js?v=24"
+        ],
+        "newKeys": [
+          "assets/js/price-chart.js?v=25"
+        ]
+      }
+    ],
+    "issues": []
+  }
+}

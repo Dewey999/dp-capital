@@ -1,0 +1,45 @@
+diff --git a/assets/js/market-intelligence.js b/assets/js/market-intelligence.js
+index e7e3b8a..a40b04e 100644
+--- a/assets/js/market-intelligence.js
++++ b/assets/js/market-intelligence.js
+@@ -256,8 +256,8 @@ async function retrieveMarket(target,signal){
+  }finally{marketBusy=false;$('paFetch').disabled=false;renderWorkspace();}
+ }
+ 
+-let selectionController=null, pendingSelection=null;
+-$('paTarget').addEventListener('input',()=>{pendingSelection=null;selectionController?.abort();marketQuoteAbort?.abort();delete $('paTarget').dataset.resolved;lastTarget='';++quoteSeq;marketContext=null;bars=[];historyTicker='';dataLabel='';txt('paMarketStatus','');resetOptions();renderWorkspace();});
++let selectionController=null, pendingSelection=null,dpDirectSelectionInput=false;
++$('paTarget').addEventListener('input',()=>{pendingSelection=null;selectionController?.abort();marketQuoteAbort?.abort();delete $('paTarget').dataset.resolved;lastTarget='';++quoteSeq;marketContext=null;bars=[];historyTicker='';dataLabel='';txt('paMarketStatus','');resetOptions();if(!dpDirectSelectionInput)renderWorkspace();});
+ $('paFetch').onclick=async()=>{if(marketBusy)return;const target=val('paTarget');if(!target){txt('paMarketStatus','Enter a ticker or company name first.');return;}const controller=selectionController=new AbortController();
+  try{await retrieveMarket(target,controller.signal);}
+  catch(e){if(!controller.signal.aborted)txt('paMarketStatus',e.message);}
+@@ -805,7 +805,19 @@ let suggestSeq=0,suggestTimer=0,suggestAbort=null,suggestRows=[],suggestIndex=-1
+ function closeSuggestions(){++suggestSeq;clearTimeout(suggestTimer);suggestAbort?.abort();suggestRows=[];suggestIndex=-1;$('paCandidates').replaceChildren();$('paTarget').setAttribute('aria-expanded','false');$('paTarget').removeAttribute('aria-activedescendant')}
+ $('dpResearchWatchToggle').onclick=()=>toggleWatch();
+ window.dpResearchSelect=ticker=>{if(validTicker(ticker)&&authorized)chooseSuggestion({ticker});};
+-function chooseSuggestion(row){closeSuggestions();$('paTarget').value=row.ticker;$('paTarget').dispatchEvent(new Event('input'));closeSuggestions();earnChoose(row.ticker,row.company);requestSelectedStock()}
++function chooseSuggestion(row){
++ closeSuggestions();const target=$('paTarget'),t=row.ticker;
++ // A resolved new symbol on an idle, connected workspace is rendered by
++ // retrieveMarket in the same event turn. Still clear the old selection and
++ // notify the other input listeners, but don't paint/search a transient blank.
++ // Real typing, a same-symbol reset, or a queued request must clear as before.
++ const direct=validTicker(t)&&sameUser(activeUid)&&dpHasFinn()&&!marketBusy&&!$('paFetch').disabled&&
++   t!==marketContext?.ticker&&t!==historyTicker&&t!==dpLastPainted?.s?.ticker;
++ target.value=t;dpDirectSelectionInput=direct;
++ try{target.dispatchEvent(new Event('input'));}finally{dpDirectSelectionInput=false;}
++ try{closeSuggestions();earnChoose(t,row.company);requestSelectedStock();}
++ finally{if(direct&&!marketBusy&&!marketContext)renderWorkspace();}
++}
+ function requestSelectedStock(){
+  if(marketBusy){pendingSelection={target:val('paTarget'),uid:activeUid};return;}
+  $('paFetch').click();
+@@ -836,7 +848,7 @@ function renderSuggestions(rows) {
+   suggestions.replaceChildren(fragment);
+   $('paTarget').setAttribute('aria-expanded',String(rows.length>0));
+ }
+-$('paTarget').addEventListener('input',()=>{closeSuggestions();const q=val('paTarget');if(!q||!dpHasFinn()||!authorized)return;const local=v103CachedSearch(q);if(local.rows.length)renderSuggestions(local.rows);if(local.exact){if(!local.rows.length)txt('paMarketStatus','No matching stocks.');return;}const seq=suggestSeq;suggestTimer=setTimeout(async()=>{const controller=new AbortController();suggestAbort=controller;try{const rows=await v103RemoteSearch(q,controller.signal);if(seq!==suggestSeq||q!==val('paTarget'))return;renderSuggestions(rows);if(!rows.length)txt('paMarketStatus','No matching stocks.')}catch(e){if(seq===suggestSeq&&!controller.signal.aborted)txt('paMarketStatus',local.rows.length?'Local search results · provider unavailable':e.message)}},150);});
++$('paTarget').addEventListener('input',()=>{if(dpDirectSelectionInput)return;closeSuggestions();const q=val('paTarget');if(!q||!dpHasFinn()||!authorized)return;const local=v103CachedSearch(q);if(local.rows.length)renderSuggestions(local.rows);if(local.exact){if(!local.rows.length)txt('paMarketStatus','No matching stocks.');return;}const seq=suggestSeq;suggestTimer=setTimeout(async()=>{const controller=new AbortController();suggestAbort=controller;try{const rows=await v103RemoteSearch(q,controller.signal);if(seq!==suggestSeq||q!==val('paTarget'))return;renderSuggestions(rows);if(!rows.length)txt('paMarketStatus','No matching stocks.')}catch(e){if(seq===suggestSeq&&!controller.signal.aborted)txt('paMarketStatus',local.rows.length?'Local search results · provider unavailable':e.message)}},150);});
+ $('paTarget').addEventListener('keydown',e=>{if(e.key==='Escape'){closeSuggestions();return}if((e.key==='ArrowDown'||e.key==='ArrowUp')&&suggestRows.length){e.preventDefault();suggestions.children[suggestIndex]?.setAttribute('aria-selected','false');suggestIndex=(suggestIndex+(e.key==='ArrowDown'?1:-1)+suggestRows.length)%suggestRows.length;suggestions.children[suggestIndex].setAttribute('aria-selected','true');$('paTarget').setAttribute('aria-activedescendant','dpSuggestion'+suggestIndex);$('dpSuggestion'+suggestIndex).scrollIntoView({block:'nearest'});}if(e.key==='Enter'){e.preventDefault();if(suggestIndex>=0)chooseSuggestion(suggestRows[suggestIndex]);else if(suggestRows.length&&suggestRows[0].ticker===val('paTarget').toUpperCase())chooseSuggestion(suggestRows[0]);else{closeSuggestions();requestSelectedStock()}}});$('dpSearchClear').onclick=()=>{$('paTarget').value='';delete $('paTarget').dataset.resolved;$('paTarget').dispatchEvent(new Event('input'));$('paTarget').focus()};document.addEventListener('pointerdown',e=>{if(!e.target.closest('.v902-search,#paCandidates'))closeSuggestions()});
+ 
+ document.addEventListener('dpDashboardVisibility',()=>{if(!authorized){dpResetDaily();dpValidationView=null;dpAnalysisStop();++vaultEpoch;resetOptions();closeSuggestions();marketContext=null;bars=[];historyTicker='';dataLabel='';++quoteSeq;$('paTarget').value='';delete $('paTarget').dataset.resolved;$('dpRemember').checked=false;setAlpaca('off','Alpaca disconnected');renderWorkspace();}});

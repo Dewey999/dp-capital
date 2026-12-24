@@ -1,0 +1,712 @@
+{
+  "signedout": {
+    "cards": 0,
+    "addedCards": 0,
+    "title": "Quotes unavailable",
+    "authorized": false,
+    "appReady": false,
+    "logoRequests": 0,
+    "providerRequests": 0,
+    "pass": true
+  },
+  "chromium": "151.0.7922.34",
+  "fixture": "intercepted all network; synthetic identity and quotes; actual DOM/auth callback lifecycle",
+  "sameLayout": {
+    "priced": {
+      "latest": "Latest quote \u00b7 12/14/2026, 8:00 AM",
+      "latestTitle": "Latest individual quote \u00b7 12/14/2026, 8:00 AM \u00b7 not a simultaneous refresh",
+      "cards": [
+        {
+          "symbol": "SPY",
+          "name": "S&P 500 proxy",
+          "price": "$778.00",
+          "priceClass": "dp-flash-alt dp-price-up",
+          "change": "+678.00% \u00b7 Day",
+          "changeClass": "v902-change pro-pos",
+          "changeHidden": false,
+          "meta": "12/14/2026, 8:00 AM",
+          "metaTitle": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "stale": "false",
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "QQQ",
+          "name": "Nasdaq-100 proxy",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "BTC/USD",
+          "name": "Bitcoin \u00b7 Coinbase",
+          "price": "$990.00",
+          "priceClass": "",
+          "change": "",
+          "changeClass": "v902-change ",
+          "changeHidden": true,
+          "meta": "12/14/2026, 8:00 AM",
+          "metaTitle": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "stale": "false",
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "ETH/USD",
+          "name": "Ethereum \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": null
+        }
+      ]
+    },
+    "empty": {
+      "latest": "Quotes unavailable",
+      "latestTitle": "Quotes unavailable",
+      "cards": [
+        {
+          "symbol": "SPY",
+          "name": "S&P 500 proxy",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "QQQ",
+          "name": "Nasdaq-100 proxy",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "BTC/USD",
+          "name": "Bitcoin \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "ETH/USD",
+          "name": "Ethereum \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": null
+        }
+      ]
+    },
+    "retained": true,
+    "directAdds": 0,
+    "cached": {
+      "latest": "Latest quote \u00b7 12/14/2026, 7:57 AM",
+      "latestTitle": "Latest individual quote \u00b7 12/14/2026, 7:57 AM \u00b7 not a simultaneous refresh",
+      "cards": [
+        {
+          "symbol": "SPY",
+          "name": "S&P 500 proxy",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "QQQ",
+          "name": "Nasdaq-100 proxy",
+          "price": "$321.00",
+          "priceClass": "",
+          "change": "+7.00% \u00b7 Day",
+          "changeClass": "v902-change pro-pos",
+          "changeHidden": false,
+          "meta": "12/14/2026, 7:57 AM \u00b7 Last reported",
+          "metaTitle": "Finnhub stock quote \u00b7 12/14/2026, 7:57 AM \u00b7 3 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 7:57 AM \u00b7 3 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "stale": "true",
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "BTC/USD",
+          "name": "Bitcoin \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "ETH/USD",
+          "name": "Ethereum \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": null
+        }
+      ]
+    },
+    "preSignout": {
+      "latest": "Latest quote \u00b7 12/14/2026, 8:00 AM",
+      "latestTitle": "Latest individual quote \u00b7 12/14/2026, 8:00 AM \u00b7 not a simultaneous refresh",
+      "cards": [
+        {
+          "symbol": "SPY",
+          "name": "S&P 500 proxy",
+          "price": "$888.00",
+          "priceClass": "",
+          "change": "+788.00% \u00b7 Day",
+          "changeClass": "v902-change pro-pos",
+          "changeHidden": false,
+          "meta": "12/14/2026, 8:00 AM",
+          "metaTitle": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "stale": "false",
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "QQQ",
+          "name": "Nasdaq-100 proxy",
+          "price": "$889.00",
+          "priceClass": "",
+          "change": "+789.00% \u00b7 Day",
+          "changeClass": "v902-change pro-pos",
+          "changeHidden": false,
+          "meta": "12/14/2026, 8:00 AM",
+          "metaTitle": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "stale": "false",
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "BTC/USD",
+          "name": "Bitcoin \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "ETH/USD",
+          "name": "Ethereum \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": null
+        }
+      ]
+    },
+    "afterSignout": {
+      "latest": "Quotes unavailable",
+      "latestTitle": "Quotes unavailable",
+      "cards": []
+    },
+    "authorized": false,
+    "bodyReady": false,
+    "startupCardsAdded": 4,
+    "firstVisible": [
+      {
+        "symbol": "SPY",
+        "price": "$191.00",
+        "title": "Finnhub stock quote \u00b7 12/14/2026, 7:57 AM \u00b7 3 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+        "metadata": "12/14/2026, 7:57 AM \u00b7 Last reported"
+      },
+      {
+        "symbol": "QQQ",
+        "price": "\u2014",
+        "title": "",
+        "metadata": ""
+      },
+      {
+        "symbol": "BTC/USD",
+        "price": "\u2014",
+        "title": "",
+        "metadata": ""
+      },
+      {
+        "symbol": "ETH/USD",
+        "price": "\u2014",
+        "title": "",
+        "metadata": ""
+      }
+    ],
+    "newSyntheticAccount": {
+      "uid": "fixture-other-user",
+      "authorized": true,
+      "prices": [
+        "$100.00",
+        "$100.00",
+        "\u2014",
+        "\u2014"
+      ],
+      "title": "Latest individual quote \u00b7 12/14/2026, 8:00 AM \u00b7 not a simultaneous refresh",
+      "firstVisible": [
+        {
+          "symbol": "SPY",
+          "price": "$291.00",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 7:57 AM \u00b7 3 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "metadata": "12/14/2026, 7:57 AM \u00b7 Last reported"
+        },
+        {
+          "symbol": "QQQ",
+          "price": "\u2014",
+          "title": "",
+          "metadata": ""
+        },
+        {
+          "symbol": "BTC/USD",
+          "price": "\u2014",
+          "title": "",
+          "metadata": ""
+        },
+        {
+          "symbol": "ETH/USD",
+          "price": "\u2014",
+          "title": "",
+          "metadata": ""
+        }
+      ]
+    },
+    "mockRequestCounts": {
+      "logo": 6,
+      "vault-status": 2,
+      "finn-quotes": 4,
+      "market": 2,
+      "claude-connect": 2,
+      "finn-crypto": 2
+    },
+    "uncaughtPageErrors": 0,
+    "pass": true
+  },
+  "changedLayout": {
+    "priced": {
+      "latest": "Latest quote \u00b7 12/14/2026, 8:00 AM",
+      "latestTitle": "Latest individual quote \u00b7 12/14/2026, 8:00 AM \u00b7 not a simultaneous refresh",
+      "cards": [
+        {
+          "symbol": "SPY",
+          "name": "S&P 500 proxy",
+          "price": "$778.00",
+          "priceClass": "dp-flash-alt dp-price-up",
+          "change": "+678.00% \u00b7 Day",
+          "changeClass": "v902-change pro-pos",
+          "changeHidden": false,
+          "meta": "12/14/2026, 8:00 AM",
+          "metaTitle": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "stale": "false",
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "QQQ",
+          "name": "Nasdaq-100 proxy",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "BTC/USD",
+          "name": "Bitcoin \u00b7 Coinbase",
+          "price": "$990.00",
+          "priceClass": "",
+          "change": "",
+          "changeClass": "v902-change ",
+          "changeHidden": true,
+          "meta": "12/14/2026, 8:00 AM",
+          "metaTitle": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "stale": "false",
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "ETH/USD",
+          "name": "Ethereum \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": null
+        }
+      ]
+    },
+    "empty": {
+      "latest": "Quotes unavailable",
+      "latestTitle": "Quotes unavailable",
+      "cards": [
+        {
+          "symbol": "SPY",
+          "name": "S&P 500 proxy",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "QQQ",
+          "name": "Nasdaq-100 proxy",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "BTC/USD",
+          "name": "Bitcoin \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "ETH/USD",
+          "name": "Ethereum \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": null
+        }
+      ]
+    },
+    "retained": true,
+    "directAdds": 0,
+    "cached": {
+      "latest": "Latest quote \u00b7 12/14/2026, 7:57 AM",
+      "latestTitle": "Latest individual quote \u00b7 12/14/2026, 7:57 AM \u00b7 not a simultaneous refresh",
+      "cards": [
+        {
+          "symbol": "SPY",
+          "name": "S&P 500 proxy",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "QQQ",
+          "name": "Nasdaq-100 proxy",
+          "price": "$321.00",
+          "priceClass": "",
+          "change": "+7.00% \u00b7 Day",
+          "changeClass": "v902-change pro-pos",
+          "changeHidden": false,
+          "meta": "12/14/2026, 7:57 AM \u00b7 Last reported",
+          "metaTitle": "Finnhub stock quote \u00b7 12/14/2026, 7:57 AM \u00b7 3 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 7:57 AM \u00b7 3 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "stale": "true",
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "BTC/USD",
+          "name": "Bitcoin \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "ETH/USD",
+          "name": "Ethereum \u00b7 Coinbase",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": null
+        }
+      ]
+    },
+    "preSignout": {
+      "latest": "Latest quote \u00b7 12/14/2026, 8:00 AM",
+      "latestTitle": "Latest individual quote \u00b7 12/14/2026, 8:00 AM \u00b7 not a simultaneous refresh",
+      "cards": [
+        {
+          "symbol": "QQQ",
+          "name": "Updated QQQ description",
+          "price": "$889.00",
+          "priceClass": "",
+          "change": "+789.00% \u00b7 Day",
+          "changeClass": "v902-change pro-pos",
+          "changeHidden": false,
+          "meta": "12/14/2026, 8:00 AM",
+          "metaTitle": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "stale": "false",
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "SPY",
+          "name": "Updated SPY description",
+          "price": "$888.00",
+          "priceClass": "",
+          "change": "+788.00% \u00b7 Day",
+          "changeClass": "v902-change pro-pos",
+          "changeHidden": false,
+          "meta": "12/14/2026, 8:00 AM",
+          "metaTitle": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 8:00 AM \u00b7 0 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "stale": "false",
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "BTC/USD",
+          "name": "BTC test",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": ""
+        },
+        {
+          "symbol": "ETH/USD",
+          "name": "ETH test",
+          "price": "\u2014",
+          "priceClass": "",
+          "change": "\u2014",
+          "changeClass": "v902-change",
+          "changeHidden": false,
+          "meta": "",
+          "metaTitle": "",
+          "title": "",
+          "stale": null,
+          "logoAria": "true",
+          "logoAlt": null
+        }
+      ]
+    },
+    "afterSignout": {
+      "latest": "Quotes unavailable",
+      "latestTitle": "Quotes unavailable",
+      "cards": []
+    },
+    "authorized": false,
+    "bodyReady": false,
+    "startupCardsAdded": 4,
+    "firstVisible": [
+      {
+        "symbol": "SPY",
+        "price": "$191.00",
+        "title": "Finnhub stock quote \u00b7 12/14/2026, 7:57 AM \u00b7 3 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+        "metadata": "12/14/2026, 7:57 AM \u00b7 Last reported"
+      },
+      {
+        "symbol": "QQQ",
+        "price": "\u2014",
+        "title": "",
+        "metadata": ""
+      },
+      {
+        "symbol": "BTC/USD",
+        "price": "\u2014",
+        "title": "",
+        "metadata": ""
+      },
+      {
+        "symbol": "ETH/USD",
+        "price": "\u2014",
+        "title": "",
+        "metadata": ""
+      }
+    ],
+    "newSyntheticAccount": {
+      "uid": "fixture-other-user",
+      "authorized": true,
+      "prices": [
+        "$100.00",
+        "$100.00",
+        "\u2014",
+        "\u2014"
+      ],
+      "title": "Latest individual quote \u00b7 12/14/2026, 8:00 AM \u00b7 not a simultaneous refresh",
+      "firstVisible": [
+        {
+          "symbol": "SPY",
+          "price": "$291.00",
+          "title": "Finnhub stock quote \u00b7 12/14/2026, 7:57 AM \u00b7 3 min old \u00b7 last reported trade/quote; may be delayed or closed market",
+          "metadata": "12/14/2026, 7:57 AM \u00b7 Last reported"
+        },
+        {
+          "symbol": "QQQ",
+          "price": "\u2014",
+          "title": "",
+          "metadata": ""
+        },
+        {
+          "symbol": "BTC/USD",
+          "price": "\u2014",
+          "title": "",
+          "metadata": ""
+        },
+        {
+          "symbol": "ETH/USD",
+          "price": "\u2014",
+          "title": "",
+          "metadata": ""
+        }
+      ]
+    },
+    "mockRequestCounts": {
+      "logo": 6,
+      "vault-status": 2,
+      "finn-quotes": 4,
+      "market": 2,
+      "claude-connect": 2,
+      "finn-crypto": 4
+    },
+    "uncaughtPageErrors": 0,
+    "pass": true
+  }
+}

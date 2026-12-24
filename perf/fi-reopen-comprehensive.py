@@ -31,7 +31,7 @@ mode=os.environ.get('DP_FI_EARNINGS_MODE','degraded')
 assert mode in ['complete','degraded']
 needle='window.fiTimingMissing=false;'
 assert s.count(needle)==1
-s=s.replace(needle,needle+'window.p3EarnCalls={upcoming:0,history:0};')
+s=s.replace(needle,needle+'window.p3EarnCalls={upcoming:0,history:0};window.p3EarnMode='+repr(mode)+';')
 needle='dpMarket=async function(name){'
 assert s.count(needle)==1
 handlers="""if(name==='finn-earnings'){p3EarnCalls.upcoming++;"""+("return {ticker:body.target,from:body.from,to:body.to,events:[{ticker:body.target,date:'2026-12-29',hour:'amc',quarter:4,year:2026,estimates:{revenue:64000000000,dilutedEps:2.0},comparisons:{revenue:6.0,dilutedEps:4.0}}]};" if mode=='complete' else "return {};")+"""}
@@ -39,8 +39,8 @@ handlers="""if(name==='finn-earnings'){p3EarnCalls.upcoming++;"""+("return {tick
 s=s.replace(needle,'dpMarket=async function(name,body){'+handlers)
 needle="r.fulfill(content_type='text/javascript',body=code.replace(anchor,hook+anchor))"
 assert s.count(needle)==1
-h="window.p3EarnCacheOK=()=>{const k=earnCurrent(),entry=earnCache.get(k);return entry?.refreshKey===earnRefreshKey(k)&&fiFresh(entry,Date.now(),300000)&&!earnFlight};"
-s=s.replace(needle,"r.fulfill(content_type='text/javascript',body=code.replace(anchor,hook+"+repr(h)+"+anchor))")
+hook_extra="window.p3EarnCacheOK=()=>{const k=earnCurrent(),entry=earnCache.get(k);return entry?.refreshKey===earnRefreshKey(k)&&fiFresh(entry,Date.now(),300000)&&!earnFlight};"
+s=s.replace(needle,"r.fulfill(content_type='text/javascript',body=code.replace(anchor,hook+"+repr(hook_extra)+"+anchor))")
 
 setup=s[:s.index(' # Explicit opening starts the SEC request.')]
 code=r'''
@@ -67,7 +67,8 @@ code=r'''
  const expectedBars='$20B|$26B|$32B|$38B|$44B|$50B|$56B|$62B';
  const expected=values(),chart=()=>document.querySelector('#fiChart svg')?.getAttribute('aria-label'), expectedChart=chart();
  if(!details.every(d=>d.open)||expected!=='$62B|$19B|$1.90|N/A|32.50×|$40B|$11B|$12.8B'||expectedChart!=='Revenue · quarterly · USD'||currentBars()!==expectedBars)throw Error('fixture value/expanded-state mismatch: '+expected+' / '+expectedChart+' / '+currentBars());
- const ok=()=>!panel.hidden&&status.textContent.includes('cached')&&details.every(d=>d.open)&&values()===expected&&chart()===expectedChart&&currentBars()===expectedBars;
+ const earningsOK=()=>window.p3EarnMode==='degraded'||(document.querySelector('#fiEstimateEps').textContent==='$2.00'&&document.querySelector('#fiEstimateRevenue').textContent==='$64B'&&document.querySelector('#earnRelease').textContent==='Dec 29, 2026'&&!document.querySelector('#earnChart').hidden&&document.querySelector('#earnChart').getAttribute('aria-label')?.includes('reported $1.90, estimate $1.85'));
+ const ok=()=>earningsOK()&&!panel.hidden&&status.textContent.includes('cached')&&details.every(d=>d.open)&&panel.isConnected&&panel===document.getElementById('earnPanel')&&status===document.getElementById('fiLoadStatus')&&details.every(d=>d.isConnected&&d===document.getElementById(d.id))&&values()===expected&&chart()===expectedChart&&currentBars()===expectedBars;
  window.fiCycleRows=[];let row,obs;
  window.addEventListener('click',e=>{
    if(e.target.closest('#earnOpen')==null)return;

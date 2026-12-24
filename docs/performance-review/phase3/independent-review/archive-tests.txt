@@ -1,0 +1,9 @@
+test_control_fails_on_changed_financial_string_even_if_self_consistent (__main__.Reviewer.test_control_fails_on_changed_financial_string_even_if_self_consistent) ... ok
+test_duplicate_missing_failed_and_unrecognized_fail_closed (__main__.Reviewer.test_duplicate_missing_failed_and_unrecognized_fail_closed) ... ok
+test_nearest_rank_small_sample_gate (__main__.Reviewer.test_nearest_rank_small_sample_gate) ... ok
+test_percentile_delta_resamples_complete_page_pairs (__main__.Reviewer.test_percentile_delta_resamples_complete_page_pairs) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.027s
+
+OK

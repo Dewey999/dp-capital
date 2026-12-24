@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/dp-phase3-browser/fi-reopen-comprehensive.py", line 105, in <module>
+    exec(compile(setup+code,'fi-reopen.py','exec'),{'__name__':'__main__','__file__':str(h/'tests/smoke_fundamental.py'),'CYCLES':cycles})
+                                                                                         ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TypeError: unsupported operand type(s) for /: 'str' and 'str'

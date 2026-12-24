@@ -19,6 +19,7 @@ def one(old,new):
  assert setup.count(old)==1,old
  setup=setup.replace(old,new)
 one("if url.hostname=='www.gstatic.com' and 'firebase' in url.path:","if url.hostname=='dewey999.github.io' and url.path.startswith('/dp-capital/__offline_sdk__/'):")
+one("if(typeof dpHasKeys!=='function')return;","if(document.body?.classList.contains('dashboard-ready'))times.dashboardReady??=performance.now();if(typeof dpHasKeys!=='function')return;")
 one('page=browser.new_page()',"""page=browser.new_page(viewport={'width':1540,'height':950},device_scale_factor=float(os.getenv('DPR','1')),service_workers='block')
     page.context.set_offline(True)
     page.add_init_script('window.workerCount=0;window.jobs=[];window.Worker=class extends Worker{constructor(...args){super(...args);workerCount++;this.addEventListener("message",e=>jobs.push({ok:e.data.ok,ms:performance.now()-this.started}))}postMessage(...args){this.started=performance.now();return super.postMessage(...args)}};')
@@ -43,6 +44,7 @@ with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.environ['CHROMIUM'],args=['--no-sandbox','--disable-background-networking','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND'])
  page,s,errors,requests=measure(browser,root)
  # Same Phase2 scenario; use fixed fixture clocks and explicit controlled provider delays.
+ startup=page.evaluate('({...times, fixtureCompletionObserved:performance.now()})')
  before=metrics(s)
  if os.getenv('STRESS'):
   s.send('HeapProfiler.collectGarbage');gc_before=metrics(s)
@@ -51,7 +53,7 @@ with sync_playwright() as pw:
  after=metrics(s)
  result['cdp']={k:after[k]-before[k] for k in ['LayoutCount','RecalcStyleCount','TaskDuration','ScriptDuration','LayoutDuration','JSHeapUsedSize','Nodes']}
  result['requests']=[n for n,_ in requests]
- result['heap']=after['JSHeapUsedSize']
+ result['heap']=after['JSHeapUsedSize'];result['startup']=startup
  result.update(page.evaluate('({supportedPerf:perfSupported,loaf:loaf,visibility:document.visibilityState,devicePixelRatio:devicePixelRatio})'))
  if os.getenv('STRESS'):
   s.send('HeapProfiler.collectGarbage');gc_after=metrics(s)

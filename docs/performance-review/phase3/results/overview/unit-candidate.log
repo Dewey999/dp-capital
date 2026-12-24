@@ -1,0 +1,12 @@
+✔ preserve overview nodes and images on identical layout across resets; reconstruct on actual change (209.849628ms)
+✔ restore the current scoped last-reported cache, never carry old cached quotes through an empty reset (52.100046ms)
+✔ keep failed-logo retry TTL but avoid duplicate loaded or pending images (64.703924ms)
+✔ signed-out bootstrap and logout construct no quote cards or read the account cache, authorized restore is intact (20.301974ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1911.661175

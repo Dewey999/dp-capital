@@ -14,7 +14,7 @@ old="if(!details.every(d=>d.open)||!expectedChart)throw Error('missing expanded 
 new="""if(!details.every(d=>d.open)||expected!=='$62B|$19B|$1.90|N/A|32.50×|$40B|$11B|$12.8B'||expectedChart!=='Revenue · quarterly · USD'||currentBars()!==expectedBars)throw Error('fixture value/expanded-state mismatch: '+expected+' / '+expectedChart+' / '+currentBars());"""
 assert s.count(old)==1;s=s.replace(old,new)
 old="&&values()===expected&&chart()===expectedChart;"
-assert s.count(old)==1;s=s.replace(old,"&&values()===expected&&chart()===expectedChart&&currentBars()===expectedBars;")
+assert s.count(old)==1;s=s.replace(old,"&&panel.isConnected&&panel===document.getElementById('earnPanel')&&status===document.getElementById('fiLoadStatus')&&details.every(d=>d.isConnected&&d===document.getElementById(d.id))&&values()===expected&&chart()===expectedChart&&currentBars()===expectedBars;")
 s=s.replace("window.fiTestRetained={expected,expectedChart};","window.fiTestRetained={expected,expectedChart,expectedBars};")
 (out/'fi-reopen-verified.py').write_text(s)
 # Additional diagnostic only; synchronous function timings are nested/inclusive.

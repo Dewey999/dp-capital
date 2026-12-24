@@ -1,0 +1,358 @@
+{
+  "method": "Generated controls only; actual chart module executes in VM with mocked DOM and canvas methods, deterministic output trace, real calendar, generated 750 completed daily sessions, 12 regular-session intraday bars, 65 weekly 30-minute bars. Counters are work witnesses, not physical browser time/paint. plotScans counts baseline filter visits and candidate fused low/high/max visits (not baseline range/array map or raster operations). A separate adversarial weekly response marks a validated row quoteOnly with an unrelated asOf; old weekly view still labels its actual t timestamp.",
+  "revisions": {
+    "production": "cfd94a894113f879f390e5ab47fd94e3e2fc0492",
+    "phase1": "ad7d0f20e9dc7f43bd538052fecde1b544ebfb7e",
+    "phase2": "98d73c400ac5da4ca5106488bef8cc2ece130dfa"
+  },
+  "comparison": {
+    "production": {
+      "groups": {
+        "daily-first": {
+          "selectVisits": 750,
+          "viewSlices": 1,
+          "plotScans": 484,
+          "clockLabels": 0,
+          "draws": 1,
+          "providerCalls": 1
+        },
+        "historical-hover": {
+          "selectVisits": 90000,
+          "viewSlices": 120,
+          "plotScans": 58080,
+          "clockLabels": 0,
+          "draws": 120,
+          "providerCalls": 0
+        },
+        "historical-fresh-worker-snapshots": {
+          "selectVisits": 45000,
+          "viewSlices": 60,
+          "plotScans": 29040,
+          "clockLabels": 0,
+          "draws": 60,
+          "providerCalls": 0
+        },
+        "geometry-zoom-and-pan": {
+          "selectVisits": 60000,
+          "viewSlices": 40,
+          "plotScans": 18460,
+          "clockLabels": 0,
+          "draws": 40,
+          "providerCalls": 0
+        },
+        "historical-change-view": {
+          "selectVisits": 9000,
+          "viewSlices": 13,
+          "plotScans": 5236,
+          "clockLabels": 0,
+          "draws": 13,
+          "providerCalls": 0
+        },
+        "live-sparse-and-developing": {
+          "selectVisits": 0,
+          "viewSlices": 242,
+          "plotScans": 6290,
+          "clockLabels": 3144,
+          "draws": 242,
+          "providerCalls": 1
+        },
+        "weekly-provider-and-hover": {
+          "selectVisits": 0,
+          "viewSlices": 81,
+          "plotScans": 10530,
+          "clockLabels": 403,
+          "draws": 81,
+          "providerCalls": 1
+        },
+        "weekly-exceptional-quote-flag": {
+          "selectVisits": 0,
+          "viewSlices": 1,
+          "plotScans": 130,
+          "clockLabels": 3,
+          "draws": 1,
+          "providerCalls": 2
+        },
+        "invalidations": {
+          "selectVisits": 3750,
+          "viewSlices": 6,
+          "plotScans": 2420,
+          "clockLabels": 0,
+          "draws": 6,
+          "providerCalls": 3
+        }
+      },
+      "states": {
+        "daily-first": "7d0155961c1ad5be49aa016c3b96bd301c4e4c29b28edacf7763c4dfa5288279",
+        "historical-hover": "0232973de17cd328b128560b633c48dd60b6bccd198ad0cee8475742a98e79eb",
+        "historical-fresh-worker-snapshots": "a42ebb0212957ca87c572f1ed2e9c550bc32fa901b50923f54d7f9364b16113c",
+        "geometry-zoom-and-pan": "c2282042a5fa96c3478ec6d993b42d5f879d96e4237eaf5f12dc48d452eaab26",
+        "historical-change-view": "6860e88e4afce2a6989e9f813ff0d8ced010ae4f28aa9aa9742a435aa33ab21c",
+        "live-sparse-and-developing": "05ad2d2effc90f985de3ef74d889e1b938590d3102c88115432489aaf7d8d3a3",
+        "weekly-provider-and-hover": "7a6afe39906bcde8bfcc2fb70cabf14210de7bca326a239fd9632b3cd32e9131",
+        "weekly-exceptional-quote-flag": "408d8ea07e7f54bf98e44d47ace43b1e30dd876c66a730dd1d385997a92176ba",
+        "invalidations": "2e2a86e8511fe38ec4db9b0f48c33cd6322e4a1b10d49b97249426a7e8aa588c"
+      }
+    },
+    "phase1": {
+      "groups": {
+        "daily-first": {
+          "selectVisits": 750,
+          "viewSlices": 1,
+          "plotScans": 484,
+          "clockLabels": 0,
+          "draws": 1,
+          "providerCalls": 1
+        },
+        "historical-hover": {
+          "selectVisits": 90000,
+          "viewSlices": 120,
+          "plotScans": 58080,
+          "clockLabels": 0,
+          "draws": 120,
+          "providerCalls": 0
+        },
+        "historical-fresh-worker-snapshots": {
+          "selectVisits": 45000,
+          "viewSlices": 60,
+          "plotScans": 29040,
+          "clockLabels": 0,
+          "draws": 60,
+          "providerCalls": 0
+        },
+        "geometry-zoom-and-pan": {
+          "selectVisits": 60000,
+          "viewSlices": 40,
+          "plotScans": 18460,
+          "clockLabels": 0,
+          "draws": 40,
+          "providerCalls": 0
+        },
+        "historical-change-view": {
+          "selectVisits": 9000,
+          "viewSlices": 13,
+          "plotScans": 5236,
+          "clockLabels": 0,
+          "draws": 13,
+          "providerCalls": 0
+        },
+        "live-sparse-and-developing": {
+          "selectVisits": 0,
+          "viewSlices": 242,
+          "plotScans": 6290,
+          "clockLabels": 3144,
+          "draws": 242,
+          "providerCalls": 1
+        },
+        "weekly-provider-and-hover": {
+          "selectVisits": 0,
+          "viewSlices": 81,
+          "plotScans": 10530,
+          "clockLabels": 403,
+          "draws": 81,
+          "providerCalls": 1
+        },
+        "weekly-exceptional-quote-flag": {
+          "selectVisits": 0,
+          "viewSlices": 1,
+          "plotScans": 130,
+          "clockLabels": 3,
+          "draws": 1,
+          "providerCalls": 2
+        },
+        "invalidations": {
+          "selectVisits": 3750,
+          "viewSlices": 6,
+          "plotScans": 2420,
+          "clockLabels": 0,
+          "draws": 6,
+          "providerCalls": 3
+        }
+      },
+      "states": {
+        "daily-first": "7d0155961c1ad5be49aa016c3b96bd301c4e4c29b28edacf7763c4dfa5288279",
+        "historical-hover": "0232973de17cd328b128560b633c48dd60b6bccd198ad0cee8475742a98e79eb",
+        "historical-fresh-worker-snapshots": "a42ebb0212957ca87c572f1ed2e9c550bc32fa901b50923f54d7f9364b16113c",
+        "geometry-zoom-and-pan": "c2282042a5fa96c3478ec6d993b42d5f879d96e4237eaf5f12dc48d452eaab26",
+        "historical-change-view": "6860e88e4afce2a6989e9f813ff0d8ced010ae4f28aa9aa9742a435aa33ab21c",
+        "live-sparse-and-developing": "05ad2d2effc90f985de3ef74d889e1b938590d3102c88115432489aaf7d8d3a3",
+        "weekly-provider-and-hover": "7a6afe39906bcde8bfcc2fb70cabf14210de7bca326a239fd9632b3cd32e9131",
+        "weekly-exceptional-quote-flag": "408d8ea07e7f54bf98e44d47ace43b1e30dd876c66a730dd1d385997a92176ba",
+        "invalidations": "2e2a86e8511fe38ec4db9b0f48c33cd6322e4a1b10d49b97249426a7e8aa588c"
+      }
+    },
+    "phase2": {
+      "groups": {
+        "daily-first": {
+          "selectVisits": 750,
+          "viewSlices": 1,
+          "plotScans": 484,
+          "clockLabels": 0,
+          "draws": 1,
+          "providerCalls": 1
+        },
+        "historical-hover": {
+          "selectVisits": 90000,
+          "viewSlices": 120,
+          "plotScans": 58080,
+          "clockLabels": 0,
+          "draws": 120,
+          "providerCalls": 0
+        },
+        "historical-fresh-worker-snapshots": {
+          "selectVisits": 45000,
+          "viewSlices": 60,
+          "plotScans": 29040,
+          "clockLabels": 0,
+          "draws": 60,
+          "providerCalls": 0
+        },
+        "geometry-zoom-and-pan": {
+          "selectVisits": 60000,
+          "viewSlices": 40,
+          "plotScans": 18460,
+          "clockLabels": 0,
+          "draws": 40,
+          "providerCalls": 0
+        },
+        "historical-change-view": {
+          "selectVisits": 9000,
+          "viewSlices": 13,
+          "plotScans": 5236,
+          "clockLabels": 0,
+          "draws": 13,
+          "providerCalls": 0
+        },
+        "live-sparse-and-developing": {
+          "selectVisits": 0,
+          "viewSlices": 242,
+          "plotScans": 6290,
+          "clockLabels": 3144,
+          "draws": 242,
+          "providerCalls": 1
+        },
+        "weekly-provider-and-hover": {
+          "selectVisits": 0,
+          "viewSlices": 81,
+          "plotScans": 10530,
+          "clockLabels": 403,
+          "draws": 81,
+          "providerCalls": 1
+        },
+        "weekly-exceptional-quote-flag": {
+          "selectVisits": 0,
+          "viewSlices": 1,
+          "plotScans": 130,
+          "clockLabels": 3,
+          "draws": 1,
+          "providerCalls": 2
+        },
+        "invalidations": {
+          "selectVisits": 3750,
+          "viewSlices": 6,
+          "plotScans": 2420,
+          "clockLabels": 0,
+          "draws": 6,
+          "providerCalls": 3
+        }
+      },
+      "states": {
+        "daily-first": "7d0155961c1ad5be49aa016c3b96bd301c4e4c29b28edacf7763c4dfa5288279",
+        "historical-hover": "0232973de17cd328b128560b633c48dd60b6bccd198ad0cee8475742a98e79eb",
+        "historical-fresh-worker-snapshots": "a42ebb0212957ca87c572f1ed2e9c550bc32fa901b50923f54d7f9364b16113c",
+        "geometry-zoom-and-pan": "c2282042a5fa96c3478ec6d993b42d5f879d96e4237eaf5f12dc48d452eaab26",
+        "historical-change-view": "6860e88e4afce2a6989e9f813ff0d8ced010ae4f28aa9aa9742a435aa33ab21c",
+        "live-sparse-and-developing": "05ad2d2effc90f985de3ef74d889e1b938590d3102c88115432489aaf7d8d3a3",
+        "weekly-provider-and-hover": "7a6afe39906bcde8bfcc2fb70cabf14210de7bca326a239fd9632b3cd32e9131",
+        "weekly-exceptional-quote-flag": "408d8ea07e7f54bf98e44d47ace43b1e30dd876c66a730dd1d385997a92176ba",
+        "invalidations": "2e2a86e8511fe38ec4db9b0f48c33cd6322e4a1b10d49b97249426a7e8aa588c"
+      }
+    },
+    "phase3": {
+      "groups": {
+        "daily-first": {
+          "selectVisits": 750,
+          "viewSlices": 1,
+          "plotScans": 242,
+          "clockLabels": 0,
+          "draws": 1,
+          "providerCalls": 1
+        },
+        "historical-hover": {
+          "selectVisits": 0,
+          "viewSlices": 0,
+          "plotScans": 0,
+          "clockLabels": 0,
+          "draws": 120,
+          "providerCalls": 0
+        },
+        "historical-fresh-worker-snapshots": {
+          "selectVisits": 0,
+          "viewSlices": 0,
+          "plotScans": 0,
+          "clockLabels": 0,
+          "draws": 0,
+          "providerCalls": 0
+        },
+        "geometry-zoom-and-pan": {
+          "selectVisits": 0,
+          "viewSlices": 25,
+          "plotScans": 5585,
+          "clockLabels": 0,
+          "draws": 40,
+          "providerCalls": 0
+        },
+        "historical-change-view": {
+          "selectVisits": 3750,
+          "viewSlices": 6,
+          "plotScans": 938,
+          "clockLabels": 0,
+          "draws": 13,
+          "providerCalls": 0
+        },
+        "live-sparse-and-developing": {
+          "selectVisits": 0,
+          "viewSlices": 182,
+          "plotScans": 2365,
+          "clockLabels": 443,
+          "draws": 242,
+          "providerCalls": 1
+        },
+        "weekly-provider-and-hover": {
+          "selectVisits": 0,
+          "viewSlices": 1,
+          "plotScans": 65,
+          "clockLabels": 53,
+          "draws": 81,
+          "providerCalls": 1
+        },
+        "weekly-exceptional-quote-flag": {
+          "selectVisits": 0,
+          "viewSlices": 1,
+          "plotScans": 65,
+          "clockLabels": 2,
+          "draws": 1,
+          "providerCalls": 2
+        },
+        "invalidations": {
+          "selectVisits": 3000,
+          "viewSlices": 5,
+          "plotScans": 968,
+          "clockLabels": 0,
+          "draws": 6,
+          "providerCalls": 3
+        }
+      },
+      "states": {
+        "daily-first": "7d0155961c1ad5be49aa016c3b96bd301c4e4c29b28edacf7763c4dfa5288279",
+        "historical-hover": "0232973de17cd328b128560b633c48dd60b6bccd198ad0cee8475742a98e79eb",
+        "historical-fresh-worker-snapshots": "a42ebb0212957ca87c572f1ed2e9c550bc32fa901b50923f54d7f9364b16113c",
+        "geometry-zoom-and-pan": "c2282042a5fa96c3478ec6d993b42d5f879d96e4237eaf5f12dc48d452eaab26",
+        "historical-change-view": "6860e88e4afce2a6989e9f813ff0d8ced010ae4f28aa9aa9742a435aa33ab21c",
+        "live-sparse-and-developing": "05ad2d2effc90f985de3ef74d889e1b938590d3102c88115432489aaf7d8d3a3",
+        "weekly-provider-and-hover": "7a6afe39906bcde8bfcc2fb70cabf14210de7bca326a239fd9632b3cd32e9131",
+        "weekly-exceptional-quote-flag": "408d8ea07e7f54bf98e44d47ace43b1e30dd876c66a730dd1d385997a92176ba",
+        "invalidations": "2e2a86e8511fe38ec4db9b0f48c33cd6322e4a1b10d49b97249426a7e8aa588c"
+      }
+    }
+  }
+}
