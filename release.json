@@ -1,7 +1,7 @@
 {
-  "version": "20261224.205422.249",
+  "version": "20261224.212054.813",
   "notes": [
-    "Stock searches show pending valuations and retry temporary earnings, market cap and P/E failures."
+    "Open Positions stock rows now highlight on hover and keyboard focus, with a subtle outline when expanded."
   ],
-  "fingerprint": "caedc8520b8a7c940833f9f32a5d3e4259324e69c08e5d17d42a80818a617934"
+  "fingerprint": "ce398d8e8ca0a132bea2d8358d92d50780443f1a10f3d8ceb87a7b056b6ee38d"
 }

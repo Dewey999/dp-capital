@@ -719,3 +719,14 @@ html[data-privacy=on] .dp-trades-actions{visibility:hidden!important}
 .dp-update-actions button{flex:1 1 140px;min-height:40px;border:1px solid var(--border);border-radius:8px;background:var(--input);color:var(--text);padding:8px;font-size:13px}
 #dpUpdateApply{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
 #dpUpdateDialog button:disabled{opacity:.55;cursor:default}
+
+/* Open Positions: use the same neutral hover surface as journal navigation. */
+#openPositionsContainer > .position-card[open]{border-color:var(--border-hover);}
+@media (hover:hover){
+  #openPositionsContainer > .position-card:not([open]):hover,
+  #openPositionsContainer > .position-card:has(>summary:hover){
+    border-color:var(--border-hover);
+    background-image:linear-gradient(var(--row-hover),var(--row-hover));
+  }
+}
+#openPositionsContainer > .position-card > summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px;}
