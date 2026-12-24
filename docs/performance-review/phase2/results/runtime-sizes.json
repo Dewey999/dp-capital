@@ -1,0 +1,17 @@
+{
+  "cfd94a894113f879f390e5ab47fd94e3e2fc0492": {
+    "raw": 879180,
+    "gzip6": 342703,
+    "fileCount": 7
+  },
+  "ad7d0f20e9dc7f43bd538052fecde1b544ebfb7e": {
+    "raw": 619264,
+    "gzip6": 177915,
+    "fileCount": 7
+  },
+  "3903a8230030e8111c0d1b29de1f6a408d8cfc78": {
+    "raw": 621391,
+    "gzip6": 178636,
+    "fileCount": 7
+  }
+}

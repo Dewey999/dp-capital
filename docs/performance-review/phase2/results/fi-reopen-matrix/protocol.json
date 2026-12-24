@@ -1,0 +1,55 @@
+{
+  "plan": [
+    [
+      "AB",
+      "ab"
+    ],
+    [
+      "AA",
+      "ba"
+    ],
+    [
+      "AB",
+      "ba"
+    ],
+    [
+      "AB",
+      "ab"
+    ],
+    [
+      "AB",
+      "ba"
+    ],
+    [
+      "AA",
+      "ab"
+    ],
+    [
+      "AB",
+      "ab"
+    ],
+    [
+      "AB",
+      "ba"
+    ]
+  ],
+  "cyclesPerFreshPage": 10,
+  "signatures": [
+    {
+      "index.html": "aa9f9a03eee1c9fbac6d3467962cca653035307518fcef23e8442c4062ad1850",
+      "assets/js/market-intelligence.js": "32866ca3b6990f982f55484777d9fd706344ee5b0e14b09216dd4bec6c20c0c0",
+      "assets/js/price-chart.js": "939656e069b892768b769aba19293e44fc8b4a5a8e2a4b32d38bee66fa9b86c8",
+      "assets/js/journal.js": "66c1eb167d3af9be8a15be6f46a50e64ebe53fceed8c1d38c96584dec9906387",
+      "release.json": "ff359d4a2473cd694096f8edefa3d3d0bb28c14500a6e1071bd388f15348aca9"
+    },
+    {
+      "index.html": "a08ba5debc68c954f6fff318012660ec5f264d8a0b33ea27a10c1825d8a61344",
+      "assets/js/market-intelligence.js": "31aa1a0a35572ea892003a4799450e9acf5ca7908dcd7bc65cacd3b7d0325a49",
+      "assets/js/price-chart.js": "2b679c0fa977e32f7cd05d048cf48d86fc3c2e45f9bf30bfad229e8909058d2e",
+      "assets/js/journal.js": "c8ee8fbf4eb722783bcbb22f56507afc40392015611445efceb6e840edbf43cb",
+      "release.json": "65bf5904a0f1b9abf9d51fe5acbe78c94cc6e5857ca4dddaa888ab9f0f6f06b4"
+    }
+  ],
+  "controls": "In AA blocks both arms use exactly the bytes of production, no sleeps or actual provider calls",
+  "metrics": "Capture-phase trusted click to end of bubbling, first observed matching cached DOM (all 8 values, chart and expanded sections match), first ready rAF, second ready rAF. Uses browser performance.now, no CDP round-trip in interval. Descriptive small-cluster uncertainty. No wrong values can count as fast."
+}

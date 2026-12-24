@@ -1,0 +1,7 @@
+0 node engine-src/build.cjs --check
+0 node scripts/prepare-release.cjs --check
+0 python tests/test_foreign_annual.py
+0 python tests/test_claude_reference_quote.py
+0 python tests/test_valuation.py
+0 python -m unittest research19.test_review.Rules
+session exit 0

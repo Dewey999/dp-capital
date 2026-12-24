@@ -1,0 +1,1072 @@
+{
+  "attempted": 8,
+  "failed": [],
+  "completePairs": 4,
+  "summaryParity": true,
+  "metrics": {
+    "ready": {
+      "baseline": {
+        "n": 4,
+        "median": 1675.0500000000466,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 1407.5,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -276.75,
+      "paired95Bootstrap": [
+        -2480.399999999907,
+        569.8999999999069
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -1116.6000000000931,
+        -2480.399999999907,
+        563.1000000000931,
+        569.8999999999069
+      ]
+    },
+    "cold": {
+      "baseline": {
+        "n": 12,
+        "median": 387.89999999967404,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 12,
+        "median": 297.1500000001397,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -95.59999999939464,
+      "paired95Bootstrap": [
+        -233.0,
+        21.700000000186265
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -118.8999999994412,
+        -233.0,
+        -72.29999999934807,
+        21.700000000186265
+      ]
+    },
+    "repeat": {
+      "baseline": {
+        "n": 24,
+        "median": 301.54999999981374,
+        "p95": 524.2000000001863,
+        "p99": null
+      },
+      "candidate": {
+        "n": 24,
+        "median": 108.05000000004657,
+        "p95": 275.09999999962747,
+        "p99": null
+      },
+      "pairedMedianDifference": -180.52499999979045,
+      "paired95Bootstrap": [
+        -194.95000000018626,
+        -175.84999999962747
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -178.14999999967404,
+        -175.84999999962747,
+        -182.89999999990687,
+        -194.95000000018626
+      ]
+    },
+    "watch": {
+      "baseline": {
+        "n": 340,
+        "median": 27.199999999953434,
+        "p95": 173.40000000037253,
+        "p99": 278.5
+      },
+      "candidate": {
+        "n": 322,
+        "median": 24.6500000001397,
+        "p95": 202.89999999990687,
+        "p99": 409.10000000009313
+      },
+      "pairedMedianDifference": 0.27499999990686774,
+      "paired95Bootstrap": [
+        -5.800000000512227,
+        5.699999999953434
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -3.449999999953434,
+        5.699999999953434,
+        -5.800000000512227,
+        3.9999999997671694
+      ]
+    },
+    "ingest": {
+      "baseline": {
+        "n": 480,
+        "median": 0.19999999972060323,
+        "p95": 1.7000000001862645,
+        "p99": 3.8999999999068677
+      },
+      "candidate": {
+        "n": 480,
+        "median": 0.19999999972060323,
+        "p95": 2.099999999627471,
+        "p99": 6.5
+      },
+      "pairedMedianDifference": 2.3283064365386963e-10,
+      "paired95Bootstrap": [
+        -0.09999999962747097,
+        0.09999999962747097
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        0.09999999962747097,
+        4.656612873077393e-10,
+        0.0,
+        -0.09999999962747097
+      ]
+    },
+    "hover": {
+      "baseline": {
+        "n": 480,
+        "median": 28.8499999998603,
+        "p95": 115.1999999997206,
+        "p99": 263.60000000009313
+      },
+      "candidate": {
+        "n": 480,
+        "median": 22.350000000093132,
+        "p95": 93.29999999981374,
+        "p99": 220.10000000009313
+      },
+      "pairedMedianDifference": -3.124999999650754,
+      "paired95Bootstrap": [
+        -24.0,
+        12.25
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        12.25,
+        -24.0,
+        -2.549999999580905,
+        -3.6999999997206032
+      ]
+    },
+    "zoom": {
+      "baseline": {
+        "n": 120,
+        "median": 22.699999999953434,
+        "p95": 72.5,
+        "p99": 120.89999999990687
+      },
+      "candidate": {
+        "n": 120,
+        "median": 19.049999999813735,
+        "p95": 47.10000000009313,
+        "p99": 73.39999999990687
+      },
+      "pairedMedianDifference": -6.900000000023283,
+      "paired95Bootstrap": [
+        -24.399999999906868,
+        11.350000000093132
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        0.1000000003259629,
+        -13.900000000372529,
+        11.350000000093132,
+        -24.399999999906868
+      ]
+    },
+    "switchFrame": {
+      "baseline": {
+        "n": 120,
+        "median": 20.899999999906868,
+        "p95": 48.5,
+        "p99": 210.70000000018626
+      },
+      "candidate": {
+        "n": 120,
+        "median": 18.0,
+        "p95": 56.39999999990687,
+        "p99": 124.10000000009313
+      },
+      "pairedMedianDifference": -2.199999999953434,
+      "paired95Bootstrap": [
+        -9.449999999953434,
+        6.949999999953434
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -0.14999999990686774,
+        -4.25,
+        6.949999999953434,
+        -9.449999999953434
+      ]
+    },
+    "same": {
+      "baseline": {
+        "n": 120,
+        "median": 30.950000000186265,
+        "p95": 124.40000000037253,
+        "p99": 278.5
+      },
+      "candidate": {
+        "n": 120,
+        "median": 16.600000000093132,
+        "p95": 22,
+        "p99": 105.5
+      },
+      "pairedMedianDifference": -16.050000000046566,
+      "paired95Bootstrap": [
+        -23.550000000279397,
+        -3.949999999953434
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -10.550000000046566,
+        -21.550000000046566,
+        -23.550000000279397,
+        -3.949999999953434
+      ]
+    },
+    "menu": {
+      "baseline": {
+        "n": 80,
+        "median": 25.649999999906868,
+        "p95": 79.10000000009313,
+        "p99": null
+      },
+      "candidate": {
+        "n": 80,
+        "median": 17.449999999953434,
+        "p95": 79.10000000009313,
+        "p99": null
+      },
+      "pairedMedianDifference": -1.2000000000698492,
+      "paired95Bootstrap": [
+        -18.949999999953434,
+        22.75
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -1.3000000000465661,
+        22.75,
+        -1.1000000000931323,
+        -18.949999999953434
+      ]
+    },
+    "marketCalls": {
+      "baseline": {
+        "n": 4,
+        "median": 9.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 3.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -6.0,
+      "paired95Bootstrap": [
+        -6.0,
+        -6.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -6,
+        -6,
+        -6,
+        -6
+      ]
+    },
+    "quoteCalls": {
+      "baseline": {
+        "n": 4,
+        "median": 3.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 3.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": 0.0,
+      "paired95Bootstrap": [
+        0.0,
+        0.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "workers": {
+      "baseline": {
+        "n": 4,
+        "median": 9.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 9.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": 0.0,
+      "paired95Bootstrap": [
+        0.0,
+        0.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "gridWrites": {
+      "baseline": {
+        "n": 4,
+        "median": 10.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 1.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -9.0,
+      "paired95Bootstrap": [
+        -9.0,
+        -9.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -9,
+        -9,
+        -9,
+        -9
+      ]
+    },
+    "firstValidation": {
+      "baseline": {
+        "n": 4,
+        "median": 201.39999999990687,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 183.19999999995343,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": 52.85000000009313,
+      "paired95Bootstrap": [
+        -104.70000000018626,
+        208.50000000046566
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        37.39999999990687,
+        208.50000000046566,
+        -104.70000000018626,
+        68.3000000002794
+      ]
+    },
+    "cachedValidation": {
+      "baseline": {
+        "n": 8,
+        "median": 39.449999999953434,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 8,
+        "median": 2.1500000001396984,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -34.3499999998603,
+      "paired95Bootstrap": [
+        -58.99999999976717,
+        -25.399999999906868
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -25.399999999906868,
+        -58.99999999976717,
+        -28.350000000093132,
+        -40.34999999962747
+      ]
+    },
+    "mockRequests": {
+      "baseline": {
+        "n": 4,
+        "median": 7.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 7.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": 0.0,
+      "paired95Bootstrap": [
+        0.0,
+        0.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "mainHeapMiB": {
+      "baseline": {
+        "n": 4,
+        "median": 5.091020584106445,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 4.568153381347656,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -0.35107994079589844,
+      "paired95Bootstrap": [
+        -1.4565582275390625,
+        0.0384979248046875
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -0.234130859375,
+        -1.4565582275390625,
+        0.0384979248046875,
+        -0.4680290222167969
+      ]
+    },
+    "mainLongTasks": {
+      "baseline": {
+        "n": 4,
+        "median": 78.5,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 63.5,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -17.5,
+      "paired95Bootstrap": [
+        -37.0,
+        -11.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -11,
+        -37,
+        -16,
+        -19
+      ]
+    },
+    "longestMainTaskMs": {
+      "baseline": {
+        "n": 4,
+        "median": 455.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 349.5,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": 9.0,
+      "paired95Bootstrap": [
+        -185.0,
+        83.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -185,
+        83,
+        -32,
+        50
+      ]
+    },
+    "mainBlockingIndicatorMs": {
+      "baseline": {
+        "n": 4,
+        "median": 4314.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 3006.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -1163.0,
+      "paired95Bootstrap": [
+        -1420.0,
+        2302.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -1196,
+        2302,
+        -1130,
+        -1420
+      ]
+    },
+    "workerResponseMs": {
+      "baseline": {
+        "n": 32,
+        "median": 36.949999999953434,
+        "p95": 613.1000000000931,
+        "p99": null
+      },
+      "candidate": {
+        "n": 32,
+        "median": 18.75,
+        "p95": 475.10000000009313,
+        "p99": null
+      },
+      "pairedMedianDifference": -18.075000000186265,
+      "paired95Bootstrap": [
+        -22.049999999813735,
+        4.800000000046566
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -21.550000000046566,
+        -14.600000000325963,
+        -22.049999999813735,
+        4.800000000046566
+      ]
+    },
+    "LayoutCount": {
+      "baseline": {
+        "n": 4,
+        "median": 416.5,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 408.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -10.0,
+      "paired95Bootstrap": [
+        -35.0,
+        8.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -27,
+        7,
+        -35,
+        8
+      ]
+    },
+    "RecalcStyleCount": {
+      "baseline": {
+        "n": 4,
+        "median": 1560.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 1140.5,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -433.5,
+      "paired95Bootstrap": [
+        -453.0,
+        -405.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -453,
+        -441,
+        -405,
+        -426
+      ]
+    },
+    "TaskDuration": {
+      "baseline": {
+        "n": 4,
+        "median": 16.487096,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 13.035246,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -2.588400000000001,
+      "paired95Bootstrap": [
+        -4.8204100000000025,
+        -0.36985199999999807
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -2.08329,
+        -0.36985199999999807,
+        -3.093510000000002,
+        -4.8204100000000025
+      ]
+    },
+    "ScriptDuration": {
+      "baseline": {
+        "n": 4,
+        "median": 3.0931064999999998,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 2.4789484999999996,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -0.6346349999999998,
+      "paired95Bootstrap": [
+        -1.6278900000000007,
+        -0.38083000000000045
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -0.4173899999999997,
+        -1.6278900000000007,
+        -0.38083000000000045,
+        -0.85188
+      ]
+    },
+    "LayoutDuration": {
+      "baseline": {
+        "n": 4,
+        "median": 1.757368,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 1.4808385,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -0.2594004999999999,
+      "paired95Bootstrap": [
+        -0.7831199999999998,
+        0.28773499999999963
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -0.10246699999999986,
+        0.28773499999999963,
+        -0.7831199999999998,
+        -0.416334
+      ]
+    },
+    "JSHeapUsedSize": {
+      "baseline": {
+        "n": 4,
+        "median": 2315956.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 2226452.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": 49458.0,
+      "paired95Bootstrap": [
+        -1026952.0,
+        494860.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        255548,
+        -1026952,
+        494860,
+        -156632
+      ]
+    },
+    "Nodes": {
+      "baseline": {
+        "n": 4,
+        "median": 2116.5,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 1065.5,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -819.0,
+      "paired95Bootstrap": [
+        -2078.0,
+        -581.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -581,
+        -696,
+        -2078,
+        -942
+      ]
+    },
+    "sameDraws": {
+      "baseline": {
+        "n": 4,
+        "median": 30.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 0.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -30.0,
+      "paired95Bootstrap": [
+        -30.0,
+        -29.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -30,
+        -30,
+        -29,
+        -30
+      ]
+    },
+    "sameMutations": {
+      "baseline": {
+        "n": 4,
+        "median": 330.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 0.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -330.0,
+      "paired95Bootstrap": [
+        -330.0,
+        -330.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -330,
+        -330,
+        -330,
+        -330
+      ]
+    },
+    "sameDrawMs": {
+      "baseline": {
+        "n": 120,
+        "median": 4.449999999953434,
+        "p95": 30.299999999813735,
+        "p99": 65.79999999981374
+      },
+      "candidate": {
+        "n": 1,
+        "median": 25.899999999906868,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": 20.949999999953434,
+      "paired95Bootstrap": [
+        20.949999999953434,
+        20.949999999953434
+      ],
+      "completeMetricPairs": 1,
+      "pagePairedDeltas": [
+        20.949999999953434
+      ]
+    },
+    "hoverDraws": {
+      "baseline": {
+        "n": 4,
+        "median": 120.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 120.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": 0.0,
+      "paired95Bootstrap": [
+        0.0,
+        0.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "hoverMutations": {
+      "baseline": {
+        "n": 4,
+        "median": 1186.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 367.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -819.0,
+      "paired95Bootstrap": [
+        -912.0,
+        -788.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -850,
+        -788,
+        -912,
+        -788
+      ]
+    },
+    "hoverDrawMs": {
+      "baseline": {
+        "n": 480,
+        "median": 9.100000000093132,
+        "p95": 37.10000000009313,
+        "p99": 85.3000000002794
+      },
+      "candidate": {
+        "n": 480,
+        "median": 6.800000000279397,
+        "p95": 37.1999999997206,
+        "p99": 68.39999999990687
+      },
+      "pairedMedianDifference": -2.6249999997671694,
+      "paired95Bootstrap": [
+        -6.050000000046566,
+        3.449999999953434
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        3.449999999953434,
+        -6.050000000046566,
+        -2.9499999997206032,
+        -2.2999999998137355
+      ]
+    },
+    "zoomDraws": {
+      "baseline": {
+        "n": 4,
+        "median": 30.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 30.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": 0.0,
+      "paired95Bootstrap": [
+        0.0,
+        0.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "zoomMutations": {
+      "baseline": {
+        "n": 4,
+        "median": 496.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 64.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -432.0,
+      "paired95Bootstrap": [
+        -432.0,
+        -432.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -432,
+        -432,
+        -432,
+        -432
+      ]
+    },
+    "zoomDrawMs": {
+      "baseline": {
+        "n": 120,
+        "median": 7.2999999998137355,
+        "p95": 26.90000000037253,
+        "p99": 52.6999999997206
+      },
+      "candidate": {
+        "n": 120,
+        "median": 5.349999999860302,
+        "p95": 10.800000000279397,
+        "p99": 20
+      },
+      "pairedMedianDifference": -2.7250000000931323,
+      "paired95Bootstrap": [
+        -7.199999999953434,
+        1.8000000000465661
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -0.05000000004656613,
+        -5.400000000139698,
+        1.8000000000465661,
+        -7.199999999953434
+      ]
+    },
+    "switchFrameDraws": {
+      "baseline": {
+        "n": 4,
+        "median": 30.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 30.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": 0.0,
+      "paired95Bootstrap": [
+        0.0,
+        0.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "switchFrameMutations": {
+      "baseline": {
+        "n": 4,
+        "median": 750.0,
+        "p95": null,
+        "p99": null
+      },
+      "candidate": {
+        "n": 4,
+        "median": 270.0,
+        "p95": null,
+        "p99": null
+      },
+      "pairedMedianDifference": -480.0,
+      "paired95Bootstrap": [
+        -480.0,
+        -480.0
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        -480,
+        -480,
+        -480,
+        -480
+      ]
+    },
+    "switchFrameDrawMs": {
+      "baseline": {
+        "n": 120,
+        "median": 7.350000000325963,
+        "p95": 14.800000000279397,
+        "p99": 143.39999999990687
+      },
+      "candidate": {
+        "n": 120,
+        "median": 5.0499999998137355,
+        "p95": 16.5,
+        "p99": 37.89999999990687
+      },
+      "pairedMedianDifference": -1.7250000000931323,
+      "paired95Bootstrap": [
+        -4.999999999767169,
+        2.350000000325963
+      ],
+      "completeMetricPairs": 4,
+      "pagePairedDeltas": [
+        0.6000000000931323,
+        -4.050000000279397,
+        2.350000000325963,
+        -4.999999999767169
+      ]
+    }
+  },
+  "notes": "P95 shown with at least 20 observations, p99 with 100. All pooled time samples are correlated within a page. Paired effect = median of within-block differences of page medians (candidate minus baseline); interval is descriptive nonparametric bootstrap, not strong inference for few pairs. Long-task indicator is window-wide sum of max(0,duration-50), not Lighthouse TBT. HTTP interception disables wire cache; fixture is not live provider latency."
+}

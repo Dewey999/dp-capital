@@ -1,0 +1,247 @@
+{
+  "baseline": {
+    "validPages": 2,
+    "metrics": {
+      "close-expanded": {
+        "samples": 8,
+        "pooledMedianMs": 62.300000000046566,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          59.4000000001397,
+          77.89999999990687
+        ]
+      },
+      "cold-full": {
+        "samples": 2,
+        "pooledMedianMs": 385.19999999995343,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          291.89999999990687,
+          478.5
+        ]
+      },
+      "disclosure": {
+        "samples": 6,
+        "pooledMedianMs": 131.6500000001397,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          118.89999999990687,
+          141.40000000037253
+        ]
+      },
+      "main-tab": {
+        "samples": 12,
+        "pooledMedianMs": 180.6500000001397,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          258.70000000018626,
+          135.1500000001397
+        ]
+      },
+      "metric-card": {
+        "samples": 16,
+        "pooledMedianMs": 64.05000000004657,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          87.4000000001397,
+          56.0
+        ]
+      },
+      "period": {
+        "samples": 12,
+        "pooledMedianMs": 66.5999999998603,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          73.55000000004657,
+          63.59999999962747
+        ]
+      },
+      "reopen-expanded": {
+        "samples": 8,
+        "pooledMedianMs": 115.60000000009313,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          104.35000000009313,
+          136.75000000023283
+        ]
+      }
+    },
+    "sourceRequests": [
+      {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          1,
+          1
+        ]
+      },
+      {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          1,
+          1
+        ]
+      }
+    ],
+    "cards": [
+      [
+        "revenue",
+        "netIncome",
+        "dilutedEps",
+        "netMargin",
+        "pe",
+        "cash",
+        "debt",
+        "fcf"
+      ],
+      [
+        "revenue",
+        "netIncome",
+        "dilutedEps",
+        "netMargin",
+        "pe",
+        "cash",
+        "debt",
+        "fcf"
+      ]
+    ]
+  },
+  "final": {
+    "validPages": 2,
+    "metrics": {
+      "close-expanded": {
+        "samples": 8,
+        "pooledMedianMs": 104.94999999995343,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          223.30000000004657,
+          78.14999999967404
+        ]
+      },
+      "cold-full": {
+        "samples": 2,
+        "pooledMedianMs": 136.04999999981374,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          109.79999999981374,
+          162.29999999981374
+        ]
+      },
+      "disclosure": {
+        "samples": 6,
+        "pooledMedianMs": 140.60000000009313,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          63.3000000002794,
+          177.60000000009313
+        ]
+      },
+      "main-tab": {
+        "samples": 12,
+        "pooledMedianMs": 121.4499999997206,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          137.24999999976717,
+          103.1999999997206
+        ]
+      },
+      "metric-card": {
+        "samples": 16,
+        "pooledMedianMs": 77.89999999990687,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          71.9499999997206,
+          86.44999999995343
+        ]
+      },
+      "period": {
+        "samples": 12,
+        "pooledMedianMs": 56.450000000186265,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          53.950000000186265,
+          61.799999999813735
+        ]
+      },
+      "reopen-expanded": {
+        "samples": 8,
+        "pooledMedianMs": 160.05000000004657,
+        "p95Ms": null,
+        "p99Ms": null,
+        "pageMediansMs": [
+          184.4000000001397,
+          160.05000000004657
+        ]
+      }
+    },
+    "sourceRequests": [
+      {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          1,
+          1
+        ]
+      },
+      {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          1,
+          1
+        ]
+      }
+    ],
+    "cards": [
+      [
+        "revenue",
+        "netIncome",
+        "dilutedEps",
+        "netMargin",
+        "pe",
+        "cash",
+        "debt",
+        "fcf"
+      ],
+      [
+        "revenue",
+        "netIncome",
+        "dilutedEps",
+        "netMargin",
+        "pe",
+        "cash",
+        "debt",
+        "fcf"
+      ]
+    ]
+  },
+  "attempts": [
+    "PASS baseline",
+    "PASS final",
+    "PASS final",
+    "PASS baseline"
+  ],
+  "limitations": "Two pages per arm only; within-page events correlated. No live RTT. Baseline and final smoke use equal fixture values and blocked external fetches; label core+filings cold, complete card and data-quality assertions separately."
+}

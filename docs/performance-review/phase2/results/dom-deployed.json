@@ -1,0 +1,13 @@
+{
+  "fixture": "all traffic intercepted; invalid response deliberately tagged with different symbol",
+  "chromium": "151.0.7922.34",
+  "data": {
+    "ticker": "QTEST",
+    "selectedPrice": 7351.25,
+    "canonicalPrice": null,
+    "header": "$7,351.25",
+    "rows": 210,
+    "requests": 1
+  },
+  "pass": false
+}

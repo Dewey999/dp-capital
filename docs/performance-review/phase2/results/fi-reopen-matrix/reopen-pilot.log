@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/dp-terminal-bench2/fi-reopen.py", line 77, in <module>
+    exec(compile(setup+code,'fi-reopen.py','exec'),{'__name__':'__main__','__file__':str(h/'tests/smoke_fundamental.py'),'CYCLES':cycles})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "fi-reopen.py", line 28
+    markup=re.sub(r'<link[^>]*rel=["'](?:preconnect|dns-prefetch)["'][^>]*>', '', f.read_text(), flags=re.I)
+                                      ^
+SyntaxError: closing parenthesis ']' does not match opening parenthesis '('

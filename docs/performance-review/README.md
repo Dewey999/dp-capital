@@ -65,3 +65,7 @@ The replay reuses the intercepted provider and mock auth setup in tests/benchmar
 * Labels in the files are chronological. baseline, cache and render use the initial scenario. raster is a discarded prototype. original/final add the validation and worker probes before calendar tuning. Their menu result is invalid because the dialog was closed. control/rc and serial/control and serial/rc use the corrected visible dialog. The second series was run without concurrent browser tests. Do not combine different scenario lengths to compare total CPU or memory.
 
 Additional controls are `node --expose-gc perf/session.cjs /tmp/dp-original` and `python perf/webkit-smoke.py`. The session control runs an accelerated clock for eight hours with a fixed regular-session flag, synthetic socket and no DOM. The WebKit adapter uses the same smoke assertions and waits for the dashboard-ready event instead of a fixed startup sleep.
+
+## Phase 2 continuation
+
+See [Phase 2 review](phase2/README.md), [independent browser comparison](phase2/Browser-comparison.md) and [controlled release/rollback plan](phase2/Release-Phase2.md). The original report remains unchanged; Phase 2 has its own tests and qualification evidence.

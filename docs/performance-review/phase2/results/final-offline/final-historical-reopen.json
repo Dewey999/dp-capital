@@ -1,0 +1,86 @@
+{
+  "scope": "Actual JS toggle handler, guards, validation and engine with isolated mock DOM and clock, no native browser.",
+  "exact": 16,
+  "cases": [
+    {
+      "label": "same validated reopened data",
+      "reuse": true,
+      "renderInvocations": 1
+    },
+    {
+      "label": "authorize lost",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "user changed",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "credential generation",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "Alpaca generation",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "new ticker selected",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "context ticker changed",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "history ticker changed",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "array replaced even if equal",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "source changed",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "provenance changed",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "policy ID changed",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "policy parameters changed",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "exact early close invalidates suffix",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "UTC date rollover",
+      "reuse": false,
+      "renderInvocations": 1
+    },
+    {
+      "label": "closed detail recheck never clears DOM",
+      "reuse": true,
+      "renderInvocations": 1
+    }
+  ]
+}
