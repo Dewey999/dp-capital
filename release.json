@@ -1,8 +1,8 @@
 {
-  "version": "20261224.120438.076",
+  "version": "20261224.123618.390",
   "notes": [
     "Speed up repeat selections and Historical Validation with session-checked reuse.",
-    "Reduce chart and date picker redraws and load SEC lookup data on demand."
+    "Reduce unnecessary chart redraws while safeguarding quote freshness, provider limits, account-specific history and SEC data."
   ],
-  "fingerprint": "bc046aa8fde3cda1201a9b70df2d462af2939b373f2a972acdf327487f744ff7"
+  "fingerprint": "c9df333b664e226d7ebde84d9a42003a525123d0d0c8975d8724b51504ec16be"
 }

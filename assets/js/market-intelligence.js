@@ -123,7 +123,18 @@ let marketQuoteAbort=null;
 // Daily candles only. Never reuse quotes, failed integrity checks, shadow
 // recovery responses or a different account/feed. Lookups do not renew TTL.
 const dpRecentDaily=new Map();
-let dpRecentScope='';
+let dpRecentScope='',dpVisibleDaily=null;
+function dpResetDaily(){dpRecentDaily.clear();dpRecentScope='';dpVisibleDaily=null;}
+function dpMarketAccount(){return typeof currentAccount==='undefined'?'':currentAccount;}
+function dpSelectedHistory(scope,ticker,feed,now,old){
+ // Same-ticker reopens must not bypass the scope/clock checks on the LRU.
+ // Keep the selected recovery result available only in its original context.
+ const source=String(old?.historySource).match(/^Alpaca (IEX|SIP)\b/i)?.[1];
+ const at=Date.parse(old?.fetchedAt);
+ return dpVisibleDaily?.scope===scope&&dpVisibleDaily.rows===bars&&historyTicker===ticker&&
+   Number.isFinite(at)&&at<=dpVisibleDaily.at&&dpVisibleDaily.at<=now&&now-at<120000&&
+   source&&source.toLowerCase()===String(feed).toLowerCase()?{...old,bars}:null;
+}
 function dpDailyEntry(scope,ticker,now){
  if(dpRecentScope!==scope){dpRecentDaily.clear();dpRecentScope=scope;}
  const entry=dpRecentDaily.get(ticker);
@@ -144,8 +155,8 @@ function dpRememberDaily(scope,hist,feed,now){
  if(dpRecentDaily.size>12)dpRecentDaily.delete(dpRecentDaily.keys().next().value);
 }
 async function retrieveMarket(target,signal){
- if(marketBusy)throw Error('A market request is already running.');marketBusy=true;$('paFetch').disabled=true;const uid=researchUid,seq=++quoteSeq,gen=dpCredentialGeneration,alpacaGen=dpAlpacaGeneration;
- const active=()=>uid===researchUid&&uid===activeUid&&seq===quoteSeq&&gen===dpCredentialGeneration&&alpacaGen===dpAlpacaGeneration&&!signal?.aborted;
+ if(marketBusy)throw Error('A market request is already running.');marketBusy=true;$('paFetch').disabled=true;const uid=researchUid,seq=++quoteSeq,gen=dpCredentialGeneration,alpacaGen=dpAlpacaGeneration,account=dpMarketAccount();
+ const active=()=>uid===researchUid&&uid===activeUid&&account===dpMarketAccount()&&seq===quoteSeq&&gen===dpCredentialGeneration&&alpacaGen===dpAlpacaGeneration&&!signal?.aborted;
  txt('paMarketStatus','Loading stock and research data…');closeSuggestions();
  try{if(!dpHasFinn()){throw Error('Connect Finnhub for live prices using API settings.');}
  let t=String(target).trim().toUpperCase(),company=marketContext?.ticker===t?marketContext.company:null;
@@ -172,17 +183,17 @@ async function retrieveMarket(target,signal){
   }
  }
  if(!active())throw Error('Selection changed.');earnChoose(t,company);$('paTarget').value=t;$('paTarget').dataset.resolved=t;lastTarget=t;const old=marketContext?.ticker===t?marketContext:null;
- if(historyTicker!==t){bars=[];historyTicker='';dataLabel='';resetOptions();}
+ const hasHistoryAccess=dpHasKeys(),feed=hasHistoryAccess?dpCredentials().feed:null;
+ const scope=JSON.stringify([uid,account,gen,alpacaGen,feed]),now=Date.now();
+ const selected=hasHistoryAccess&&old?dpSelectedHistory(scope,t,feed,now,old):null;
+ const recent=dpDailyEntry(scope,t,now);
+ const initial=selected||(hasHistoryAccess?recent:null);
+ if(historyTicker!==t||!selected){dpVisibleDaily=null;bars=[];historyTicker='';dataLabel='';resetOptions();}
  marketContext={ticker:t,company,quote:dpSharedQuote(t),warnings:[],historySource:null,fetchedAt:null};syncWatchlistStream();renderWorkspace();
  // History and the quote refresh have different purposes. Let accepted
  // Alpaca history publish independently; a slow Finnhub refresh must not
  // keep a ready chart or the historical-reference engine behind the spinner.
  const loadHistory=shadow=>dpMarket('market',{target:t,historyOnly:true,...(shadow?{shadowHistory:true}:{})},signal);
- const hasHistoryAccess=dpHasKeys();
- const feed=hasHistoryAccess?dpCredentials().feed:null;
- const scope=JSON.stringify([uid,gen,alpacaGen,feed]);
- const recent=dpDailyEntry(scope,t,Date.now());
- const initial=hasHistoryAccess&&old&&historyTicker===t&&Date.now()-Date.parse(old.fetchedAt)<120000?{...old,bars,historySource:old.historySource}:hasHistoryAccess?recent:null;
  let historyAudit=null,shadowHistoryResponse=initial?.shadowHistoryResponse??null;
  // Prioritize the history request when both routes share a backend.
  const historyRequest=hasHistoryAccess?dpResolveStructuralHistory(t,signal,active,loadHistory,initial,dpCredentials().feed,Date.now,(a,r)=>{historyAudit=a;if(r)shadowHistoryResponse=r;}):null;
@@ -192,32 +203,41 @@ async function retrieveMarket(target,signal){
  signal?.addEventListener('abort',cancelQuote,{once:true});
  const quoteForSelection=async()=>{
   let q=dpSharedQuote(t);
-  if(quoteRefresh&&(!q||!q.previousClose||(Date.now()-Date.parse(q.asOf)>60000&&dpQuoteRefreshSymbols?.has(t)))){
-   await waitForSelectionQuotes(quoteRefresh,quoteSignal);
-   if(!active()||quoteSignal.aborted)return;
+  const epoch=finnEpoch,quoteActive=()=>epoch===finnEpoch&&active()&&!quoteSignal.aborted;
+  const matching=dpQuoteRefreshSymbols?.get(t);
+  if(matching?.active()&&(!q||!q.previousClose||Date.now()-Date.parse(q.asOf)>60000)){
+   // Wait for this symbol's batch only; unrelated polls cannot supply its quote.
+   await waitForSelectionQuotes(matching.pending,quoteSignal);
+   if(!quoteActive())return;
    q=dpSharedQuote(t);
   }
   if(!q||Date.now()-Date.parse(q.asOf)>60000||!q.previousClose){
-   const sent=Date.now(),epoch=finnEpoch;
-   const flight={symbol:t,active:()=>epoch===finnEpoch&&active()&&!quoteSignal.aborted};
+   const sent=Date.now();
+   v106PollSpend=v106PollSpend.filter(at=>sent-at<60000);
+   if(sent<quoteRetryAt||v106PollSpend.length>=42)return;
+   v106PollSpend.push(sent); // A selected symbol consumes the same budget as a watchlist symbol.
+   const flight={symbol:t,active:quoteActive};
    dpSelectionFinnFlight=flight;
    try{
     const r=await dpMarket('finn-quotes',{symbols:[t]},quoteSignal);
-    if(!active()||quoteSignal.aborted)return;
+    if(!quoteActive())return;
+    if(r.rateLimited)quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);
     dpPublishQuotes(r.quotes);
     const shared=dpSharedQuote(t),received=r.quotes?.[t],stamp=Date.parse(received?.asOf);
-    q=shared||(received?{symbol:t,...received}:null);
     // Account/selection changes, invalid responses and failed requests must
     // not extend fallback cooldown. The accepted current quote needs its baseline.
     if(flight.active()&&received?.source==='Finnhub stock quote'&&
        (received.symbol==null||received.symbol===t)&&Number.isFinite(stamp)&&stamp<=Date.now()+1000&&
        Number.isFinite(received.price)&&received.price>0&&shared?.previousClose>0&&Date.parse(shared.asOf)>=stamp)
      finnPollAt.set(t,Math.max(finnPollAt.get(t)||0,sent));
-   }catch{if(!active()||quoteSignal.aborted)return;}
-   finally{if(dpSelectionFinnFlight===flight)dpSelectionFinnFlight=null;}
+   }catch(e){
+    if(!quoteActive())return;
+    if(e?.httpStatus===429||/(?:429|rate.limit|too many requests|quota)/i.test(e?.message||''))quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);
+   }finally{if(dpSelectionFinnFlight===flight)dpSelectionFinnFlight=null;}
   }
-  if(!active()||quoteSignal.aborted||marketContext?.ticker!==t)return;
-  const latest=dpSharedQuote(t)||q;
+  if(!quoteActive()||marketContext?.ticker!==t)return;
+  // Only the publisher's accepted, still-current quote may reach the analytical UI.
+  const latest=dpSharedQuote(t);
   if(latest&&latest!==marketContext.quote){
    marketContext={...marketContext,quote:latest};
    renderWorkspace();
@@ -228,7 +248,9 @@ async function retrieveMarket(target,signal){
   if(marketQuoteAbort===quoteController)marketQuoteAbort=null;
  }); // Market history is never gated on a quote.
  if(historyRequest){try{const hist=await historyRequest;if(!active())throw Error('Selection changed.');if(hist.ticker!==t)throw Error('Historical ticker mismatch.');
- if(historyAudit?.ordinary==='passed'&&hist!==initial)dpRememberDaily(scope,hist,feed,Date.now());
+ const received=Date.now();
+ if(historyAudit?.ordinary==='passed'&&hist!==initial)dpRememberDaily(scope,hist,feed,received);
+ dpVisibleDaily={scope,rows:hist.bars,at:received};
  bars=Array.isArray(hist.bars)?hist.bars:[];historyTicker=bars.length?t:'';dataLabel=bars.length?t+' · '+hist.historySource:'';marketContext={...marketContext,company:company||null,quote:dpSharedQuote(t)||marketContext.quote,historySource:hist.historySource,provenance:hist.provenance??null,fetchedAt:hist.fetchedAt,warnings:hist.warnings||[],historyAudit,shadowHistoryResponse};setAlpaca(bars.length?'on':'error',bars.length?'Historical research data loaded':'No validated historical data');}catch(e){if(!active())throw e;bars=[];historyTicker='';dataLabel='';marketContext.historyAudit=historyAudit;marketContext.warnings=['Historical research unavailable.'+(Number.isInteger(e?.httpStatus)?' HTTP '+e.httpStatus+'.':'')];setAlpaca('error','Historical research unavailable');}}else{bars=[];historyTicker='';dataLabel='';marketContext.warnings=['Connect Alpaca for historical research.'];}
  txt('paMarketStatus',marketContext.warnings.join(' · '));return marketContext;
  }finally{marketBusy=false;$('paFetch').disabled=false;renderWorkspace();}
@@ -404,7 +426,7 @@ document.addEventListener('dpDashboardVisibility',()=>{if(!authorized){if(oe.ope
 setInterval(()=>{if(overviewCredential!==dpCredentialGeneration){clearOverview();overviewCredential=dpCredentialGeneration;}if(!app.hidden&&!app.querySelector('[data-page=market]').hidden)refreshOverview()},5000);
 const v105Tabs=['Finn','Alpaca','Claude'];function v105SelectTab(name,focus=false){for(const n of v105Tabs){const tab=$('v105Tab'+n),active=n===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;$('v105Panel'+n).hidden=!active;if(active&&focus)tab.focus();}}for(const [i,n] of v105Tabs.entries()){const tab=$('v105Tab'+n);tab.onclick=()=>v105SelectTab(n);tab.onkeydown=e=>{const next=e.key==='ArrowRight'?(i+1)%v105Tabs.length:e.key==='ArrowLeft'?(i+v105Tabs.length-1)%v105Tabs.length:e.key==='Home'?0:e.key==='End'?1:-1;if(next>=0){e.preventDefault();v105SelectTab(v105Tabs[next],true);}};}
 $('dpSettingsOpen').onclick=()=>{document.getElementById('profileMenu').open=false;if(app.hidden)document.querySelector('[data-pro=market]').click();if(!$('dpSettings').open)$('dpSettings').showModal()};$('dpSettingsClose').onclick=()=>$('dpSettings').close();nav.addEventListener('click',()=>renderWorkspace());clearOverview();renderWorkspace();
-if(shell){let priorAccount=typeof currentAccount==='undefined'?'':currentAccount;const syncResearchIdentity=()=>{const uid=typeof activeUid==='undefined'?null:activeUid,account=typeof currentAccount==='undefined'?'':currentAccount;if(uid!==researchUid||account!==priorAccount){const identityChanged=uid!==researchUid;researchUid=uid;priorAccount=account;if(identityChanged)setAlpaca('off','Alpaca disconnected');resetOptions();marketContext=null;lastTarget='';bars=[];historyTicker='';dataLabel='';++quoteSeq;txt('paMarketStatus','');clearOverview();renderWorkspace();if($('dpSettings').open)$('dpSettings').close()}};document.addEventListener('dpAuthAccountChanged',syncResearchIdentity);setInterval(syncResearchIdentity,300);}
+if(shell){let priorAccount=typeof currentAccount==='undefined'?'':currentAccount;const syncResearchIdentity=()=>{const uid=typeof activeUid==='undefined'?null:activeUid,account=typeof currentAccount==='undefined'?'':currentAccount;if(uid!==researchUid||account!==priorAccount){const identityChanged=uid!==researchUid;researchUid=uid;priorAccount=account;dpResetDaily();dpValidationView=null;dpAnalysisStop();if(identityChanged)setAlpaca('off','Alpaca disconnected');resetOptions();marketContext=null;lastTarget='';bars=[];historyTicker='';dataLabel='';++quoteSeq;txt('paMarketStatus','');clearOverview();renderWorkspace();if($('dpSettings').open)$('dpSettings').close()}};document.addEventListener('dpAuthAccountChanged',syncResearchIdentity);setInterval(syncResearchIdentity,300);}
 if(shell){let previousUid=null;setInterval(()=>{const uid=typeof activeUid==='undefined'?null:activeUid;if(uid!==previousUid){if(previousUid!==null){bars=[];historyTicker='';dataLabel='';++quoteSeq;app.querySelectorAll('input:not([type=checkbox]),textarea').forEach(i=>i.value='');app.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);v109PrefsUid=undefined;optionInputs();renderWorkspace();if(authorized)window.dpRestoreWorkspace();else page('market',false)}previousUid=uid}},500)}
 let v106OptionPaint=null;function v106ScheduleOptionPaint(){if(v106OptionPaint!==null)return;v106OptionPaint=setTimeout(()=>{v106OptionPaint=null;if(authorized&&!app.hidden&&!document.hidden)renderOptions();},750);}
 document.addEventListener('dpMarketQuotes',e=>{if(app.hidden)return;const target=val('paTarget').toUpperCase(),q=e.detail[target];if(q&&marketContext?.ticker===target&&Date.parse(q.asOf)>=Date.parse(marketContext.quote?.asOf||'1970-01-01')){const old=marketContext.quote;marketContext={...marketContext,quote:q};if(!old||old.asOf!==q.asOf||old.price!==q.price||old.previousClose!==q.previousClose){const el=$('dpStockPrice');txt('dpStockPrice',money(q.price));el.hidden=false;el.classList.remove('v904-price-unavailable');el.title=quoteText(q);txt('v104StockAge','Finnhub · '+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'));dpAnimateQuote(el,target,q.price,Date.parse(q.asOf),Date.now()-Date.parse(q.asOf)<60000);const ch=q.previousClose>0?q.price/q.previousClose-1:NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();v106ScheduleOptionPaint();}}if(overviewCredential!==dpCredentialGeneration){clearOverview();overviewCredential=dpCredentialGeneration;}for(const [t] of overviewSymbols)if(e.detail[t])paintOverview(t,e.detail[t]);});
@@ -658,7 +680,12 @@ var dpQuoteDeadline;
 function dpPresentationLevels(s){
  const historical=s?.expandedDisplayLevels??s?.displayLevels??s?.technical?.rankedLevels;
  if(!s?.estimatedReferences)return historical;
+ // Engine snapshots are completed before presentation. Keep the merged view
+ // stable for repeat quotes, without prolonging any snapshot's lifetime.
+ const bySnapshot=dpPresentationLevels.cache??=new WeakMap(), prior=bySnapshot.get(s);
+ if(prior)return prior;
  const levels={};for(const side of ['support','resistance'])levels[side]=[...(historical?.[side]||[]),...(s.estimatedReferences[side]||[])];
+ bySnapshot.set(s,levels);
  return levels;
 }
 function dpShelfEvidenceLabel(z){if(z?.estimated)return 'Estimated price reference · '+(z.method==='interpolated-log-gap'?'spacing between observed tiers':'ATR-based spacing')+' · not observed structure or a forecast · excluded from strike calculations';if(z?.recovered)return 'Historical reference only · '+(z.kind==='confirmed'?'multiple mature events':'tentative single-event evidence')+' · predictive confirmation unverified · excluded from strike calculations';const p=z?.presentation;return p?(p.anchorMatch?'Source anchors match':'Source anchor match unavailable')+' · '+p.origin+(p.provisionalPivot?' · latest pivot provisional':'')+' · confirmation unverified':'Historical reference · confirmation unverified';}
@@ -812,7 +839,7 @@ function renderSuggestions(rows) {
 $('paTarget').addEventListener('input',()=>{closeSuggestions();const q=val('paTarget');if(!q||!dpHasFinn()||!authorized)return;const local=v103CachedSearch(q);if(local.rows.length)renderSuggestions(local.rows);if(local.exact){if(!local.rows.length)txt('paMarketStatus','No matching stocks.');return;}const seq=suggestSeq;suggestTimer=setTimeout(async()=>{const controller=new AbortController();suggestAbort=controller;try{const rows=await v103RemoteSearch(q,controller.signal);if(seq!==suggestSeq||q!==val('paTarget'))return;renderSuggestions(rows);if(!rows.length)txt('paMarketStatus','No matching stocks.')}catch(e){if(seq===suggestSeq&&!controller.signal.aborted)txt('paMarketStatus',local.rows.length?'Local search results · provider unavailable':e.message)}},150);});
 $('paTarget').addEventListener('keydown',e=>{if(e.key==='Escape'){closeSuggestions();return}if((e.key==='ArrowDown'||e.key==='ArrowUp')&&suggestRows.length){e.preventDefault();suggestions.children[suggestIndex]?.setAttribute('aria-selected','false');suggestIndex=(suggestIndex+(e.key==='ArrowDown'?1:-1)+suggestRows.length)%suggestRows.length;suggestions.children[suggestIndex].setAttribute('aria-selected','true');$('paTarget').setAttribute('aria-activedescendant','dpSuggestion'+suggestIndex);$('dpSuggestion'+suggestIndex).scrollIntoView({block:'nearest'});}if(e.key==='Enter'){e.preventDefault();if(suggestIndex>=0)chooseSuggestion(suggestRows[suggestIndex]);else if(suggestRows.length&&suggestRows[0].ticker===val('paTarget').toUpperCase())chooseSuggestion(suggestRows[0]);else{closeSuggestions();requestSelectedStock()}}});$('dpSearchClear').onclick=()=>{$('paTarget').value='';delete $('paTarget').dataset.resolved;$('paTarget').dispatchEvent(new Event('input'));$('paTarget').focus()};document.addEventListener('pointerdown',e=>{if(!e.target.closest('.v902-search,#paCandidates'))closeSuggestions()});
 
-document.addEventListener('dpDashboardVisibility',()=>{if(!authorized){dpRecentDaily.clear();dpRecentScope='';dpValidationView=null;dpAnalysisStop();++vaultEpoch;resetOptions();closeSuggestions();marketContext=null;bars=[];historyTicker='';dataLabel='';++quoteSeq;$('paTarget').value='';delete $('paTarget').dataset.resolved;$('dpRemember').checked=false;setAlpaca('off','Alpaca disconnected');renderWorkspace();}});
+document.addEventListener('dpDashboardVisibility',()=>{if(!authorized){dpResetDaily();dpValidationView=null;dpAnalysisStop();++vaultEpoch;resetOptions();closeSuggestions();marketContext=null;bars=[];historyTicker='';dataLabel='';++quoteSeq;$('paTarget').value='';delete $('paTarget').dataset.resolved;$('dpRemember').checked=false;setAlpaca('off','Alpaca disconnected');renderWorkspace();}});
 document.addEventListener('dpMarketError',e=>finnState('error',e.detail||'Market data unavailable'));
 function setAlpaca(state,message){$('dpAlpacaTop').dataset.state=state;$('dpAlpacaTop').title=message;txt('dpAlpacaStatus',message)}
 

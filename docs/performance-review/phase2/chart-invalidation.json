@@ -1,0 +1,257 @@
+{
+  "method": "Deterministic VM with mocked DOM, quote clock, intercepted intraday request and real dpSyncPriceChart and DPPriceChart.sync. Not a native browser or a wall-time benchmark.",
+  "scenario": "Historical 1Y chart with 750 generated daily bars, 12 distinct intraday bars, and merged estimated-reference levels. 60 separate quote updates at the same fixture clock. Then revise levels, refresh provider data, change ticker, and change account.",
+  "checkpoints": {
+    "production": "cfd94a894113f879f390e5ab47fd94e3e2fc0492",
+    "codex": "ad7d0f20e9dc7f43bd538052fecde1b544ebfb7e"
+  },
+  "results": {
+    "production": {
+      "cold": {
+        "draws": 1,
+        "rangeScans12": 1,
+        "dateCutoffs": 752,
+        "providerCalls": 1
+      },
+      "repeat": {
+        "draws": 60,
+        "rangeScans12": 60,
+        "dateCutoffs": 60,
+        "providerCalls": 0
+      },
+      "readouts": [
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$102.11",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "12.07K",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221210.00% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$102.11",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "12.07K",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221210.48% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$102.11",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "12.07K",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221232.18% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$125.00",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "900",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221232.18% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "\u2014",
+          "dpPrDayHigh": "\u2014",
+          "dpPrDayLow": "\u2014",
+          "dpPrVol": "\u2014",
+          "dpPrYearHigh": "\u2014",
+          "dpPrAvg": "\u2014",
+          "v113SupportDistance": "\u2014"
+        },
+        {
+          "dpPcReadout": "",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "\u2014",
+          "dpPrDayHigh": "\u2014",
+          "dpPrDayLow": "\u2014",
+          "dpPrVol": "\u2014",
+          "dpPrYearHigh": "\u2014",
+          "dpPrAvg": "\u2014",
+          "v113SupportDistance": "\u2014"
+        }
+      ]
+    },
+    "codex": {
+      "cold": {
+        "draws": 1,
+        "rangeScans12": 1,
+        "dateCutoffs": 752,
+        "providerCalls": 1
+      },
+      "repeat": {
+        "draws": 60,
+        "rangeScans12": 60,
+        "dateCutoffs": 60,
+        "providerCalls": 0
+      },
+      "readouts": [
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$102.11",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "12.07K",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221210.00% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$102.11",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "12.07K",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221210.48% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$102.11",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "12.07K",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221232.18% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$125.00",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "900",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221232.18% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "\u2014",
+          "dpPrDayHigh": "\u2014",
+          "dpPrDayLow": "\u2014",
+          "dpPrVol": "\u2014",
+          "dpPrYearHigh": "\u2014",
+          "dpPrAvg": "\u2014",
+          "v113SupportDistance": "\u2014"
+        },
+        {
+          "dpPcReadout": "",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "\u2014",
+          "dpPrDayHigh": "\u2014",
+          "dpPrDayLow": "\u2014",
+          "dpPrVol": "\u2014",
+          "dpPrYearHigh": "\u2014",
+          "dpPrAvg": "\u2014",
+          "v113SupportDistance": "\u2014"
+        }
+      ]
+    },
+    "candidate": {
+      "cold": {
+        "draws": 1,
+        "rangeScans12": 1,
+        "dateCutoffs": 3,
+        "providerCalls": 1
+      },
+      "repeat": {
+        "draws": 0,
+        "rangeScans12": 0,
+        "dateCutoffs": 0,
+        "providerCalls": 0
+      },
+      "readouts": [
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$102.11",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "12.07K",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221210.00% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$102.11",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "12.07K",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221210.48% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$102.11",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "12.07K",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221232.18% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "2026-12-15 \u00b7 O $107.49 H $109.49 L $106.49 C $108.49 V 1.75K",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "$100.00",
+          "dpPrDayHigh": "$125.00",
+          "dpPrDayLow": "$99.00",
+          "dpPrVol": "900",
+          "dpPrYearHigh": "$109.49",
+          "dpPrAvg": "1.74K",
+          "v113SupportDistance": "\u221232.18% \u00b7 Vol. ref"
+        },
+        {
+          "dpPcReadout": "",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "\u2014",
+          "dpPrDayHigh": "\u2014",
+          "dpPrDayLow": "\u2014",
+          "dpPrVol": "\u2014",
+          "dpPrYearHigh": "\u2014",
+          "dpPrAvg": "\u2014",
+          "v113SupportDistance": "\u2014"
+        },
+        {
+          "dpPcReadout": "",
+          "dpPrPrev": "$109.00",
+          "dpPrOpen": "\u2014",
+          "dpPrDayHigh": "\u2014",
+          "dpPrDayLow": "\u2014",
+          "dpPrVol": "\u2014",
+          "dpPrYearHigh": "\u2014",
+          "dpPrAvg": "\u2014",
+          "v113SupportDistance": "\u2014"
+        }
+      ]
+    }
+  },
+  "all_six_readout_snapshots_identical": true
+}

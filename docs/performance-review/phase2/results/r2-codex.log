@@ -1,0 +1,113 @@
+✖ selected and fallback quote work deduplicates both orders; failed, invalid, stale and aborted selection leaves fallback available (15.246982ms)
+✖ missing selected quote is not queued behind unrelated polls, and only waits for its own batch (8.031211ms)
+✖ rejected, mismatched and invalidated quotes never bypass canonical validation into the selected view (0.927015ms)
+✖ selected requests respect provider rate limit responses, HTTP errors and the shared rolling symbol budget (0.600644ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240.765866
+
+✖ failing tests:
+
+test at tests/unit/test-selected-quote-dedup.js:42:1
+✖ selected and fallback quote work deduplicates both orders; failed, invalid, stale and aborted selection leaves fallback available (15.246982ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   asOf: '2026-12-14T15:00:00.000Z',
+  +   baselineDay: '2026-12-14',
+  +   change: 1,
+  +   pct: 0.9433962264150944,
+  +   prevClose: 106,
+  +   price: 107,
+  +   source: 'Finnhub stock quote',
+  +   updatedAt: 1797260400000
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (/tmp/dp-network-redgreen/codex/tests/unit/test-selected-quote-dedup.js:73:9)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { price: 107, prevClose: 106, baselineDay: '2026-12-14', change: 1, pct: 0.9433962264150944, updatedAt: 1797260400000, asOf: '2026-12-14T15:00:00.000Z', source: 'Finnhub stock quote' },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/test-selected-quote-dedup.js:80:1
+✖ missing selected quote is not queued behind unrelated polls, and only waits for its own batch (8.031211ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'AAA'
+      ],
+  -   [
+  -     'WXYZ'
+  -   ]
+    ]
+  
+      at TestContext.<anonymous> (/tmp/dp-network-redgreen/codex/tests/unit/test-selected-quote-dedup.js:83:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'AAA' ] ],
+    expected: [ [ 'AAA' ], [ 'WXYZ' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/test-selected-quote-dedup.js:97:1
+✖ rejected, mismatched and invalidated quotes never bypass canonical validation into the selected view (0.927015ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   asOf: '2026-12-14T15:00:00.000Z',
+  +   previousClose: 99,
+  +   price: 100,
+  +   source: 'Finnhub stock quote',
+  +   symbol: 'OTHER'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (/tmp/dp-network-redgreen/codex/tests/unit/test-selected-quote-dedup.js:101:18)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { symbol: 'OTHER', price: 100, previousClose: 99, source: 'Finnhub stock quote', asOf: '2026-12-14T15:00:00.000Z' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/test-selected-quote-dedup.js:107:1
+✖ selected requests respect provider rate limit responses, HTTP errors and the shared rolling symbol budget (0.600644ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/tmp/dp-network-redgreen/codex/tests/unit/test-selected-quote-dedup.js:111:43)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,27 @@
+{
+  "passed": 9,
+  "checks": [
+    "selection begins before poll: one WXYZ call, exact accepted quote and successful cooldown",
+    "selection begins and succeeds before poll: one WXYZ call",
+    "poll before selection missing quote: one WXYZ call, correct selected price",
+    "poll before selection stale baseline: one WXYZ call, correct selected price",
+    "selection network failure: no false cooldown, fallback runs",
+    "invalid provider payload: no false cooldown, fallback runs",
+    "cancel: old selected response ignored, fallback does not wait on stale flight",
+    "invalidate: old selected response ignored, fallback does not wait on stale flight",
+    "stream epoch changed: old selected in-flight guard no longer blocks current fallback"
+  ]
+}
+✔ selected and fallback quote work deduplicates both orders; failed, invalid, stale and aborted selection leaves fallback available (9.83174ms)
+✔ missing selected quote is not queued behind unrelated polls, and only waits for its own batch (23.397577ms)
+✔ rejected, mismatched and invalidated quotes never bypass canonical validation into the selected view (1.454135ms)
+✔ selected requests respect provider rate limit responses, HTTP errors and the shared rolling symbol budget (0.555369ms)
+✔ a new selection never waits on a previous account, credential generation or stream epoch batch (1.169035ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 791.545993

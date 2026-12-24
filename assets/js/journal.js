@@ -2040,10 +2040,10 @@ async function refreshQuotes(force=false){
  const active=()=>authorized&&auth.currentUser?.uid===uid&&uid===activeUid&&generation===dpCredentialGeneration&&epoch===finnEpoch&&!controller.signal.aborted;
  lastQuoteSync=now;
  for(const sym of attempted){finnPollAt.set(sym,now);v106PollSpend.push(now);}
- dpQuoteRefreshSymbols=attempted;
+ const symbolFlights=dpQuoteRefreshSymbols=new Map();
  quoteRefresh=(async()=>{
   let limited=false,failed=false,success=false;
-  await Promise.all(batches.map(async symbols=>{
+  const loadBatch=async symbols=>{
    try{
     const d=await dpMarket('finn-quotes',{symbols},controller.signal);
     if(!active())return;
@@ -2051,6 +2051,11 @@ async function refreshQuotes(force=false){
     dpPublishQuotes(d.quotes);dpWatchCacheSave();success=true;
     if(Object.keys(d.quotes||{}).length)finnLastREST=Date.now();
    }catch(e){if(!active())return;failed=true;if(/(?:429|rate.limit|too many requests|quota)/i.test(e?.message||'')){limited=true;quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);}}
+  };
+  await Promise.all(batches.map(symbols=>{
+   const flight={pending:loadBatch(symbols),active};
+   for(const sym of symbols)symbolFlights.set(sym,flight);
+   return flight.pending;
   }));
   if(!active())return;
   if(failed){

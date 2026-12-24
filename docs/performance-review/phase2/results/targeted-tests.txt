@@ -1,0 +1,34 @@
+✔ validated history renders without waiting for a slow quote; the late quote fills in without reloading history (17.25718ms)
+✔ pending shared quote batch does not block history or start a duplicate quote (3.928104ms)
+✔ superseded credentials/account cannot publish the late quote (2.004761ms)
+✔ abort propagates to the background quote even when chart already loaded (2.520011ms)
+✔ quote failure does not clear valid history (0.809942ms)
+{
+  "passed": 9,
+  "checks": [
+    "selection begins before poll: one WXYZ call, exact accepted quote and successful cooldown",
+    "selection begins and succeeds before poll: one WXYZ call",
+    "poll before selection missing quote: one WXYZ call, correct selected price",
+    "poll before selection stale baseline: one WXYZ call, correct selected price",
+    "selection network failure: no false cooldown, fallback runs",
+    "invalid provider payload: no false cooldown, fallback runs",
+    "cancel: old selected response ignored, fallback does not wait on stale flight",
+    "invalidate: old selected response ignored, fallback does not wait on stale flight",
+    "stream epoch changed: old selected in-flight guard no longer blocks current fallback"
+  ]
+}
+✔ selected and fallback quote work deduplicates both orders; failed, invalid, stale and aborted selection leaves fallback available (103.965213ms)
+✔ missing selected quote is not queued behind unrelated polls, and only waits for its own batch (22.144496ms)
+✔ rejected, mismatched and invalidated quotes never bypass canonical validation into the selected view (1.710168ms)
+✔ selected requests respect provider rate limit responses, HTTP errors and the shared rolling symbol budget (0.624299ms)
+✔ a new selection never waits on a previous account, credential generation or stream epoch batch (1.226716ms)
+✔ a new ticker releases its predecessor without aborting shared watchlist quotes (2.916975ms)
+✔ failed refresh releases listener and an already superseded selection cannot wait (0.707572ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1098.555144
