@@ -1,0 +1,27 @@
+✔ rotate raw or saved Finnhub credentials during shared token lookup: obsolete request never dispatches, current request dispatches once (15.092573ms)
+✔ Alpaca generation changes suppress obsolete request dispatch but preserve current independent Finnhub path (6.139768ms)
+✔ account switch, signout and already-dispatched response retain existing isolation (16.489111ms)
+✔ obsolete failed startup sibling may not erase current credential or account poll cooldown (8.210915ms)
+✔ current startup sibling failure only clears its own timestamp, not a newer successful dispatch (3.064704ms)
+✔ same-clock concurrent startup attempts never let a failed sibling erase a shared/current cooldown; unique failed attempt still retries (3.342356ms)
+✔ late mandatory verification success cannot move a newer poll timestamp backwards (2.058715ms)
+✔ current transport outcomes preserve shared token flight, typed errors and network errors (4.942917ms)
+✔ pending startup cleanup remains bounded; a still-relevant older genuine failure retains its retry ownership (23.353676ms)
+✔ validated history renders without waiting for a slow quote; the late quote fills in without reloading history (7.418475ms)
+✔ pending shared quote batch does not block history or start a duplicate quote (2.598988ms)
+✔ superseded credentials/account cannot publish the late quote (0.88924ms)
+✔ abort propagates to the background quote even when chart already loaded (5.176425ms)
+✔ quote failure does not clear valid history (0.804286ms)
+✔ a new ticker releases its predecessor without aborting shared watchlist quotes (1.453818ms)
+✔ failed refresh releases listener and an already superseded selection cannot wait (0.755475ms)
+✔ daily history never stores a quote, renews on read, or crosses scope or clock reversal (1.398397ms)
+✔ LRU is bounded and rejects future, wrong feed, oversized and recovery data (0.663762ms)
+✔ worker swaps immutable datasets only while idle and terminates stale jobs (1.45565ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 560.391824

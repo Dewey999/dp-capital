@@ -1,0 +1,1271 @@
+TAP version 13
+# Subtest: early 1D candles stay compact and left-aligned even in expanded view
+ok 1 - early 1D candles stay compact and left-aligned even in expanded view
+  ---
+  duration_ms: 2.509285
+  type: 'test'
+  ...
+# Subtest: every bar can be selected on narrow and wide screens throughout the session
+ok 2 - every bar can be selected on narrow and wide screens throughout the session
+  ---
+  duration_ms: 156.747738
+  type: 'test'
+  ...
+# Subtest: missing five-minute intervals leave an empty slot
+ok 3 - missing five-minute intervals leave an empty slot
+  ---
+  duration_ms: 1.534486
+  type: 'test'
+  ...
+# Subtest: 1D uses fresh session quotes alone until completed bars arrive
+ok 4 - 1D uses fresh session quotes alone until completed bars arrive
+  ---
+  duration_ms: 772.114257
+  type: 'test'
+  ...
+# Passed 13 managed vault cases
+# Subtest: account vault management lifecycle
+ok 5 - account vault management lifecycle
+  ---
+  duration_ms: 152.178504
+  type: 'test'
+  ...
+# Subtest: 30 chart owner/ticker cycles reset one-entry render caches and keep listener count bounded
+ok 6 - 30 chart owner/ticker cycles reset one-entry render caches and keep listener count bounded
+  ---
+  duration_ms: 1537.869222
+  type: 'test'
+  ...
+# Subtest: display-only chart hot-path preserves the exact generated canvas trace across live quote and interaction cases
+ok 7 - display-only chart hot-path preserves the exact generated canvas trace across live quote and interaction cases
+  ---
+  duration_ms: 16732.070195
+  type: 'test'
+  ...
+# Subtest: real sync path skips unchanged historical canvases with estimated levels but preserves live DOM and invalidation
+ok 8 - real sync path skips unchanged historical canvases with estimated levels but preserves live DOM and invalidation
+  ---
+  duration_ms: 886.146392
+  type: 'test'
+  ...
+# Subtest: timeframe transitions publish the new pressed state without redundant attributes and keep reset/load
+ok 9 - timeframe transitions publish the new pressed state without redundant attributes and keep reset/load
+  ---
+  duration_ms: 18.167319
+  type: 'test'
+  ...
+# Subtest: chart restores synced type without a write or hidden chart repaint
+ok 10 - chart restores synced type without a write or hidden chart repaint
+  ---
+  duration_ms: 544.870008
+  type: 'test'
+  ...
+# Subtest: only a changed authenticated user selection persists a chart preference
+ok 11 - only a changed authenticated user selection persists a chart preference
+  ---
+  duration_ms: 46.823733
+  type: 'test'
+  ...
+# Subtest: picker contains only current model IDs; catalog retains historical labels and prices
+ok 12 - picker contains only current model IDs; catalog retains historical labels and prices
+  ---
+  duration_ms: 4.234072
+  type: 'test'
+  ...
+# Subtest: saved preferences migrate idempotently, remain per account, and default safely
+ok 13 - saved preferences migrate idempotently, remain per account, and default safely
+  ---
+  duration_ms: 1.547007
+  type: 'test'
+  ...
+# Subtest: unavailable or read-only storage never prevents current model selection
+ok 14 - unavailable or read-only storage never prevents current model selection
+  ---
+  duration_ms: 1.449904
+  type: 'test'
+  ...
+# Subtest: model costs preserve historical reports and apply the same published 5.6 rates
+ok 15 - model costs preserve historical reports and apply the same published 5.6 rates
+  ---
+  duration_ms: 2.967237
+  type: 'test'
+  ...
+# Subtest: Opus retention disclosure and coordinated cache-busting
+ok 16 - Opus retention disclosure and coordinated cache-busting
+  ---
+  duration_ms: 1.618432
+  type: 'test'
+  ...
+# Subtest: Opus disclosure cannot be bypassed by saved skip-warning; cancellation does not acknowledge
+ok 17 - Opus disclosure cannot be bypassed by saved skip-warning; cancellation does not acknowledge
+  ---
+  duration_ms: 20.97434
+  type: 'test'
+  ...
+# Subtest: acknowledgment is per account and stale or switched models cannot confirm
+ok 18 - acknowledgment is per account and stale or switched models cannot confirm
+  ---
+  duration_ms: 0.629396
+  type: 'test'
+  ...
+# Subtest: Claude strike cards show six exact prices and signed reference distances
+ok 19 - Claude strike cards show six exact prices and signed reference distances
+  ---
+  duration_ms: 12.040099
+  type: 'test'
+  ...
+# Subtest: legacy saved, partial and mismatched-expiry reports retain original rendering
+ok 20 - legacy saved, partial and mismatched-expiry reports retain original rendering
+  ---
+  duration_ms: 1.460149
+  type: 'test'
+  ...
+# Subtest: bad, duplicate and unordered prices are not silently fixed
+ok 21 - bad, duplicate and unordered prices are not silently fixed
+  ---
+  duration_ms: 1.532596
+  type: 'test'
+  ...
+# Subtest: V2 renders six prices even without a selected reference or with a model-only reference
+ok 22 - V2 renders six prices even without a selected reference or with a model-only reference
+  ---
+  duration_ms: 0.437975
+  type: 'test'
+  ...
+# Subtest: all four tiers and multiple levels remain inside support and resistance panels
+ok 23 - all four tiers and multiple levels remain inside support and resistance panels
+  ---
+  duration_ms: 2.470416
+  type: 'test'
+  ...
+# Subtest: compact level cards do not repeat source dates and links; full evidence is retained below
+ok 24 - compact level cards do not repeat source dates and links; full evidence is retained below
+  ---
+  duration_ms: 8.812371
+  type: 'test'
+  ...
+# Subtest: analytical runtime has no browser services; browser API and implementation are preserved
+ok 25 - analytical runtime has no browser services; browser API and implementation are preserved
+  ---
+  duration_ms: 81.015476
+  type: 'test'
+  ...
+# Subtest: encrypted records remain compatible in both directions
+ok 26 - encrypted records remain compatible in both directions
+  ---
+  duration_ms: 12031.182052
+  type: 'test'
+  ...
+# Subtest: retired Decision Intelligence cannot be reached from dashboard entry points
+ok 27 - retired Decision Intelligence cannot be reached from dashboard entry points
+  ---
+  duration_ms: 22.609788
+  type: 'test'
+  ...
+# Subtest: historical recovery preserves analytical map and all existing tiers; additions are strictly separated and labeled
+ok 28 - historical recovery preserves analytical map and all existing tiers; additions are strictly separated and labeled
+  ---
+  duration_ms: 3938.586481
+  type: 'test'
+  ...
+# Subtest: snapshot analytical levels and all dated strike candidates remain unchanged by display references
+ok 29 - snapshot analytical levels and all dated strike candidates remain unchanged by display references
+  ---
+  duration_ms: 4566.426288
+  type: 'test'
+  ...
+# Subtest: all six source units parse and generate the exact reviewed engine artifact
+ok 30 - all six source units parse and generate the exact reviewed engine artifact
+  ---
+  duration_ms: 56.382482
+  type: 'test'
+  ...
+# Subtest: Shelf Lean preserves frozen structural selections and V5 nonstructural calculations
+ok 31 - Shelf Lean preserves frozen structural selections and V5 nonstructural calculations
+  ---
+  duration_ms: 33550.407772
+  type: 'test'
+  ...
+# Subtest: startup preloads exactly match Firebase classic scripts and keep their dependency order
+ok 32 - startup preloads exactly match Firebase classic scripts and keep their dependency order
+  ---
+  duration_ms: 125.861101
+  type: 'test'
+  ...
+# Subtest: reused date formatter exactly matches independent formatting at DST, midnight and session boundaries
+ok 33 - reused date formatter exactly matches independent formatting at DST, midnight and session boundaries
+  ---
+  duration_ms: 700.37052
+  type: 'test'
+  ...
+# Subtest: fundamental axis ticks separate zero from tiny negative or positive extremes without altering exact chart values
+ok 34 - fundamental axis ticks separate zero from tiny negative or positive extremes without altering exact chart values
+  ---
+  duration_ms: 13.561471
+  type: 'test'
+  ...
+# Subtest: only explicit visible popup schedules; one timer; hidden, closed, busy and unauthorized are silent
+ok 35 - only explicit visible popup schedules; one timer; hidden, closed, busy and unauthorized are silent
+  ---
+  duration_ms: 87.127252
+  type: 'test'
+  ...
+# Subtest: same ticker complete TTL, exact expiry, shared upcoming dedup and refreshed EPS estimate
+ok 36 - same ticker complete TTL, exact expiry, shared upcoming dedup and refreshed EPS estimate
+  ---
+  duration_ms: 122.681309
+  type: 'test'
+  ...
+# Subtest: partial failures recover at five minute cadence; successful upcoming cache stays shared
+ok 37 - partial failures recover at five minute cadence; successful upcoming cache stays shared
+  ---
+  duration_ms: 20.448709
+  type: 'test'
+  ...
+# Subtest: New York day rollover replaces upcoming event and stale in-flight account/ticker cannot commit
+ok 38 - New York day rollover replaces upcoming event and stale in-flight account/ticker cannot commit
+  ---
+  duration_ms: 18.798985
+  type: 'test'
+  ...
+# Subtest: wall clock reversal invalidates complete cache and malformed calendar is error-cached
+ok 39 - wall clock reversal invalidates complete cache and malformed calendar is error-cached
+  ---
+  duration_ms: 2.009904
+  type: 'test'
+  ...
+# Subtest: no automatic detailed SEC work unless explicitly enabled, and active FI flight deduplicates
+ok 40 - no automatic detailed SEC work unless explicitly enabled, and active FI flight deduplicates
+  ---
+  duration_ms: 57.959423
+  type: 'test'
+  ...
+# Subtest: mixed cached/new core and filing cannot extend age of oldest proof
+ok 41 - mixed cached/new core and filing cannot extend age of oldest proof
+  ---
+  duration_ms: 30.119573
+  type: 'test'
+  ...
+# Subtest: malformed history cannot be success-cached for 30 minutes
+ok 42 - malformed history cannot be success-cached for 30 minutes
+  ---
+  duration_ms: 63.905192
+  type: 'test'
+  ...
+# Subtest: market ancestor hidden suppresses and stops scheduling, returning resumes
+ok 43 - market ancestor hidden suppresses and stops scheduling, returning resumes
+  ---
+  duration_ms: 12.697308
+  type: 'test'
+  ...
+# Subtest: initial sign-in button is visible but disabled until auth resolves; script cache versions match
+ok 44 - initial sign-in button is visible but disabled until auth resolves; script cache versions match
+  ---
+  duration_ms: 88.232857
+  type: 'test'
+  ...
+# Subtest: register/reset hide Google and divider; returning to sign-in restores both
+ok 45 - register/reset hide Google and divider; returning to sign-in restores both
+  ---
+  duration_ms: 0.793831
+  type: 'test'
+  ...
+# Subtest: Google uses Remember Me storage choice and account picker, not manual token storage
+ok 46 - Google uses Remember Me storage choice and account picker, not manual token storage
+  ---
+  duration_ms: 1.470458
+  type: 'test'
+  ...
+# Subtest: initial disabled, non-login modes and authenticated accounts cannot start a popup
+ok 47 - initial disabled, non-login modes and authenticated accounts cannot start a popup
+  ---
+  duration_ms: 0.314213
+  type: 'test'
+  ...
+# Subtest: busy guard disables all auth actions and cancellation restores controls without leaking error details
+ok 48 - busy guard disables all auth actions and cancellation restores controls without leaking error details
+  ---
+  duration_ms: 0.437205
+  type: 'test'
+  ...
+# Subtest: successful Firebase session remains locked until the existing auth observer handles it
+ok 49 - successful Firebase session remains locked until the existing auth observer handles it
+  ---
+  duration_ms: 0.255026
+  type: 'test'
+  ...
+# Subtest: persistence failure prevents popup and safely restores actions
+ok 50 - persistence failure prevents popup and safely restores actions
+  ---
+  duration_ms: 0.294675
+  type: 'test'
+  ...
+# Subtest: recent discontinuity recovers full history via verified provider response with no DTE
+ok 51 - recent discontinuity recovers full history via verified provider response with no DTE
+  ---
+  duration_ms: 942.15238
+  type: 'test'
+  ...
+# Subtest: healthy history avoids retry; failed ordinary endpoint can recover
+ok 52 - healthy history avoids retry; failed ordinary endpoint can recover
+  ---
+  duration_ms: 35.117687
+  type: 'test'
+  ...
+# Subtest: reject wrong symbol/feed, stale timestamp, incomplete history, unverified basis and missing corroboration
+ok 53 - reject wrong symbol/feed, stale timestamp, incomplete history, unverified basis and missing corroboration
+  ---
+  duration_ms: 877.292116
+  type: 'test'
+  ...
+# Subtest: selection changes abort recovery
+ok 54 - selection changes abort recovery
+  ---
+  duration_ms: 16.136875
+  type: 'test'
+  ...
+# Subtest: two clients closing the same position realize precisely one trade
+ok 55 - two clients closing the same position realize precisely one trade
+  ---
+  duration_ms: 11.313274
+  type: 'test'
+  ...
+# Subtest: replayed mutation is deterministic and uses authoritative premium
+ok 56 - replayed mutation is deterministic and uses authoritative premium
+  ---
+  duration_ms: 1.498831
+  type: 'test'
+  ...
+# Subtest: missing position aborts; failed writes return false
+ok 57 - missing position aborts; failed writes return false
+  ---
+  duration_ms: 74.678791
+  type: 'test'
+  ...
+# Subtest: direct options reject invalid contract counts and preserve form on failed save
+ok 58 - direct options reject invalid contract counts and preserve form on failed save
+  ---
+  duration_ms: 4.189188
+  type: 'test'
+  ...
+# Subtest: CSV text is neutralized without changing numeric P&L
+ok 59 - CSV text is neutralized without changing numeric P&L
+  ---
+  duration_ms: 1.036338
+  type: 'test'
+  ...
+# Subtest: major zones are distinct, confirmed and beyond all nearer structural tiers
+ok 60 - major zones are distinct, confirmed and beyond all nearer structural tiers
+  ---
+  duration_ms: 1218.969412
+  type: 'test'
+  ...
+# Subtest: NYSE holidays, early close and cross-month holiday-adjusted weekly expiration
+ok 61 - NYSE holidays, early close and cross-month holiday-adjusted weekly expiration
+  ---
+  duration_ms: 142.002656
+  type: 'test'
+  ...
+# Subtest: verified macro schedules include revised 2027 Fed dates and do not extrapolate
+ok 62 - verified macro schedules include revised 2027 Fed dates and do not extrapolate
+  ---
+  duration_ms: 25.598855
+  type: 'test'
+  ...
+# Subtest: earnings invalid dates, duplicate records, out-of-window dates, unknown timing
+ok 63 - earnings invalid dates, duplicate records, out-of-window dates, unknown timing
+  ---
+  duration_ms: 0.498484
+  type: 'test'
+  ...
+# Subtest: lazy calendar uses existing earnings cache and authenticated scope, no engine inputs
+ok 64 - lazy calendar uses existing earnings cache and authenticated scope, no engine inputs
+  ---
+  duration_ms: 14.105284
+  type: 'test'
+  ...
+# Subtest: Notes years include the shared registry and adding a new year selects and persists it
+ok 65 - Notes years include the shared registry and adding a new year selects and persists it
+  ---
+  duration_ms: 392.135173
+  type: 'test'
+  ...
+# Subtest: cancel, invalid input and failed writes do not add or select a year
+ok 66 - cancel, invalid input and failed writes do not add or select a year
+  ---
+  duration_ms: 49.548862
+  type: 'test'
+  ...
+# Subtest: removing a selected empty added year updates the registry and falls back to current year
+ok 67 - removing a selected empty added year updates the registry and falls back to current year
+  ---
+  duration_ms: 26.59349
+  type: 'test'
+  ...
+# Subtest: current year and periods with any account records are protected
+ok 68 - current year and periods with any account records are protected
+  ---
+  duration_ms: 15.911933
+  type: 'test'
+  ...
+# Subtest: remote year removal also drops a selected empty year
+ok 69 - remote year removal also drops a selected empty year
+  ---
+  duration_ms: 3.52546
+  type: 'test'
+  ...
+# Subtest: preserve overview nodes and images on identical layout across resets; reconstruct on actual change
+ok 70 - preserve overview nodes and images on identical layout across resets; reconstruct on actual change
+  ---
+  duration_ms: 819.609691
+  type: 'test'
+  ...
+# Subtest: restore the current scoped last-reported cache, never carry old cached quotes through an empty reset
+ok 71 - restore the current scoped last-reported cache, never carry old cached quotes through an empty reset
+  ---
+  duration_ms: 166.025239
+  type: 'test'
+  ...
+# Subtest: keep failed-logo retry TTL but avoid duplicate loaded or pending images
+ok 72 - keep failed-logo retry TTL but avoid duplicate loaded or pending images
+  ---
+  duration_ms: 141.513682
+  type: 'test'
+  ...
+# Subtest: signed-out bootstrap and logout construct no quote cards or read the account cache, authorized restore is intact
+ok 73 - signed-out bootstrap and logout construct no quote cards or read the account cache, authorized restore is intact
+  ---
+  duration_ms: 206.674155
+  type: 'test'
+  ...
+# Subtest: intraday rejects mismatched ticker, malformed, premarket and future data
+ok 74 - intraday rejects mismatched ticker, malformed, premarket and future data
+  ---
+  duration_ms: 91.84774
+  type: 'test'
+  ...
+# Subtest: daily range and period selection
+ok 75 - daily range and period selection
+  ---
+  duration_ms: 18.11718
+  type: 'test'
+  ...
+# Subtest: crosshair price follows vertical plot geometry and excludes volume area
+ok 76 - crosshair price follows vertical plot geometry and excludes volume area
+  ---
+  duration_ms: 0.245552
+  type: 'test'
+  ...
+# Subtest: observed range stays visible for new lows, highs and unavailable quotes
+ok 77 - observed range stays visible for new lows, highs and unavailable quotes
+  ---
+  duration_ms: 0.299381
+  type: 'test'
+  ...
+# Subtest: reset state reflects effective zoom and pan and follows width
+ok 78 - reset state reflects effective zoom and pan and follows width
+  ---
+  duration_ms: 0.432157
+  type: 'test'
+  ...
+# Subtest: axis tags share precision and time labels stay inside plot
+ok 79 - axis tags share precision and time labels stay inside plot
+  ---
+  duration_ms: 0.262827
+  type: 'test'
+  ...
+# Subtest: candle width is proportionate and bounded; nearest-zone distance uses actual quote
+ok 80 - candle width is proportionate and bounded; nearest-zone distance uses actual quote
+  ---
+  duration_ms: 0.34574
+  type: 'test'
+  ...
+# Subtest: nearby immediate levels enter scale without pulling distant zones into view
+ok 81 - nearby immediate levels enter scale without pulling distant zones into view
+  ---
+  duration_ms: 1.831069
+  type: 'test'
+  ...
+# Subtest: visible labels preserve structural tier identity and skip overlapping text
+ok 82 - visible labels preserve structural tier identity and skip overlapping text
+  ---
+  duration_ms: 0.506216
+  type: 'test'
+  ...
+# Subtest: quote-only candle tracks only observed prices and never invents volume
+ok 83 - quote-only candle tracks only observed prices and never invents volume
+  ---
+  duration_ms: 0.469142
+  type: 'test'
+  ...
+# Subtest: developing overlay is separate, reconciles with provider bars, rejects stale and invalid quotes
+ok 84 - developing overlay is separate, reconciles with provider bars, rejects stale and invalid quotes
+  ---
+  duration_ms: 0.290668
+  type: 'test'
+  ...
+# Subtest: 1W uses regular completed half hours and exact exchange sessions
+ok 85 - 1W uses regular completed half hours and exact exchange sessions
+  ---
+  duration_ms: 17.269028
+  type: 'test'
+  ...
+# Subtest: 1W adds the current session only after a completed interval and drops the oldest
+ok 86 - 1W adds the current session only after a completed interval and drops the oldest
+  ---
+  duration_ms: 1.20098
+  type: 'test'
+  ...
+# Subtest: 1W daily fallback keeps candles compact and hover aligned
+ok 87 - 1W daily fallback keeps candles compact and hover aligned
+  ---
+  duration_ms: 1.366724
+  type: 'test'
+  ...
+# Subtest: rounded grid prices use natural steps without changing chart bounds or exact price tags
+ok 88 - rounded grid prices use natural steps without changing chart bounds or exact price tags
+  ---
+  duration_ms: 1.070007
+  type: 'test'
+  ...
+# Subtest: price ticks are unique, bounded, evenly spaced and adapt to height
+ok 89 - price ticks are unique, bounded, evenly spaced and adapt to height
+  ---
+  duration_ms: 3.04613
+  type: 'test'
+  ...
+# Subtest: compact monthly chart retains rounded labels when a coarse step leaves only two
+ok 90 - compact monthly chart retains rounded labels when a coarse step leaves only two
+  ---
+  duration_ms: 0.385658
+  type: 'test'
+  ...
+# Subtest: all common chart ranges aim for the same readable tick density
+ok 91 - all common chart ranges aim for the same readable tick density
+  ---
+  duration_ms: 3.095532
+  type: 'test'
+  ...
+# Subtest: separate price tag rail keeps static labels visible with and without S/R
+ok 92 - separate price tag rail keeps static labels visible with and without S/R
+  ---
+  duration_ms: 3.389325
+  type: 'test'
+  ...
+# Subtest: compact rail preserves chart space and meaningful level identifiers
+ok 93 - compact rail preserves chart space and meaningful level identifiers
+  ---
+  duration_ms: 0.25773
+  type: 'test'
+  ...
+# Subtest: rotate raw or saved Finnhub credentials during shared token lookup: obsolete request never dispatches, current request dispatches once
+ok 94 - rotate raw or saved Finnhub credentials during shared token lookup: obsolete request never dispatches, current request dispatches once
+  ---
+  duration_ms: 51.136256
+  type: 'test'
+  ...
+# Subtest: Alpaca generation changes suppress obsolete request dispatch but preserve current independent Finnhub path
+ok 95 - Alpaca generation changes suppress obsolete request dispatch but preserve current independent Finnhub path
+  ---
+  duration_ms: 108.574412
+  type: 'test'
+  ...
+# Subtest: account switch, signout and already-dispatched response retain existing isolation
+ok 96 - account switch, signout and already-dispatched response retain existing isolation
+  ---
+  duration_ms: 218.482435
+  type: 'test'
+  ...
+# Subtest: obsolete failed startup sibling may not erase current credential or account poll cooldown
+ok 97 - obsolete failed startup sibling may not erase current credential or account poll cooldown
+  ---
+  duration_ms: 52.293853
+  type: 'test'
+  ...
+# Subtest: current startup sibling failure only clears its own timestamp, not a newer successful dispatch
+ok 98 - current startup sibling failure only clears its own timestamp, not a newer successful dispatch
+  ---
+  duration_ms: 5.547916
+  type: 'test'
+  ...
+# Subtest: same-clock concurrent startup attempts never let a failed sibling erase a shared/current cooldown; unique failed attempt still retries
+ok 99 - same-clock concurrent startup attempts never let a failed sibling erase a shared/current cooldown; unique failed attempt still retries
+  ---
+  duration_ms: 8.846136
+  type: 'test'
+  ...
+# Subtest: late mandatory verification success cannot move a newer poll timestamp backwards
+ok 100 - late mandatory verification success cannot move a newer poll timestamp backwards
+  ---
+  duration_ms: 11.746571
+  type: 'test'
+  ...
+# Subtest: current transport outcomes preserve shared token flight, typed errors and network errors
+ok 101 - current transport outcomes preserve shared token flight, typed errors and network errors
+  ---
+  duration_ms: 175.853356
+  type: 'test'
+  ...
+# Subtest: pending startup cleanup remains bounded; a still-relevant older genuine failure retains its retry ownership
+ok 102 - pending startup cleanup remains bounded; a still-relevant older genuine failure retains its retry ownership
+  ---
+  duration_ms: 61.164475
+  type: 'test'
+  ...
+# Subtest: concurrent provider auth shares only an in-flight lookup for the same user
+ok 103 - concurrent provider auth shares only an in-flight lookup for the same user
+  ---
+  duration_ms: 3.240355
+  type: 'test'
+  ...
+# Subtest: saved Finnhub REST and relay overlap, but no subscriptions or connected status precede REST success
+ok 104 - saved Finnhub REST and relay overlap, but no subscriptions or connected status precede REST success
+  ---
+  duration_ms: 14.182188
+  type: 'test'
+  ...
+# Subtest: failed REST closes the prewarmed relay without subscribing or reporting connected
+ok 105 - failed REST closes the prewarmed relay without subscribing or reporting connected
+  ---
+  duration_ms: 85.375795
+  type: 'test'
+  ...
+# Subtest: device/session keys do not open their direct WebSocket before REST verification
+ok 106 - device/session keys do not open their direct WebSocket before REST verification
+  ---
+  duration_ms: 174.293837
+  type: 'test'
+  ...
+# Subtest: saved startup verifies SPY separately while requesting every ticker once
+ok 107 - saved startup verifies SPY separately while requesting every ticker once
+  ---
+  duration_ms: 24.450292
+  type: 'test'
+  ...
+# Subtest: saved startup preserves all thirty ticker slots and device mode keeps existing batching
+ok 108 - saved startup preserves all thirty ticker slots and device mode keeps existing batching
+  ---
+  duration_ms: 57.1307
+  type: 'test'
+  ...
+# Subtest: verified Alpaca starts snapshot scheduler immediately, never before Finnhub or on failed validation
+ok 109 - verified Alpaca starts snapshot scheduler immediately, never before Finnhub or on failed validation
+  ---
+  duration_ms: 21.60684
+  type: 'test'
+  ...
+# Subtest: connection descriptions are separate from status-pulse pseudo-elements
+ok 110 - connection descriptions are separate from status-pulse pseudo-elements
+  ---
+  duration_ms: 24.917501
+  type: 'test'
+  ...
+# Subtest: compact header retains report identity, date, model, duration, cost, outlook and risk
+ok 111 - compact header retains report identity, date, model, duration, cost, outlook and risk
+  ---
+  duration_ms: 346.326834
+  type: 'test'
+  ...
+# Subtest: legacy and unavailable metadata are labeled without inventing values
+ok 112 - legacy and unavailable metadata are labeled without inventing values
+  ---
+  duration_ms: 0.89536
+  type: 'test'
+  ...
+# Subtest: single summary houses metadata and freshness; clearing reports hides the summary
+ok 113 - single summary houses metadata and freshness; clearing reports hides the summary
+  ---
+  duration_ms: 20.388506
+  type: 'test'
+  ...
+# Subtest: recent timestamped symbol quote passes, stale, future, cached or mismatched fail
+ok 114 - recent timestamped symbol quote passes, stale, future, cached or mismatched fail
+  ---
+  duration_ms: 13.895909
+  type: 'test'
+  ...
+# Subtest: closed session admits last reported near latest close only
+ok 115 - closed session admits last reported near latest close only
+  ---
+  duration_ms: 5.446088
+  type: 'test'
+  ...
+# Subtest: model must attest exact supplied reference, no silent report substitution
+ok 116 - model must attest exact supplied reference, no silent report substitution
+  ---
+  duration_ms: 0.381702
+  type: 'test'
+  ...
+# Subtest: distance rebases without moving saved strike and flags crossing
+ok 117 - distance rebases without moving saved strike and flags crossing
+  ---
+  duration_ms: 5.082203
+  type: 'test'
+  ...
+# Subtest: explicit quote acquisition uses existing refresh and one fallback, no extra AI call
+ok 118 - explicit quote acquisition uses existing refresh and one fallback, no extra AI call
+  ---
+  duration_ms: 15.928423
+  type: 'test'
+  ...
+# Subtest: every reviewed issuer has a pinned, public SEC history file
+ok 119 - every reviewed issuer has a pinned, public SEC history file
+  ---
+  duration_ms: 21900.906163
+  type: 'test'
+  ...
+# Subtest: never replace populated live results or a different reporting source
+ok 120 - never replace populated live results or a different reporting source
+  ---
+  duration_ms: 1.855772
+  type: 'test'
+  ...
+# Subtest: legacy complete but empty responses must match the annual filing exactly
+ok 121 - legacy complete but empty responses must match the annual filing exactly
+  ---
+  duration_ms: 0.872064
+  type: 'test'
+  ...
+# Subtest: SPCX reviewed digest, history and filing scope
+ok 122 - SPCX reviewed digest, history and filing scope
+  ---
+  duration_ms: 4.238642
+  type: 'test'
+  ...
+# Subtest: SPCX rejects mismatches, overlaps and incomplete responses
+ok 123 - SPCX rejects mismatches, overlaps and incomplete responses
+  ---
+  duration_ms: 0.427089
+  type: 'test'
+  ...
+# Subtest: ANT reviewed digest, history and filing scope
+ok 124 - ANT reviewed digest, history and filing scope
+  ---
+  duration_ms: 0.348643
+  type: 'test'
+  ...
+# Subtest: ANT rejects mismatches, overlaps and incomplete responses
+ok 125 - ANT rejects mismatches, overlaps and incomplete responses
+  ---
+  duration_ms: 0.230239
+  type: 'test'
+  ...
+# Subtest: validated history renders without waiting for a slow quote; the late quote fills in without reloading history
+ok 126 - validated history renders without waiting for a slow quote; the late quote fills in without reloading history
+  ---
+  duration_ms: 39.009425
+  type: 'test'
+  ...
+# Subtest: pending shared quote batch does not block history or start a duplicate quote
+ok 127 - pending shared quote batch does not block history or start a duplicate quote
+  ---
+  duration_ms: 9.716957
+  type: 'test'
+  ...
+# Subtest: superseded credentials/account cannot publish the late quote
+ok 128 - superseded credentials/account cannot publish the late quote
+  ---
+  duration_ms: 4.050153
+  type: 'test'
+  ...
+# Subtest: abort propagates to the background quote even when chart already loaded
+ok 129 - abort propagates to the background quote even when chart already loaded
+  ---
+  duration_ms: 22.023467
+  type: 'test'
+  ...
+# Subtest: quote failure does not clear valid history
+ok 130 - quote failure does not clear valid history
+  ---
+  duration_ms: 2.263503
+  type: 'test'
+  ...
+# {
+#   "passed": 9,
+#   "checks": [
+#     "selection begins before poll: one WXYZ call, exact accepted quote and successful cooldown",
+#     "selection begins and succeeds before poll: one WXYZ call",
+#     "poll before selection missing quote: one WXYZ call, correct selected price",
+#     "poll before selection stale baseline: one WXYZ call, correct selected price",
+#     "selection network failure: no false cooldown, fallback runs",
+#     "invalid provider payload: no false cooldown, fallback runs",
+#     "cancel: old selected response ignored, fallback does not wait on stale flight",
+#     "invalidate: old selected response ignored, fallback does not wait on stale flight",
+#     "stream epoch changed: old selected in-flight guard no longer blocks current fallback"
+#   ]
+# }
+# Subtest: selected and fallback quote work deduplicates both orders; failed, invalid, stale and aborted selection leaves fallback available
+ok 131 - selected and fallback quote work deduplicates both orders; failed, invalid, stale and aborted selection leaves fallback available
+  ---
+  duration_ms: 75.053224
+  type: 'test'
+  ...
+# Subtest: missing selected quote is not queued behind unrelated polls, and only waits for its own batch
+ok 132 - missing selected quote is not queued behind unrelated polls, and only waits for its own batch
+  ---
+  duration_ms: 353.615142
+  type: 'test'
+  ...
+# Subtest: rejected, mismatched and invalidated quotes never bypass canonical validation into the selected view
+ok 133 - rejected, mismatched and invalidated quotes never bypass canonical validation into the selected view
+  ---
+  duration_ms: 15.009961
+  type: 'test'
+  ...
+# Subtest: selected requests respect provider rate limit responses, HTTP errors and the shared rolling symbol budget
+ok 134 - selected requests respect provider rate limit responses, HTTP errors and the shared rolling symbol budget
+  ---
+  duration_ms: 12.148246
+  type: 'test'
+  ...
+# Subtest: a new selection never waits on a previous account, credential generation or stream epoch batch
+ok 135 - a new selection never waits on a previous account, credential generation or stream epoch batch
+  ---
+  duration_ms: 8.907374
+  type: 'test'
+  ...
+# Subtest: actual fallback dispatch and accepted selected quote release startup sibling cleanup ownership at exact same timestamp
+ok 136 - actual fallback dispatch and accepted selected quote release startup sibling cleanup ownership at exact same timestamp
+  ---
+  duration_ms: 0.499856
+  type: 'test'
+  ...
+# Subtest: a new ticker releases its predecessor without aborting shared watchlist quotes
+ok 137 - a new ticker releases its predecessor without aborting shared watchlist quotes
+  ---
+  duration_ms: 17.809181
+  type: 'test'
+  ...
+# Subtest: failed refresh releases listener and an already superseded selection cannot wait
+ok 138 - failed refresh releases listener and an already superseded selection cannot wait
+  ---
+  duration_ms: 9.632362
+  type: 'test'
+  ...
+# Subtest: SIP streams all watch symbols, preserves newer trades and isolates analytical quotes
+ok 139 - SIP streams all watch symbols, preserves newer trades and isolates analytical quotes
+  ---
+  duration_ms: 123.127616
+  type: 'test'
+  ...
+# Subtest: vault rejects stale, future, mismatched and non-SIP data and accepts newer Finnhub per ticker
+ok 140 - vault rejects stale, future, mismatched and non-SIP data and accepts newer Finnhub per ticker
+  ---
+  duration_ms: 203.888814
+  type: 'test'
+  ...
+# Subtest: failed SIP access backs off while Finnhub remains available and switching feeds resets backoff
+ok 141 - failed SIP access backs off while Finnhub remains available and switching feeds resets backoff
+  ---
+  duration_ms: 88.491735
+  type: 'test'
+  ...
+# Subtest: no overlapping snapshots or publication after teardown
+ok 142 - no overlapping snapshots or publication after teardown
+  ---
+  duration_ms: 10.402235
+  type: 'test'
+  ...
+# Subtest: snapshots skip fresh SPCX and poll quiet SPY again after the server cache window
+ok 143 - snapshots skip fresh SPCX and poll quiet SPY again after the server cache window
+  ---
+  duration_ms: 363.378489
+  type: 'test'
+  ...
+# Subtest: wrapped provider denial backs off and only exposes a safe reason
+ok 144 - wrapped provider denial backs off and only exposes a safe reason
+  ---
+  duration_ms: 22.096985
+  type: 'test'
+  ...
+# Subtest: per-row diagnostics distinguish missing, delayed, and superseded snapshots
+ok 145 - per-row diagnostics distinguish missing, delayed, and superseded snapshots
+  ---
+  duration_ms: 13.426879
+  type: 'test'
+  ...
+# Subtest: IEX fills quiet watchlist rows, preserves Finnhub baseline and yields on a timestamp tie
+ok 146 - IEX fills quiet watchlist rows, preserves Finnhub baseline and yields on a timestamp tie
+  ---
+  duration_ms: 2.466912
+  type: 'test'
+  ...
+# Subtest: IEX never replaces fresh Finnhub during a pending request
+ok 147 - IEX never replaces fresh Finnhub during a pending request
+  ---
+  duration_ms: 3.706908
+  type: 'test'
+  ...
+# Subtest: IEX rejects other feeds, stale data, clock skew and older trades
+ok 148 - IEX rejects other feeds, stale data, clock skew and older trades
+  ---
+  duration_ms: 143.171139
+  type: 'test'
+  ...
+# Subtest: a fresh trade can use a same-session snapshot close without adopting an older price
+ok 149 - a fresh trade can use a same-session snapshot close without adopting an older price
+  ---
+  duration_ms: 115.855135
+  type: 'test'
+  ...
+# Subtest: an IEX close survives a switch back to a Finnhub trade and yields to the Finnhub close
+ok 150 - an IEX close survives a switch back to a Finnhub trade and yields to the Finnhub close
+  ---
+  duration_ms: 225.30382
+  type: 'test'
+  ...
+# Subtest: missing or untrusted previous closes never manufacture change values
+ok 151 - missing or untrusted previous closes never manufacture change values
+  ---
+  duration_ms: 2.996442
+  type: 'test'
+  ...
+# Subtest: release integrity and placement; removes only manual refresh controls
+ok 152 - release integrity and placement; removes only manual refresh controls
+  ---
+  duration_ms: 3904.186886
+  type: 'test'
+  ...
+# Subtest: startup, active interval, foreground and manual check; no requests while hidden
+ok 153 - startup, active interval, foreground and manual check; no requests while hidden
+  ---
+  duration_ms: 362.527451
+  type: 'test'
+  ...
+# Subtest: reload only after newly fetched manifest and matching HTML; keeps query and fragment
+ok 154 - reload only after newly fetched manifest and matching HTML; keeps query and fragment
+  ---
+  duration_ms: 216.474301
+  type: 'test'
+  ...
+# Subtest: offline, malformed metadata and concurrent checks are safe; rollback also detected
+ok 155 - offline, malformed metadata and concurrent checks are safe; rollback also detected
+  ---
+  duration_ms: 15.603476
+  type: 'test'
+  ...
+# Subtest: early session notifications are gated on startup and only the latest is delivered
+ok 156 - early session notifications are gated on startup and only the latest is delivered
+  ---
+  duration_ms: 7.642132
+  type: 'test'
+  ...
+# Subtest: styles preload once and retain their actual stylesheet order
+ok 157 - styles preload once and retain their actual stylesheet order
+  ---
+  duration_ms: 3.42292
+  type: 'test'
+  ...
+# Subtest: repeated price flashes use identical keyframes without forced layout
+ok 158 - repeated price flashes use identical keyframes without forced layout
+  ---
+  duration_ms: 1.973877
+  type: 'test'
+  ...
+# Subtest: hidden journal defers cloud rendering until visible and authorized
+ok 159 - hidden journal defers cloud rendering until visible and authorized
+  ---
+  duration_ms: 8.407759
+  type: 'test'
+  ...
+# Subtest: cached history crossing a session boundary refreshes ordinary path before recovery
+ok 160 - cached history crossing a session boundary refreshes ordinary path before recovery
+  ---
+  duration_ms: 20.444623
+  type: 'test'
+  ...
+# Subtest: failed ordinary and recovery HTTP statuses remain observable
+ok 161 - failed ordinary and recovery HTTP statuses remain observable
+  ---
+  duration_ms: 9.78011
+  type: 'test'
+  ...
+# Subtest: current-session integrity failures go directly to verified recovery without replacing ordinary history
+ok 162 - current-session integrity failures go directly to verified recovery without replacing ordinary history
+  ---
+  duration_ms: 18.958003
+  type: 'test'
+  ...
+# Subtest: date math and valid exchange session targets
+ok 163 - date math and valid exchange session targets
+  ---
+  duration_ms: 3.127424
+  type: 'test'
+  ...
+# Subtest: weekly anchors, holiday roll, next session and distinct monthly target
+ok 164 - weekly anchors, holiday roll, next session and distinct monthly target
+  ---
+  duration_ms: 0.799467
+  type: 'test'
+  ...
+# Subtest: preset wiring, custom calendar and shared structural strike rendering
+ok 165 - preset wiring, custom calendar and shared structural strike rendering
+  ---
+  duration_ms: 2.94128
+  type: 'test'
+  ...
+# Passed four screenshot-shaped comparisons, quality/evidence checks, 400 unchanged blank-DTE scenarios and 2,400 varied selected-DTE scenarios.
+# Subtest: tests/unit/test-strike-levels.js
+ok 41 - tests/unit/test-strike-levels.js
+  ---
+  duration_ms: 6530.852653
+  type: 'test'
+  ...
+# Subtest: Strike Levels render is advisory and clears missing or pending data
+ok 167 - Strike Levels render is advisory and clears missing or pending data
+  ---
+  duration_ms: 758.081303
+  type: 'test'
+  ...
+# Subtest: daily history never stores a quote, renews on read, or crosses scope or clock reversal
+ok 168 - daily history never stores a quote, renews on read, or crosses scope or clock reversal
+  ---
+  duration_ms: 5.482652
+  type: 'test'
+  ...
+# Subtest: LRU is bounded and rejects future, wrong feed, oversized and recovery data
+ok 169 - LRU is bounded and rejects future, wrong feed, oversized and recovery data
+  ---
+  duration_ms: 0.73303
+  type: 'test'
+  ...
+# Subtest: worker swaps immutable datasets only while idle and terminates stale jobs
+ok 170 - worker swaps immutable datasets only while idle and terminates stale jobs
+  ---
+  duration_ms: 14.434722
+  type: 'test'
+  ...
+# Subtest: all 1–90 variance horizons against direct daily sums
+ok 171 - all 1–90 variance horizons against direct daily sums
+  ---
+  duration_ms: 655.581789
+  type: 'test'
+  ...
+# Subtest: all 2023–28 openings, closings, early days and domain limits
+ok 172 - all 2023–28 openings, closings, early days and domain limits
+  ---
+  duration_ms: 3683.03056
+  type: 'test'
+  ...
+# Subtest: structural invariance, quote basis, closed dates and ordered strike tiers on all DTE
+ok 173 - structural invariance, quote basis, closed dates and ordered strike tiers on all DTE
+  ---
+  duration_ms: 4068.83234
+  type: 'test'
+  ...
+# Subtest: actual Monday after Christmas works, late quote and extended hours fall back safely
+ok 174 - actual Monday after Christmas works, late quote and extended hours fall back safely
+  ---
+  duration_ms: 279.332688
+  type: 'test'
+  ...
+# Subtest: older missing sessions, same-day rows, bad provenance and hidden split discontinuities are blocked
+ok 175 - older missing sessions, same-day rows, bad provenance and hidden split discontinuities are blocked
+  ---
+  duration_ms: 157.029241
+  type: 'test'
+  ...
+# Subtest: gap-through, failed reaction before recovery and censored contact stay distinct
+ok 176 - gap-through, failed reaction before recovery and censored contact stay distinct
+  ---
+  duration_ms: 3.491953
+  type: 'test'
+  ...
+# Subtest: worker and direct path agree, reject altered settings and ignore supplied indicators
+ok 177 - worker and direct path agree, reject altered settings and ignore supplied indicators
+  ---
+  duration_ms: 835.90527
+  type: 'test'
+  ...
+# Subtest: dashboard entrypoints have no observation, publication or learning dependencies
+ok 178 - dashboard entrypoints have no observation, publication or learning dependencies
+  ---
+  duration_ms: 222.519407
+  type: 'test'
+  ...
+# Subtest: structural-only suffix recovery is explicit, retains strict strike contract and rejects unsafe histories
+ok 179 - structural-only suffix recovery is explicit, retains strict strike contract and rejects unsafe histories
+  ---
+  duration_ms: 705.218832
+  type: 'test'
+  ...
+# Subtest: ordinary large moves retain provisional technical analysis without enabling legacy expiry
+ok 180 - ordinary large moves retain provisional technical analysis without enabling legacy expiry
+  ---
+  duration_ms: 156.434351
+  type: 'test'
+  ...
+# Subtest: completed-close structural strikes outside regular session preserve origin, expiry and fail-closed data checks
+ok 181 - completed-close structural strikes outside regular session preserve origin, expiry and fail-closed data checks
+  ---
+  duration_ms: 159.716683
+  type: 'test'
+  ...
+# Subtest: explicit expiration mismatch withholds dated strikes, not structural levels
+ok 182 - explicit expiration mismatch withholds dated strikes, not structural levels
+  ---
+  duration_ms: 227.613388
+  type: 'test'
+  ...
+# Subtest: display supplements preserve all existing historical tiers and normal strikes
+ok 183 - display supplements preserve all existing historical tiers and normal strikes
+  ---
+  duration_ms: 10150.128218
+  type: 'test'
+  ...
+# Subtest: price discovery references are neutral, positive and never force unrepresentable ticks
+ok 184 - price discovery references are neutral, positive and never force unrepresentable ticks
+  ---
+  duration_ms: 0.736383
+  type: 'test'
+  ...
+# Subtest: strict 61-session suffix uses every original gate and exact independent strike results
+ok 185 - strict 61-session suffix uses every original gate and exact independent strike results
+  ---
+  duration_ms: 1156.429304
+  type: 'test'
+  ...
+# Subtest: strike and presentation paths use separate supplements and still reject stale snapshots
+ok 186 - strike and presentation paths use separate supplements and still reject stale snapshots
+  ---
+  duration_ms: 153.812186
+  type: 'test'
+  ...
+# Subtest: worker and direct paths agree for strict recent-history recovery
+ok 187 - worker and direct paths agree for strict recent-history recovery
+  ---
+  duration_ms: 488.402743
+  type: 'test'
+  ...
+# Subtest: V5 presets and custom dates use the shared structural selector in all session states
+ok 188 - V5 presets and custom dates use the shared structural selector in all session states
+  ---
+  duration_ms: 3967.582874
+  type: 'test'
+  ...
+# Subtest: retired prospective panel has no active frontend asset or company-name hook
+ok 189 - retired prospective panel has no active frontend asset or company-name hook
+  ---
+  duration_ms: 119.026468
+  type: 'test'
+  ...
+# Subtest: ordinary technical historical validation, strike levels and independent research remain present
+ok 190 - ordinary technical historical validation, strike levels and independent research remain present
+  ---
+  duration_ms: 7.227278
+  type: 'test'
+  ...
+# Subtest: four compact top-header cells: valuation, both ranges, then combined price and volume; no forward P/E
+ok 191 - four compact top-header cells: valuation, both ranges, then combined price and volume; no forward P/E
+  ---
+  duration_ms: 54.376569
+  type: 'test'
+  ...
+# Subtest: deferred, one selected-symbol request; cache reuse on price changes
+ok 192 - deferred, one selected-symbol request; cache reuse on price changes
+  ---
+  duration_ms: 1468.22835
+  type: 'test'
+  ...
+# Subtest: obsolete symbol and account results cannot paint; mismatched and nonpositive values unavailable
+ok 193 - obsolete symbol and account results cannot paint; mismatched and nonpositive values unavailable
+  ---
+  duration_ms: 35.522829
+  type: 'test'
+  ...
+# Subtest: failed backend is negatively cached, retries after five minutes, sign-out clears
+ok 194 - failed backend is negatively cached, retries after five minutes, sign-out clears
+  ---
+  duration_ms: 18.811176
+  type: 'test'
+  ...
+# Subtest: clock reversal invalidates valuation TTL; no stale P/E mislabeled as current
+ok 195 - clock reversal invalidates valuation TTL; no stale P/E mislabeled as current
+  ---
+  duration_ms: 18.068791
+  type: 'test'
+  ...
+# REST fallback replay 5 symbols: {"base":{"firstMax":60000,"firstMin":60000,"maxGap":60000,"medianGap":60000,"covered":5,"requests":25},"next":{"firstMax":15000,"firstMin":9000,"maxGap":15000,"medianGap":9000,"covered":5,"requests":164}}
+# REST fallback replay 25 symbols: {"base":{"firstMax":66000,"firstMin":60000,"maxGap":66000,"medianGap":60000,"covered":25,"requests":112},"next":{"firstMax":60000,"firstMin":15000,"maxGap":60000,"medianGap":39000,"covered":25,"requests":180}}
+# Synthetic socket scheduling, excludes DOM paint: [{"watchlistScheduleMs":16,"marketEventMs":80},{"watchlistScheduleMs":4,"marketEventMs":80}]
+# Subtest: recent REST is not a streaming signal; healthy trades suppress redundant polls
+ok 196 - recent REST is not a streaming signal; healthy trades suppress redundant polls
+  ---
+  duration_ms: 92.482205
+  type: 'test'
+  ...
+# Subtest: startup missing and forced quotes preserve prior planner caps
+ok 197 - startup missing and forced quotes preserve prior planner caps
+  ---
+  duration_ms: 0.967905
+  type: 'test'
+  ...
+# Subtest: synthetic five-minute fallback replay: budget and fairness
+ok 198 - synthetic five-minute fallback replay: budget and fairness
+  ---
+  duration_ms: 741.615157
+  type: 'test'
+  ...
+# Subtest: actual socket-to-watchlist scheduling baseline versus candidate; chart notification remains coalesced
+ok 199 - actual socket-to-watchlist scheduling baseline versus candidate; chart notification remains coalesced
+  ---
+  duration_ms: 371.786455
+  type: 'test'
+  ...
+# Subtest: older and same-time REST cannot replace a stream price, but previous close can update
+ok 200 - older and same-time REST cannot replace a stream price, but previous close can update
+  ---
+  duration_ms: 10.095533
+  type: 'test'
+  ...
+# Subtest: queued trades from disconnected sockets cannot publish, and removed symbols are ignored
+ok 201 - queued trades from disconnected sockets cannot publish, and removed symbols are ignored
+  ---
+  duration_ms: 8.278477
+  type: 'test'
+  ...
+# Subtest: subscription repair requires recent REST evidence, only affects stale symbol, and is bounded
+ok 202 - subscription repair requires recent REST evidence, only affects stale symbol, and is bounded
+  ---
+  duration_ms: 8.711176
+  type: 'test'
+  ...
+# Subtest: one quiet ticker gets fallback independently of position and healthy peers
+ok 203 - one quiet ticker gets fallback independently of position and healthy peers
+  ---
+  duration_ms: 6.220499
+  type: 'test'
+  ...
+# Subtest: early repair requires trading after subscription and respects 90s cooldown
+ok 204 - early repair requires trading after subscription and respects 90s cooldown
+  ---
+  duration_ms: 11.228922
+  type: 'test'
+  ...
+# Subtest: price chart script loads exactly once
+ok 205 - price chart script loads exactly once
+  ---
+  duration_ms: 90.625128
+  type: 'test'
+  ...
+# Subtest: display-only watchlist cache is never copied into live quotes
+ok 206 - display-only watchlist cache is never copied into live quotes
+  ---
+  duration_ms: 87.824552
+  type: 'test'
+  ...
+# Subtest: last-reported prices persist across tabs and are removed by the sign-out path
+ok 207 - last-reported prices persist across tabs and are removed by the sign-out path
+  ---
+  duration_ms: 1.145676
+  type: 'test'
+  ...
+1..207
+# tests 207
+# suites 0
+# pass 207
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45342.80028

@@ -1,0 +1,40 @@
+{
+  "preliminaryPublic": "34a8115887ee23f4e61b11b32494658e27359a64",
+  "correctedLocal": "c67ec2482f5706aff3fa8b27672b555b71e9fc62",
+  "correctedPublic": "41f810a92c0994fb820035e1497206e066b90542",
+  "exactTree": "d860647a484810578775a331517e483fa15da0da",
+  "publicObjectVerifiedLocally": true,
+  "changedRuntimePaths": [
+    "assets/js/journal.js",
+    "assets/js/market-intelligence.js",
+    "index.html",
+    "release.json"
+  ],
+  "reviewOfflineTestPaths": 129,
+  "reviewedPortfolioPatchSHA256": "a6daa37d4f943f2d0d9f4d756fa3cd33a63d3a0350498d69d5c6e69d19d644e9",
+  "exactReviewedPortfolioComposition": true,
+  "HTMLExactVersionAndTwoUpdatedCacheKeys": true,
+  "release": {
+    "version": "20261224.143550.415",
+    "fingerprint": "421c91c7a0910d8a9e479fd2b9e401b88c843f46e9782dcad1cc222da9852f21",
+    "assetCount": 20,
+    "allAssetsMatchGit": true
+  },
+  "preservedGitObjects": {
+    "engine-src": "c313087d294b4958d8158d09c394f4b8d29eee23",
+    "v9-engine-refactor.js": "6e93b1c6a737991ce9dac3a8d5654cba747e62bd",
+    "assets/sec/history": "ecf51cc2ac20edac37823d6b4b94290bc2b02fe2",
+    "assets/js/account-and-watchlist.js": "ec7c394c2de5716a3d80c3e23af1422bcab32fd3",
+    "assets/js/software-update.js": "07f3eb3ba0a007b298be68193f15de9f3d18df9d",
+    "assets/css": "5adf5301cb278561461c6cceef62c62343c6e6c8",
+    "client-services.js": "f5cb0062c5f0b026e15e922f3715af49f95af856",
+    "assets/sec": "5b58d0a8d00b22b93f12f5593568e98a4d642d66",
+    "analysis-worker-refactor.js": "d8a71e8617c491e4686e47401b4680b2025a636e",
+    "assets/js/exchange-calendar.js": "21adb3315cb62b7d40486880db07f4218e7154c6",
+    "assets/js/price-chart.js": "58a7d517364b5f0113088cef09f6a452dc962d17"
+  },
+  "unchangedMarketSuffixSHA256": "3d7039b7560f51938f53b2e1f5e54690608ccdcd6702b5a04eef497c8b1639bc",
+  "journalExactOutsideSelector": true,
+  "selectedHistoryTestOnlyAddsMissingSyntheticAuthFlag": true,
+  "scope": "Exact static equivalence and approved portfolio patch composition; no actual runtime timing or live provider certification. Earlier independently reviewed provider and UI patch compositions transfer unchanged."
+}

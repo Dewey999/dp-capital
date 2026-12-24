@@ -113,11 +113,12 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for a in ARMS[:-1]:p.add_argument(a,type=Path)
     p.add_argument('out',type=Path);p.add_argument('--mode',choices=('sequential','concurrent'),default='sequential')
-    p.add_argument('--blocks',type=int,choices=(6,12),default=6);p.add_argument('--seed',type=int,default=SEED);p.add_argument('--resume',action='store_true')
+    p.add_argument('--loops',type=int,choices=(1,3),default=None,help='Explicit workload length; default 1 sequential, 3 concurrent');p.add_argument('--blocks',type=int,choices=(6,12),default=6);p.add_argument('--seed',type=int,default=SEED);p.add_argument('--resume',action='store_true')
     p.add_argument('--replay',type=Path,default=Path(__file__).with_name('phase3-market-replay.py'))
     a=p.parse_args()
     iso_no_network();roots={arm:getattr(a,arm).resolve() for arm in ARMS[:-1]};roots['p3copy']=roots['p3']
-    lab=a.replay.resolve().parent;repo=lab.parent;mode=a.mode;loops=1 if mode=='sequential' else 3
+    lab=a.replay.resolve().parent;repo=lab.parent;mode=a.mode;loops=a.loops if a.loops is not None else (1 if mode=='sequential' else 3)
+    require(mode!='sequential' or loops==1,'Sequential replay uses one loop')
     fixture_files=[a.replay.resolve(),repo/'tests/benchmark_selection.py',lab/('scenario.js' if mode=='sequential' else 'phase3-concurrent-scenario.js')]
     fixture={str(f.relative_to(repo)):sha(f) for f in fixture_files}
     chrom=Path(os.environ['CHROMIUM']).resolve()
