@@ -38,18 +38,18 @@ test('four compact top-header cells: valuation, both ranges, then combined price
 });
 test('deferred, one selected-symbol request; cache reuse on price changes',async()=>{
  const f=fixture();f.api.setBusy(true);f.select('AAA');f.flush();assert.equal(f.requests.length,0);
- f.api.setBusy(false);f.select('AAA');f.select('AAA');assert.equal(f.el('dpValCap').textContent,'N/A');f.flush();
+ f.api.setBusy(false);f.select('AAA');f.select('AAA');assert.equal(f.el('dpValCap').textContent,'Loading…');f.flush();
  assert.equal(f.requests.length,1);assert.equal(f.requests[0].path,'finn-valuation');assert.deepEqual(f.requests[0].data,{target:'AAA'});
  f.requests[0].resolve(data());await tick();assert.equal(f.el('dpValCap').textContent,'$3.47T');assert.equal(f.el('dpValTrailing').textContent,'32.5×');
  f.select('AAA',f.quote('AAA',140));f.flush();assert.equal(f.el('dpValTrailing').textContent,'32.5×');assert.equal(f.requests.length,1);
 });
 test('obsolete symbol and account results cannot paint; mismatched and nonpositive values unavailable',async()=>{
  const f=fixture();f.select('AAA');f.flush();f.select('BBB');assert.equal(f.requests[0].signal.aborted,true);f.flush();
- f.requests[0].resolve(data());await tick();assert.equal(f.el('dpValCap').textContent,'N/A');
+ f.requests[0].resolve(data());await tick();assert.equal(f.el('dpValCap').textContent,'Loading…');
  f.requests[1].resolve({...data('BBB'),marketCapUsd:-1,peTtm:0,forwardEps:null});await tick();
  assert.equal(f.el('dpValCap').textContent,'N/A');assert.equal(f.el('dpValTrailing').textContent,'N/A');
  f.select('CCC');f.flush();f.api.owner('two');f.select('CCC');f.flush();assert.equal(f.requests[2].signal.aborted,true);
- f.requests[2].resolve(data('CCC'));await tick();assert.equal(f.el('dpValCap').textContent,'N/A');
+ f.requests[2].resolve(data('CCC'));await tick();assert.equal(f.el('dpValCap').textContent,'Loading…');
  f.select('');assert.equal(f.el('dpValuation').hidden,true);
 });
 test('failed backend is negatively cached, retries after five minutes, sign-out clears',async()=>{
@@ -60,7 +60,7 @@ test('failed backend is negatively cached, retries after five minutes, sign-out 
 });
 test('clock reversal invalidates valuation TTL; no stale P/E mislabeled as current',async()=>{
  const f=fixture();f.select('AAA');f.flush();f.requests[0].resolve(data());await tick();
- f.advance(-1);f.select('AAA');assert.equal(f.el('dpValTrailing').textContent,'N/A');f.flush();assert.equal(f.requests.length,2);
+ f.advance(-1);f.select('AAA');assert.equal(f.el('dpValTrailing').textContent,'Loading…');f.flush();assert.equal(f.requests.length,2);
  f.requests[1].resolve({...data(),peTtm:35});await tick();assert.equal(f.el('dpValTrailing').textContent,'35×');
 });
 test('partial valuation retries once while retaining cap',async()=>{
@@ -82,9 +82,9 @@ test('late retry cannot revive an expired partial valuation',async()=>{
  const f=fixture();f.select('AAA');f.flush();
  f.requests[0].resolve({...data(),peTtm:null,retryable:true});await tick();
  f.advance(310000);f.select('AAA');f.flush();
- assert.equal(f.el('dpValCap').textContent,'N/A');
+ assert.equal(f.el('dpValCap').textContent,'Loading…');
  f.requests[1].reject(Error('offline'));await tick();
- assert.equal(f.el('dpValCap').textContent,'N/A');
+ assert.equal(f.el('dpValCap').textContent,'Pending');
 });
 test('earnings panel follows the current header entry across refresh and day rollover',()=>{
  const body=js.slice(js.indexOf('function earnPaintUpcoming('),js.indexOf("  txt('earnQuarter'"));
@@ -110,5 +110,20 @@ test('complementary partial responses retain the original cap only within its wi
  f.advance(60000);f.flush();f.flush();
  f.requests[1].resolve({...data(),marketCapUsd:null,retryable:true});await tick();
  assert.equal(f.el('dpValCap').textContent,'$3.47T');assert.equal(f.el('dpValTrailing').textContent,'32.5×');
- f.advance(240001);f.select('AAA');assert.equal(f.el('dpValCap').textContent,'N/A');
+ f.advance(240001);f.select('AAA');assert.equal(f.el('dpValCap').textContent,'Loading…');
+});
+test('partial valuations recover after two failures without borrowing another stock’s values',async()=>{
+ const f=fixture();f.select('WMT');f.flush();
+ f.requests[0].reject({httpStatus:502,message:'Provider HTTP 429'});await tick();
+ assert.equal(f.delay(),60000);
+ f.advance(60000);f.flush();f.flush();
+ f.requests[1].resolve({...data('WMT'),peTtm:null,retryable:true});await tick();
+ assert.equal(f.el('dpValTrailing').textContent,'Pending');
+ f.select('AAPL');f.flush();f.requests[2].resolve({...data('AAPL'),peTtm:22});await tick();
+ f.advance(60000);f.flush();assert.equal(f.requests.length,3);
+ f.select('WMT');f.flush();assert.equal(f.requests[3].data.target,'WMT');
+ assert.equal(f.el('dpValTrailing').textContent,'Loading…');
+ f.requests[3].resolve(data('WMT'));await tick();
+ assert.equal(f.el('dpValTrailing').textContent,'32.5×');
+ f.select('AAPL');assert.equal(f.el('dpValTrailing').textContent,'22×');
 });

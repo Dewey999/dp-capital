@@ -79,14 +79,18 @@ test('market ancestor hidden suppresses and stops scheduling, returning resumes'
  assert.match(src,/if\(fiReady\)earnStopAutoRefresh\(\);/);
  assert.match(src,/scheduleEarningsLayout\(\);if\(fiReady\)\{earnAutoRefresh\(\);earnScheduleAutoRefresh\(\);\}/);
 });
-test('upcoming retries a transient failure once, backs off and respects rate limits',async()=>{
+test('upcoming bounds transient retries, backs off and respects rate limits',async()=>{
  for(const [httpStatus,delay] of [[503,15000],[429,60000],[403,300000]]){
   const f=fixture(),first=f.api.earn('NVDA');await flush();
   f.jobs[0].reject({httpStatus});await assert.rejects(first.promise);
   f.advance(delay-1);assert.equal(f.api.earn('NVDA'),first);
   f.advance(1);const next=f.api.earn('NVDA');await flush();
   assert.equal(f.jobs.length,2);f.jobs[1].reject({httpStatus});await assert.rejects(next.promise);
-  f.advance(299999);assert.equal(f.api.earn('NVDA'),next);
+  if(httpStatus===403){f.advance(299999);assert.equal(f.api.earn('NVDA'),next);continue;}
+  f.advance(59999);assert.equal(f.api.earn('NVDA'),next);
+  f.advance(1);const last=f.api.earn('NVDA');await flush();
+  f.jobs[2].reject({httpStatus});await assert.rejects(last.promise);
+  f.advance(299999);assert.equal(f.api.earn('NVDA'),last);
  }
 });
 test('rapid header changes fetch only settled symbols and reuse in-flight and cached dates',async()=>{

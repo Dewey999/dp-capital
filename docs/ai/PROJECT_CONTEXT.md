@@ -160,3 +160,6 @@ Transient earnings and valuation failures become eligible for one retry after 15
 Cold header date lookups wait 300 ms for selection to settle. Cached and shared requests stay immediate. A partial retry can retain an existing USD cap only through the original five-minute window. Trailing ratios still require positive provider data.
 
 Software Update displays the UTC build date and retains the full ID for hover and update checks.
+
+## Selected stock recovery update (2026-12-24)
+Transient failures retry after 15 seconds and again after a further minute. Rate limits and partial valuations wait a minute per retry. Further failures back off for five minutes. Keep partial values within their original five-minute window.

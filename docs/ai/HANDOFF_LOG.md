@@ -437,3 +437,6 @@ Based on 8f1f9c0. Owner requested a lighter dark dashboard, superseding the OLED
 
 ### 2026-12-24 — Short version label
 Baseline 85cb01f. Display build date, preserve full ID comparisons. All five software-update unit tests passed. Local only, pending release approval.
+
+## 2026-12-24 Selected stock fundamentals
+Baseline f6e787e. Intermittent missing fields reproduced across symbols on the live site, followed by recovery. Provider error code unconfirmed. Added timeouts where supported, pending states and a second bounded retry. All 217 JS tests and 5 Python valuation tests passed. Mocked Chromium selection WMT → AAPL → MSFT → WMT passed. Pending release. Verify on production after approval.

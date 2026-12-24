@@ -287,7 +287,7 @@ function dpUpcomingFor(ticker){
  const today=v909NYDay(),until=new Date(Date.parse(today)+90*86400000).toISOString().slice(0,10),controller=new AbortController(),entry={status:'loading',at:Date.now(),controller};
  cache.set(key,entry);
  if(cache.size>32){for(const [k,v] of cache){if(k!==key&&v.status!=='loading'){cache.delete(k);break;}}}
- entry.promise=Promise.resolve().then(()=>dpMarket('finn-earnings',{target:ticker,from:today,to:until},controller.signal)).then(result=>{
+ entry.promise=Promise.resolve().then(()=>dpMarket('finn-earnings',{target:ticker,from:today,to:until},AbortSignal.any&&AbortSignal.timeout?AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]):controller.signal)).then(result=>{
   if(result.ticker!==ticker||result.from!==today||result.to!==until)throw Error('Mismatched earnings request.');
   if(!Array.isArray(result.events))throw Error('Invalid earnings response.');
   const events=result.events;
@@ -297,10 +297,12 @@ function dpUpcomingFor(ticker){
  }).catch(err=>{
   entry.status='error';entry.at=Date.now();
   // The visible workspace checks this cache every 15 seconds. Never poll an idle symbol.
-  const status=err?.httpStatus;
+  const status=/Provider HTTP 429|rate.limit|too many requests/i.test(err?.message||'')?429:err?.httpStatus;
   const temporary=!status||status===408||status>=500;
-  entry.retryMs=old?.status==='error'&&old.retryMs<300000?300000:
-   status===429?60000:temporary?15000:300000;
+  entry.failures=old?.status==='error'&&old.retryMs<300000?old.failures+1:1;
+  entry.limited=status===429;
+  entry.retryMs=entry.failures>2?300000:entry.limited?60000:
+   temporary?(entry.failures===1?15000:60000):300000;
   throw err;
  });
  return entry;
@@ -333,7 +335,7 @@ function dpRenderHeaderEarnings(ticker,settled=false){
   if(host._earnKey!==key||!sameUser(activeUid)||dpUpcomingKey(ticker)!==key||val('paTarget').toUpperCase()!==ticker||host.hidden)return;
   const e=entry.event;
   if(entry.status==='loading')show('—','Checking date…');
-  else if(entry.status==='error')show('Date unavailable',entry.retryMs<300000?'Retrying…':'');
+  else if(entry.status==='error')show('Date unavailable',entry.retryMs>=300000?'Lookup failed':entry.limited?'Rate limited · retry pending':'Retry pending');
   else if(!e)show('Date unavailable','No date reported in next 90 days');
   else{const days=(Date.parse(e.date)-Date.parse(v909NYDay()))/86400000,parts=[days===0?'Today':days+' days',earnTiming[e.hour]].filter(Boolean);show(earnDate(e.date),[...parts,'Estimated'].join(' · '),[...parts,'Finnhub estimate'].join(' · '));}
  };
@@ -363,21 +365,22 @@ function dpValCancel(){
  if(dpValFlight){clearTimeout(dpValFlight.timer);dpValFlight.controller.abort();dpValFlight=null;}
 }
 // Cached snapshots are immutable. Workspace renders already refresh the overview.
-let dpValLastPaint;
-function dpValPaint(data){
- if(dpValLastPaint===data)return;
+let dpValLastPaint,dpValLastState;
+function dpValPaint(data,state='N/A'){
+ if(dpValLastPaint===data&&dpValLastState===state)return;
+ dpValLastState=state;
  dpValLastPaint=data;
- const cap=dpValPositive(data?.marketCapUsd)?dpValNumbers.cap.format(data.marketCapUsd):'N/A';
+ const cap=dpValPositive(data?.marketCapUsd)?dpValNumbers.cap.format(data.marketCapUsd):state;
  const basis={peTTM:'Trailing 12-month P/E',peExclExtraTTM:'Trailing P/E excluding extraordinary items',peBasicExclExtraTTM:'Basic trailing P/E excluding extraordinary items'}[data?.peBasis];
- const trailing=basis&&dpValPositive(data?.peTtm)?dpValNumbers.pe.format(data.peTtm)+'×':'N/A';
+ const trailing=basis&&dpValPositive(data?.peTtm)?dpValNumbers.pe.format(data.peTtm)+'×':state;
  txt('dpValCap',cap);txt('dpValTrailing',trailing);
- $('dpValCap').title=cap==='N/A'?'Finnhub market capitalization unavailable':'Finnhub USD market capitalization · cached provider snapshot';
- $('dpValTrailing').title=trailing==='N/A'?'Positive trailing P/E unavailable':'Finnhub · '+basis+' · cached provider snapshot';
+ $('dpValCap').title=cap===state?'Finnhub market capitalization unavailable':'Finnhub USD market capitalization · cached provider snapshot';
+ $('dpValTrailing').title=trailing===state?'Positive trailing P/E unavailable':'Finnhub · '+basis+' · cached provider snapshot';
 }
 // Both surfaces retain a partial snapshot only during its bounded retry window.
 function dpValVisible(entry,now){
  const age=now-entry.at;
- return age>=0&&age<(entry.retry?300000:entry.ttl)?entry.data:null;
+ return age>=0&&age<(entry.visibleMs??entry.ttl)?entry.data:null;
 }
 function dpRenderValuation(ticker){
  const host=$('dpValuation');if(!host)return;
@@ -389,9 +392,9 @@ function dpRenderValuation(ticker){
  }
  if(dpValFlight&&dpValFlight.ticker!==ticker)dpValCancel();
  const old=dpValCache.get(ticker),now=Date.now();
- if(old&&now>=old.at&&now-old.at<old.ttl){dpValPaint(old.data);return;}
+ if(old&&now>=old.at&&now-old.at<old.ttl){dpValPaint(dpValVisible(old,now),old.state);return;}
  const retry=old?.retry && now>=old.at;
- dpValPaint(old?dpValVisible(old,now):null);
+ dpValPaint(old?dpValVisible(old,now):null,'Loading…');
  if(dpValFlight||marketBusy||app.hidden)return;
  const controller=new AbortController(),flight={ticker,controller,timer:null};
  dpValFlight=flight;
@@ -401,34 +404,36 @@ function dpRenderValuation(ticker){
   if(!active()||app.hidden){if(dpValFlight===flight)dpValFlight=null;return;}
   let data=null,ttl=300000,status;
   try{
-   const r=await dpMarket('finn-valuation',{target:ticker},controller.signal);
+   const r=await dpMarket('finn-valuation',{target:ticker},AbortSignal.any&&AbortSignal.timeout?AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]):controller.signal);
    if(r.ticker===ticker&&r.source==='Finnhub'){data=r;ttl=1800000;}
-  }catch(err){status=err?.httpStatus;}
+  }catch(err){status=/Provider HTTP 429|rate.limit|too many requests/i.test(err?.message||'')?429:err?.httpStatus;}
   if(!active()){if(dpValFlight===flight)dpValFlight=null;return;}
-  // One delayed retry per failure cycle, including transport errors.
+  // A short retry can land inside the same provider cooldown. Allow one
+  // further attempt after a full minute, only for the selected symbol.
   const failed=!data||data.retryable===true;
-  const schedule=failed&&!retry;
   const temporary=!data&&(!status||status===408||status>=500);
-  if(failed)ttl=schedule?(temporary?15000:60000):300000;
-  if(retry&&failed){
-   const age=Date.now()-old.at;
-   if(age>=0&&age<300000&&old.data){
-    // A failed profile retry can still return a valid metric. Keep the original
-    // USD cap only within its original window. Never mask a nonpositive P/E.
-    if(!data){data=old.data;ttl=300000-age;}
-    else if(!dpValPositive(data.marketCapUsd)&&dpValPositive(old.data.marketCapUsd)){
-     data={...data,marketCapUsd:old.data.marketCapUsd};ttl=300000-age;
-    }
+  const failures=retry?old.failures+1:1;
+  const schedule=failed&&failures<=2&&(temporary||status===429||data?.retryable===true);
+  const at=Date.now();
+  let visibleMs=failed?300000:ttl;
+  if(retry&&failed&&dpValVisible(old,at)){
+   // Carry a verified cap only to its original expiry. A returned
+   // nonpositive P/E must never be replaced by a previous ratio.
+   if(!data||(!dpValPositive(data.marketCapUsd)&&dpValPositive(old.data.marketCapUsd))){
+    data=data?{...data,marketCapUsd:old.data.marketCapUsd}:old.data;
+    visibleMs=old.visibleMs-(at-old.at);
    }
   }
+  if(failed)ttl=schedule?Math.min(visibleMs,temporary&&failures===1?15000:60000):visibleMs;
   dpValFlight=null;dpValCache.delete(ticker);
-  const entry={data,ttl,at:Date.now(),retry:schedule};
+  const state=schedule?'Pending':failed?'Unavailable':'N/A';
+  const entry={data,ttl,at,visibleMs,failures,state,retry:schedule};
   dpValCache.set(ticker,entry);
   if(schedule)setTimeout(()=>{
    if(dpValCache.get(ticker)===entry&&marketContext?.ticker===ticker&&val('paTarget').toUpperCase()===ticker)dpRenderValuation(ticker);
   },ttl);
   while(dpValCache.size>32)dpValCache.delete(dpValCache.keys().next().value);
-  dpValPaint(data);
+  dpValPaint(data,state);
   if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();
  },150);
 }
