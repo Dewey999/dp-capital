@@ -140,3 +140,5 @@ The server integration requires a separate release from Pages.
 
 ### Terminal performance review candidate
 On perf/terminal-review, see perf/Review.md and perf/Release.md. History digests now use authenticated per-letter indexes under assets/sec/pins. The updated builder regenerates them and the root hashes together. Keep the runtime version, index files and statement files in sync. No changes were made to the engine specification, external data contracts or live cloud resources.
+
+**Terminal performance Phase 2 review (not deployed):** the original Codex performance branch remains `perf/terminal-review`; standalone continuation and complete evidence is `perf/terminal-phase2`. Current production frozen at cfd94a8 for the comparisons, with the existing Fundamental Intelligence coverage fixes and engine unchanged. See [Phase 2 review](../performance-review/phase2/README.md) and explicit [qualification](../performance-review/phase2/Qualification.md) before any release. Native and authorized live-flow gates and cached-FI timing uncertainty remain open. Do not interpret the review branch as a production release.

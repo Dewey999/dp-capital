@@ -1,0 +1,5 @@
+PASS smoke_fundamental
+FAIL smoke_journal_notes 1
+PASS smoke_market_calendar
+PASS smoke_observation_panel
+PASS smoke_sec_history
