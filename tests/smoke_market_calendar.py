@@ -28,7 +28,7 @@ with sync_playwright() as pw:
             else:r.abort()
         else:r.abort()
     page.route('**/*',route)
-    page.clock.install(time=1797854400000)
+    page.clock.install(time="2026-12-21T12:00:00Z")
     page.goto('https://dewey999.github.io/dp-capital/')
     page.locator('body.dashboard-ready').wait_for()
     assert not requests
