@@ -1,7 +1,7 @@
 {
-  "version": "20261224.165316.011",
+  "version": "20261224.171353.785",
   "notes": [
-    "Retry temporary Market Cap and trailing P/E outages while keeping available figures visible."
+    "Start Market Cap and P/E requests sooner and skip redundant header updates."
   ],
-  "fingerprint": "0f8648b1c42c93996e82dc7cd6fa3974cbf270229348915ffda806163d9d73ee"
+  "fingerprint": "70b801bc8ddc34875d7861163390bdf1ec96a1fd5b55efaa7b1b94704d884a27"
 }

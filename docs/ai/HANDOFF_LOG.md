@@ -404,3 +404,9 @@ Owner authorized publication of dashboard build 20261224.075442.812. Pages basel
 
 ### 2026-12-24 Valuation recovery
 Baseline and rollback 1eea251. Partial Finnhub snapshots now signal a bounded browser retry. Python valuation 5/5, Node 208/208 and mocked Chromium smoke passed. No deployment. Verify Edge on Windows and the live integration before release.
+Frontend 0958dd9 verified on GitHub Pages against HTML, manifest and versioned JS. Backend deployment pending authenticated Google Cloud access.
+
+Cloud Shell output confirms both services ACTIVE with all traffic on latest revisions 00038-yux and 00017-xek. Authenticated valuation and Windows Edge checks remain pending.
+
+### 2026-12-24 Faster valuation header
+Baseline and rollback 0958dd9. Local mock request start 759 to 152 ms. Rapid changes inside 150 ms coalesce. Slower switches may generate more requests. Passed 209 Node tests, 5 Python valuation tests and Chromium smoke. Release authorized, Pages verification pending.

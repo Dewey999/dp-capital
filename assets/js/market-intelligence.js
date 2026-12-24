@@ -330,14 +330,17 @@ let dpValScope='',dpValFlight=null;
 function dpValCancel(){
  if(dpValFlight){clearTimeout(dpValFlight.timer);dpValFlight.controller.abort();dpValFlight=null;}
 }
+// Cached snapshots are immutable. Workspace renders already refresh the overview.
+let dpValLastPaint;
 function dpValPaint(data){
+ if(dpValLastPaint===data)return;
+ dpValLastPaint=data;
  const cap=dpValPositive(data?.marketCapUsd)?dpValNumbers.cap.format(data.marketCapUsd):'N/A';
  const basis={peTTM:'Trailing 12-month P/E',peExclExtraTTM:'Trailing P/E excluding extraordinary items',peBasicExclExtraTTM:'Basic trailing P/E excluding extraordinary items'}[data?.peBasis];
  const trailing=basis&&dpValPositive(data?.peTtm)?dpValNumbers.pe.format(data.peTtm)+'×':'N/A';
  txt('dpValCap',cap);txt('dpValTrailing',trailing);
  $('dpValCap').title=cap==='N/A'?'Finnhub market capitalization unavailable':'Finnhub USD market capitalization · cached provider snapshot';
  $('dpValTrailing').title=trailing==='N/A'?'Positive trailing P/E unavailable':'Finnhub · '+basis+' · cached provider snapshot';
- if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();
 }
 function dpRenderValuation(ticker){
  const host=$('dpValuation');if(!host)return;
@@ -378,7 +381,8 @@ function dpRenderValuation(ticker){
   },ttl);
   while(dpValCache.size>32)dpValCache.delete(dpValCache.keys().next().value);
   dpValPaint(data);
- },750);
+  if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();
+ },150);
 }
  // END display-only Finnhub valuation.
 function renderWorkspace(){const target=val('paTarget').toUpperCase(),matched=marketContext?.ticker===target?marketContext:null,hasBars=target&&historyTicker===target,q=matched?.quote,headerTarget=matched||hasBars?target:'';txt('dpStockTitle',headerTarget?(headerTarget+(matched?.company?' · '+matched.company:'')):'');dpSetUI($('dpStockIdentity'),'hidden',!headerTarget);dpHighlightSelectedTicker(headerTarget);dpRenderHeaderEarnings(headerTarget);dpRenderValuation(headerTarget);dpSetLogo($('dpStockIdentity'),headerTarget);$('dpSearchClear').hidden=!val('paTarget');const validPrice=Number.isFinite(q?.price)&&q.price>0&&Number.isFinite(Date.parse(q.asOf));const priceEl=$('dpStockPrice');priceEl.hidden=!headerTarget;priceEl.classList.toggle('v904-price-unavailable',!validPrice);txt('dpStockPrice',!headerTarget?'':validPrice?money(q.price):'Price unavailable');priceEl.title=validPrice?quoteText(q):'Finnhub price unavailable';txt('v104StockAge',validPrice?(Date.now()-Date.parse(q.asOf)>120000?'Last reported · ':'Finnhub · ')+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'):'');dpAnimateQuote(priceEl,headerTarget,validPrice?q.price:NaN,Date.parse(q?.asOf),Date.now()-Date.parse(q?.asOf)<60000);const ch=validPrice&&q.previousClose>0?(q.price/q.previousClose-1):NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();renderOptions();if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();}
@@ -1060,7 +1064,7 @@ async function restoreDevice(uid){
 $('dpVaultRetry').onclick=()=>{if(sameUser(activeUid)&&dpVaultMode==='unavailable')void restoreDevice(activeUid);};
 function dpSyncVaultAccount(){const uid=authorized?activeUid:null;if(uid===vaultUid)return;vaultUid=uid;dpVaultState=null;dpVaultBusy=false;dpVaultMode='checking';++vaultEpoch;++v105VaultSession;$('dpRemember').checked=false;for(const n of v105Tabs)$('v105Remember'+n).checked=false;if(uid)void restoreDevice(uid);else dpVaultRender();}
 document.addEventListener('dpAuthAccountChanged',dpSyncVaultAccount);
-document.addEventListener('dpAuthAccountChanged',()=>{dpValCancel();dpValCache.clear();dpValScope='';dpValPaint(null);});
+document.addEventListener('dpAuthAccountChanged',()=>{dpValCancel();dpValCache.clear();dpValScope='';dpValPaint(null);if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();});
 document.addEventListener('dpDashboardVisibility',dpSyncVaultAccount);
 for(const id of ['dpFeed','dpEnv'])$(id).addEventListener('change',()=>{if(dpVaultMode==='device')saveLocalDevice('Alpaca');});
 // Independent V1.0.20 on-demand research layer. No calls except explicit button activation.

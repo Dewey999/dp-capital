@@ -140,3 +140,6 @@ The server integration requires a separate release from Pages.
 
 ### 2026-12-24 Valuation recovery (pending)
 Incomplete Finnhub profile or metric responses bypass the server success cache. The selected header retries once after one minute, then waits five minutes before another render can retry. Nonpositive P/E remains unavailable.
+
+### 2026-12-24 Faster valuation header
+Wait 150 ms after selection settles. Reuse unchanged snapshots and refresh the overview once per workspace render. Provider and recovery behavior unchanged.

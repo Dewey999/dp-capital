@@ -3,7 +3,7 @@ const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('assets/js/ma
 const code=js.split('// BEGIN display-only Finnhub valuation')[1].split('// END display-only Finnhub valuation.')[0].replace(/^.*\n/,'');
 function fixture(){
  let now=1000,uid='one',gen=0,selected='AAA',ctx={ticker:selected,quote:null},busy=false,allowed=true;
- const nodes={},requests=[],timers=new Map();let seq=0;
+ const nodes={},requests=[],timers=new Map();let seq=0,delay;
  const el=id=>nodes[id]??=( {hidden:false,textContent:'',title:''});
  const quote=(ticker='AAA',price=120)=>({symbol:ticker,price,source:'Finnhub stock quote',asOf:'2026-12-20T15:00:00Z'});
  const api=new Function('env',`const {$,txt,validTicker,sameUser,dpHasFinn,dpMarket,val,app,setTimeout,clearTimeout,Date}=env;
@@ -12,9 +12,9 @@ function fixture(){
  return {paint(t,q){marketContext={ticker:t,quote:q};dpRenderValuation(t)}, setBusy(v){marketBusy=v},owner(v){activeUid=v},generation(v){dpCredentialGeneration=v}};`)({
  $:el,txt:(k,v)=>el(k).textContent=v,validTicker:t=>/^[A-Z]+$/.test(t),sameUser:()=>allowed,dpHasFinn:()=>allowed,
  dpMarket:(path,data,signal)=>new Promise((resolve,reject)=>requests.push({path,data,signal,resolve,reject})),val:()=>selected,app:{hidden:false},
- setTimeout:fn=>{timers.set(++seq,fn);return seq;},clearTimeout:id=>timers.delete(id),Date:class extends Date{static now(){return now;}}
+ setTimeout:(fn,ms)=>{delay=ms;timers.set(++seq,fn);return seq;},clearTimeout:id=>timers.delete(id),Date:class extends Date{static now(){return now;}}
  });
- return {nodes,requests,quote,api,el,select:(t,q=quote(t))=>{selected=t;api.paint(t,q)},advance:ms=>now+=ms,flush:()=>{for(const [id,fn] of [...timers]){timers.delete(id);void fn()}},allow:v=>allowed=v};
+ return {delay:()=>delay,nodes,requests,quote,api,el,select:(t,q=quote(t))=>{selected=t;api.paint(t,q)},advance:ms=>now+=ms,flush:()=>{for(const [id,fn] of [...timers]){timers.delete(id);void fn()}},allow:v=>allowed=v};
 }
 const tick=()=>new Promise(r=>setImmediate(r));
 const data=(ticker='AAA')=>({ticker,source:'Finnhub',marketCapUsd:3.47e12,peTtm:32.5,peBasis:'peTTM',forwardEps:4});
@@ -69,4 +69,12 @@ test('partial valuation retries once while retaining cap',async()=>{
  f.advance(60001);f.flush();f.flush();
  assert.equal(f.requests.length,2);assert.equal(f.el('dpValCap').textContent,'$3.47T');
  f.requests[1].resolve(data());await tick();assert.equal(f.el('dpValTrailing').textContent,'32.5×');
+});
+test('short debounce only fetches the final selection and reuses unchanged snapshots',async()=>{
+ const f=fixture();f.select('AAA');f.select('BBB');f.select('CCC');
+ assert.equal(f.delay(),150);f.flush();
+ assert.deepEqual(f.requests.map(r=>r.data.target),['CCC']);
+ f.requests[0].resolve(data('CCC'));await tick();
+ const cap=f.el('dpValCap');assert.equal(cap.textContent,'$3.47T');
+ Object.freeze(cap);f.select('CCC');f.flush();assert.equal(f.requests.length,1);
 });
