@@ -1,7 +1,7 @@
 {
-  "version": "20261224.202854.611",
+  "version": "20261224.203723.226",
   "notes": [
-    "Skip earnings requests for stocks passed over quickly and preserve valid market cap during a partial retry."
+    "Lighter charcoal dark mode with brighter labels and clearer card and input boundaries."
   ],
-  "fingerprint": "807af1b1d970b78a8d8005bc6a284f5ac544fafc94d18c8a5557f7c83f072090"
+  "fingerprint": "fd6806dc007b0b147474f44e74a471b02e0f88e1e34aa9cb5892e4f813f2c05e"
 }

@@ -88,9 +88,9 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 @container(max-width:420px){#proApp #dpLocalAnalysis .dp-ti-strip{grid-template-columns:repeat(2,minmax(0,1fr))}#proApp #dpLocalAnalysis .dp-ti-cell:nth-child(odd){border-left:0}#proApp #dpLocalAnalysis .dp-ti-cell:nth-child(even){border-left:1px solid var(--border)}}
 
 
-/* dp-oled-dark-surfaces */
+/* Dark strike cards */
 
-:root[data-theme=mono][data-mode=dark] #proApp #dpStrikeLevels .dp-sl-card,:root[data-theme=mono][data-mode=dark] #proApp #arContent .arStrikeLevels .dp-sl-card{background:#000}
+:root[data-theme=mono][data-mode=dark] #proApp #dpStrikeLevels .dp-sl-card,:root[data-theme=mono][data-mode=dark] #proApp #arContent .arStrikeLevels .dp-sl-card{background:var(--card)}
 
 
 /* dp-overview-strength-header-polish */

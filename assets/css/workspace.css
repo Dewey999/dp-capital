@@ -124,10 +124,17 @@ html body .top-actions .header-icon-group #appearanceMenu>#modeToggle,html body 
 
 /* v909-round8 */
 
-:root[data-theme=mono][data-mode=dark]{--bg:#000;--card:#000;--input:#000;--border:#262626;--border-hover:#414141;--text:#f4f4f4;--muted:#aaa;--faint:#858585;--card-top:transparent;--bg-glow:transparent;--shadow:none;--row-hover:#141414;--row-alt:#000;--v904-focus:#929292}
-:root[data-theme=mono][data-mode=dark] body{background:#000!important}
+:root[data-theme=mono][data-mode=dark]{
+  --bg:#1c1e22; --card:#292c31; --input:#212429;
+  --border:#50555e; --border-hover:#929aa6; --v904-focus:#ccd3de;
+  --text:#f6f7f9; --muted:#c8cdd5; --faint:#aeb6c2;
+  --card-top:transparent; --bg-glow:transparent; --shadow:none;
+  --row-hover:#383d45; --row-alt:#30343a; --dp-tab-selected:#454c56;
+  --red:#ff8888; --market-after:#79bbff; --market-overnight:#cc9cff;
+}
+:root[data-theme=mono][data-mode=dark] body{background:var(--bg)!important}
 :root[data-theme=mono][data-mode=dark] :is(.card,.pro-card,.topbar,.controls,.hero){background:var(--card)!important;box-shadow:none!important}
-:root[data-theme=mono][data-mode=dark] :is(.journal-tabs button[aria-selected=true],.journal-tabs button.active){background:#202020!important}
+:root[data-theme=mono][data-mode=dark] :is(.journal-tabs button[aria-selected=true],.journal-tabs button.active){background:var(--dp-tab-selected)!important}
 /* Shared content rail: align text bounding boxes and exterior box edges, equal metric tracks. */
 #proApp .v907-stock-head{padding-inline:16px!important;gap:10px}
 #proApp #dpStockConnection{margin-left:auto;gap:8px!important}#proApp .v903-quality,#proApp .v902-provider{gap:8px!important;line-height:1.35}

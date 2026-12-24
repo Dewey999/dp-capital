@@ -431,3 +431,6 @@ Release ee02e4d verified on Pages. Signed-in Mac check found failed requests per
 
 ## 2026-12-24 watchlist scheduling
 Baseline and rollback 7fed46b verified live. Candidate delays cold header earnings and conserves valid cap during complementary partial retries. 215 JS tests, five valuation adapter tests, engine and release checks, mocked dashboard 20-symbol switching and fundamentals browser smoke passed. Release pending. Recheck signed-in switching after deployment.
+
+## 2026-12-24 — Dark mode readability
+Based on 8f1f9c0. Owner requested a lighter dark dashboard, superseding the OLED black preference. Distinct charcoal surfaces, brighter secondary labels and market colors. Local Playwright CSS fixture checked body, cards and strike cards in both modes at 390 and 1440 px. Faint text on cards measures 6.85 to 1. Owner approved deployment. Build 20261224.203723.226 passed 215 unit tests, release and engine checks. Pages verification pending. Revert this patch to restore the prior palette.
