@@ -1,9 +1,8 @@
 {
-  "version": "20261224.032632.835",
+  "version": "20261224.060443.823",
   "notes": [
-    "Added Company Information and Earnings with eight financial metrics and historical charts.",
-    "Added on-demand SEC financial information, source verification and automatic refresh while the window is open.",
-    "Preserved Shelf Lean V5.1.1 and existing Advanced Research, Account Vault, and Software Update."
+    "Recovered verified revenue history for HOOD, COIN and MSTR and cash flow figures where available.",
+    "Added SEC prospectus history for ANT and SPCX in Company Information."
   ],
-  "fingerprint": "9570176eb16bb32566b3f73812e6c38cf416a5b70e4fc2b5c79e4744dd27d07c"
+  "fingerprint": "ab4744d466d92251b16ad2769e9898a1ca853514f6f71aedff645c80b2e6e642"
 }
