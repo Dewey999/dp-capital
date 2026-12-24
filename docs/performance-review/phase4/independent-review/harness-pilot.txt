@@ -1,0 +1,1 @@
+First deterministic self-test: 5/6 passed. The fixed-shift statistics fixture intended a +10 ms change but indexed its candidate from 1 and baseline from 0, creating +11 ms. The reporter correctly returned 11.0; test expected 10. The test data (not analysis code/thresholds) was corrected to create exactly +10 ms. No browser, measured samples or timings were removed.

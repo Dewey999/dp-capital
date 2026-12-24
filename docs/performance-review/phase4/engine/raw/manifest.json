@@ -1,0 +1,34 @@
+[
+  {
+    "source": "pilot-vm.json",
+    "source_bytes": 21664,
+    "source_sha256": "7e8e8e71d98e5ad22d01bb1030a61a77fe48360dbad111891090397b816fd026",
+    "compressed": "pilot-vm.json.gz",
+    "compressed_bytes": 4356,
+    "compressed_sha256": "dc35dfca0615c5309694a3dbf8af5e38b26e458d12203c8632395692dc7e4787"
+  },
+  {
+    "source": "pilot-worker.json",
+    "source_bytes": 48254,
+    "source_sha256": "2c7c4ebbe169b53eff99dbc2c2cb8e8138e1c4c3a4c041edf3445a6bdb64c873",
+    "compressed": "pilot-worker.json.gz",
+    "compressed_bytes": 7691,
+    "compressed_sha256": "ecb934749fc4595d308f9714ff236653884b8bde3cc4ef427f03735c6512b6bc"
+  },
+  {
+    "source": "vm-sixty.json",
+    "source_bytes": 534007,
+    "source_sha256": "f5ab1f81553e96c370188ff57a6e4cd778f70a2dd1fd2dbde379247f0ca137ea",
+    "compressed": "vm-sixty.json.gz",
+    "compressed_bytes": 67242,
+    "compressed_sha256": "d4a5c67412a27ebe8c43a3011d58ca3d4c06c4813621398df11880383ed57cbf"
+  },
+  {
+    "source": "worker-sixty.json",
+    "source_bytes": 1619604,
+    "source_sha256": "35eb887f06726243d73ec10ef3a0659e30f5abe8d40192af15c7eff383de9768",
+    "compressed": "worker-sixty.json.gz",
+    "compressed_bytes": 203950,
+    "compressed_sha256": "b841489d55c65d7e82276bf02098d52be8f2e567173661e219c8d8765caee21f"
+  }
+]
