@@ -11,8 +11,8 @@ URL=ORIGIN+'/dp-capital/'
 SYMBOLS='SPY QQQ NVDA TSLA AMZN META MSFT AAPL AMD SOFI PLTR GOOGL AVGO IWM DIA NFLX JPM BAC'.split()
 MOCK="""
 const u={uid:'cold-mock',email:'mock@example.test',getIdToken:async()=> 'synthetic-token'};
-const db={ref(){return {on(k,f){setTimeout(()=>f({val:()=>({watchlist:SYMBOLS,preferences:{watchOpen:true}})}),100)},off(){}}},goOnline(){},goOffline(){}};
-window.firebase={initializeApp(){},auth:()=>({currentUser:u,onAuthStateChanged(f){setTimeout(()=>f(u),80)}}),database:()=>db};
+const testDb={ref(){return {child(){return this},set(){return Promise.resolve()},on(k,f){setTimeout(()=>f({val:()=>({watchlist:SYMBOLS,preferences:{watchOpen:true,marketWatchOpen:true}})}),100)},off(){}}},goOnline(){},goOffline(){}};
+window.firebase={initializeApp(){},auth:()=>({currentUser:u,onAuthStateChanged(f){setTimeout(()=>f(u),80)}}),database:()=>testDb};
 """.replace('SYMBOLS',json.dumps(SYMBOLS))
 HEADERS={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'POST, OPTIONS'}
 async def run(browser,root,profile):
@@ -56,11 +56,11 @@ async def run(browser,root,profile):
                 await asyncio.sleep(.1)
                 ws.send(json.dumps({'type':'ready'}))
             elif m['type']=='subscribe': subscriptions.append(m['symbol'])
-        ws.on_message(receive)
+        ws.on_message(lambda raw: asyncio.create_task(receive(raw)))
     await page.route('**/*',route)
     await page.route_web_socket(re.compile(r'wss://.*'),socket)
     await page.add_init_script("""
-    Date.now=()=>Date.parse('2026-12-17T15:00:03Z')+performance.now();
+    Date.now=()=>Date.parse('2026-12-17T15:00:03Z')+Math.floor(performance.now());
     window.cold={};
     setInterval(()=>{
       const t=performance.now(), state=id=>document.getElementById(id)?.dataset.state;

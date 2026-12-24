@@ -71,8 +71,9 @@ with sync_playwright() as pw:
  page.wait_for_function("document.getElementById('dpStockTitle').textContent==='TEST · Synthetic Company'",timeout=2000)
  assert not errors,errors
  assert page.evaluate('window.nameRequests===1')
- # Stock selection automatically opens the earnings details overlay.
- # Dismiss it with the actual user control before exercising the strike presets.
+ # Company information is request-only. Exercise both real controls.
+ assert page.locator('#earnPanel').is_hidden()
+ page.locator('#earnOpen').click()
  page.locator('#earnPanel').wait_for(state='visible',timeout=5000)
  page.locator('#earnClose').click()
  page.locator('#earnPanel').wait_for(state='hidden')

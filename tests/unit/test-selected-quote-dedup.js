@@ -11,28 +11,28 @@ const source=part(journal,'let dpSelectionFinnFlight=null,dpQuoteRefreshSymbols=
 const selectCode=part(market,' const quoteForSelection=async()=>{',' void quoteForSelection().catch');
 const waitCode=part(market,'async function waitForSelectionQuotes(refresh,signal)','let marketQuoteAbort=');
 const price=107,day='2026-12-14';
-const api={};
-function harness(stale=false){
+const publishCode=part(journal,'function dpSharedQuote(','// Finnhub owns');
+function harness(stale=false,symbols=['WXYZ','SPY','QQQ']){
  const called=[],pending=[],quotes={},lastPoll=new Map(),controller=new AbortController();
  let active=true;
  const h=new Function('api','planner','base','day',`
  const Date=class extends globalThis.Date {static now(){return base;}};
  let authorized=true,quoteRetryAt=0,quoteRefresh=null,lastQuoteSync=0,quoteController=null;
- const auth={currentUser:{uid:'u'}},activeUid='u',dpCredentialGeneration=1,DPV9=planner;let finnEpoch=1;
- const {quotes,lastPoll: finnPollAt}=api;
+ const auth={currentUser:{uid:'u'}},DPV9=planner;let activeUid='u',dpCredentialGeneration=1,finnEpoch=1;
+ const {quotes,lastPoll: finnPollAt}=api,dpFinnStartupClaims=new Map();
  let v106PollSpend=[],finnLastREST=0,dpBackoff=0;
- const dpHasFinn=()=>true,dpPollingSymbols=()=>['WXYZ','SPY','QQQ'],dpQuoteDay=()=>day,v105Regular=()=>true;
+ const dpHasFinn=()=>true,dpPollingSymbols=()=>[...api.symbols],dpQuoteDay=()=>day,v105Regular=()=>true;
  const finnSocket={readyState:1},finnRelayReady=true,finnLastTrade=new Map();
- const document={hidden:false},dpMarket=api.market,dpPublishQuotes=api.publish,dpWatchCacheSave=()=>{},finnState=()=>{};
+ const document={hidden:false,dispatchEvent(){}},dpMarket=api.market,dpWatchCacheSave=()=>{},finnState=()=>{};
  const t='WXYZ',active=()=>api.active()&&!api.controller.signal.aborted,quoteSignal=api.controller.signal;
  let marketContext={ticker:t,quote:null};
- const renderWorkspace=()=>{},dpSharedQuote=s=>quotes[s]&&({...quotes[s],symbol:s,previousClose:quotes[s].prevClose});
- `+source+waitCode+selectCode+`
- return {poll:refreshQuotes,select:quoteForSelection,getPoll:()=>lastQuoteSync,getQuote:()=>marketContext.quote,guard:()=>dpSelectionFinnFlight,bumpEpoch:()=>{finnEpoch++;}};
- `)({quotes,lastPoll,controller,active:()=>active,market:(name,body,signal)=>{
+ const renderWorkspace=()=>{}, watchPrice=()=>null,renderWatchlist=()=>{},dpInvalidTrades=new Map(),CustomEvent=class {};
+ `+publishCode+source+waitCode+selectCode+`
+ return {poll:refreshQuotes,select:quoteForSelection,getPoll:()=>lastQuoteSync,getQuote:()=>marketContext.quote,guard:()=>dpSelectionFinnFlight,bumpEpoch:()=>{finnEpoch++;},changeCred:()=>{dpCredentialGeneration++;},changeUser:()=>{activeUid=auth.currentUser.uid='v';},setBudget:n=>{v106PollSpend=Array(n).fill(base);},budget:()=>v106PollSpend.length,backoff:()=>quoteRetryAt,claim:t=>dpFinnStartupClaims.set(t,{}),claimed:t=>dpFinnStartupClaims.has(t)};
+ `)({symbols,quotes,lastPoll,controller,active:()=>active,market:(name,body,signal)=>{
   called.push({name,symbols:[...body.symbols]});
   return new Promise((resolve,reject)=>pending.push({resolve,reject,body,signal}));
- },publish:qs=>{for(const [s,q] of Object.entries(qs))if(q.source==='Finnhub stock quote')quotes[s]={...q,prevClose:q.previousClose,updatedAt:Date.parse(q.asOf),baselineDay:day};}},planner,base,day);
+ }},planner,base,day);
  for(const s of ['SPY','QQQ']){quotes[s]={price:99,prevClose:98,updatedAt:base,baselineDay:day};lastPoll.set(s,base);}
  if(stale){quotes.WXYZ={price:90,prevClose:89,updatedAt:base-100000,asOf:new Date(base-100000).toISOString(),baselineDay:day};}
  function finish(p){p.resolve({quotes:Object.fromEntries(p.body.symbols.map(s=>[s,{source:'Finnhub stock quote',price:107,previousClose:106,asOf:new Date(base).toISOString()}]))});}
@@ -70,10 +70,65 @@ test('selected and fallback quote work deduplicates both orders; failed, invalid
  }
  h=harness();s=h.select();h.bumpEpoch();p=h.poll();
  assert.equal(h.called.length,2);h.finish(h.pending[0]);await s;
- // Original selection publication behavior is unchanged, but old epoch does
- // not write its own cooldown; the current fallback request already owns it.
+ assert.equal(h.quotes.WXYZ,undefined);assert.equal(h.getQuote(),null); // The obsolete response cannot reach either surface.
  assert.equal(h.guard(),null);h.finish(h.pending[1]);await p;
  assert.equal(h.quotes.WXYZ.price,price);
  checks.push('stream epoch changed: old selected in-flight guard no longer blocks current fallback');
  console.log(JSON.stringify({passed:checks.length,checks},null,2));
+});
+
+test('missing selected quote is not queued behind unrelated polls, and only waits for its own batch',async()=>{
+ let syms=['AAA'],h=harness(false,syms),poll=h.poll();
+ syms.unshift('WXYZ');let selected=h.select();
+ assert.deepEqual(h.called.map(x=>x.symbols),[['AAA'],['WXYZ']]);
+ h.finish(h.pending[1]);await selected;assert.equal(h.getQuote().price,price);
+ h.finish(h.pending[0]);await poll;assert.equal(h.budget(),2);
+
+ syms=['WXYZ',...Array.from({length:15},(_,i)=>'T'+i)];h=harness(false,syms);
+ poll=h.poll(true);selected=h.select();
+ assert.equal(h.called.length,2);assert.equal(h.called.filter(b=>b.symbols.includes('WXYZ')).length,1);
+ let finished=false;selected.then(()=>{finished=true;});
+ h.finish(h.pending.find(b=>b.body.symbols.includes('WXYZ')));await new Promise(r=>setImmediate(r));
+ assert.equal(finished,true);assert.equal(h.getQuote().price,price);
+ h.finish(h.pending.find(b=>!b.body.symbols.includes('WXYZ')));await poll;await selected;
+ assert.equal(h.budget(),16);
+});
+
+test('rejected, mismatched and invalidated quotes never bypass canonical validation into the selected view',async()=>{
+ for(const delta of [{symbol:'OTHER'},{price:-1},{source:'unverified'},{asOf:'unknown'},{asOf:new Date(base+2000).toISOString()}]){
+  const h=harness(),s=h.select();
+  h.pending[0].resolve({quotes:{WXYZ:{price:100,previousClose:99,source:'Finnhub stock quote',asOf:new Date(base).toISOString(),...delta}}});
+  await s;assert.equal(h.getQuote(),null);assert.equal(h.quotes.WXYZ,undefined);assert.equal(h.lastPoll.get('WXYZ'),undefined);
+ }
+ const h=harness(true),s=h.select();delete h.quotes.WXYZ; // Stream invalidation while the fallback request is pending.
+ h.pending[0].reject(Error('network unavailable'));await s;assert.equal(h.getQuote(),null);
+});
+
+test('selected requests respect provider rate limit responses, HTTP errors and the shared rolling symbol budget',async()=>{
+ for(const failure of ['status','body']){
+  const h=harness(),s=h.select();if(failure==='status')h.pending[0].reject(Object.assign(Error('busy'),{httpStatus:429}));
+  else h.pending[0].resolve({quotes:{},rateLimited:true});
+  await s;const blocked=h.select();assert.equal(h.called.length,1);await blocked;await h.poll();
+  assert.equal(h.called.length,1);assert.equal(h.budget(),1);assert.equal(h.backoff(),base+30000);
+ }
+ const h=harness();h.setBudget(41);const s=h.select();h.pending[0].resolve({quotes:{}});await s;const blocked=h.select();assert.equal(h.called.length,1);await blocked;await h.poll(true);
+ assert.equal(h.budget(),42);assert.equal(h.called.length,1);
+});
+
+
+test('a new selection never waits on a previous account, credential generation or stream epoch batch',async()=>{
+ for(const mode of ['bumpEpoch','changeCred','changeUser']){
+  const h=harness(),old=h.poll();assert.equal(h.called.length,1);h[mode]();
+  const now=h.select();assert.equal(h.called.length,2);
+  h.finish(h.pending[1]);await now;
+  const selected=h.getQuote();assert.equal(selected.price,price);
+  h.pending[0].resolve({quotes:{WXYZ:{source:'Finnhub stock quote',price:700,previousClose:106,asOf:new Date(base).toISOString()}}});
+  await old;assert.equal(h.getQuote().price,price);assert.equal(h.quotes.WXYZ.price,price);
+ }
+});
+
+test('actual fallback dispatch and accepted selected quote release startup sibling cleanup ownership at exact same timestamp',async()=>{
+ let h=harness();h.claim('WXYZ');const p=h.poll();assert.equal(h.claimed('WXYZ'),false);h.finish(h.pending[0]);await p;
+ h=harness();h.claim('WXYZ');const s=h.select();assert.equal(h.claimed('WXYZ'),true);h.finish(h.pending[0]);await s;assert.equal(h.claimed('WXYZ'),false);
+ h=harness();h.claim('WXYZ');const failed=h.select();h.pending[0].reject(Error('no valid response'));await failed;assert.equal(h.claimed('WXYZ'),true);
 });
