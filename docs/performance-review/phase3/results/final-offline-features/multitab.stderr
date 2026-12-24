@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/dp-phase3-browser/multitab-disconnected.py", line 13, in <module>
+    exec(compile(q,str(f2),'exec'),ns)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/perf/multitab.py", line 1
+    with sync_playwright() as pw:')[0]
+                                 ^
+SyntaxError: unterminated string literal (detected at line 1)

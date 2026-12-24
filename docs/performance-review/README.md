@@ -69,3 +69,7 @@ Additional controls are `node --expose-gc perf/session.cjs /tmp/dp-original` and
 ## Phase 2 continuation
 
 See [Phase 2 review](phase2/README.md), [independent browser comparison](phase2/Browser-comparison.md) and [controlled release/rollback plan](phase2/Release-Phase2.md). The original report remains unchanged; Phase 2 has its own tests and qualification evidence.
+
+## Phase 3 continuation (review only)
+
+See [complete Phase 3 research and reproduction index](phase3/README.md), [four-way qualification and verdict](phase3/Qualification.md), and [owner-dependent release gates](phase3/Release-Phase3.md). Prior branches and measurements remain intact. No production merge or deployment.

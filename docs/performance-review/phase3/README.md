@@ -1,5 +1,7 @@
 # DP Capital — Terminal Performance Engineering Phase 3
 
+**Final verdict: NO-GO for production.** Engineering and reproducible offline qualification complete; see [full qualification](Qualification.md), [final feature checks](Final-offline-features.md) and [remaining owner-dependent release gates/rollback](Release-Phase3.md).
+
 **Repository/branch:** `Dewey999/dp-capital`, `perf/terminal-phase3`. The locked frontend runtime tree `c4e07a4642a5245a9e71b0b6ee538c4c7b08a684` was published as isolated checkpoint `01fcf0824edf2abcd7256df5bbf267905db1fef0`. Build `20261224.131941.819`, fingerprint `07e6a409129ab203388977951d45578a4dee94f37494b9436f5abe70d5a8df40`. This is **not** a deployed release. Production comparison remains cfd94a894113f879f390e5ab47fd94e3e2fc0492, Phase 1 ad7d0f20e9dc7f43bd538052fecde1b544ebfb7e, Phase 2 98d73c400ac5da4ca5106488bef8cc2ece130dfa. Another agent can reconstruct all four trees from these public Git refs without local ZIP or conversation history.
 
 ## Research index
