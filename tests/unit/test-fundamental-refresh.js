@@ -36,28 +36,28 @@ test('only explicit visible popup schedules; one timer; hidden, closed, busy and
  f.api.disable();f.visibility(false);assert.equal(f.jobs.length,0);f.api.stop();
 });
 test('same ticker complete TTL, exact expiry, shared upcoming dedup and refreshed EPS estimate',async()=>{
- const f=fixture();f.api.start();f.api.start();await flush();assert.equal(f.jobs.length,3);assert.equal(f.fiJobs.length,1);
- const entry=f.api.earn('NVDA');assert.equal(f.api.earn('NVDA'),entry);f.settle();await flush();
- assert.equal(f.api.state().earnData.upcoming.estimates.dilutedEps,1.2);f.advance(1799999);f.api.start();assert.equal(f.jobs.length,3);
- f.advance(1);f.api.start();await flush();assert.equal(f.jobs.length,6);assert.equal(f.fiJobs.length,2);f.settle({eps:1.5});await flush();assert.equal(f.api.state().earnData.upcoming.estimates.dilutedEps,1.5);
+ const f=fixture();f.api.start();f.api.start();await flush();assert.equal(f.jobs.length,2);assert.equal(f.fiJobs.length,1);
+ assert.ok(!f.jobs.some(j=>j.path==='sec-financials'));const entry=f.api.earn('NVDA');assert.equal(f.api.earn('NVDA'),entry);f.settle();await flush();
+ assert.equal(f.api.state().earnData.upcoming.estimates.dilutedEps,1.2);f.advance(1799999);f.api.start();assert.equal(f.jobs.length,2);
+ f.advance(1);f.api.start();await flush();assert.equal(f.jobs.length,4);assert.equal(f.fiJobs.length,2);f.settle({eps:1.5});await flush();assert.equal(f.api.state().earnData.upcoming.estimates.dilutedEps,1.5);
 });
 test('partial failures recover at five minute cadence; successful upcoming cache stays shared',async()=>{
- const f=fixture();f.api.start();await flush();f.settle({fail:'sec-financials'});await flush();f.api.failFI();assert.equal(f.api.state().earnLastAttempt.ok,false);
- f.advance(299999);f.api.start();assert.equal(f.jobs.length,3);assert.equal(f.fiJobs.length,1);
- f.advance(1);f.api.start();await flush();assert.equal(f.jobs.length,5);assert.equal(f.fiJobs.length,2);f.settle();await flush();assert.equal(f.api.state().earnLastAttempt.ok,true);
+ const f=fixture();f.api.start();await flush();f.settle({fail:'finn-eps-history'});await flush();f.api.failFI();assert.equal(f.api.state().earnLastAttempt.ok,false);
+ f.advance(299999);f.api.start();assert.equal(f.jobs.length,2);assert.equal(f.fiJobs.length,1);
+ f.advance(1);f.api.start();await flush();assert.equal(f.jobs.length,3);assert.equal(f.fiJobs.length,2);f.settle();await flush();assert.equal(f.api.state().earnLastAttempt.ok,true);
 });
 test('New York day rollover replaces upcoming event and stale in-flight account/ticker cannot commit',async()=>{
- const f=fixture();f.api.start();await flush();f.day('2026-12-22');f.api.start();await flush();assert.equal(f.jobs.length,6);
- assert.ok(f.jobs[0].signal.aborted);assert.equal(f.jobs.filter(j=>j.path==='finn-earnings').at(-1).target.from,'2026-12-22');
- f.scope('B',1,'TSLA');f.api.start();await flush();assert.equal(f.jobs.length,9);f.settle({event:'2026-12-25',eps:2});await flush();
- assert.match(f.api.state().earnDataKey,/TSLA/);assert.equal(f.api.state().earnData.sec.ticker,'TSLA');assert.equal(f.api.state().earnCache.size,1);
+ const f=fixture();f.api.start();await flush();f.day('2026-12-22');f.api.start();await flush();assert.equal(f.jobs.length,4);
+ assert.ok(f.jobs.find(j=>j.path==='finn-eps-history').signal.aborted);assert.equal(f.jobs.filter(j=>j.path==='finn-earnings').at(-1).target.from,'2026-12-22');
+ f.scope('B',1,'TSLA');f.api.start();await flush();assert.equal(f.jobs.length,6);f.settle({event:'2026-12-25',eps:2});await flush();
+ assert.match(f.api.state().earnDataKey,/TSLA/);assert.equal(f.api.state().earnData.upcoming.estimates.dilutedEps,2);assert.equal(f.api.state().earnCache.size,1);
 });
 test('wall clock reversal invalidates complete cache and malformed calendar is error-cached',async()=>{
  const f=fixture();f.api.start();await flush();const calendar=f.jobs.find(j=>j.path==='finn-earnings');calendar.done=true;calendar.resolve({ticker:'NVDA',from:calendar.target.from,to:calendar.target.to});f.settle();await flush();assert.equal(f.api.state().earnLastAttempt.ok,false);
- f.advance(-1);f.api.start();await flush();assert.equal(f.jobs.length,6);f.settle();await flush();
+ f.advance(-1);f.api.start();await flush();assert.equal(f.jobs.length,4);f.settle();await flush();
 });
 test('no automatic detailed SEC work unless explicitly enabled, and active FI flight deduplicates',async()=>{
- const f=fixture();f.api.setFI(false);f.api.start();await flush();f.settle();await flush();assert.equal(f.fiJobs.length,0);
+ const f=fixture();f.api.setFI(false);f.api.start();await flush();assert.ok(f.jobs.some(j=>j.path==="sec-financials"));f.settle();await flush();assert.equal(f.fiJobs.length,0);
  f.api.setFI(true);f.api.setFiFlight();f.api.start();assert.equal(f.fiJobs.length,0);
 });
 
@@ -69,13 +69,13 @@ test('mixed cached/new core and filing cannot extend age of oldest proof',()=>{
 });
 test('malformed history cannot be success-cached for 30 minutes',async()=>{
  const f=fixture();f.api.start();await flush();const history=f.jobs.find(j=>j.path==='finn-eps-history');history.done=true;history.resolve({ticker:'NVDA'});f.settle();await flush();assert.equal(f.api.state().earnLastAttempt.ok,false);
- f.advance(300000);f.api.start();await flush();assert.equal(f.jobs.length,5);f.settle();await flush();assert.equal(f.api.state().earnLastAttempt.ok,true);
+ f.advance(300000);f.api.start();await flush();assert.equal(f.jobs.length,3);f.settle();await flush();assert.equal(f.api.state().earnLastAttempt.ok,true);
 });
 
 test('market ancestor hidden suppresses and stops scheduling, returning resumes',async()=>{
  const f=fixture();f.api.schedule();assert.equal(f.timers.size,1);
  f.marketPage.hidden=true;f.runTimer();assert.equal(f.timers.size,0);assert.equal(f.jobs.length,0);
- f.marketPage.hidden=false;f.api.start();f.api.schedule();await flush();assert.equal(f.jobs.length,3);assert.equal(f.timers.size,1);f.settle();await flush();
+ f.marketPage.hidden=false;f.api.start();f.api.schedule();await flush();assert.equal(f.jobs.length,2);assert.equal(f.timers.size,1);f.settle();await flush();
  assert.match(src,/if\(fiReady\)earnStopAutoRefresh\(\);/);
  assert.match(src,/scheduleEarningsLayout\(\);if\(fiReady\)\{earnAutoRefresh\(\);earnScheduleAutoRefresh\(\);\}/);
 });

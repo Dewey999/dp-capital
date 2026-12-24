@@ -1402,7 +1402,7 @@ function fiPaintOverview(){
  const older=Object.values(freshness?.sections||{}).some(e=>e?.status==='older_than_latest_periodic_filing');
  txt('fiFreshness',older&&latest?.end?'Older structured financial data · latest filed period '+latest.end+(latest.filed?' · filed '+latest.filed:''):'');
  fiEvidence($('fiFreshnessSources'),older?latest:null);
- const warning=fiData?.identityVerified===false?'SEC issuer identity mismatch · financial values withheld':[$('fiFreshness').textContent,fiParts.core==='failed'?'Statements unavailable':fiParts.core==='partial'?'Statements partial':'',fiParts.filings==='scope'||fiData?.filingsIdentityMismatch?'Filing scope mismatch · affected data withheld':fiParts.filings==='failed'?'Filing details unavailable':''].filter(Boolean).join(' · ');
+ const warning=['SPY','QQQ'].includes(t)&&!fiHasHistory(fiData)?'ETF · Corporate statements do not apply':fiData?.historySnapshot?'Saved SEC statements as of '+fiData.asOf+' · Newer filings may be missing':fiData?.identityVerified===false?'SEC issuer identity mismatch · financial values withheld':[$('fiFreshness').textContent,fiParts.core==='failed'?'Statements unavailable':fiParts.core==='partial'?'Statements partial':'',fiParts.filings==='scope'||fiData?.filingsIdentityMismatch?'Filing scope mismatch · affected data withheld':fiParts.filings==='failed'?'Filing details unavailable':''].filter(Boolean).join(' · ');
  const warn=$('fiMetricFreshness');if(warn.textContent!==warning)warn.textContent=warning;warn.hidden=!warning;
  txt('fiSector',fiData?.identityVerified===false?'SEC issuer identity not verified':fiData?.profile?.accountingStandard==='IFRS'?'IFRS filing · verified native values shown separately':fiData?.profile?.sector||(fiData?.profile?.industry?'SEC industry · '+fiData.profile.industry:'Sector: N/A'));
  const host=$('fiOverview');
@@ -2440,6 +2440,53 @@ function fiRender(scoped=earnScopedData(),loading=!!earnFlight){
  txt('fiLoadStatus',fiStatus||'Existing sources shown. Load additional SEC fundamentals on demand.'); $('fiLoad').disabled=!!fiFlight;
 }
 // Independent public SEC sections. Never let a failed filing block core statements.
+// Display only. These public, dated statements never mark a live request complete.
+const fiHistoryPins={
+ AAPL:'sha256-gRT+p9pLP9WN0lzwbOIadJn9szMaVcHFr48DELqbOlQ=',
+ AMD:'sha256-IYro5dU6JvUKglA94ZB/k5aNlomSorqLPLK/SLJz6pU=',
+ AMZN:'sha256-e90NecvvICwLQqgfrZyvqYPAkd8SaOi19DKvp11itwo=',
+ ANT:'sha256-AnsncmyZSIdKiSpUEvcpwsgadDoPGpEwCEncn4Hl6Ck=',
+ COIN:'sha256-V62wr1paGrWbBeGs7W6hMIfgOznVdS+3irnTUE3EVLA=',
+ GOOGL:'sha256-RE7CfRmQUy6yOvDznG/qI6fGuhJZEH6CMP8jlee2RPQ=',
+ HOOD:'sha256-g8oBkHuX4/dV00L57DH7HjkhbJ0kIYC9WI1eosBG1QI=',
+ META:'sha256-tLsf8PhwiYef/SHfnvnM/rmE/LR477gpATv2HPLcXa8=',
+ MSFT:'sha256-pZEyGNuBQl0kU1LlxxSWEsQ5oE1mZ/kyclsgm3B8k1I=',
+ MSTR:'sha256-q2t4Re/+GNA4A+sJl78ywtc4scDx4qOtt7+cGv4n0kg=',
+ MU:'sha256-FHnuZst+2ICCekMe3rtVnYtnb/JsYcK2nPFWvDjVGjo=',
+ NFLX:'sha256-xt2jy94jtwl8Lnnu5Ixhj+/AQokWYw91M/fbTI+n/A4=',
+ NVDA:'sha256-Js/G90/oGkqkuIVSJ+WhSOiVH1HQD0XkBcjkOFboBiE=',
+ PLTR:'sha256-8L98sWVyS2r7NQN4fj09QXdyOgZFuOcTerD6BfkinUE=',
+ SOFI:'sha256-DRC8pztEGsOXTjKr9xY0drOgIgMsUUNriGzd4DgH8yw=',
+ SPCX:'sha256-1NgpitsBtAUKCeBWiUU/oTeDW5xbDJO+QcvnIKE3EOk=',
+ TSLA:'sha256-QI50aLMrMHPO/OBk+Ciwl3tzLOW+ifKa0d19wgWG+hU=',
+};
+function fiHasHistory(c){
+ return [c?.quarterly,c?.annual,c?.reviewHistory?.quarterly,c?.reviewHistory?.annual]
+  .some(rows=>Array.isArray(rows)&&rows.some(r=>r&&[r.revenue,r.netIncome,r.dilutedEps].some(fiNum)));
+}
+function fiUseHistory(saved,live,filings,ticker){
+ if(!saved||saved.ticker!==ticker||saved.identityVerified!==true||saved.partial!==false||
+    saved.source!=='SEC EDGAR'||!fiDateKey(saved.asOf)||!fiHasHistory(saved))return false;
+ if(filings?.identityVerified===false||live?.identityVerified===false||fiHasHistory(live))return false;
+ if(live){
+  if(live.ticker!==ticker||live.source!=='SEC EDGAR'||live.partial!==true)return false;
+  if(live.profile?.accountingStandard==='IFRS'||fiNum(live.health?.cash)||fiNum(live.health?.debt)||fiNum(live.ttm?.revenue))return false;
+  const filing=live.statementFreshness?.latestPeriodicFiling;
+  if(filing&&filing.url!==saved.statementFreshness?.latestPeriodicFiling?.url)return false;
+ }
+ return true;
+}
+async function fiPublicHistory(ticker,signal){
+ const integrity=fiHistoryPins[ticker];
+ if(typeof integrity!=='string')return null;
+ try{
+  return await fiBoundedSection(signal,5000,async child=>{
+   const r=await fetch('assets/sec/history/'+ticker+'.json?v=20261223-1',{credentials:'omit',integrity,signal:child});
+   if(!r.ok)return null;
+   return r.json();
+  });
+ }catch{return null;}
+}
 async function fiFetch(completeCacheRenderedByCaller=false){
  if(!fiLiveOK()||!fiEnabled)return;
  const key=fiCurrent(),ticker=earnStock.ticker,scope=JSON.stringify([activeUid,dpCredentialGeneration]);
@@ -2451,22 +2498,27 @@ async function fiFetch(completeCacheRenderedByCaller=false){
  const hit=fiCache.get(key)||{};
  if(fiCache.has(key)){fiCache.delete(key);fiCache.set(key,hit);}
  const values={};
+ let saved=fiFresh(hit.core,Date.now(),86400000)?hit.core.data:null;
+ let historyBlocked=false;
  const partMs={};
  const active=()=>fiFlight===flight&&!controller.signal.aborted&&fiLiveOK()&&key===fiCurrent();
  try{
  function paint(render=true){
   // Core first, filings data may add only the enumerated enrichment fields.
-  const f=values.filings||{},c=values.core||{};
+  const preview=!historyBlocked&&fiUseHistory(saved,values.core,values.filings,ticker);
+  const f=values.filings||{},c=preview?saved:values.core||{};
   const combined={...c};
   if(c.identityVerified===undefined&&f.identityVerified===false)combined.identityVerified=false;
   const trustedF=combined.identityVerified===false||f.identityVerified===false?{}:f;
   if(f.identityVerified===false)combined.filingsIdentityMismatch=true;
-  combined.health=fiHealthOverlayCached(c.health,trustedF.financialHealthEvidence);
-  for(const field of ['segments','segmentReconciliation','segmentPeriod','segmentStructure','insiders','ownership','earningsEvents','reportedQuarterlyEps','reportedQuarterlyFinancials','reportedQuarterlyIssuerFcf','latestStatementEvidence','latestHealthEvidence','recognizedBorrowingEvidence','periodDebtEvidence','cashReconciliationEvidence','longTermCarryingEvidence','sectorBalanceEvidence','cashNoteEvidence','parentEquityEvidence','cashNoteDebtEvidence','balanceScopeEvidence','sectorStatementEvidence','foreignQuarterSelections','selectedClassAnnualEps','issuerSecurity','filingFramework'])if(Object.prototype.hasOwnProperty.call(trustedF,field))combined[field]=trustedF[field];
+  if(preview)combined.historySnapshot=true;
+  combined.health=preview?c.health:fiHealthOverlayCached(c.health,trustedF.financialHealthEvidence);
+  for(const field of ['segments','segmentReconciliation','segmentPeriod','segmentStructure','insiders','ownership','earningsEvents','reportedQuarterlyEps','reportedQuarterlyFinancials','reportedQuarterlyIssuerFcf','latestStatementEvidence','latestHealthEvidence','recognizedBorrowingEvidence','periodDebtEvidence','cashReconciliationEvidence','longTermCarryingEvidence','sectorBalanceEvidence','cashNoteEvidence','parentEquityEvidence','cashNoteDebtEvidence','balanceScopeEvidence','sectorStatementEvidence','foreignQuarterSelections','selectedClassAnnualEps','issuerSecurity','filingFramework'])if((!preview||['insiders','ownership','earningsEvents'].includes(field))&&Object.prototype.hasOwnProperty.call(trustedF,field))combined[field]=trustedF[field];
   if(Array.isArray(trustedF.filings)&&trustedF.filings.length)combined.filings=trustedF.filings;combined.limitations=[...(Array.isArray(c.limitations)?c.limitations:[]),...(Array.isArray(f.limitations)?f.limitations:[])];
   fiData=combined;
   const label=part=>({queued:'waiting',loading:'loading…',cached:'cached',ready:'loaded',partial:'partial',failed:'unavailable',identity:'identity mismatch',skipped:'withheld',scope:'withheld (reporting source differs or unverified)'})[fiParts[part]];
   fiStatus='SEC statements: '+label('core')+' · Filing details: '+label('filings')+(c.asOf?' · '+c.asOf:'');
+  if(preview)fiStatus='Saved SEC statements · '+c.asOf+' · Live refresh '+label('core')+' · Filing details '+label('filings');
   if(Object.values(fiParts).includes('failed'))fiStatus+=' · No immediate retry.';
   if(Object.keys(partMs).length)$('fiLoadStatus').title=Object.entries(partMs).map(([part,ms])=>(part==='core'?'Statement':'Filing')+' request '+(ms/1000).toFixed(2)+'s').join(' · ');else $('fiLoadStatus').removeAttribute('title');
   if(render){fiRender();earnDraw();}
@@ -2487,6 +2539,10 @@ async function fiFetch(completeCacheRenderedByCaller=false){
   return;
  }
  paint();
+ // A same-origin file can paint while the authenticated SEC request runs.
+ const previewTask=!values.core&&!saved&&fiPublicHistory(ticker,controller.signal).then(data=>{
+  if(data&&active()&&fiUseHistory(data,values.core,values.filings,ticker)){saved=data;paint();}
+ });
  // One SEC section at a time avoids self-contention against the shared governor.
  // Render completed statements before filing work; a failed core does not cancel filings.
  for(const [part,path] of sections){
@@ -2502,8 +2558,10 @@ async function fiFetch(completeCacheRenderedByCaller=false){
   try{
    let j=await fiBoundedSection(controller.signal,part==='core'?40000:100000,async signal=>{
     const r=await dpApi(path,{method:'POST',body:JSON.stringify({target:ticker,...(q4End?{q4End}:{})}),signal});
+    if(r.status===401||r.status===403)historyBlocked=true;
     if(!r.ok)throw Error('Unavailable');return await r.json();
    });
+   if(j?.ticker&&j.ticker!==ticker)historyBlocked=true;
    if(!j||typeof j!=='object'||j.ticker!==ticker)throw Error('Invalid response');
    if(!active())return;
    if(part==='core')j=await fiSupplement(j,controller.signal);
@@ -2512,6 +2570,7 @@ async function fiFetch(completeCacheRenderedByCaller=false){
    const witnessed=scopedFiling&&fiFilingWitness(values.core,j);
    if(scopedFiling&&!witnessed){fiParts.filings='scope';continue;}
    values[part]=j;fiParts[part]=j.identityVerified===false?'identity':j.partial?'partial':'ready';
+   if(j.identityVerified===false){fiCache.delete(key);saved=null;historyBlocked=true;}
    if(!j.partial&&j.identityVerified!==false&&(part!=='filings'||witnessed)){
     const entries=fiCache.get(key)||{};entries[part]={data:j,at:Date.now(),q4End,sourcePin};fiCache.delete(key);fiCache.set(key,entries);
     while(fiCache.size>24)fiCache.delete(fiCache.keys().next().value);
@@ -2519,6 +2578,7 @@ async function fiFetch(completeCacheRenderedByCaller=false){
   }catch{if(active())fiParts[part]='failed';}
   finally{partMs[part]=performance.now()-started;if(active())paint();}
  }
+ if(previewTask&&active()&&!historyBlocked&&!fiHasHistory(values.core)&&values.core?.identityVerified!==false)await previewTask;
  if(active()){
   const completed=fiCache.get(key),complete=['core','filings'].every(p=>['ready','cached'].includes(fiParts[p]));
   fiLastAttempt=fiAttemptReceipt(key,complete,completed);
@@ -2628,13 +2688,15 @@ async function earnOpen() {
 }
 async function earnFetch(request,ticker,key) {
   const {signal} = request, target = {target:ticker};
-  const sec = dpApi('sec-financials',{method:'POST',body:JSON.stringify(target),signal}).then(async response => {
+  // Detailed SEC statements already cover these periods. Avoid queuing a second
+  // CompanyFacts download behind the same rate limiter.
+  const sec = fiEnabled?null:dpApi('sec-financials',{method:'POST',body:JSON.stringify(target),signal}).then(async response => {
     if (!response.ok) throw Error('SEC request failed.');
     const result = await response.json();
     if (result.ticker !== ticker) throw Error('Mismatched ticker.');
     return result;
   });
-  const jobs = [['sec',sec]];
+  const jobs = sec?[['sec',sec]]:[];
   if (dpHasFinn()) jobs.push(
     ['upcoming',dpUpcomingFor(ticker).promise],
     ['history',dpMarket('finn-eps-history',target,signal).then(result => {
@@ -2656,6 +2718,7 @@ async function earnFetch(request,ticker,key) {
     }
   }));
   if (!active()) {if(earnFlight===request)earnFlight=null;return;}
+  if(!jobs.length)earnRender(false,false);
   earnLastAttempt={key:request.refreshKey,at:Date.now(),ok:!failures};
   if (!failures) {
     earnCache.delete(key);
@@ -2931,7 +2994,7 @@ function earnSourcesRender(scoped=earnScopedData(),loading=!!earnFlight){
     line.append(arLink(metric.url,'SEC'));
     sources.append(line);
   }
-  for (const filing of (scoped.sec?.earningsReports?.length ? scoped.sec.earningsReports : scoped.sec?.filings || []).slice(0,4)) {
+  for (const filing of (scoped.sec?.earningsReports?.length ? scoped.sec.earningsReports : scoped.sec?.filings || (fullCore?fiData.filings:null) || []).slice(0,4)) {
     const line = arE('p');
     line.append(arLink(filing.url,filing.form+' · '+earnDate(filing.date)));
     sources.append(line);

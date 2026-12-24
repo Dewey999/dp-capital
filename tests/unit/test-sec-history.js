@@ -1,0 +1,34 @@
+const test=require('node:test'), assert=require('node:assert/strict');
+const fs=require('node:fs'),crypto=require('node:crypto');
+const src=fs.readFileSync('assets/js/market-intelligence.js','utf8');
+const {pins,use}=new Function(src.match(/function fiDateKey.*$/m)[0]+src.match(/const fiNum=.*$/m)[0]+
+ src.slice(src.indexOf('const fiHistoryPins='),src.indexOf('async function fiPublicHistory('))+
+ 'return {pins:fiHistoryPins,use:fiUseHistory}')();
+test('every reviewed issuer has a pinned, public SEC history file',()=>{
+ assert.equal(Object.keys(pins).length,17);
+ for(const [ticker,integrity] of Object.entries(pins)){
+  const raw=fs.readFileSync('assets/sec/history/'+ticker+'.json');
+  assert.equal('sha256-'+crypto.createHash('sha256').update(raw).digest('base64'),integrity);
+  const c=JSON.parse(raw);
+  assert.equal(c.ticker,ticker);
+  assert.ok(use(c,null,null,ticker));
+  assert.ok(use(c,{source:c.source,ticker,partial:true,quarterly:[]},null,ticker));
+  assert.ok(!use(c,c,null,ticker));
+  assert.ok(!use(c,null,{identityVerified:false},ticker));
+  assert.ok(!use(c,null,null,'DIFFERENT'));
+  assert.equal(c.asOf,'2026-12-23');
+  assert.ok(!c.insiders&&!c.ownership&&!c.filings);
+  const q=c.quarterly.concat(c.reviewHistory?.quarterly||[]);
+  assert.equal(q.length,ticker==='SPCX'?6:ticker==='ANT'?7:8);
+  for(const r of q){
+   assert.ok(r.end<=c.asOf&&r.start<r.end&&Number.isFinite(r.revenue));
+   assert.ok(r.provenance.revenue.facts.every(f=>f.url.startsWith('https://www.sec.gov/Archives/edgar/data/')));
+  }
+ }
+});
+test('never replace populated live results or a different reporting source',()=>{
+ const c=JSON.parse(fs.readFileSync('assets/sec/history/PLTR.json'));
+ for(const item of [{identityVerified:false},{ticker:'SOME'},{quarterly:[{netIncome:0}]},{health:{cash:0}},{ttm:{revenue:0}},{statementFreshness:{latestPeriodicFiling:{url:'changed'}}}]){
+  assert.equal(use(c,{ticker:'PLTR',source:c.source,partial:true,...item},null,'PLTR'),false);
+ }
+});
