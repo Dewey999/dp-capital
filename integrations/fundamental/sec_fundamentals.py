@@ -43,7 +43,7 @@ def number(value):
 def link(cik, accession):
     return f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/{accession}-index.htm"
 
-def records(facts, tags, unit, asof, instant=False,*,historical_40f=False):
+def records(facts, tags, unit, asof, instant=False,*,historical_40f=False,annual_form=None):
     rows = []
     if not isinstance(facts,dict): return rows
     for rank, tag in enumerate(tags):
@@ -63,8 +63,8 @@ def records(facts, tags, unit, asof, instant=False,*,historical_40f=False):
             if not instant and (not start or start > end): continue
             is_reg=form in REGISTRATION_FORMS and not instant and 350<=(end-start).days+1<=380
             is_reported_eps=form in EARNINGS_FORMS and tag=="EarningsPerShareDiluted" and not instant and 70<=(end-start).days+1<=125
-            is_legacy_40f=historical_40f and form=="40-F" and not instant and 350<=(end-start).days+1<=380
-            if form not in FORMS and not is_reg and not is_reported_eps and not is_legacy_40f: continue
+            is_foreign_annual=((historical_40f and form=="40-F") or (annual_form in ("20-F","40-F") and form==annual_form)) and not instant and 350<=(end-start).days+1<=380
+            if form not in FORMS and not is_reg and not is_reported_eps and not is_foreign_annual: continue
             rows.append((start, end, filed, acc, rank, tag, value, (), row.get("decimals"),form,row.get("precisionSource")))
     # For the same period, public periodic financial report is stronger than
     # registration/earnings-exhibit facts. Keep registration only to recover
@@ -760,7 +760,7 @@ def discrete(rows,start,end,anchor,derive,cik):
 
 def _annual_fact_form(row):
     """Actual reporting-form witness, including same-accession derived facts."""
-    if len(row)>9 and row[9] in FORMS|REGISTRATION_FORMS|{"40-F"}:
+    if len(row)>9 and row[9] in FORMS|REGISTRATION_FORMS|{"40-F","20-F"}:
         return row[9]
     parts=row[7] if len(row)>7 else ()
     if not parts:return None
@@ -776,7 +776,7 @@ def fiscal_annual_anchors(anchor_rows,submissions=None,asof=None,*,historical_40
     SEC recent submissions omit older original filings. 10-Q/10-Q/A facts
     never anchor an annual period or derive a fiscal fourth-quarter boundary.
     """
-    permitted={"40-F"} if historical_40f else {"10-K","10-K/A"}|REGISTRATION_FORMS
+    permitted={"40-F","20-F"} if historical_40f else {"10-K","10-K/A"}|REGISTRATION_FORMS
     eligible=[r for r in anchor_rows if 350<=duration(r)<=380 and _annual_fact_form(r) in permitted]
     if not eligible:return []
     if not isinstance(submissions,dict):return eligible
@@ -1479,6 +1479,29 @@ def normalize(companyfacts, submissions, ticker, cik, *, asof=None):
     # SEC SIC description is an industry, not a standardized sector.
     empty["profile"]["industry"]=submissions.get("sicDescription") if isinstance(submissions.get("sicDescription"),str) else None
     filing_freshness(empty,submissions,cik,asof)
+    # Use only the latest verified foreign annual filing and its own
+    # comparatives. Never feed these rows into domestic TTM or quarterly logic.
+    latest=(empty.get("statementFreshness") or {}).get("latestPeriodicFiling") or {}
+    form=latest.get("form")
+    recent=submissions.get("filings",{}).get("recent",{}) if valid_submissions else {}
+    amended=any(f==str(form)+"/A" and end==latest.get("end")
+                for f,end in zip(recent.get("form",[]) or [],recent.get("reportDate",[]) or [])) if isinstance(recent,dict) else True
+    if (parent_eligible and not empty["partial"] and not q and not a and not amended and
+            not financial and not insurance and form in ("20-F","40-F") and
+            not namespaces.get("ifrs-full")):
+        pool={}
+        for key in METRICS:
+            # EPS per ordinary share may differ from the listed ADR.
+            tags={"revenue":("Revenues",),"netIncome":("NetIncomeLoss",),
+                  "operatingIncome":("OperatingIncomeLoss",),"grossProfit":("GrossProfit",)}.get(key,())
+            pool[key]=[r for r in records(facts,tags,"USD",asof,annual_form=form)
+                       if r[9]==form and r[3]==latest["accession"] and
+                       r[2].isoformat()==latest["filed"] and r[1].isoformat()<=latest["end"]]
+        reported=period_rows(pool,False,3,cik,historical_40f=True)
+        if reported and reported[0]["end"]==latest["end"] and number(reported[0].get("revenue")):
+            empty["annual"]=reported
+            empty["limitations"].append("Annual US-GAAP USD values from "+form+" only. No quarterly or ADR values inferred.")
+            filing_freshness(empty,submissions,cik,asof)
     return empty
 
 def fundamentals(data,uid):

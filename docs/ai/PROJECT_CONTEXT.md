@@ -126,3 +126,14 @@ Saved SEC history now covers 55 tickers. To refresh selected issuers offline run
 with current SEC files under submissions/ and api/xbrl/companyfacts/ in SEC_ROOT.
 The date reflects the build day. Check source currency and reporting periods before release.
 Re-run tests/unit/test-sec-history.js and tests/smoke_sec_history.py.
+
+## SEC directory coverage candidate, 2026-12-24
+Run `python scripts/build-sec-history.py company_tickers.json SEC_ROOT --missing`
+with the SEC's companyfacts.zip and submissions.zip in SEC_ROOT. Omit --missing
+to refresh eligible entries after reviewing changes to previously reviewed issuers.
+Use current archives because asOf is the generation date. Check obsolete entries
+separately since a skipped issuer does not delete prior history. Run release
+preparation and integrity checks before publishing updated pins and files.
+There is no scheduled refresh. Each request downloads only the chosen history.
+Annual-only 20-F/40-F coverage is limited to supported USD US-GAAP reports.
+The server integration requires a separate release from Pages.
