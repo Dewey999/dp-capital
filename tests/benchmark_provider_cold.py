@@ -15,14 +15,16 @@ const testDb={ref(){return {child(){return this},set(){return Promise.resolve()}
 window.firebase={initializeApp(){},auth:()=>({currentUser:u,onAuthStateChanged(f){setTimeout(()=>f(u),80)}}),database:()=>testDb};
 """.replace('SYMBOLS',json.dumps(SYMBOLS))
 HEADERS={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'POST, OPTIONS'}
-async def run(browser,root,profile):
+async def run(browser,root,profile,external_sdk_ms):
     context=await browser.new_context()
     page=await context.new_page()
     errors=[]; requests=[]; subscriptions=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     async def route(r):
         u=urlsplit(r.request.url)
-        if u.hostname=='www.gstatic.com' and 'firebase' in u.path:
+        if (u.hostname=='www.gstatic.com' and 'firebase' in u.path) or (u.hostname=='dewey999.github.io' and u.path.startswith('/dp-capital/assets/vendor/firebase/')):
+            if u.hostname=='www.gstatic.com' and external_sdk_ms:
+                await asyncio.sleep(external_sdk_ms/1000)
             await r.fulfill(content_type='text/javascript',body=MOCK if 'firebase-app-' in u.path else '')
         elif u.hostname=='dewey999.github.io' and u.path.startswith('/dp-capital/'):
             f=(root/(u.path[len('/dp-capital/'):] or 'index.html')).resolve()
@@ -87,7 +89,7 @@ async def run(browser,root,profile):
     finally: await context.close()
 
 async def main():
-    p=argparse.ArgumentParser();p.add_argument('baseline',type=Path);p.add_argument('--runs',type=int,default=3);p.add_argument('--engines',nargs='+',default=['chromium','webkit','firefox']);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('baseline',type=Path);p.add_argument('--runs',type=int,default=3);p.add_argument('--engines',nargs='+',default=['chromium','webkit','firefox']);p.add_argument('--external-sdk-ms',type=int,default=0);a=p.parse_args()
     async with async_playwright() as pw:
         for engine in a.engines:
             try:
@@ -99,7 +101,7 @@ async def main():
                 for i in range(a.runs):
                     order=[('baseline',a.baseline.resolve()),('candidate',ROOT)]
                     for name,root in (order if i%2==0 else order[::-1]):
-                        results[name].append(await run(browser,root,profile))
+                        results[name].append(await run(browser,root,profile,a.external_sdk_ms))
                 for name,rows in results.items():
                     print(engine,profile,name,json.dumps({k:round(median(r[k] for r in rows),1) for k in rows[0]}),flush=True)
             await browser.close()

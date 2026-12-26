@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     def route(r):
         url=urlsplit(r.request.url)
         if 'market-calendar.' in url.path: requests.append(url.path)
-        if url.hostname=='www.gstatic.com' and 'firebase' in url.path:
+        if (url.hostname=='www.gstatic.com' and 'firebase' in url.path) or (url.hostname=='dewey999.github.io' and url.path.startswith('/dp-capital/assets/vendor/firebase/')):
             r.fulfill(content_type='text/javascript',body=mock if 'firebase-app-' in url.path else '')
         elif url.hostname=='dewey999.github.io' and url.path.startswith('/dp-capital/'):
             f=(ROOT/(url.path[len('/dp-capital/'):] or 'index.html')).resolve()

@@ -166,3 +166,6 @@ Transient failures retry after 15 seconds and again after a further minute. Rate
 
 ### Selected stock header performance (2026-12-26)
 Cold valuation and upcoming earnings lookups debounce for 150 ms. History and quote requests start first, but valuation no longer waits for history completion. Keep the independent symbol, user, credential, retry and expiry guards. Run tests/benchmark_selection.py against a baseline worktree with --traffic to check all three header values alongside chart and watchlist updates.
+
+### Startup assets (2026-12-26)
+Serve the existing Firebase 10.14.1 compat files from assets/vendor/firebase/10.14.1. See its README for source, license, checksums and versioning. Preloads and scripts use the same paths. The release fingerprint includes the three SDK scripts. Verify them on Pages after release. Auth, database and user data still use existing Firebase services.

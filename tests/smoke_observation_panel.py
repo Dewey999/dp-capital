@@ -23,7 +23,7 @@ window.firebase={initializeApp(){},auth:()=>testAuth,database:()=>({ref(){return
 """.replace('UID',json.dumps(owner if is_owner else 'mock-nonowner'))
   def route(r):
    u=urlsplit(r.request.url)
-   if u.hostname=='www.gstatic.com' and 'firebase' in u.path:
+   if (u.hostname=='www.gstatic.com' and 'firebase' in u.path) or (u.hostname=='dewey999.github.io' and u.path.startswith('/dp-capital/assets/vendor/firebase/')):
     r.fulfill(content_type='text/javascript',body=mock if 'firebase-app-' in u.path else '')
    elif u.hostname=='dewey999.github.io' and u.path.startswith('/dp-capital/'):
     f=(ROOT/(u.path[len('/dp-capital/'):] or 'index.html')).resolve()
