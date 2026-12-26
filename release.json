@@ -1,7 +1,7 @@
 {
-  "version": "20261226.155357.596",
+  "version": "20261226.174827.868",
   "notes": [
-    "Open Positions: hover or click anywhere in the top section including strike and expiration to expand or collapse."
+    "1D keeps the last trading session visible overnight, on weekends and on holidays, using labeled 30-minute bars when five-minute data is unavailable."
   ],
-  "fingerprint": "84848cca20549f6e478f44188d0226b7166b5e2311f1f1b018065845943fbb0b"
+  "fingerprint": "b4f879931366f9698da7892382d32a8fef9e57ee488bf99d468cb28366976ccb"
 }

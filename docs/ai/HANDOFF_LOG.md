@@ -457,3 +457,6 @@ Baseline `c4aef83d9ac402031b2dd55f23fd17fa986583b2`. Owner noted that the expand
 
 ## 2026-12-26 — Full position heading target
 Baseline `39e07ec0c3106488fcebf6994d4cec1ec78a073a`. Owner clarified that the entire expanded top section, including Strike and Expires and the whitespace down to the detail divider, should hover and collapse. Move the existing strike/expiry line inside the native summary (hidden when collapsed) with a flex row wrapper, preserve layout and isolate data/action controls below the divider. No changes to portfolio logic or engine. 227 unit tests and release/engine checks passed; six offline Chromium cases checked 90 distributed header hits, strike/expiry clicks, detail and Close/Cancel isolation, keyboard and the visible geometry against prior markup. No native or authenticated testing. Pending owner production approval.
+
+## 2026-12-26 — Closed-market 1D chart
+Baseline and rollback 2ab1aeb. Added a calendar-checked 30-minute fallback for missing five-minute bars outside regular hours. Ran node --test tests/unit/*chart* tests/unit/*intraday* (32 passed). Owner approved production deployment of build 20261226.174827.868. Authenticated provider verification pending.
