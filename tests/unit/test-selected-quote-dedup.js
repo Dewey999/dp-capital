@@ -132,3 +132,11 @@ test('actual fallback dispatch and accepted selected quote release startup sibli
  h=harness();h.claim('WXYZ');const s=h.select();assert.equal(h.claimed('WXYZ'),true);h.finish(h.pending[0]);await s;assert.equal(h.claimed('WXYZ'),false);
  h=harness();h.claim('WXYZ');const failed=h.select();h.pending[0].reject(Error('no valid response'));await failed;assert.equal(h.claimed('WXYZ'),true);
 });
+test('background polling yields to selected quote and returns exact delay at capacity',async()=>{
+ const h=harness();h.setBudget(30);
+ await h.poll(true);assert.equal(h.called.length,0);
+ const selected=h.select();assert.equal(h.called.length,1);
+ h.finish(h.pending[0]);await selected;assert.equal(h.getQuote().price,107);
+ const full=harness();full.setBudget(42);
+ assert.equal(await full.select(),60000);assert.equal(full.called.length,0);
+});

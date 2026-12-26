@@ -1,7 +1,7 @@
 {
-  "version": "20261226.030616.090",
+  "version": "20261226.031533.443",
   "notes": [
-    "Reserve quote capacity for earnings and valuation and retry selected stock details automatically."
+    "Prioritize selected quotes and stock details and defer background Finnhub requests."
   ],
-  "fingerprint": "852d82bc071b209c22e268c9073024f1804852b2aa8c30fb8b334ec1a9dfc59e"
+  "fingerprint": "ae743d4393d186fe73d91247e255d731d8561fa1419f6a9450b18f584d57eed9"
 }

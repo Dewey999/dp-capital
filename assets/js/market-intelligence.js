@@ -170,7 +170,9 @@ async function retrieveMarket(target,signal){
   const cached=v103CachedSearch(target),exact=cached.rows.find(r=>r.ticker===t);
   if(validTicker(t)){
    if(exact)company=exact.company;
-   else if(!cached.exact)v103RemoteSearch(target,signal).then(rows=>{
+   else if(!cached.exact)setTimeout(()=>{
+    if(!active()||marketContext?.ticker!==t||val('paTarget').toUpperCase()!==t)return;
+    v103RemoteSearch(target,signal).then(rows=>{
     if(!active()||marketContext?.ticker!==t||val('paTarget').toUpperCase()!==t)return;
     const name=rows.find(r=>r.ticker===t)?.company;
     if(!name)return;
@@ -178,7 +180,8 @@ async function retrieveMarket(target,signal){
     marketContext.company=name;
     txt('dpStockTitle',t+' · '+name);
     if(earnStock?.ticker===t){earnStock.company=name;if(!earnPanel.hidden)earnIdentity();}
-   },()=>{}); // A missing display label must not block price or history.
+   },()=>{});
+   },900); // Skip optional label lookups for transient selections.
   }else{
    const rows=cached.exact?cached.rows:await v103RemoteSearch(target,signal);
    if(!active())throw Error('Selection changed.');
@@ -218,7 +221,12 @@ async function retrieveMarket(target,signal){
   if(!q||Date.now()-Date.parse(q.asOf)>60000||!q.previousClose){
    const sent=Date.now();
    v106PollSpend=v106PollSpend.filter(at=>sent-at<60000);
-   if(sent<quoteRetryAt||v106PollSpend.length>=42)return;
+   // An old trade timestamp does not mean a closed-market REST check is old.
+   if(q?.previousClose&&sent-finnPollAt.get(t)<60000&&!v105Regular(sent))return;
+   if(sent<quoteRetryAt||v106PollSpend.length>=42){
+    const ready=Math.max(quoteRetryAt,v106PollSpend.length>=42?Math.min(...v106PollSpend)+60000:sent);
+    return Math.max(1,ready-sent);
+   }
    v106PollSpend.push(sent); // A selected symbol consumes the same budget as a watchlist symbol.
    const flight={symbol:t,active:quoteActive};
    dpSelectionFinnFlight=flight;
@@ -248,7 +256,22 @@ async function retrieveMarket(target,signal){
    renderWorkspace();
   }
  };
- void quoteForSelection().catch(()=>{}).finally(()=>{
+ void quoteForSelection().catch(()=>{}).then(async delay=>{
+  let retriedMissing=false;
+  while(active()&&!quoteSignal.aborted){
+   if(!delay){
+    if(retriedMissing||dpSharedQuote(t)?.price>0)return;
+    retriedMissing=true;delay=Math.max(5000,quoteRetryAt-Date.now());
+   }
+   await new Promise(resolve=>{
+    const done=()=>{clearTimeout(timer);quoteSignal.removeEventListener('abort',done);resolve();};
+    const timer=setTimeout(done,delay);
+    quoteSignal.addEventListener('abort',done,{once:true});
+   });
+   if(!active()||quoteSignal.aborted||marketContext?.ticker!==t||val('paTarget').toUpperCase()!==t||app.hidden||document.hidden)return;
+   delay=await quoteForSelection();
+  }
+ }).catch(()=>{}).finally(()=>{
   signal?.removeEventListener('abort',cancelQuote);
   if(marketQuoteAbort===quoteController)marketQuoteAbort=null;
  }); // Market history is never gated on a quote.
@@ -300,6 +323,11 @@ function dpUpcomingFor(ticker){
   const status=/Provider HTTP 429|rate.limit|too many requests/i.test(err?.message||'')?429:err?.httpStatus;
   const temporary=!status||status===408||status>=500;
   entry.failures=old?.status==='error'&&old.retryMs<300000?old.failures+1:1;
+  if(err?.retryAfterMs){
+   entry.failures=old?.failures||0;
+   entry.retryMs=err.retryAfterMs;
+   throw err;
+  }
   entry.limited=status===429;
   entry.retryMs=entry.failures>2?300000:entry.limited?60000:
    temporary?(entry.failures===1?15000:60000):300000;
@@ -326,7 +354,7 @@ function dpRenderHeaderEarnings(ticker,settled=false){
   if(host._earnTimer==null)host._earnTimer=setTimeout(()=>{
    host._earnTimer=null;
    if(host._earnKey===key&&!host.hidden&&val('paTarget').toUpperCase()===ticker&&dpUpcomingKey(ticker)===key)dpRenderHeaderEarnings(ticker,true);
-  },150);
+  },450);
   return;
  }
  clearTimeout(host._earnTimer);host._earnTimer=null;
@@ -415,17 +443,17 @@ function dpRenderValuation(ticker){
  // Debounce rapid selections, but let the accepted ticker load alongside slow history.
  flight.timer=setTimeout(async()=>{
   if(!active()||app.hidden){if(dpValFlight===flight)dpValFlight=null;return;}
-  let data=null,ttl=300000,status;
+  let data=null,ttl=300000,status,localDelay;
   try{
    const r=await dpMarket('finn-valuation',{target:ticker},AbortSignal.any&&AbortSignal.timeout?AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]):controller.signal);
    if(r.ticker===ticker&&r.source==='Finnhub'){data=r;ttl=1800000;}
-  }catch(err){status=/Provider HTTP 429|rate.limit|too many requests/i.test(err?.message||'')?429:err?.httpStatus;}
+  }catch(err){localDelay=err?.retryAfterMs;status=/Provider HTTP 429|rate.limit|too many requests/i.test(err?.message||'')?429:err?.httpStatus;}
   if(!active()){if(dpValFlight===flight)dpValFlight=null;return;}
   // A short retry can land inside the same provider cooldown. Allow one
   // further attempt after a full minute, only for the selected symbol.
   const failed=!data||data.retryable===true;
   const temporary=!data&&(!status||status===408||status>=500);
-  const failures=retry?old.failures+1:1;
+  const failures=(retry?old.failures:0)+(localDelay?0:1);
   const schedule=failed&&failures<=2&&(temporary||status===429||data?.retryable===true);
   const at=Date.now();
   let visibleMs=failed?300000:ttl;
@@ -437,7 +465,7 @@ function dpRenderValuation(ticker){
     visibleMs=old.visibleMs-(at-old.at);
    }
   }
-  if(failed)ttl=schedule?Math.min(visibleMs,temporary&&failures===1?15000:60000):visibleMs;
+  if(failed)ttl=schedule?Math.min(visibleMs,localDelay||(temporary&&failures===1?15000:60000)):visibleMs;
   dpValFlight=null;dpValCache.delete(ticker);
   const state=failed?'Unavailable':'N/A';
   const entry={data,ttl,at,visibleMs,failures,state,retry:schedule};
@@ -448,7 +476,7 @@ function dpRenderValuation(ticker){
   while(dpValCache.size>32)dpValCache.delete(dpValCache.keys().next().value);
   dpValPaint(data,schedule?dpValRetryLabel(entry,at):state);
   if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();
- },150);
+ },450);
 }
  // END display-only Finnhub valuation.
 function renderWorkspace(){const target=val('paTarget').toUpperCase(),matched=marketContext?.ticker===target?marketContext:null,hasBars=target&&historyTicker===target,q=matched?.quote,headerTarget=matched||hasBars?target:'';txt('dpStockTitle',headerTarget?(headerTarget+(matched?.company?' · '+matched.company:'')):'');dpSetUI($('dpStockIdentity'),'hidden',!headerTarget);dpHighlightSelectedTicker(headerTarget);dpRenderHeaderEarnings(headerTarget);dpRenderValuation(headerTarget);dpSetLogo($('dpStockIdentity'),headerTarget);$('dpSearchClear').hidden=!val('paTarget');const validPrice=Number.isFinite(q?.price)&&q.price>0&&Number.isFinite(Date.parse(q.asOf));const priceEl=$('dpStockPrice');priceEl.hidden=!headerTarget;priceEl.classList.toggle('v904-price-unavailable',!validPrice);txt('dpStockPrice',!headerTarget?'':validPrice?money(q.price):'Price unavailable');priceEl.title=validPrice?quoteText(q):'Finnhub price unavailable';txt('v104StockAge',validPrice?(Date.now()-Date.parse(q.asOf)>120000?'Last reported · ':'Finnhub · ')+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'):'');dpAnimateQuote(priceEl,headerTarget,validPrice?q.price:NaN,Date.parse(q?.asOf),Date.now()-Date.parse(q?.asOf)<60000);const ch=validPrice&&q.previousClose>0?(q.price/q.previousClose-1):NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();renderOptions();if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();}

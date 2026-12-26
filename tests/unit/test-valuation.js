@@ -72,7 +72,7 @@ test('partial valuation retries once while retaining cap',async()=>{
 });
 test('short debounce only fetches the final selection and reuses unchanged snapshots',async()=>{
  const f=fixture();f.select('AAA');f.select('BBB');f.select('CCC');
- assert.equal(f.delay(),150);f.flush();
+ assert.equal(f.delay(),450);f.flush();
  assert.deepEqual(f.requests.map(r=>r.data.target),['CCC']);
  f.requests[0].resolve(data('CCC'));await tick();
  const cap=f.el('dpValCap');assert.equal(cap.textContent,'$3.47T');
@@ -126,4 +126,13 @@ test('partial valuations recover after two failures without borrowing another st
  f.requests[3].resolve(data('WMT'));await tick();
  assert.equal(f.el('dpValTrailing').textContent,'32.5×');
  f.select('AAPL');assert.equal(f.el('dpValTrailing').textContent,'22×');
+});
+test('local budget deferrals do not exhaust provider retries',async()=>{
+ const f=fixture();f.select('KO');f.flush();
+ for(let i=0;i<3;i++){
+  f.requests[i].reject({retryAfterMs:7000});await tick();
+  assert.equal(f.delay(),7000);f.advance(7000);f.flush();f.flush();
+ }
+ f.requests[3].resolve(data('KO'));await tick();
+ assert.equal(f.el('dpValTrailing').textContent,'32.5×');
 });
