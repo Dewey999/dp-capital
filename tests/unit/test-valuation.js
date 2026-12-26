@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('assets/js/market-intelligence.js','utf8');
-const code=js.split('// BEGIN display-only Finnhub valuation')[1].split('// END display-only Finnhub valuation.')[0].replace(/^.*\n/,'');
+const code=js.slice(js.indexOf('function dpIndexFund('),js.indexOf('function dpUpcomingFor('))+js.split('// BEGIN display-only Finnhub valuation')[1].split('// END display-only Finnhub valuation.')[0].replace(/^.*\n/,'');
 function fixture(){
  let now=1000,uid='one',gen=0,selected='AAA',ctx={ticker:selected,quote:null},busy=false,allowed=true;
  const nodes={},requests=[],timers=new Map();let seq=0,delay;
@@ -135,4 +135,15 @@ test('local budget deferrals do not exhaust provider retries',async()=>{
  }
  f.requests[3].resolve(data('KO'));await tick();
  assert.equal(f.el('dpValTrailing').textContent,'32.5×');
+});
+test('index funds cancel outstanding company valuations and keep stock caching intact',async()=>{
+ const f=fixture();f.select('KO');f.flush();f.requests[0].resolve(data('KO'));await tick();
+ f.select('WMT');f.flush();
+ for(const symbol of ['SPY','QQQ']){
+  f.select(symbol);f.flush();
+  assert.equal(f.el('dpValuation').hidden,true);
+  assert.equal(f.requests.length,2);
+ }
+ assert.equal(f.requests[1].signal.aborted,true);
+ f.select('KO');assert.equal(f.el('dpValCap').textContent,'$3.47T');
 });
