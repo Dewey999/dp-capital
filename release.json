@@ -1,7 +1,7 @@
 {
-  "version": "20261226.154836.983",
+  "version": "20261226.155357.596",
   "notes": [
-    "Open Positions: the entire stock header responds consistently to hover and click."
+    "Open Positions: hover or click anywhere in the top section including strike and expiration to expand or collapse."
   ],
-  "fingerprint": "66543728e9fbece52785313e5fe0e44382b46279f0e46503a6d6ba3f35e79003"
+  "fingerprint": "84848cca20549f6e478f44188d0226b7166b5e2311f1f1b018065845943fbb0b"
 }

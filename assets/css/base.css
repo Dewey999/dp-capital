@@ -721,10 +721,12 @@ html[data-privacy=on] .dp-trades-actions{visibility:hidden!important}
 #dpUpdateDialog button:disabled{opacity:.55;cursor:default}
 
 /* Open Positions: use the same neutral hover surface as journal navigation. */
-/* Extend the native summary through the card padding and the header's lower gap.
-   Equal padding and negative margins keep the row and detail geometry unchanged. */
-#openPositionsContainer > .position-card > summary{margin:-12px;padding:12px;border-radius:11px;}
-#openPositionsContainer > .position-card[open] > summary{margin-bottom:-8px;padding-bottom:8px;border-radius:11px 11px 0 0;}
+/* One native full-width summary includes the strike/expiry line when expanded. */
+#openPositionsContainer > .position-card > summary{display:block;margin:-12px;padding:12px;border-radius:11px;}
+#openPositionsContainer > .position-card > summary > .position-head-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+#openPositionsContainer > .position-card > summary > .position-meta{display:none;}
+#openPositionsContainer > .position-card[open] > summary{margin-bottom:0;padding-bottom:10px;border-radius:11px 11px 0 0;}
+#openPositionsContainer > .position-card[open] > summary > .position-meta{display:block;margin:10px 0 0;}
 #openPositionsContainer > .position-card[open]{border-color:var(--border-hover);}
 @media (hover:hover){
   #openPositionsContainer > .position-card:not([open]):hover,
