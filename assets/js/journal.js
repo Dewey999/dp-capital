@@ -1807,13 +1807,25 @@ function dpProviderToken(user){
  dpTokenFlight=flight;return flight.promise;
 }
 async function dpApi(path,options={},admit=null){const u=auth.currentUser;if(!authorized||!u||u.uid!==activeUid)throw Error('Sign in to your account first.');const token=await dpProviderToken(u);if(!authorized||auth.currentUser?.uid!==u.uid||activeUid!==u.uid)throw Error('Account changed.');if(admit&&!admit())throw Error('Account or credentials changed.');const body=typeof options.body==='string'?JSON.parse(options.body):null;const saved=body?.useSavedCredentials===true;if(saved&&!dpVaultUsing(dpVaultProvider(path)))throw Error('Saved connection unavailable for this account.');const vaultRoute=['vault-status','vault-save','vault-forget'].includes(path);if(vaultRoute&&path!=='vault-status'&&!dpVaultEligible())throw Error('Account storage unavailable.');const endpoint=(saved||(dpVaultPreview&&vaultRoute))?dpVaultApi:dpProductionApi;return fetch(endpoint+'/'+path,{...options,cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});}
+// Keep capacity for interactive requests. A local delay is not a provider failure.
+function dpFinnReserve(path,selected,now){
+ v106PollSpend=v106PollSpend.filter(at=>at<=now&&now-at<60000);
+ const cost=path==='finn-valuation'?3:1;
+ // A resolved symbol search only supplies an optional display label.
+ const limit=path==='finn-search'?(selected?30:41):selected?39:30;
+ const excess=v106PollSpend.length+cost-limit;
+ const ready=excess>0?[...v106PollSpend].sort((a,b)=>a-b)[excess-1]+60000:now;
+ const delay=Math.max(ready,quoteRetryAt)-now;
+ if(delay>0)return delay;
+ v106PollSpend.push(...Array(cost).fill(now));
+ return 0;
+}
 async function dpMarket(path,data,signal){const generation=dpCredentialGeneration,alpacaGeneration=dpAlpacaGeneration,isFinn=path.startsWith('finn-'),uid=activeUid;const current=()=>authorized&&auth.currentUser?.uid===uid&&uid===activeUid&&generation===dpCredentialGeneration&&(isFinn||alpacaGeneration===dpAlpacaGeneration);
-// Reserve room in background quote polling for selected-stock requests.
-// Valuation can fetch profile, metrics and EPS. Cached responses cost less.
-if(current()&&!signal?.aborted&&(path==='finn-valuation'||path==='finn-earnings')){
- const now=Date.now();
- v106PollSpend=v106PollSpend.filter(at=>now-at<60000);
- v106PollSpend.push(...Array(path==='finn-valuation'?3:1).fill(now));
+// Quote batches and selected quotes reserve their symbol costs before dispatch.
+if(isFinn&&path!=='finn-quotes'&&current()&&!signal?.aborted){
+ const selected=data.target&&data.target===document.getElementById('paTarget')?.dataset.resolved;
+ const delay=dpFinnReserve(path,selected,Date.now());
+ if(delay)throw Object.assign(Error('Finnhub busy. Retry in '+Math.ceil(delay/1000)+'s.'),{retryAfterMs:delay});
 }
 // A shared token lookup can outlive a credential edit. Recheck the captured provider scope before dispatch, not only after the response.
 const r=await dpApi(path,{method:'POST',body:JSON.stringify({...(dpVaultUsing(dpVaultProvider(path))?{useSavedCredentials:true}:((path.startsWith('finn-'))?{finnhubKey:dpCredentials().finnhubKey}:(({finnhubKey,...rest})=>rest)(dpCredentials()))),...data}),signal},current);let d;try{d=await r.json()}catch{const e=Error('Market data backend unavailable. Check the live backend configuration.');if(!r.ok)e.httpStatus=r.status;throw e;}if(!current())throw Error('Account or credentials changed.');if(!r.ok){const e=Error(typeof d?.error==='string'&&d.error?d.error:'Market data unavailable.');e.httpStatus=r.status;throw e;}if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Market data backend returned an invalid response.');return d;}
@@ -2043,7 +2055,8 @@ async function refreshQuotes(force=false){
  const now=Date.now();if(now-lastQuoteSync<2000)return;
  v106PollSpend=v106PollSpend.filter(t=>now-t<60000);
  const batches=[],attempted=new Set(),day=dpQuoteDay(),regular=v105Regular(now);
- let remaining=42-v106PollSpend.length;
+ // Leave twelve calls for selection, search and cold stock details.
+ let remaining=30-v106PollSpend.length;
  // Preallocate the shared rolling request budget before starting any parallel work.
  // The existing planner still enforces its twelve-symbol batch cap and per-symbol cooldowns.
  for(let i=0;i<3&&remaining>0;i++){

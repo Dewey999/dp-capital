@@ -127,6 +127,7 @@ with sync_playwright() as pw:
  }""")
  page.wait_for_function('window.recorded.includes(true)',timeout=8000)
  # Complete data and calculations before the optional company lookup returns.
+ page.wait_for_function("typeof window.finishName === 'function'",timeout=3000)
  page.evaluate("window.finishName()")
  page.wait_for_function("document.getElementById('dpStockTitle').textContent==='TEST · Synthetic Company'",timeout=2000)
  assert not errors,errors
