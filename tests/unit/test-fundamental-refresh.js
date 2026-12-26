@@ -143,14 +143,30 @@ test('selected earnings retry without a workspace refresh and cancel on switch',
 });
 test('rolling Finnhub budget reserves selected capacity and expires costs in order',()=>{
  const journal=fs.readFileSync('assets/js/journal.js','utf8');
- const make=new Function('v106PollSpend','quoteRetryAt',journal.slice(journal.indexOf('function dpFinnReserve('),journal.indexOf('async function dpMarket('))+'return dpFinnReserve');
+ const make=new Function('v106PollSpend','quoteRetryAt',journal.slice(journal.indexOf('let dpFinnForeground='),journal.indexOf('async function dpMarket('))+'return dpFinnReserve');
  const reserve=make(Array(30).fill(1000),0);
  assert.equal(reserve('finn-crypto',false,2000),59000);
  assert.equal(reserve('finn-earnings',false,2000),59000);
  assert.equal(reserve('finn-earnings',true,2000),0);
- for(let i=0;i<2;i++)assert.equal(reserve('finn-valuation',true,2000),0);
+ for(let i=0;i<6;i++)assert.equal(reserve('finn-valuation',true,2000),0);
  assert.equal(reserve('finn-valuation',true,2000),59000);
+ assert.equal(reserve('finn-search',true,2000),59000);
  assert.equal(reserve('finn-search',false,2000),0);
  assert.equal(reserve('finn-valuation',true,61000),0);
  assert.equal(make([],5000)('finn-earnings',true,3000),2000);
+});
+test('autocomplete resumes after local cooldown and cancels superseded input',async()=>{
+ const journal=fs.readFileSync('assets/js/journal.js','utf8');
+ const run=new Function('signal','dpFinnReserve','setTimeout',`return (async()=>{
+ const path='finn-search',data={target:'KO'},current=()=>true,isFinn=true;
+ const document={getElementById:()=>({dataset:{}})};
+ ${journal.slice(journal.indexOf('// Quote batches and selected quotes'),journal.indexOf('// A shared token lookup'))}
+ return 'sent';
+ })()`);
+ for(const abort of [true,false]){
+  const c=new AbortController();let resume,calls=0;
+  const p=run(c.signal,()=>calls++?0:5000,fn=>{resume=fn});
+  if(abort){c.abort();await assert.rejects(p,/Search changed/);assert.equal(calls,1)}
+  else{resume();assert.equal(await p,'sent');assert.equal(calls,2)}
+ }
 });

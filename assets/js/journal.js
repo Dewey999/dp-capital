@@ -1808,23 +1808,41 @@ function dpProviderToken(user){
 }
 async function dpApi(path,options={},admit=null){const u=auth.currentUser;if(!authorized||!u||u.uid!==activeUid)throw Error('Sign in to your account first.');const token=await dpProviderToken(u);if(!authorized||auth.currentUser?.uid!==u.uid||activeUid!==u.uid)throw Error('Account changed.');if(admit&&!admit())throw Error('Account or credentials changed.');const body=typeof options.body==='string'?JSON.parse(options.body):null;const saved=body?.useSavedCredentials===true;if(saved&&!dpVaultUsing(dpVaultProvider(path)))throw Error('Saved connection unavailable for this account.');const vaultRoute=['vault-status','vault-save','vault-forget'].includes(path);if(vaultRoute&&path!=='vault-status'&&!dpVaultEligible())throw Error('Account storage unavailable.');const endpoint=(saved||(dpVaultPreview&&vaultRoute))?dpVaultApi:dpProductionApi;return fetch(endpoint+'/'+path,{...options,cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});}
 // Keep capacity for interactive requests. A local delay is not a provider failure.
+// Keep the 42-symbol REST ceiling intact. Up to twelve additional units
+// are exclusively for foreground metadata, never quote polling (54 combined).
+let dpFinnForeground=[];
 function dpFinnReserve(path,selected,now){
+ dpFinnForeground=dpFinnForeground.filter(at=>at<=now&&now-at<60000);
  v106PollSpend=v106PollSpend.filter(at=>at<=now&&now-at<60000);
  const cost=path==='finn-valuation'?3:1;
  // A resolved symbol search only supplies an optional display label.
  const limit=path==='finn-search'?(selected?30:41):selected?39:30;
- const excess=v106PollSpend.length+cost-limit;
+ const interactive=limit>30;
+ const extra=interactive?Math.min(cost,12-dpFinnForeground.length):0;
+ const excess=v106PollSpend.length+cost-extra-limit;
  const ready=excess>0?[...v106PollSpend].sort((a,b)=>a-b)[excess-1]+60000:now;
- const delay=Math.max(ready,quoteRetryAt)-now;
+ const freed=interactive&&excess>0&&excess<=dpFinnForeground.length?dpFinnForeground[excess-1]+60000:Infinity;
+ const delay=Math.max(Math.min(ready,freed),quoteRetryAt)-now;
  if(delay>0)return delay;
- v106PollSpend.push(...Array(cost).fill(now));
+ dpFinnForeground.push(...Array(extra).fill(now));
+ v106PollSpend.push(...Array(cost-extra).fill(now));
  return 0;
 }
 async function dpMarket(path,data,signal){const generation=dpCredentialGeneration,alpacaGeneration=dpAlpacaGeneration,isFinn=path.startsWith('finn-'),uid=activeUid;const current=()=>authorized&&auth.currentUser?.uid===uid&&uid===activeUid&&generation===dpCredentialGeneration&&(isFinn||alpacaGeneration===dpAlpacaGeneration);
 // Quote batches and selected quotes reserve their symbol costs before dispatch.
 if(isFinn&&path!=='finn-quotes'&&current()&&!signal?.aborted){
  const selected=data.target&&data.target===document.getElementById('paTarget')?.dataset.resolved;
- const delay=dpFinnReserve(path,selected,Date.now());
+ let delay=dpFinnReserve(path,selected,Date.now());
+ // Keep the current autocomplete alive across a cooldown. New input aborts it.
+ while(delay&&path==='finn-search'&&!selected&&signal){
+  await new Promise(resolve=>{
+   const done=()=>{clearTimeout(timer);signal.removeEventListener('abort',done);resolve();};
+   const timer=setTimeout(done,delay);
+   signal.addEventListener('abort',done,{once:true});
+  });
+  if(signal.aborted||!current())throw Error('Search changed.');
+  delay=dpFinnReserve(path,selected,Date.now());
+ }
  if(delay)throw Object.assign(Error('Finnhub busy. Retry in '+Math.ceil(delay/1000)+'s.'),{retryAfterMs:delay});
 }
 // A shared token lookup can outlive a credential edit. Recheck the captured provider scope before dispatch, not only after the response.
@@ -2036,7 +2054,7 @@ function finnClearTradeBatch(){
 }
 
 function finnClose(retry=false){finnRelayReady=false;finnClearTradeBatch();if(finnSocket){const w=finnSocket;finnSocket=null;w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch{}}finnSubs.clear();finnLastTrade.clear();finnSubscribedAt.clear();finnRepairAt.clear();finnLastEvent=0;finnSocketOpenedAt=0;if(retry){finnFailures=Math.min(5,finnFailures+1);finnRetry=Date.now()+Math.min(30000,1000*2**finnFailures)+Math.random()*500;}}
-function dpStopStreams(){stopWatchAlpaca();finnVerifying=false;++finnEpoch;finnClose();clearInterval(dpStreamTimer);dpStreamTimer=null;clearTimeout(dpMarketQuoteTimer);dpMarketQuoteTimer=null;dpMarketQuoteLastAt=0;dpMarketQuoteSymbols.clear();finnCryptoSymbol={};finnCryptoFlight={};finnCryptoAt={};finnBtcBaseline={};finnBtcBaselineAt={};finnPollAt.clear();dpFinnStartupClaims.clear();finnRetry=0;finnFailures=0;finnLastREST=0;v106PollSpend=[];v106SevereSince=0;finnState('off','Finnhub disconnected');}
+function dpStopStreams(){stopWatchAlpaca();finnVerifying=false;++finnEpoch;finnClose();clearInterval(dpStreamTimer);dpStreamTimer=null;clearTimeout(dpMarketQuoteTimer);dpMarketQuoteTimer=null;dpMarketQuoteLastAt=0;dpMarketQuoteSymbols.clear();finnCryptoSymbol={};finnCryptoFlight={};finnCryptoAt={};finnBtcBaseline={};finnBtcBaselineAt={};finnPollAt.clear();dpFinnStartupClaims.clear();finnRetry=0;finnFailures=0;finnLastREST=0;v106PollSpend=[];dpFinnForeground=[];v106SevereSince=0;finnState('off','Finnhub disconnected');}
 function dpInvalidateTrade(sym,time){const prev=quotes[sym];if(prev&&prev.updatedAt>time)return;dpInvalidTrades.set(sym,time);delete quotes[sym];dpWatchCacheRemove(sym);document.dispatchEvent(new CustomEvent('dpTradeInvalidated',{detail:sym}));renderWatchlist();}
 function finnPublishCrypto(pair,q){if(!q)return;const prev=quotes[pair];if(q.previousClose>0){finnBtcBaseline[pair]=q.previousClose;finnBtcBaselineAt[pair]=Date.now();}if(prev&&Date.parse(q.asOf)<prev.updatedAt){if(finnBtcBaseline[pair]>0)document.dispatchEvent(new CustomEvent('dpCryptoTrade',{detail:{pair,...prev,previousClose:finnBtcBaseline[pair]}}));return;}const pc=Date.now()-finnBtcBaselineAt[pair]<300000?finnBtcBaseline[pair]:null;quotes[pair]={...q,previousClose:pc,updatedAt:Date.parse(q.asOf)};document.dispatchEvent(new CustomEvent('dpCryptoTrade',{detail:{pair,...quotes[pair]}}));}
 async function finnCryptoPair(pair,manual=false){if(!authorized||!dpHasFinn()||document.hidden||document.getElementById('proApp').hidden||document.querySelector('#proApp [data-page=market]')?.hidden)return;if(finnCryptoFlight[pair])return finnCryptoFlight[pair];const now=Date.now(),q=quotes[pair],fresh=q&&now-q.updatedAt<15000;if(!manual&&now-(finnCryptoAt[pair]||0)<(fresh?120000:20000))return;const epoch=finnEpoch,uid=activeUid;finnCryptoAt[pair]=now;const p=(async()=>{try{const r=await dpMarket('finn-crypto',{snapshot:true,pair});if(epoch!==finnEpoch||uid!==activeUid)return;finnCryptoSymbol[pair]=r.symbol||'';if(r.quote){const live=quotes[pair];if(live&&live.source?.endsWith('trade')&&Date.now()-live.updatedAt<20000){if(r.quote.previousClose>0){finnBtcBaseline[pair]=r.quote.previousClose;finnBtcBaselineAt[pair]=Date.now();finnPublishCrypto(pair,{...live,previousClose:finnBtcBaseline[pair]});}}else finnPublishCrypto(pair,r.quote);}if(r.warning){document.getElementById('dpOverview').title=r.warning;finnCryptoAt[pair]=Date.now()+240000;}}catch{}})();finnCryptoFlight[pair]=p;try{await p}finally{if(finnCryptoFlight[pair]===p)finnCryptoFlight[pair]=null;}}

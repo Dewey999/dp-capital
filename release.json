@@ -1,7 +1,7 @@
 {
-  "version": "20261226.031533.443",
+  "version": "20261226.031943.095",
   "notes": [
-    "Prioritize selected quotes and stock details and defer background Finnhub requests."
+    "Keep ticker search active during cooldowns and reserve capacity for foreground metadata."
   ],
-  "fingerprint": "ae743d4393d186fe73d91247e255d731d8561fa1419f6a9450b18f584d57eed9"
+  "fingerprint": "11d4c35435e66d50eecec8071aebe66089270758964608311f7566d7d9dde957"
 }
