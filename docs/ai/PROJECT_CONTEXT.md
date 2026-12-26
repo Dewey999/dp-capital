@@ -169,3 +169,6 @@ Cold valuation and upcoming earnings lookups debounce for 150 ms. History and qu
 
 ### Startup assets (2026-12-26)
 Serve the existing Firebase 10.14.1 compat files from assets/vendor/firebase/10.14.1. See its README for source, license, checksums and versioning. Preloads and scripts use the same paths. The release fingerprint includes the three SDK scripts. Verify them on Pages after release. Auth, database and user data still use existing Firebase services.
+
+## Closed-market 1D chart (build 20261226.174827.868)
+Prefer five-minute bars for the latest exchange session. Outside regular hours, if those bars are unavailable, request week-v1 and display only the last completed session with a 30m label. Keep opening quote behavior and current-day statistics separate.

@@ -194,3 +194,22 @@ test('compact rail preserves chart space and meaningful level identifiers',()=>{
  assert.equal(compactLevelCaption({label:'R4 · Vol. ref',rank:3,estimated:true}),'R4 · Vol. ref');
  assert.equal(compactLevelCaption({label:'R4 · Major · Hist. ref',rank:3,recovered:true}),'R4 · Hist');
 });
+
+const {loadSession,intradaySlots:sessionSlots}=require('../../assets/js/price-chart.js');
+test('closed 1D uses only the latest session after 8 ET, through holidays and weekends',async()=>{
+ for(const [time,date] of [['2026-12-12T01:05Z','2026-12-11'],['2026-12-26T18:00Z','2026-12-24'],['2026-12-28T12:00Z','2026-12-24']]){
+  const now=Date.parse(time),client={ticker:'TEST',feed:'iex',load:async()=>({bars:[]}),loadWeek:async()=>weeklyFixture(now)};
+  const result=await loadSession(client,exchange,{},'',()=>now);
+  assert.equal(result.day,date);
+  assert.equal(result.rows.length,date.endsWith('24')?7:13);
+  assert.ok(result.rows.every(row=>row.date===date));
+  assert.equal(sessionSlots(500,result.rows,1800000).positions[1],1);
+  assert.equal(await loadSession(client,exchange,{},date,()=>now),null);
+ }
+});
+test('1D prefers five-minute bars and never substitutes yesterday during regular hours',async()=>{
+ const date='2026-12-11',client={ticker:'TEST',load:async()=>({ticker:'TEST',day:date,bars:[{...b,t:exchange.hours(date).open}]}),loadWeek:()=>assert.fail()};
+ const read=time=>loadSession(client,exchange,{},'',()=>Date.parse(time));
+ assert.equal((await read('2026-12-13T15:00Z')).day,date);
+ assert.equal(await read('2026-12-14T15:00Z'),null);
+});
