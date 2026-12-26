@@ -6,10 +6,9 @@
 <title>DP Capital — Trading & Intelligence</title>
 <link rel="icon" type="image/svg+xml" href="assets/dp-favicon.svg?v=1">
 <meta name="application-version" content="2.0">
-<meta name="dp-build" content="20261226.025045.446">
+<meta name="dp-build" content="20261226.025651.788">
 <meta name="referrer" content="no-referrer">
 
-<link rel="preconnect" href="https://www.gstatic.com">
 <link rel="preconnect" href="https://us-central1-tracker-807d7.cloudfunctions.net" crossorigin>
 <link rel="preconnect" href="https://dpcapitalvaultpilot-yb2ljno5wq-uc.a.run.app" crossorigin>
 
@@ -17,9 +16,9 @@
 <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://tracker-807d7-default-rtdb.firebaseio.com" crossorigin>
 <link rel="stylesheet" href="assets/css/base.css?v=claude-research-button-1-software-update-1-position-hover1">
-<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
-<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
-<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js">
+<link rel="preload" as="script" href="assets/vendor/firebase/10.14.1/firebase-app-compat.js">
+<link rel="preload" as="script" href="assets/vendor/firebase/10.14.1/firebase-database-compat.js">
+<link rel="preload" as="script" href="assets/vendor/firebase/10.14.1/firebase-auth-compat.js">
 <link rel="preload" as="script" href="assets/js/journal.js?v=google-login-1-fundamental-20-terminal5">
 <link rel="preload" as="script" href="assets/js/market-intelligence.js?v=quotes-only-claude-reference-2-market-calendar-1-fundamental-20-release3-terminal-6-val7-panel1-perf1">
 <link rel="preload" as="script" href="assets/js/account-and-watchlist.js?v=google-login-1">
@@ -399,9 +398,9 @@ window.addEventListener('unhandledrejection',e=>{if(!document.body.classList.con
 </div>
 
 
-<script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="assets/vendor/firebase/10.14.1/firebase-app-compat.js"></script>
+<script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="assets/vendor/firebase/10.14.1/firebase-database-compat.js"></script>
+<script onerror="window.dpStartup.fail('Firebase SDK could not load. Check your internet connection and browser extensions, then retry.');" src="assets/vendor/firebase/10.14.1/firebase-auth-compat.js"></script>
 <script src="assets/js/exchange-calendar.js?v=4"></script>
 <script src="v9-engine-refactor.js?v=v5.1.1-history3" onerror="window.dpStartup.fail('Missing intelligence engine. Verify that the matching v9-engine.js file was published.');"></script>
 <script src="client-services.js?v=livequotes2" onerror="window.dpStartup.fail('Missing client services. Verify the matching client-services.js file was published.');"></script>
@@ -509,7 +508,7 @@ resumeClock();
 
 <dialog id="dpUpdateDialog" aria-labelledby="dpUpdateTitle">
  <div class="dp-update-heading"><h3 id="dpUpdateTitle">Software Update</h3><form method="dialog"><button type="submit" aria-label="Close software update" class="dp-update-close">×</button></form></div>
- <p>Current version <strong id="dpUpdateCurrent">20261226.025045.446</strong></p>
+ <p>Current version <strong id="dpUpdateCurrent">20261226.025651.788</strong></p>
  <p id="dpUpdateStatus" role="status" aria-live="polite">Checking for updates…</p>
  <section id="dpUpdateNotes" hidden><h4 id="dpUpdateNotesTitle">Release notes</h4><ul id="dpUpdateNotesList"></ul></section>
  <p id="dpUpdateWarning" hidden>Finish any unsaved edits or active research before reloading. Saved account settings and credentials are not cleared.</p>

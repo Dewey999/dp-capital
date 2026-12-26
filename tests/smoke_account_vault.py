@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda err:errors.append(str(err)))
     def route(r):
         url=urlsplit(r.request.url)
-        if url.hostname=='www.gstatic.com' and 'firebase' in url.path:
+        if (url.hostname=='www.gstatic.com' and 'firebase' in url.path) or (url.hostname=='dewey999.github.io' and url.path.startswith('/dp-capital/assets/vendor/firebase/')):
             r.fulfill(content_type='text/javascript',body=mock if 'firebase-app-' in url.path else '')
         elif url.hostname=='dewey999.github.io' and url.path.startswith('/dp-capital/'):
             f=(ROOT/(url.path[len('/dp-capital/'):] or 'index.html')).resolve()

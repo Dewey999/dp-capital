@@ -4,8 +4,8 @@ const read=p=>fs.readFileSync(path.join(__dirname,'../..',p));
 test('startup preloads exactly match Firebase classic scripts and keep their dependency order',()=>{
  const html=read('index.html').toString();
  const preloads=[...html.matchAll(/<link rel="preload" as="script" href="([^"]+)">/g)].map(m=>m[1]);
- const firebase=[...html.matchAll(/<script[^>]*src="(https:\/\/www\.gstatic\.com\/firebasejs\/[^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(preloads.filter(p=>p.startsWith('https://www.gstatic.com/')),firebase);
+ const firebase=[...html.matchAll(/<script[^>]*src="(assets\/vendor\/firebase\/10\.14\.1\/[^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(preloads.filter(p=>p.startsWith('assets/vendor/firebase/10.14.1/')),firebase);
  const local=preloads.filter(p=>!p.startsWith('https://'));
  assert.equal(new Set(local).size,local.length);
  const scripts=[...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m=>m[1]);
@@ -13,6 +13,11 @@ test('startup preloads exactly match Firebase classic scripts and keep their dep
  assert.ok(local.includes(scripts.find(s=>s.startsWith('assets/js/journal.js?'))));
  assert.ok(local.includes(scripts.find(s=>s.startsWith('assets/js/market-intelligence.js?'))));
  assert.equal(firebase.length,3);
+ const pinned={'firebase-app-compat.js': '2ac3f051aa8c357f050c18b6a8d57867f59ed85b61949acf21142139581f5cc4', 'firebase-auth-compat.js': '444be4c9e8bb4d16d2778177bb35fcad0f7b5b3927a81e6095a4978bad324572', 'firebase-database-compat.js': '57285c8b97aec997bf67714a169eee13d4e2bd37acaa03075793c01a9e20e415'};
+ for(const asset of firebase){
+  assert.equal(require('node:crypto').createHash('sha256').update(read(asset)).digest('hex'),pinned[path.basename(asset)]);
+ }
+ assert.doesNotMatch(html,/www\.gstatic\.com/);
  assert.match(firebase[0],/firebase-app-compat/);
  assert.match(firebase[1],/firebase-database-compat/);
  assert.match(firebase[2],/firebase-auth-compat/);

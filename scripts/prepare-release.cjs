@@ -9,6 +9,7 @@ const file = p => path.join(root, p);
 const read = p => fs.readFileSync(file(p), 'utf8');
 const manifest = () => JSON.parse(read('release.json'));
 const paths = ['index.html','client-services.js','analysis-worker-refactor.js','v9-engine-refactor.js',
+  ...['app','database','auth'].map(part=>'assets/vendor/firebase/10.14.1/firebase-'+part+'-compat.js'),
   ...['assets/css','assets/js'].flatMap(dir => fs.readdirSync(file(dir)).filter(name => /\.(css|m?js)$/.test(name)).map(name => dir+'/'+name))].sort();
 function fingerprint() {
   const hash = crypto.createHash('sha256');

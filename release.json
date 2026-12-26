@@ -1,8 +1,7 @@
 {
-  "version": "20261226.025045.446",
+  "version": "20261226.025651.788",
   "notes": [
-    "Load P/E, market cap and earnings sooner while charts load.",
-    "Reduce repeated work during live market updates."
+    "Load the existing Firebase scripts directly from DP Capital to reduce startup connection delays."
   ],
-  "fingerprint": "95e55a8b216ee490a1e2da947701894f2df838e015784d5288700e1ba576ec44"
+  "fingerprint": "b796d2a55d916c1c43640691ec93c67e49135de6684978dfe2fdcabeb253a85f"
 }
