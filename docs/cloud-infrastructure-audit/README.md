@@ -52,11 +52,11 @@ Use existing Billing Reports filtered to this project, Dec 1–31 usage through 
 
 |Current evidence|Proposed optimized state|Monthly savings calculation if proven|Annual|
 |---|---|---|---|
-|Run allocation and sent bytes measured, minimums and paid egress unresolved|Retain capacity until idle allocation, cold-start latency, SEC budget and traffic are measured|Avoidable net idle CPU and GiB-seconds less extra startup cost|12 × stable monthly delta|
+|Run allocation and sent bytes measured, no positive minimum observed, paid egress unresolved|Retain capacity until idle allocation, cold-start latency, SEC budget and traffic are measured|Avoidable net idle CPU and GiB-seconds less extra startup cost|12 × stable monthly delta|
 |Two paused schedules and independent database events|Only verified retired executions stopped after approval|Avoided invocation, downstream, egress and log costs. Paused Scheduler jobs can still be billed|12 × recurring delta|
 |Builds and source buckets found, storage charges unknown|Pin every recovery digest and source generation. Review unrelated duplicates|Marginal billed GiB-month avoided less retrieval or early deletion charges|12 × ongoing storage delta, excluding one-offs|
 |Database, networking, logging and monitoring unknown|Preserve isolation, audit retention and alerting. Review duplicate ingestion and avoidable reads|Avoided billable operations, bytes and ingestion above allowances|12 × measured recurring delta|
-|Secrets, APIs and background resources unverified|Keep access and versions until all consumers mapped|Only proven avoidable net SKU charges|12 × recurring delta|
+|Secret versions and enabled APIs inventoried, callers partially verified|Keep access and versions until all consumers mapped|Only proven avoidable net SKU charges|12 × recurring delta|
 
 Every candidate estimate remains unknown individually. Reprice combined usage after allowances and shared discounts. Never add overlapping rows.
 
@@ -91,3 +91,11 @@ The [legacy collector](https://github.com/Dewey999/dp-capital/blob/d960735bd0d49
 ### Reproduction limits
 
 The initial owner run used malformed regional Run paths, an unsupported Build location query and an unsuccessful registry wildcard request. The included collector uses corrected regional names and per-location registry discovery. It uses Run regions as a Build cross-check alongside global builds. Check for Build-only regions separately. The Scheduler attempts metric failed and was removed. Use Scheduler log history and Run job completions together. The collector continues after errors and reports gaps. Never interpret a failed lookup as an empty inventory.
+
+## Supplemental verification · 26 December 2026, 00:46 UTC
+
+Both paused schedules target their expected Run jobs. The last returned observation collector completion was December 18 and the last evaluator completion was December 11. Leave both paused. The job records do not establish archive integrity or scoring. Preserve study and holdout dependencies.
+
+Every returned Run service routed 100% to one revision. The main and Vault destinations match the Gen2 revisions above. No positive minimum was reported at service, template or revision level. No minimum-instance reduction is justified. Historical staging allocation has no corresponding service in the returned inventory. Confirm lifecycle from audit logs before closing that item.
+
+Regional build history and registry sizes were recovered. Verify redeployable source, pinned dependencies and image availability before any retention change. An untagged image or a revision without traffic may still be needed for recovery. The supplemental export omitted one region due to access restrictions and ended before both database event-filter records were saved. The original Eventarc inventory confirms their destinations. Exact path filters remain unverified.
