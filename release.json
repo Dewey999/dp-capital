@@ -1,7 +1,7 @@
 {
-  "version": "20261226.031943.095",
+  "version": "20261226.033741.175",
   "notes": [
-    "Keep ticker search active during cooldowns and reserve capacity for foreground metadata."
+    "Skip company reports for SPY and QQQ and reduce waits for selected stocks."
   ],
-  "fingerprint": "11d4c35435e66d50eecec8071aebe66089270758964608311f7566d7d9dde957"
+  "fingerprint": "cdb0da3a43286271a76af3ccf93a86366dfd8f3266b89fe3b55f0d106536235f"
 }

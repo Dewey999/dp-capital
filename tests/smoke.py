@@ -342,6 +342,16 @@ with sync_playwright() as pw:
     page.wait_for_function("""n=>document.getElementById('dpValCap').textContent==='$'+n+'B' &&
       document.getElementById('dpValTrailing').textContent===n+'×' &&
       document.getElementById('dpHeaderEarnNoteText').textContent.startsWith(n+' day')""",arg=n,timeout=4000)
+ for fund in ['SPY','QQQ']:
+    page.evaluate('t=>switchHeader(t)',fund)
+    page.wait_for_function("!document.getElementById('paFetch').disabled",timeout=2000)
+    page.wait_for_timeout(600)
+    assert page.locator('#dpHeaderEarnings').is_hidden()
+    assert page.locator('#dpValuation').is_hidden()
+    assert page.locator('#dpStockPrice').is_visible()
+ page.evaluate("switchHeader('ZA')")
+ page.wait_for_function("document.getElementById('dpValCap').innerText==='$1B'",timeout=3000)
+ assert page.locator('#dpHeaderEarnings').is_visible()
  assert sorted(page.evaluate('headerCalls'))==sorted([[t,path] for t in ('ZA','ZT') for path in ('finn-earnings','finn-valuation')])
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed')

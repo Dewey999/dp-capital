@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     page.goto('https://dewey999.github.io/dp-capital/')
     page.locator('body.dashboard-ready').wait_for()
     assert not requests
-    page.evaluate("""()=>{getWatchSymbols=()=>['TEST'];dpHasFinn=()=>true;window.earnRequests=0;
+    page.evaluate("""()=>{getWatchSymbols=()=>['SPY','TEST','QQQ'];dpHasFinn=()=>true;window.earnRequests=0;
       dpMarket=async (name,data)=>{if(name==='finn-earnings'){window.earnRequests++;return {ticker:data.target,from:data.from,to:data.to,events:[{date:data.from,hour:'amc'}]};}return {};};}""")
     page.locator('#v122CalendarTab').click()
     page.locator('#dpMarketCalendar .mc-day').first.wait_for()

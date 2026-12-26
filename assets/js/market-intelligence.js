@@ -181,7 +181,7 @@ async function retrieveMarket(target,signal){
     txt('dpStockTitle',t+' · '+name);
     if(earnStock?.ticker===t){earnStock.company=name;if(!earnPanel.hidden)earnIdentity();}
    },()=>{});
-   },900); // Skip optional label lookups for transient selections.
+   },1800); // Skip optional label lookups for transient selections.
   }else{
    const rows=cached.exact?cached.rows:await v103RemoteSearch(target,signal);
    if(!active())throw Error('Selection changed.');
@@ -222,7 +222,7 @@ async function retrieveMarket(target,signal){
    const sent=Date.now();
    v106PollSpend=v106PollSpend.filter(at=>sent-at<60000);
    // An old trade timestamp does not mean a closed-market REST check is old.
-   if(q?.previousClose&&sent-finnPollAt.get(t)<60000&&!v105Regular(sent))return;
+   if(q?.previousClose&&sent>=finnPollAt.get(t)&&sent-finnPollAt.get(t)<180000&&!v105Regular(sent))return;
    if(sent<quoteRetryAt||v106PollSpend.length>=42){
     const ready=Math.max(quoteRetryAt,v106PollSpend.length>=42?Math.min(...v106PollSpend)+60000:sent);
     return Math.max(1,ready-sent);
@@ -304,7 +304,10 @@ var dpUpcomingCache,dpUpcomingReady;
 function dpUpcomingKey(ticker){
  return JSON.stringify([activeUid,dpCredentialGeneration,v909NYDay(),ticker]);
 }
+// These two tracked funds have quotes and price history, not issuer reports.
+function dpIndexFund(ticker){return ticker==='SPY'||ticker==='QQQ';}
 function dpUpcomingFor(ticker){
+ if(dpIndexFund(ticker))return {status:'ready',at:Date.now(),events:[],promise:Promise.resolve()};
  const key=dpUpcomingKey(ticker),cache=dpUpcomingCache||(dpUpcomingCache=new Map()),old=cache.get(key);
  if(old&&(old.status==='loading'||(Date.now()>=old.at&&Date.now()-old.at<(old.status==='error'?old.retryMs:1800000))))return old;
  const today=v909NYDay(),until=new Date(Date.parse(today)+90*86400000).toISOString().slice(0,10),controller=new AbortController(),entry={status:'loading',at:Date.now(),controller};
@@ -337,6 +340,7 @@ function dpUpcomingFor(ticker){
 }
 function dpRenderHeaderEarnings(ticker,settled=false){
  const host=$('dpHeaderEarnings');if(!host)return;
+ if(dpIndexFund(ticker))ticker='';
  host.hidden=!ticker;
  const key=ticker&&authorized&&sameUser(activeUid)&&dpHasFinn()&&dpUpcomingReady?dpUpcomingKey(ticker):'';
  if(host._earnKey!==key){
@@ -425,6 +429,7 @@ function dpValRetryLabel(entry,now){
 }
 function dpRenderValuation(ticker){
  const host=$('dpValuation');if(!host)return;
+ if(dpIndexFund(ticker))ticker='';
  const scope=authorized&&sameUser(activeUid)&&dpHasFinn()?JSON.stringify([activeUid,dpCredentialGeneration]):'';
  if(scope!==dpValScope){dpValCancel();dpValCache.clear();dpValScope=scope;}
  host.hidden=!ticker;
@@ -476,7 +481,7 @@ function dpRenderValuation(ticker){
   while(dpValCache.size>32)dpValCache.delete(dpValCache.keys().next().value);
   dpValPaint(data,schedule?dpValRetryLabel(entry,at):state);
   if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();
- },450);
+ },retry?0:450);
 }
  // END display-only Finnhub valuation.
 function renderWorkspace(){const target=val('paTarget').toUpperCase(),matched=marketContext?.ticker===target?marketContext:null,hasBars=target&&historyTicker===target,q=matched?.quote,headerTarget=matched||hasBars?target:'';txt('dpStockTitle',headerTarget?(headerTarget+(matched?.company?' · '+matched.company:'')):'');dpSetUI($('dpStockIdentity'),'hidden',!headerTarget);dpHighlightSelectedTicker(headerTarget);dpRenderHeaderEarnings(headerTarget);dpRenderValuation(headerTarget);dpSetLogo($('dpStockIdentity'),headerTarget);$('dpSearchClear').hidden=!val('paTarget');const validPrice=Number.isFinite(q?.price)&&q.price>0&&Number.isFinite(Date.parse(q.asOf));const priceEl=$('dpStockPrice');priceEl.hidden=!headerTarget;priceEl.classList.toggle('v904-price-unavailable',!validPrice);txt('dpStockPrice',!headerTarget?'':validPrice?money(q.price):'Price unavailable');priceEl.title=validPrice?quoteText(q):'Finnhub price unavailable';txt('v104StockAge',validPrice?(Date.now()-Date.parse(q.asOf)>120000?'Last reported · ':'Finnhub · ')+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'):'');dpAnimateQuote(priceEl,headerTarget,validPrice?q.price:NaN,Date.parse(q?.asOf),Date.now()-Date.parse(q?.asOf)<60000);const ch=validPrice&&q.previousClose>0?(q.price/q.previousClose-1):NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();renderOptions();if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();}
@@ -1196,7 +1201,7 @@ const v122ResearchTabs=[["v122TechTab","tech","v122Tech"],["v122ArTab","research
 let calendarView=null,calendarFlight=null;
 function calendarContext(){
  const active=authorized&&sameUser(activeUid)&&!app.hidden&&v122Mode==='calendar'&&!document.hidden;
- return {active,connected:active&&dpHasFinn(),scope:JSON.stringify([activeUid,dpCredentialGeneration]),symbols:active?getWatchSymbols().filter(t=>/^[A-Z][A-Z0-9.\-]{0,14}$/.test(t)):[]};
+ return {active,connected:active&&dpHasFinn(),scope:JSON.stringify([activeUid,dpCredentialGeneration]),symbols:active?getWatchSymbols().filter(t=>!dpIndexFund(t)&&/^[A-Z][A-Z0-9.\-]{0,14}$/.test(t)):[]};
 }
 function syncCalendar(){
  if(!calendarContext().active){calendarView?.hide();return;}
@@ -2866,6 +2871,12 @@ function earnValue(value,key) {
 function earnPreference(value) { try { const key="dp-earn-visibility:"+activeUid; if(value!==undefined) localStorage.setItem(key,value?"closed":"open"); return localStorage.getItem(key)==="closed"; } catch { return earnDismissed; } }
 function earnChoose(ticker,company) {
   if (!sameUser(activeUid) || !validTicker(ticker) || ticker === 'BTC') return;
+  if(dpIndexFund(ticker)){
+   earnFlight?.abort();fiClear();earnStopAutoRefresh();
+   earnStock=undefined;earnPanel.hidden=true;
+   $('earnOpen').hidden=true;$('earnOpen').setAttribute('aria-expanded','false');
+   return;
+  }
   const prior = earnStock;
   if(prior?.ticker!==ticker)fiClear();
   earnDismissed = earnPanel.hidden;
@@ -2891,7 +2902,7 @@ function earnClose(focus) {
   if (focus && !$('earnOpen').hidden) $('earnOpen').focus();
 }
 async function earnOpen() {
-  if (!earnStock || !sameUser(activeUid)) return;
+  if (!earnStock || dpIndexFund(earnStock.ticker) || !sameUser(activeUid)) return;
   earnDismissed = false;
   earnPreference(false);
   const opening = earnPanel.hidden;
@@ -2935,6 +2946,7 @@ async function earnOpen() {
   return earnFetch(request,ticker,key);
 }
 async function earnFetch(request,ticker,key) {
+  if(dpIndexFund(ticker))return;
   const {signal} = request, target = {target:ticker};
   // Detailed SEC statements already cover these periods. Avoid queuing a second
   // CompanyFacts download behind the same rate limiter.
