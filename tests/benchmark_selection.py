@@ -104,11 +104,20 @@ def measure(browser,ROOT):
         return {date,open:p,high:p+1,low:p-1,close:p,volume:1e6};
       });
       const price=rows.at(-1).close, calls=[];
+      let expectedDate;
+      const dateFormat=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
       dpMarket=async (path,body,signal)=>{
         const ticker=body.target||body.symbols?.[0];
         if(simulate&&path==='finn-search'){
           await new Promise(resolve=>setTimeout(resolve,120));
           return {candidates:[{ticker,company:ticker+' Synthetic'}]};
+        }
+        if(path==='finn-valuation'||path==='finn-earnings'){
+          await new Promise(resolve=>setTimeout(resolve,80));
+          if(path==='finn-valuation')return {ticker,source:'Finnhub',peBasis:'peTTM',peTtm:22,marketCapUsd:5e9};
+          const date=new Date(Date.parse(body.from)+4*86400000);
+          if(ticker==='WXYZ')expectedDate=dateFormat.format(date);
+          return {...body,ticker,events:[{date:date.toISOString().slice(0,10),hour:'amc'}]};
         }
         if(path!=='market'&&path!=='finn-quotes')return {};
         calls.push([path,ticker]);
@@ -146,7 +155,14 @@ def measure(browser,ROOT):
         if(calls.filter(([n,t])=>n===name&&t===ticker).length!==1)throw Error(JSON.stringify(calls));
       }
       if(document.querySelector('#paTarget').value!=='WXYZ')throw Error('Stale selection');
-      let metrics={};
+      const headerReady=()=>document.getElementById('dpValCap').textContent==='$5B'&&
+        document.getElementById('dpValTrailing').textContent==='22×'&&
+        document.getElementById('dpHeaderEarnDate').textContent===expectedDate;
+      while(!headerReady()){
+        if(performance.now()-started>3000)throw Error('Missing or incorrect valuation or earnings date');
+        await new Promise(requestAnimationFrame);
+      }
+      let metrics={headerMs:performance.now()-started};
       if(simulate){
         await complete;
         clearInterval(tickerTimer);
@@ -154,7 +170,7 @@ def measure(browser,ROOT):
         if(!latency.length||tickers.some(s=>watchRows.get(s)?.quote?.updatedAt!==base+seq))throw Error('Lost last trade');
         if(!document.getElementById('dpStockTitle').textContent.includes('WXYZ Synthetic'))throw Error('Late name overwrote selection');
         latency.sort((a,b)=>a-b);costs.sort((a,b)=>a-b);
-        metrics={rowWorkMs:costs[Math.floor(costs.length/2)],paintMedian:latency[Math.floor(latency.length/2)],paintP95:latency[Math.floor(latency.length*.95)],updates:latency.length,emitted:seq};
+        metrics={...metrics,rowWorkMs:costs[Math.floor(costs.length/2)],paintMedian:latency[Math.floor(latency.length/2)],paintP95:latency[Math.floor(latency.length*.95)],updates:latency.length,emitted:seq};
       }
       return {...metrics,requests:calls.length,vaultStart:times['vault-status'],finn:times.finn,alpaca:times.alpaca,claude:times.claude,first,switchMs};
     }""", "--traffic" in sys.argv)

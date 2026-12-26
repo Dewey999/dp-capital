@@ -27,7 +27,7 @@ function dpHistoryWindow(source){let rows=dpHistoryWindows.get(source);if(!rows)
 let optionContext=null,optionKey='',optionTimer=0,optionSeq=0,optionError='',optionFlight=null,optionAt=0;let researchUid=typeof activeUid==='undefined'?null:activeUid,marketContext=null,marketBusy=false,lastTarget='';
 
 const dpStockStamp=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}),dpStockTime=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
-function quoteText(q){if(!q)return'No timestamped trade available';const age=Date.parse(q.asOf);const minutes=Number.isFinite(age)?Math.floor((Date.now()-age)/60000):NaN;return `${q.source} · ${(Number.isFinite(Date.parse(q.asOf))?dpStockStamp.format(new Date(q.asOf)):'Invalid Date')}${Number.isFinite(minutes)?' · '+Math.max(0,minutes)+' min old':''} · last reported trade/quote; may be delayed or closed market`}
+function quoteText(q,stampText){if(!q)return'No timestamped trade available';const age=Date.parse(q.asOf);const minutes=Number.isFinite(age)?Math.floor((Date.now()-age)/60000):NaN;return `${q.source} · ${stampText??(Number.isFinite(age)?dpStockStamp.format(age):'Invalid Date')}${Number.isFinite(minutes)?' · '+Math.max(0,minutes)+' min old':''} · last reported trade/quote; may be delayed or closed market`}
 // BEGIN structural history recovery
 // Reuse the provider's existing split-basis history endpoint independently of DTE.
 // Its caller-supplied provenance is checked by the same strict contract as the direct model.
@@ -326,7 +326,7 @@ function dpRenderHeaderEarnings(ticker,settled=false){
   if(host._earnTimer==null)host._earnTimer=setTimeout(()=>{
    host._earnTimer=null;
    if(host._earnKey===key&&!host.hidden&&val('paTarget').toUpperCase()===ticker&&dpUpcomingKey(ticker)===key)dpRenderHeaderEarnings(ticker,true);
-  },300);
+  },150);
   return;
  }
  clearTimeout(host._earnTimer);host._earnTimer=null;
@@ -347,7 +347,8 @@ function dpRenderHeaderEarnings(ticker,settled=false){
    paint();
    if(fiReady&&fiLiveOK()&&earnStock.ticker===ticker)earnPaintUpcoming(earnScopedData(),entry.status==='loading');
   };
-  sync();entry.promise.then(sync,sync);
+  if(fiReady&&fiLiveOK()&&earnStock.ticker===ticker)earnPaintUpcoming(earnScopedData(),entry.status==='loading');
+  entry.promise.then(sync,sync);
  }
 }
 function dpHighlightSelectedTicker(ticker){
@@ -395,11 +396,11 @@ function dpRenderValuation(ticker){
  if(old&&now>=old.at&&now-old.at<old.ttl){dpValPaint(dpValVisible(old,now),old.state);return;}
  const retry=old?.retry && now>=old.at;
  dpValPaint(old?dpValVisible(old,now):null,'Loading…');
- if(dpValFlight||marketBusy||app.hidden)return;
+ if(dpValFlight||app.hidden)return;
  const controller=new AbortController(),flight={ticker,controller,timer:null};
  dpValFlight=flight;
  const active=()=>dpValFlight===flight&&!controller.signal.aborted&&authorized&&sameUser(activeUid)&&dpHasFinn()&&scope===JSON.stringify([activeUid,dpCredentialGeneration])&&marketContext?.ticker===ticker&&val('paTarget').toUpperCase()===ticker;
- // Selection completes first, so fundamentals never delay quote/history or chart loading.
+ // Debounce rapid selections, but let the accepted ticker load alongside slow history.
  flight.timer=setTimeout(async()=>{
   if(!active()||app.hidden){if(dpValFlight===flight)dpValFlight=null;return;}
   let data=null,ttl=300000,status;
@@ -486,7 +487,15 @@ function paintOverview(t,q){
   q={price:row.price,previousClose:row.prevClose,source:row.source,asOf:new Date(row.updatedAt).toISOString(),watchRow:true};
  }
  const stamp=Date.parse(q?.asOf);
- if(!d||!q||!Number.isFinite(q.price)||q.price<=0||!Number.isFinite(stamp))return;if(row||stamp>=(overviewTimes[t]||0)){overviewTimes[t]=stamp;overviewQuotes[t]=row?q:{...q,previousClose:q.previousClose>0?q.previousClose:old?.previousClose};}else if(q.previousClose>0&&old){overviewQuotes[t]={...old,previousClose:q.previousClose};}q=overviewQuotes[t];if(!q)return;const price=d.querySelector('strong');dpSetUI(price,'textContent',row?fmtPrice(q.price):money(q.price));dpAnimateQuote(price,t,q.price,Date.parse(q.asOf),Date.now()-Date.parse(q.asOf)<60000);const sm=d.querySelector('.v902-change'),change=row?row.pct:q.previousClose>0?100*(q.price/q.previousClose-1):NaN;dpSetUI(sm,'textContent',Number.isFinite(change)?(change>=0?'+':'')+change.toFixed(2)+'%'+(t.endsWith('/USD')?' · ~24h':' · Day'):t.endsWith('/USD')?'':'Change unavailable');dpSetUI(sm,'hidden',t.endsWith('/USD')&&!Number.isFinite(change));dpSetUI(sm,'className','v902-change '+(Number.isFinite(change)?change>=0?'pro-pos':'pro-neg':''));const meta=d.querySelector('.dp-quote-meta');dpSetUI(meta,'textContent',(Number.isFinite(Date.parse(q.asOf))?dpStockStamp.format(new Date(q.asOf)):'Invalid Date')+(Date.now()-Date.parse(q.asOf)>120000?' · Last reported':''));dpSetUI(meta,'title',quoteText(q));dpSetUI(d,'title',quoteText(q));d.dataset.stale=String(Date.now()-Date.parse(q.asOf)>120000);dpOverviewStamp();}
+ if(!d||!q||!Number.isFinite(q.price)||q.price<=0||!Number.isFinite(stamp))return;if(row||stamp>=(overviewTimes[t]||0)){overviewTimes[t]=stamp;overviewQuotes[t]=row?q:{...q,previousClose:q.previousClose>0?q.previousClose:old?.previousClose};}else if(q.previousClose>0&&old){overviewQuotes[t]={...old,previousClose:q.previousClose};}q=overviewQuotes[t];if(!q)return;const price=d.querySelector('strong');dpSetUI(price,'textContent',row?fmtPrice(q.price):money(q.price));dpAnimateQuote(price,t,q.price,Date.parse(q.asOf),Date.now()-Date.parse(q.asOf)<60000);const sm=d.querySelector('.v902-change'),change=row?row.pct:q.previousClose>0?100*(q.price/q.previousClose-1):NaN;dpSetUI(sm,'textContent',Number.isFinite(change)?(change>=0?'+':'')+change.toFixed(2)+'%'+(t.endsWith('/USD')?' · ~24h':' · Day'):t.endsWith('/USD')?'':'Change unavailable');dpSetUI(sm,'hidden',t.endsWith('/USD')&&!Number.isFinite(change));dpSetUI(sm,'className','v902-change '+(Number.isFinite(change)?change>=0?'pro-pos':'pro-neg':''));const meta=d.querySelector('.dp-quote-meta');
+ const time=Date.parse(q.asOf),stale=Date.now()-time>120000;
+ const label=Number.isFinite(time)?dpStockStamp.format(time):'Invalid Date';
+ const title=quoteText(q,label);
+ dpSetUI(meta,'textContent',label+(stale?' · Last reported':''));
+ dpSetUI(meta,'title',title);dpSetUI(d,'title',title);
+ if(d.dataset.stale!==String(stale))d.dataset.stale=String(stale);
+ dpOverviewStamp();
+}
 async function refreshOverview(manual=false){if(!dpHasFinn()){if(manual)toast('Connect Finnhub in API settings.');return;}if(!authorized||document.hidden||app.hidden)return;if(overviewCredential!==dpCredentialGeneration){clearOverview();overviewCredential=dpCredentialGeneration;}if(manual)refreshQuotes(true);for(const [t] of overviewSymbols){const q=t.endsWith('/USD')?quotes[t]:dpSharedQuote(t);if(q||!t.includes('/'))paintOverview(t,q);}await finnCrypto(manual);}
 
 document.addEventListener('dpTradeInvalidated',e=>{const t=e.detail;if(marketContext?.ticker===t){marketContext={...marketContext,quote:null};renderWorkspace();}const i=overviewSymbols.findIndex(x=>x[0]===t);if(i>=0){delete overviewQuotes[t];dpOverviewStamp();const d=$('dpOverview').children[i];if(d){d.querySelector('strong').textContent='—';d.querySelector('.v902-change').hidden=false;d.querySelector('.v902-change').textContent='Awaiting fresh trade';d.querySelector('.dp-quote-meta').textContent='';d.removeAttribute('title');d.dataset.stale='false';}}});

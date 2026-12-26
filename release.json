@@ -1,7 +1,8 @@
 {
-  "version": "20261224.212054.813",
+  "version": "20261226.025045.446",
   "notes": [
-    "Open Positions stock rows now highlight on hover and keyboard focus, with a subtle outline when expanded."
+    "Load P/E, market cap and earnings sooner while charts load.",
+    "Reduce repeated work during live market updates."
   ],
-  "fingerprint": "ce398d8e8ca0a132bea2d8358d92d50780443f1a10f3d8ceb87a7b056b6ee38d"
+  "fingerprint": "95e55a8b216ee490a1e2da947701894f2df838e015784d5288700e1ba576ec44"
 }

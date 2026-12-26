@@ -36,8 +36,8 @@ test('four compact top-header cells: valuation, both ranges, then combined price
  const css=fs.readFileSync('assets/css/price-chart.css','utf8');
  assert.match(css,/\.dp-pr-summary\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
-test('deferred, one selected-symbol request; cache reuse on price changes',async()=>{
- const f=fixture();f.api.setBusy(true);f.select('AAA');f.flush();assert.equal(f.requests.length,0);
+test('overlaps pending history, one selected-symbol request; cache reuse on price changes',async()=>{
+ const f=fixture();f.api.setBusy(true);f.select('AAA');assert.equal(f.requests.length,0);f.flush();assert.equal(f.requests.length,1);
  f.api.setBusy(false);f.select('AAA');f.select('AAA');assert.equal(f.el('dpValCap').textContent,'Loading…');f.flush();
  assert.equal(f.requests.length,1);assert.equal(f.requests[0].path,'finn-valuation');assert.deepEqual(f.requests[0].data,{target:'AAA'});
  f.requests[0].resolve(data());await tick();assert.equal(f.el('dpValCap').textContent,'$3.47T');assert.equal(f.el('dpValTrailing').textContent,'32.5×');
