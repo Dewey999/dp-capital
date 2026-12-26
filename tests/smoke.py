@@ -129,6 +129,18 @@ with sync_playwright() as pw:
  page.locator('#dpPcCanvas').hover(position={'x':84,'y':(box['height']-22)*.9})
  page.locator('#dpPcHoverVolume').wait_for(state='visible')
  assert page.locator('#dpPcHoverVolume').text_content()=='Volume: 1,000'
+ # Beyond the six mock bars, only the horizontal price guide should remain.
+ for mode in ('Candles','Line'):
+    page.locator('[data-pc-type]',has_text=mode).click()
+    for horizontal,fraction in ((.75,.3),(.75,.5),(.99,.3),(.99,.5)):
+       page.locator('#dpPcCanvas').hover(position={'x':box['width']*horizontal,'y':box['height']*fraction})
+       page.wait_for_function('''first=>{
+         const tag=document.querySelector('#dpPcHoverPrice');
+         return !tag.hidden && (tag.textContent===first.value)===first.same;
+       }''',arg={'value':first,'same':fraction==.3})
+       assert readout.is_hidden() and page.locator('#dpPcHoverTime').is_hidden()
+       assert page.locator('#dpPcHoverVolume').is_hidden()
+ page.locator('#dpPcType').click()
  page.locator('#dpPcType').hover()
  page.locator('#dpPcHoverPrice').wait_for(state='hidden')
  assert page.locator('#dpPcHoverVolume').is_hidden()

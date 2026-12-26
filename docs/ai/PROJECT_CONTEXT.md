@@ -175,3 +175,6 @@ Prefer five-minute bars for the latest exchange session. Outside regular hours, 
 
 ## Price axis v28
 All periods aim for five rounded labels with a maximum of six and 18px minimum separation. Fractional intervals retain uniform decimal places across the grid. Crosshair, quote precision and price bounds are unchanged.
+
+## Price guide v29
+The horizontal guide uses the pointer height across the full price canvas, including gaps and the right axis. Only real chart slots show bar details and a timestamp. The volume pane remains separate.

@@ -1,7 +1,7 @@
 {
-  "version": "20261226.175704.858",
+  "version": "20261226.180351.789",
   "notes": [
-    "Chart price labels use more consistent spacing and decimal precision across symbols."
+    "Inspect price levels across the entire plot, including past the last candle or line point."
   ],
-  "fingerprint": "dd1ec6cf5b1c8559048466ceed157f877f86ebcc3aafad4ea79dd33fb5df2166"
+  "fingerprint": "0a90530e9188af16c9f8f4a2e474ce994c21020221fed132a666674ee679b842"
 }
