@@ -41,11 +41,26 @@ with sync_playwright() as pw:
         card=rows.first
         summary=card.locator('summary')
         summary.scroll_into_view_if_needed()
+        def unchanged_geometry():
+            # Compare with the pre-fix summary box while retaining all other current styles.
+            return card.evaluate("""e=>{
+              const summary=e.querySelector('summary');
+              const nodes=[e,...e.querySelectorAll('.ticker,.badge,.position-status,.position-chevron,.position-meta,.position-fields,.position-record-actions')];
+              const rects=()=>{const b=e.getBoundingClientRect();return nodes.map(n=>{const r=n.getBoundingClientRect();return [r.x-b.x,r.y-b.y,r.width,r.height]})};
+              const actual=rects();
+              const prior=summary.getAttribute('style');
+              summary.style.setProperty('margin','0','important');
+              summary.style.setProperty('padding','0','important');
+              const baseline=rects();
+              if(prior===null)summary.removeAttribute('style');else summary.setAttribute('style',prior);
+              return JSON.stringify(actual)===JSON.stringify(baseline);
+            }""")
         def style(el): return el.evaluate("(e)=>{const s=getComputedStyle(e);return [s.backgroundImage,s.borderTopColor,s.color]}")
         for mode in ['light','dark','system']:
             page.emulate_media(color_scheme='dark' if mode=='system' else 'light')
             page.evaluate('(m)=>applyMode(m)',mode)
             page.mouse.move(0,0)
+            assert unchanged_geometry(), (width,mode,'collapsed geometry changed')
             before=style(card)
             other=style(rows.nth(1))
             size=card.bounding_box()
@@ -56,11 +71,39 @@ with sync_playwright() as pw:
             assert card.bounding_box()==size, (width,mode,'geometry changed')
             page.mouse.move(0,0)
             assert style(card)==before
-            summary.click()
+            # The padded corners of a collapsed stock row must be clickable, not just the label.
+            summary.scroll_into_view_if_needed()
+            b=card.bounding_box()
+            page.mouse.click(b['x']+4,b['y']+4)
             assert card.get_attribute('open') is not None
             page.mouse.move(0,0)
             assert style(card)[1]!=before[1]
             assert card.locator('.position-fields').is_visible()
+            assert unchanged_geometry(), (width,mode,'expanded geometry changed')
+            # Check representative points across the entire expanded header, including the lower gap.
+            summary.scroll_into_view_if_needed()
+            for fx,fy in [(0.02,0.08),(0.5,0.08),(0.98,0.08),(0.02,0.5),(0.98,0.5),
+                          (0.02,0.92),(0.5,0.92),(0.98,0.92)]:
+                r=summary.bounding_box()
+                x,y=r['x']+r['width']*fx,r['y']+r['height']*fy
+                page.mouse.move(x,y)
+                assert summary.evaluate("(e)=>e.matches(':hover')"), (width,mode,fx,fy)
+                assert style(card)[0]!='none', (width,mode,fx,fy)
+                page.mouse.click(x,y)
+                assert card.get_attribute('open') is None, (width,mode,fx,fy)
+                summary.click()
+                assert card.get_attribute('open') is not None
+            # Detail text stays outside the collapse target; action buttons retain their own behavior.
+            meta=card.locator('.position-meta')
+            meta.hover()
+            assert style(card)[0]=='none'
+            meta.click()
+            assert card.get_attribute('open') is not None
+            card.locator('.oj-close-btn').click()
+            assert card.locator('.position-close-form').is_visible()
+            assert card.get_attribute('open') is not None
+            card.get_by_role('button',name='Cancel',exact=True).click()
+            assert not card.locator('.position-close-form').is_visible()
             summary.click()
             assert card.get_attribute('open') is None
             page.keyboard.press('Tab')
