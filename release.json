@@ -1,7 +1,7 @@
 {
-  "version": "20261226.025651.788",
+  "version": "20261226.030616.090",
   "notes": [
-    "Load the existing Firebase scripts directly from DP Capital to reduce startup connection delays."
+    "Reserve quote capacity for earnings and valuation and retry selected stock details automatically."
   ],
-  "fingerprint": "b796d2a55d916c1c43640691ec93c67e49135de6684978dfe2fdcabeb253a85f"
+  "fingerprint": "852d82bc071b209c22e268c9073024f1804852b2aa8c30fb8b334ec1a9dfc59e"
 }
