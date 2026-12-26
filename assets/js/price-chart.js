@@ -96,27 +96,28 @@ function priceTicks(lo,hi,height){
  // labels; keep their text clear and choose natural decimal intervals.
  const spacing=TAG_H,target=Math.max(1,Math.min(5,Math.floor(height/spacing)+1));
  const raw=span/Math.max(1,target-1),exponent=Math.floor(Math.log10(raw)),unit=10**exponent;
- const factors=[.1,.2,.25,.5,1,2,2.5,5,10,20];
+ // Fill gaps between conventional steps when they leave the grid sparse.
+ const factors=[.1,.2,.25,.5,.75,1,1.5,2,2.5,3,4,5,7.5,10,15,20];
  let best=null;
  for(const factor of factors){
   const step=factor*unit;
   if(!Number.isFinite(step)||step<=0)continue;
   const first=Math.ceil(Math.max(0,lo)/step-1e-10),last=Math.floor(hi/step+1e-10);
   const count=last-first+1;
-  if(count<1||count>13||(count>1&&height*(step/span)<spacing))continue;
+  if(count<1||count>6||(count>1&&height*(step/span)<spacing))continue;
   const distance=Math.abs(count-target),intervalDistance=Math.abs(Math.log(step/raw));
   if(!best||distance<best.distance||(distance===best.distance&&intervalDistance<best.intervalDistance))
    best={factor,step,distance,intervalDistance};
  }
  if(!best)return [];
  const {factor,step}=best;
- const decimals=factor===.25?2:factor<1||factor===2.5?1:factor>=10?-1:0;
+ const decimals=(String(factor).split('.')[1]?.length??0)-(factor%10===0?1:0);
  const digits=Math.max(0,Math.min(100,-exponent+decimals));
  const first=Math.ceil(Math.max(0,lo)/step-1e-10),last=Math.floor(hi/step+1e-10),ticks=[];
  for(let i=0;i<14&&first+i<=last;i++){
   const price=Number(((first+i)*step).toFixed(digits));
   if(price<lo||price>hi||ticks.at(-1)?.price===price)continue;
-  const label='$'+price.toFixed(digits).replace(/(\.\d*?[1-9])0+$|\.0+$/,'$1');
+  const label='$'+price.toFixed(digits);
   ticks.push({price,label});
  }
  return ticks.reverse();

@@ -172,3 +172,6 @@ Serve the existing Firebase 10.14.1 compat files from assets/vendor/firebase/10.
 
 ## Closed-market 1D chart (build 20261226.174827.868)
 Prefer five-minute bars for the latest exchange session. Outside regular hours, if those bars are unavailable, request week-v1 and display only the last completed session with a 30m label. Keep opening quote behavior and current-day statistics separate.
+
+## Price axis v28
+All periods aim for five rounded labels with a maximum of six and 18px minimum separation. Fractional intervals retain uniform decimal places across the grid. Crosshair, quote precision and price bounds are unchanged.

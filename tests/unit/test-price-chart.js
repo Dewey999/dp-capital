@@ -126,10 +126,10 @@ const {priceTicks}=require('../../assets/js/price-chart.js');
 test('rounded grid prices use natural steps without changing chart bounds or exact price tags',()=>{
  const labels=(lo,hi,h)=>priceTicks(lo,hi,h).map(t=>t.label);
  assert.deepEqual(labels(335.78,438.32,270),['$420','$400','$380','$360','$340']);
- assert.deepEqual(labels(99.6,100.6,180),['$100.5','$100.25','$100','$99.75']);
- assert.deepEqual(labels(.075,.133,180),['$0.13','$0.12','$0.11','$0.1','$0.09','$0.08']);
- assert.deepEqual(labels(10,10.04,180),['$10.04','$10.03','$10.02','$10.01','$10']);
- assert.deepEqual(labels(100,110,180),['$110','$107.5','$105','$102.5','$100']);
+ assert.deepEqual(labels(99.6,100.6,180),['$100.50','$100.25','$100.00','$99.75']);
+ assert.deepEqual(labels(.075,.133,180),['$0.120','$0.105','$0.090','$0.075']);
+ assert.deepEqual(labels(10,10.04,180),['$10.04','$10.03','$10.02','$10.01','$10.00']);
+ assert.deepEqual(labels(100,110,180),['$110.0','$107.5','$105.0','$102.5','$100.0']);
  assert.equal(axisPrice(100.123),'$100.12');
 });
 test('price ticks are unique, bounded, evenly spaced and adapt to height',()=>{
@@ -212,4 +212,13 @@ test('1D prefers five-minute bars and never substitutes yesterday during regular
  const read=time=>loadSession(client,exchange,{},'',()=>Date.parse(time));
  assert.equal((await read('2026-12-13T15:00Z')).day,date);
  assert.equal(await read('2026-12-14T15:00Z'),null);
+});
+
+test('intraday axes keep comparable density and uniform precision across symbols',()=>{
+ for(const [lo,hi] of [[392.6,399.9],[154.4,158.4],[139.7,143.9],[272.9,275.8]]){
+  const ticks=priceTicks(lo,hi,160);
+  assert.ok(ticks.length>=4&&ticks.length<=6);
+  assert.equal(new Set(ticks.map(t=>t.label.split('.')[1]?.length??0)).size,1);
+ }
+ assert.equal(priceTicks(392.6,399.9,160).length,5);
 });
