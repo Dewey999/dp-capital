@@ -994,7 +994,37 @@ function renderSuggestions(rows) {
   suggestions.replaceChildren(fragment);
   $('paTarget').setAttribute('aria-expanded',String(rows.length>0));
 }
-$('paTarget').addEventListener('input',()=>{closeSuggestions();const q=val('paTarget');if(!q||!dpHasFinn()||!authorized)return;const local=v103CachedSearch(q);if(local.rows.length)renderSuggestions(local.rows);if(local.exact){if(!local.rows.length)txt('paMarketStatus','No matching stocks.');return;}const seq=suggestSeq;suggestTimer=setTimeout(async()=>{const controller=new AbortController();suggestAbort=controller;try{const rows=await v103RemoteSearch(q,controller.signal);if(seq!==suggestSeq||q!==val('paTarget'))return;renderSuggestions(rows);if(!rows.length)txt('paMarketStatus','No matching stocks.')}catch(e){if(seq===suggestSeq&&!controller.signal.aborted)txt('paMarketStatus',local.rows.length?'Local search results · provider unavailable':e.message)}},150);});
+function dpSuggestStock(){
+ closeSuggestions();
+ const q=val('paTarget');
+ if(!q||!dpHasFinn()||!authorized)return;
+ const local=v103CachedSearch(q);
+ if(local.rows.length)renderSuggestions(local.rows);
+ if(local.exact){if(!local.rows.length)txt('paMarketStatus','No matching stocks.');return;}
+ const seq=suggestSeq,scope=v103SearchScope();
+ const current=()=>seq===suggestSeq&&q===val('paTarget')&&scope===v103SearchScope()&&authorized&&dpHasFinn();
+ const lookup=async attempt=>{
+  if(!current())return;
+  const controller=suggestAbort=new AbortController();
+  try{
+   const rows=await v103RemoteSearch(q,controller.signal);
+   if(!current()||controller.signal.aborted)return;
+   renderSuggestions(rows);
+   if(!rows.length||attempt)txt('paMarketStatus',rows.length?'':'No matching stocks.');
+  }catch(e){
+   if(!current()||controller.signal.aborted)return;
+   const limited=e.httpStatus===429||/budget reached|rate.limit|too many requests|quota/i.test(e.message);
+   if(limited&&attempt<2){
+    const delay=e.retryAfterMs||(attempt?60000:15000);
+    const hint=validTicker(q.toUpperCase())?' · Enter to select ticker':'';
+    txt('paMarketStatus','Search limited · retry in '+Math.ceil(delay/1000)+'s'+hint);
+    suggestTimer=setTimeout(()=>lookup(attempt+1),delay);
+   }else txt('paMarketStatus',local.rows.length?'Local search results · provider unavailable':e.message);
+  }
+ };
+ suggestTimer=setTimeout(()=>lookup(0),150);
+}
+$('paTarget').addEventListener('input',dpSuggestStock);
 $('paTarget').addEventListener('keydown',e=>{if(e.key==='Escape'){closeSuggestions();return}if((e.key==='ArrowDown'||e.key==='ArrowUp')&&suggestRows.length){e.preventDefault();suggestions.children[suggestIndex]?.setAttribute('aria-selected','false');suggestIndex=(suggestIndex+(e.key==='ArrowDown'?1:-1)+suggestRows.length)%suggestRows.length;suggestions.children[suggestIndex].setAttribute('aria-selected','true');$('paTarget').setAttribute('aria-activedescendant','dpSuggestion'+suggestIndex);$('dpSuggestion'+suggestIndex).scrollIntoView({block:'nearest'});}if(e.key==='Enter'){e.preventDefault();if(suggestIndex>=0)chooseSuggestion(suggestRows[suggestIndex]);else if(suggestRows.length&&suggestRows[0].ticker===val('paTarget').toUpperCase())chooseSuggestion(suggestRows[0]);else{closeSuggestions();requestSelectedStock()}}});$('dpSearchClear').onclick=()=>{$('paTarget').value='';delete $('paTarget').dataset.resolved;$('paTarget').dispatchEvent(new Event('input'));$('paTarget').focus()};document.addEventListener('pointerdown',e=>{if(!e.target.closest('.v902-search,#paCandidates'))closeSuggestions()});
 
 document.addEventListener('dpDashboardVisibility',()=>{if(!authorized){dpResetDaily();dpValidationView=null;dpAnalysisStop();++vaultEpoch;resetOptions();closeSuggestions();marketContext=null;bars=[];historyTicker='';dataLabel='';++quoteSeq;$('paTarget').value='';delete $('paTarget').dataset.resolved;$('dpRemember').checked=false;setAlpaca('off','Alpaca disconnected');renderWorkspace();}});
