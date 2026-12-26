@@ -1,7 +1,7 @@
 {
-  "version": "20261226.034312.371",
+  "version": "20261226.154836.983",
   "notes": [
-    "Resume active ticker suggestions automatically after server throttling."
+    "Open Positions: the entire stock header responds consistently to hover and click."
   ],
-  "fingerprint": "44daa73fc3d8a5e11af9c095da59de8ad7e172d8991e26c77cb20b847e227da7"
+  "fingerprint": "66543728e9fbece52785313e5fe0e44382b46279f0e46503a6d6ba3f35e79003"
 }
