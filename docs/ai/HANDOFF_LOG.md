@@ -460,3 +460,6 @@ Baseline `39e07ec0c3106488fcebf6994d4cec1ec78a073a`. Owner clarified that the en
 
 ## 2026-12-26 — Closed-market 1D chart
 Baseline and rollback 2ab1aeb. Added a calendar-checked 30-minute fallback for missing five-minute bars outside regular hours. Ran node --test tests/unit/*chart* tests/unit/*intraday* (32 passed). Owner approved production deployment of build 20261226.174827.868. Authenticated provider verification pending.
+
+## 2026-12-26 — Price axis v28
+Baseline and rollback 195fa1e. Added rounded intervals and uniform grid precision. Updated synthetic canvas traces for the changed labels while preserving interaction assertions. All 230 unit tests, Chromium mock smoke, engine and release checks passed. Pending production approval.

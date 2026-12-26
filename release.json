@@ -1,7 +1,7 @@
 {
-  "version": "20261226.174827.868",
+  "version": "20261226.175704.858",
   "notes": [
-    "1D keeps the last trading session visible overnight, on weekends and on holidays, using labeled 30-minute bars when five-minute data is unavailable."
+    "Chart price labels use more consistent spacing and decimal precision across symbols."
   ],
-  "fingerprint": "b4f879931366f9698da7892382d32a8fef9e57ee488bf99d468cb28366976ccb"
+  "fingerprint": "dd1ec6cf5b1c8559048466ceed157f877f86ebcc3aafad4ea79dd33fb5df2166"
 }

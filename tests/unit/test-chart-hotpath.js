@@ -12,19 +12,19 @@ test('display-only chart hot-path preserves the exact generated canvas trace acr
  assert.equal(groups['live-sparse-and-developing'].draws,242);
  assert.equal(groups['weekly-provider-and-hover'].providerCalls,1);
  assert.equal(groups['weekly-provider-and-hover'].viewSlices,1);
- // Compared to cfd94a8 / ad7d0f2 / 98d73c4 when recorded. These hashes
+ // Updated for uniform axis precision and spacing (chart v28). These hashes
  // are deterministic synthetic canvas operations and visible element state,
  // not physical screenshots; preserve semantic checks if appearance changes.
  const references={
-   'daily-first':'7d0155961c1ad5be49aa016c3b96bd301c4e4c29b28edacf7763c4dfa5288279',
-   'historical-hover':'0232973de17cd328b128560b633c48dd60b6bccd198ad0cee8475742a98e79eb',
-   'historical-fresh-worker-snapshots':'a42ebb0212957ca87c572f1ed2e9c550bc32fa901b50923f54d7f9364b16113c',
-   'geometry-zoom-and-pan':'c2282042a5fa96c3478ec6d993b42d5f879d96e4237eaf5f12dc48d452eaab26',
-   'historical-change-view':'6860e88e4afce2a6989e9f813ff0d8ced010ae4f28aa9aa9742a435aa33ab21c',
-   'live-sparse-and-developing':'05ad2d2effc90f985de3ef74d889e1b938590d3102c88115432489aaf7d8d3a3',
-   'weekly-provider-and-hover':'7a6afe39906bcde8bfcc2fb70cabf14210de7bca326a239fd9632b3cd32e9131',
-   'weekly-exceptional-quote-flag':'408d8ea07e7f54bf98e44d47ace43b1e30dd876c66a730dd1d385997a92176ba',
-   'invalidations':'2e2a86e8511fe38ec4db9b0f48c33cd6322e4a1b10d49b97249426a7e8aa588c',
+   'daily-first':'179ed465f3b9294fc72dc078e50cccc1efe9bd936724412a740d5451f183f9d5',
+   'historical-hover':'fc1a3740018bd519fd8b14a72e836888a36282a2bb220074d8f2f6d934522a38',
+   'historical-fresh-worker-snapshots':'7ccaf626c68103cc277570fd09273e280534601d3a6a3f61974e5098fac6f3a5',
+   'geometry-zoom-and-pan':'88a221b8bbd5e0679a9b82053e07ef562c55d77482018fdbbeb1e797507937bb',
+   'historical-change-view':'808631041e309a35da1c4155e0a0feee7c2dd50831805d5f09bfa33fd38b599c',
+   'live-sparse-and-developing':'12757302a543ffae2a7a7793162b012347662216ad6c0914c1c3be4dcfeaa772',
+   'weekly-provider-and-hover':'02879a721bb076f01636a2f98e51df5dd89ca3ede7cd2b693a7b744ce5630462',
+   'weekly-exceptional-quote-flag':'2ea464e36d58631e3167560908891c43b38c13f45c6b642966a76243765651b7',
+   'invalidations':'727ae847e6a9da7920082544a9132735b3a945b6af020857a3dea090a4b0be99',
  };
  assert.deepEqual(states,references);
 });
