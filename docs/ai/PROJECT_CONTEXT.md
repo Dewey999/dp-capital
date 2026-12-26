@@ -163,3 +163,6 @@ Software Update displays the UTC build date and retains the full ID for hover an
 
 ## Selected stock recovery update (2026-12-24)
 Transient failures retry after 15 seconds and again after a further minute. Rate limits and partial valuations wait a minute per retry. Further failures back off for five minutes. Keep partial values within their original five-minute window.
+
+### Selected stock header performance (2026-12-26)
+Cold valuation and upcoming earnings lookups debounce for 150 ms. History and quote requests start first, but valuation no longer waits for history completion. Keep the independent symbol, user, credential, retry and expiry guards. Run tests/benchmark_selection.py against a baseline worktree with --traffic to check all three header values alongside chart and watchlist updates.
