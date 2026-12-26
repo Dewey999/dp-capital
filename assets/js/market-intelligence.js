@@ -296,7 +296,7 @@ function dpUpcomingFor(ticker){
   entry.status='ready';entry.at=Date.now();return entry.event;
  }).catch(err=>{
   entry.status='error';entry.at=Date.now();
-  // The visible workspace checks this cache every 15 seconds. Never poll an idle symbol.
+  // Only the selected header schedules a retry.
   const status=/Provider HTTP 429|rate.limit|too many requests/i.test(err?.message||'')?429:err?.httpStatus;
   const temporary=!status||status===408||status>=500;
   entry.failures=old?.status==='error'&&old.retryMs<300000?old.failures+1:1;
@@ -335,7 +335,16 @@ function dpRenderHeaderEarnings(ticker,settled=false){
   if(host._earnKey!==key||!sameUser(activeUid)||dpUpcomingKey(ticker)!==key||val('paTarget').toUpperCase()!==ticker||host.hidden)return;
   const e=entry.event;
   if(entry.status==='loading')show('—','Checking date…');
-  else if(entry.status==='error')show('Date unavailable',entry.retryMs>=300000?'Lookup failed':entry.limited?'Rate limited · retry pending':'Retry pending');
+  else if(entry.status==='error'){
+   const delay=Math.max(0,entry.at+entry.retryMs-Date.now());
+   const retry='Retry in '+Math.ceil(delay/1000)+'s';
+   show('Date unavailable',entry.retryMs>=300000?'Lookup failed':entry.limited?'Rate limited · '+retry:retry);
+   if(entry.retryMs<300000)host._earnTimer=setTimeout(()=>{
+    host._earnTimer=null;
+    if(host._earnKey===key&&host._earnEntry===entry&&!host.hidden&&!app.hidden&&!document.hidden&&
+       val('paTarget').toUpperCase()===ticker&&dpUpcomingKey(ticker)===key)dpRenderHeaderEarnings(ticker,true);
+   },delay);
+  }
   else if(!e)show('Date unavailable','No date reported in next 90 days');
   else{const days=(Date.parse(e.date)-Date.parse(v909NYDay()))/86400000,parts=[days===0?'Today':days+' days',earnTiming[e.hour]].filter(Boolean);show(earnDate(e.date),[...parts,'Estimated'].join(' · '),[...parts,'Finnhub estimate'].join(' · '));}
  };
@@ -383,6 +392,9 @@ function dpValVisible(entry,now){
  const age=now-entry.at;
  return age>=0&&age<(entry.visibleMs??entry.ttl)?entry.data:null;
 }
+function dpValRetryLabel(entry,now){
+ return 'Retry in '+Math.ceil((entry.at+entry.ttl-now)/1000)+'s';
+}
 function dpRenderValuation(ticker){
  const host=$('dpValuation');if(!host)return;
  const scope=authorized&&sameUser(activeUid)&&dpHasFinn()?JSON.stringify([activeUid,dpCredentialGeneration]):'';
@@ -393,7 +405,7 @@ function dpRenderValuation(ticker){
  }
  if(dpValFlight&&dpValFlight.ticker!==ticker)dpValCancel();
  const old=dpValCache.get(ticker),now=Date.now();
- if(old&&now>=old.at&&now-old.at<old.ttl){dpValPaint(dpValVisible(old,now),old.state);return;}
+ if(old&&now>=old.at&&now-old.at<old.ttl){dpValPaint(dpValVisible(old,now),old.retry?dpValRetryLabel(old,now):old.state);return;}
  const retry=old?.retry && now>=old.at;
  dpValPaint(old?dpValVisible(old,now):null,'Loading…');
  if(dpValFlight||app.hidden)return;
@@ -427,14 +439,14 @@ function dpRenderValuation(ticker){
   }
   if(failed)ttl=schedule?Math.min(visibleMs,temporary&&failures===1?15000:60000):visibleMs;
   dpValFlight=null;dpValCache.delete(ticker);
-  const state=schedule?'Pending':failed?'Unavailable':'N/A';
+  const state=failed?'Unavailable':'N/A';
   const entry={data,ttl,at,visibleMs,failures,state,retry:schedule};
   dpValCache.set(ticker,entry);
   if(schedule)setTimeout(()=>{
    if(dpValCache.get(ticker)===entry&&marketContext?.ticker===ticker&&val('paTarget').toUpperCase()===ticker)dpRenderValuation(ticker);
   },ttl);
   while(dpValCache.size>32)dpValCache.delete(dpValCache.keys().next().value);
-  dpValPaint(data,state);
+  dpValPaint(data,schedule?dpValRetryLabel(entry,at):state);
   if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();
  },150);
 }

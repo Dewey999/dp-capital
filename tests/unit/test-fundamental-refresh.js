@@ -118,3 +118,34 @@ test('rapid header changes fetch only settled symbols and reuse in-flight and ca
  api.select('CCC');api.change();await fire();assert.equal(jobs.length,2);
  api.select('DDD');api.select('');await fire();assert.equal(jobs.length,2);
 });
+test('selected earnings retry without a workspace refresh and cancel on switch',async()=>{
+ const nodes={},timers=new Map(),calls=[];let now=1000;
+ const select=new Function('$','Date','setTimeout','clearTimeout','dpMarket',`
+ let activeUid='one',dpCredentialGeneration=0,authorized=true,dpUpcomingReady=true,dpUpcomingCache,selected;
+ const app={},document={},sameUser=()=>true,dpHasFinn=()=>true,v909NYDay=()=>'2026-12-21',fiReady=false,
+ val=()=>selected,txt=(id,v)=>$(id).textContent=v,earnDate=d=>d,earnTiming={};
+ ${block('function dpUpcomingKey(','function dpHighlightSelectedTicker(')}
+ return t=>{selected=t;dpRenderHeaderEarnings(t)};
+ `)(id=>nodes[id]??={dataset:{}},class extends Date{static now(){return now}},
+ (fn,ms)=>{timers.set(fn,ms);return fn},fn=>timers.delete(fn),async(path,data)=>{
+ calls.push(data.target);
+ if(calls.length!==2)throw {httpStatus:429};
+ return {...data,ticker:data.target,events:[{date:'2027-01-05'}]};
+ });
+ async function fire(ms){
+  assert.equal(timers.size,1);const [[fn,delay]]=timers;assert.equal(delay,ms);
+  timers.delete(fn);now+=delay;fn();await flush();
+ }
+ select('SOFI');await fire(150);await fire(60000);
+ assert.equal(nodes.dpHeaderEarnDate.textContent,'2027-01-05');
+ select('COIN');await fire(150);select('NVDA');await fire(150);
+ assert.deepEqual(calls,['SOFI','SOFI','COIN','NVDA']);
+});
+test('earnings and valuation reserve background quote capacity for one minute',()=>{
+ const journal=fs.readFileSync('assets/js/journal.js','utf8');
+ const reserve=new Function('path','signal','current','v106PollSpend','Date',
+ journal.slice(journal.indexOf('// Reserve room in background'),journal.indexOf('// A shared token lookup'))+'return v106PollSpend');
+ let spend=[0,59000];
+ for(const path of ['finn-earnings','finn-valuation','finn-quotes'])spend=reserve(path,null,()=>true,spend,{now:()=>60000});
+ assert.deepEqual(spend,[59000,60000,60000,60000,60000]);
+});
