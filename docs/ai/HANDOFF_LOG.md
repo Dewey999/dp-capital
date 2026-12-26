@@ -463,3 +463,6 @@ Baseline and rollback 2ab1aeb. Added a calendar-checked 30-minute fallback for m
 
 ## 2026-12-26 — Price axis v28
 Baseline and rollback 195fa1e. Added rounded intervals and uniform grid precision. Updated synthetic canvas traces for the changed labels while preserving interaction assertions. All 230 unit tests, Chromium mock smoke, engine and release checks passed. Pending production approval.
+
+## 2026-12-26 — Full-width price guide
+Baseline and rollback ed5e265. Price inspection now works independently of bar selection. All 230 unit tests, engine and release checks and Chromium mock smoke passed, including Line and Candles at 75% and 99% width. Production approval pending.
