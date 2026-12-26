@@ -203,3 +203,23 @@ test('a healthy cached relay can serve a watchlist and six searches while quote 
   assert.ok(h.used()<=42);
  }
 });
+test('server search budget retries only the active query and clears the retry status',async()=>{
+ const make=new Function('env',`
+ const {setTimeout,v103RemoteSearch,txt,renderSuggestions}=env;
+ let suggestSeq=0,suggestTimer,suggestAbort,authorized=true,scope='a';
+ const closeSuggestions=()=>{suggestSeq++;suggestAbort?.abort()},v103SearchScope=()=>scope,
+ val=()=>'ABC',validTicker=()=>true,dpHasFinn=()=>true,v103CachedSearch=()=>({rows:[]});
+ ${block('function dpSuggestStock()',"$('paTarget').addEventListener('input',dpSuggestStock)")}
+ return {start:dpSuggestStock,cancel:closeSuggestions,rotate(){scope='b'}};
+ `);
+ for(const mode of ['retry','cancel','rotate']){
+  const queue=[];let calls=0,status,found;
+  const h=make({setTimeout:(fn,delay)=>queue.push({fn,delay}),txt:(_,v)=>status=v,renderSuggestions:r=>found=r,
+   v103RemoteSearch:async()=>{if(++calls===1)throw Error('Finnhub request budget reached; retry later.');return ['ABC']}});
+  h.start();await queue.shift().fn();assert.match(status,/Enter to select/);
+  const retry=queue.shift();assert.equal(retry.delay,15000);
+  if(mode!=='retry')h[mode]();await retry.fn();
+  if(mode==='retry'){assert.deepEqual(found,['ABC']);assert.equal(status,'')}
+  else assert.equal(calls,1);
+ }
+});

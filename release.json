@@ -1,7 +1,7 @@
 {
-  "version": "20261226.033741.175",
+  "version": "20261226.034312.371",
   "notes": [
-    "Skip company reports for SPY and QQQ and reduce waits for selected stocks."
+    "Resume active ticker suggestions automatically after server throttling."
   ],
-  "fingerprint": "cdb0da3a43286271a76af3ccf93a86366dfd8f3266b89fe3b55f0d106536235f"
+  "fingerprint": "44daa73fc3d8a5e11af9c095da59de8ad7e172d8991e26c77cb20b847e227da7"
 }
