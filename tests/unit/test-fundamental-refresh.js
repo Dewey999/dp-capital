@@ -129,7 +129,9 @@ test('selected earnings retry without a workspace refresh and cancel on switch',
  `)(id=>nodes[id]??={dataset:{}},class extends Date{static now(){return now}},
  (fn,ms)=>{timers.set(fn,ms);return fn},fn=>timers.delete(fn),async(path,data)=>{
  calls.push(data.target);
- if(calls.length!==2)throw {httpStatus:429};
+ if(data.target==='AMZN'){
+  if(calls.filter(t=>t==='AMZN').length<=3)throw {httpStatus:503};
+ }else if(calls.length!==2)throw {httpStatus:429};
  return {...data,ticker:data.target,events:[{date:'2027-01-05'}]};
  });
  async function fire(ms){
@@ -140,6 +142,10 @@ test('selected earnings retry without a workspace refresh and cancel on switch',
  assert.equal(nodes.dpHeaderEarnDate.textContent,'2027-01-05');
  select('COIN');await fire(250);select('NVDA');await fire(250);
  assert.deepEqual(calls,['SOFI','SOFI','COIN','NVDA']);
+ select('AMZN');
+ for(const delay of [250,5000,60000,300000])await fire(delay);
+ assert.equal(nodes.dpHeaderEarnDate.textContent,'2027-01-05');
+ assert.equal(timers.size,0);
 });
 test('rolling Finnhub budget reserves selected capacity and expires costs in order',()=>{
  const journal=fs.readFileSync('assets/js/journal.js','utf8');

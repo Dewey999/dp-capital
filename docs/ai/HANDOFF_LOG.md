@@ -506,3 +506,6 @@ node --test tests/unit/*.js passed 238/238. Engine and release checks passed. Ch
 
 ## 2026-12-27 | Selected stock recovery follow-up
 Baseline and rollback 57434bb. Fixed foreground admission at full polling capacity and dated closed-day header statistics. Full-history node --test tests/unit/*.js passed 239 tests. Chromium smoke_stock_recovery.py and release check passed. Owner approved release. Live verification pending.
+
+## 2026-12-27 | Stock header retries
+Baseline and rollback e6c4aa3. Shared header retries after sustained outages and avoids redundant closed-day quotes. node --test tests/unit/*.js passed 241 tests, Chromium smoke_stock_recovery.py and release consistency passed. Provider logs unavailable. Pending owner release and authenticated verification.

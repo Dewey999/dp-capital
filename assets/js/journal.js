@@ -2096,6 +2096,16 @@ let dpSelectionFinnFlight=null,dpQuoteRefreshSymbols=null;
 // A failed background batch should pause polling, not unrelated selections.
 // Provider-wide rate limits still apply to every caller through quoteRetryAt.
 let pollRetryAt=0;
+// On a non-trading date a verified last-session print will not advance.
+// Keep missing prices, missing baselines and out-of-date sessions eligible.
+function dpClosedQuoteChecked(q,now){
+ const cal=globalThis.dpExchange;
+ if(!q||!(q.price>0&&q.prevClose>0)||!Number.isFinite(q.updatedAt)||q.updatedAt>now||!cal)return false;
+ const state=cal.state(now);
+ if(state.market!=='closed'||q.baselineDay!==state.day)return false;
+ const last=cal.expectedCompleted(now,1)?.[0];
+ return !!last&&cal.state(q.updatedAt).day===last;
+}
 async function refreshQuotes(force=false){
  if(!authorized||!dpHasFinn()||document.hidden||Date.now()<Math.max(pollRetryAt,quoteRetryAt))return;
  const all=dpPollingSymbols();if(!all.length)return;if(quoteRefresh)return quoteRefresh;
@@ -2110,7 +2120,7 @@ async function refreshQuotes(force=false){
  // Preallocate the shared rolling request budget before starting any parallel work.
  // The existing planner still enforces its twelve-symbol batch cap and per-symbol cooldowns.
  for(let i=0;i<3&&remaining>0;i++){
-  const candidates=all.filter(sym=>!attempted.has(sym)&&(i===0||force||!Number.isFinite(quotes[sym]?.price)));
+  const candidates=all.filter(sym=>!attempted.has(sym)&&(force||!dpClosedQuoteChecked(quotes[sym],now))&&(i===0||force||!Number.isFinite(quotes[sym]?.price)));
   const batch=DPV9.liveQuotePlan(candidates,quotes,finnPollAt,now,day,regular,remaining,force,finnSocket?.readyState===1&&finnRelayReady?finnLastTrade:null);
   if(!batch.length)break;
   batches.push(batch);remaining-=batch.length;for(const sym of batch)attempted.add(sym);

@@ -153,3 +153,18 @@ test('provider quota errors wrapped in a gateway failure still wait a minute',as
  f.requests[0].reject({httpStatus:502,message:'quota exceeded'});await tick();
  assert.equal(f.delay(),60000);
 });
+test('empty snapshots recover after a prolonged outage for each selected stock',async()=>{
+ for(const ticker of ['COIN','AMZN','HOOD','WMT']){
+  const f=fixture();f.select(ticker);f.flush();
+  for(const [i,ms] of [60000,60000,300000].entries()){
+   f.requests[i].resolve({ticker,source:'Finnhub',marketCapUsd:null,peTtm:null,retryable:true});
+   await tick();assert.equal(f.delay(),ms);
+   f.advance(ms-1);f.flush();assert.equal(f.delay(),1);
+   f.advance(1);f.flush();f.flush();
+  }
+  assert.equal(f.requests.length,4);
+  f.requests[3].resolve(data(ticker));await tick();
+  assert.equal(f.el('dpValCap').textContent,'$3.47T');
+  assert.equal(f.el('dpValTrailing').textContent,'32.5×');
+ }
+});

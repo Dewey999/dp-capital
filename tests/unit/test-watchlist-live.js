@@ -111,3 +111,11 @@ test('early repair requires trading after subscription and respects 90s cooldown
  h.advance(18000);h.rest(103);h.runtime.tick();assert.equal(count(),1);
  h.advance(72000);h.rest(104);h.runtime.tick();assert.equal(count(),2);
 });
+test('skip only verified last-session quotes on closed dates',()=>{
+ const js=read('assets/js/journal.js');
+ const checked=new Function('globalThis',section(js,'function dpClosedQuoteChecked','async function refreshQuotes')+'return dpClosedQuoteChecked')({dpExchange:require('../../assets/js/exchange-calendar.js')});
+ const now=Date.parse('2026-12-27T21:09Z'),q={updatedAt:Date.parse('2026-12-24T18:00Z'),baselineDay:'2026-12-27',price:100,prevClose:99};
+ assert.ok(checked(q,now));
+ for(const change of [{prevClose:null},{baselineDay:'2026-12-24'},{updatedAt:q.updatedAt-86400000}])assert.ok(!checked({...q,...change},now));
+ assert.ok(!checked({...q,baselineDay:'2026-12-28'},Date.parse('2026-12-28T15:00Z')));
+});

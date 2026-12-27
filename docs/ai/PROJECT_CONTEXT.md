@@ -199,3 +199,6 @@ Separate polling backoff from the shared Finnhub rate-limit deadline. Ordinary b
 
 ## Closed-session header and selected requests, 2026-12-27
 Match open, range and volume to the chart session and date prior-session bars. Clear them at the regular open. Fully reserved foreground requests respect provider cooldowns without waiting on an already full polling pool.
+
+## Stock header recovery, 2026-12-27
+After repeated temporary failures the visible selected stock retries earnings and valuation at five-minute intervals. Early valuation timers rearm. Non-trading days skip redundant automatic checks for confirmed last-session prints with a current baseline. Manual polling remains available.

@@ -1,8 +1,8 @@
 {
-  "version": "20261227.205325.748",
+  "version": "20261227.211218.317",
   "notes": [
-    "Show dated last-session statistics on closed days",
-    "Use reserved stock lookup capacity during heavy quote polling"
+    "Recover earnings, market cap and trailing P/E after longer outages",
+    "Avoid repeated checks of confirmed stock quotes on non-trading days"
   ],
-  "fingerprint": "b753420032cac5f97c3ad444a96a7f172009df0a5e8ecd93303e909070864d03"
+  "fingerprint": "59639c562c41b496251e0d13fa92b08c99ddaa3c9623af981b5636de81e4e351"
 }

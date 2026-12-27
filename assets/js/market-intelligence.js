@@ -222,6 +222,7 @@ async function retrieveMarket(target,signal){
    const sent=Date.now();
    v106PollSpend=v106PollSpend.filter(at=>sent-at<60000);
    // An old trade timestamp does not mean a closed-market REST check is old.
+   if(typeof dpClosedQuoteChecked==='function'&&dpClosedQuoteChecked(quotes[t],sent))return;
    if(q?.previousClose&&sent>=finnPollAt.get(t)&&sent-finnPollAt.get(t)<180000&&!v105Regular(sent))return;
    if(sent<quoteRetryAt||v106PollSpend.length>=42){
     const ready=Math.max(quoteRetryAt,v106PollSpend.length>=42?Math.min(...v106PollSpend)+60000:sent);
@@ -333,6 +334,7 @@ function dpUpcomingFor(ticker){
    throw err;
   }
   entry.limited=status===429;
+  entry.recoverable=temporary||entry.limited;
   entry.retryMs=entry.failures>2?300000:entry.limited?60000:
    temporary?(entry.failures===1?5000:60000):300000;
   throw err;
@@ -371,8 +373,8 @@ function dpRenderHeaderEarnings(ticker,settled=false){
   else if(entry.status==='error'){
    const delay=Math.max(0,entry.at+entry.retryMs-Date.now());
    const retry='Retry in '+Math.ceil(delay/1000)+'s';
-   show('Date unavailable',entry.retryMs>=300000?'Lookup failed':entry.limited?'Rate limited · '+retry:retry);
-   if(entry.retryMs<300000)host._earnTimer=setTimeout(()=>{
+   show('Date unavailable',entry.retryMs>=300000&&!entry.recoverable?'Lookup failed':entry.limited?'Rate limited · '+retry:retry);
+   if(entry.retryMs<300000||entry.recoverable)host._earnTimer=setTimeout(()=>{
     host._earnTimer=null;
     if(host._earnKey===key&&host._earnEntry===entry&&!host.hidden&&!app.hidden&&!document.hidden&&
        val('paTarget').toUpperCase()===ticker&&dpUpcomingKey(ticker)===key)dpRenderHeaderEarnings(ticker,true);
@@ -428,6 +430,13 @@ function dpValVisible(entry,now){
 function dpValRetryLabel(entry,now){
  return 'Retry in '+Math.ceil((entry.at+entry.ttl-now)/1000)+'s';
 }
+function dpValSchedule(ticker,entry,now){
+ if(!entry.retry||entry.timer!=null)return;
+ entry.timer=setTimeout(()=>{
+  entry.timer=null;
+  if(dpValCache.get(ticker)===entry&&marketContext?.ticker===ticker&&val('paTarget').toUpperCase()===ticker)dpRenderValuation(ticker);
+ },Math.max(0,entry.at+entry.ttl-now));
+}
 function dpRenderValuation(ticker){
  const host=$('dpValuation');if(!host)return;
  if(dpIndexFund(ticker))ticker='';
@@ -439,7 +448,7 @@ function dpRenderValuation(ticker){
  }
  if(dpValFlight&&dpValFlight.ticker!==ticker)dpValCancel();
  const old=dpValCache.get(ticker),now=Date.now();
- if(old&&now>=old.at&&now-old.at<old.ttl){dpValPaint(dpValVisible(old,now),old.retry?dpValRetryLabel(old,now):old.state);return;}
+ if(old&&now>=old.at&&now-old.at<old.ttl){dpValSchedule(ticker,old,now);dpValPaint(dpValVisible(old,now),old.retry?dpValRetryLabel(old,now):old.state);return;}
  const retry=old?.retry && now>=old.at;
  dpValPaint(old?dpValVisible(old,now):null,'Loading…');
  if(dpValFlight||app.hidden)return;
@@ -448,7 +457,7 @@ function dpRenderValuation(ticker){
  const active=()=>dpValFlight===flight&&!controller.signal.aborted&&authorized&&sameUser(activeUid)&&dpHasFinn()&&scope===JSON.stringify([activeUid,dpCredentialGeneration])&&marketContext?.ticker===ticker&&val('paTarget').toUpperCase()===ticker;
  // Debounce rapid selections, but let the accepted ticker load alongside slow history.
  flight.timer=setTimeout(async()=>{
-  if(!active()||app.hidden){if(dpValFlight===flight)dpValFlight=null;return;}
+  if(!active()||app.hidden||(typeof document!=='undefined'&&document.hidden)){if(dpValFlight===flight)dpValFlight=null;return;}
   let data=null,ttl=300000,status,localDelay;
   try{
    const r=await dpMarket('finn-valuation',{target:ticker},AbortSignal.any&&AbortSignal.timeout?AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]):controller.signal);
@@ -460,7 +469,7 @@ function dpRenderValuation(ticker){
   const failed=!data||data.retryable===true;
   const temporary=!data&&(!status||status===408||status>=500);
   const failures=(retry?old.failures:0)+(localDelay?0:1);
-  const schedule=failed&&failures<=2&&(temporary||status===429||data?.retryable===true);
+  const schedule=failed&&(temporary||status===429||data?.retryable===true);
   const at=Date.now();
   let visibleMs=failed?300000:ttl;
   if(retry&&failed&&dpValVisible(old,at)){
@@ -471,14 +480,12 @@ function dpRenderValuation(ticker){
     visibleMs=old.visibleMs-(at-old.at);
    }
   }
-  if(failed)ttl=schedule?Math.min(visibleMs,localDelay||(temporary&&failures===1?5000:60000)):visibleMs;
+  if(failed)ttl=schedule?Math.min(visibleMs,localDelay||(failures>2?300000:temporary&&failures===1?5000:60000)):visibleMs;
   dpValFlight=null;dpValCache.delete(ticker);
   const state=failed?'Unavailable':'N/A';
   const entry={data,ttl,at,visibleMs,failures,state,retry:schedule};
   dpValCache.set(ticker,entry);
-  if(schedule)setTimeout(()=>{
-   if(dpValCache.get(ticker)===entry&&marketContext?.ticker===ticker&&val('paTarget').toUpperCase()===ticker)dpRenderValuation(ticker);
-  },ttl);
+  dpValSchedule(ticker,entry,at);
   while(dpValCache.size>32)dpValCache.delete(dpValCache.keys().next().value);
   dpValPaint(data,schedule?dpValRetryLabel(entry,at):state);
   if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();
