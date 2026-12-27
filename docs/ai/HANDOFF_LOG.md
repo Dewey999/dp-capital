@@ -515,3 +515,6 @@ Baseline and rollback 13089f07538f14bf5d27d6d66726e7af77c782a7. Separate Grok se
 
 ### 2026-12-27 · Grok backend integration
 Follow-up to eb07ff2, pre-feature rollback 13089f0. Added offline installer for both reviewed exports. The same body builder and report pipeline handle both models. Grok uses a session key only. Matched system and user messages with frozen time, tested isolation, cooldown, source links, quote and expiration safeguards via tests/verify_grok_backend.py on both copies. 243 JS tests, 4 adapter tests, Chromium smoke and release check passed. No public backend source, paid calls or deployment. Verify provider limits and serving revisions before release.
+
+### Grok production rollout · build 20261227.235410.133
+Owner approved deployment. Cloud Shell reported the session API active after the update. Both research paths returned HTTP 401 without credentials. The Vault API was left unchanged. Mock prompt parity passed again. A paid provider response remains unverified. Frontend rollback baseline 13089f0.
