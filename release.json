@@ -1,7 +1,8 @@
 {
-  "version": "20261226.180351.789",
+  "version": "20261227.181152.241",
   "notes": [
-    "Inspect price levels across the entire plot, including past the last candle or line point."
+    "Show labeled support and resistance references for short listings and histories with older gaps.",
+    "Reduce duplicate dashboard calculations."
   ],
-  "fingerprint": "0a90530e9188af16c9f8f4a2e474ce994c21020221fed132a666674ee679b842"
+  "fingerprint": "fde864c2cef5c74fe36299887ca6b9722604e629c258f0f268a4240439a37f66"
 }

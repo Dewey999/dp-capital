@@ -466,3 +466,6 @@ Baseline and rollback 195fa1e. Added rounded intervals and uniform grid precisio
 
 ## 2026-12-26 — Full-width price guide
 Baseline and rollback ed5e265. Price inspection now works independently of bar selection. All 230 unit tests, engine and release checks and Chromium mock smoke passed, including Line and Candles at 75% and 99% width. Production approval pending.
+
+## 2026-12-27 — Short histories and dashboard worker
+Baseline and rollback e150d83. Owner approved merge and publication after tests. Recovered display-only levels for screened 15–59 session listings and valid 60+ session tails after older gaps. Added provisional spacing labels and coalesced repeat worker requests. Engine and release checks, 234 unit tests, mock Chromium smoke, and 390px mock ANT (28 sessions, eight displayed tiers) passed. Pages served 20261226.180351.789 before release. Candidate 20261227.181152.241 awaiting publication and live verification. No backend changes. Verify provider history in an authenticated session.

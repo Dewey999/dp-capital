@@ -101,3 +101,47 @@ test('worker and direct paths agree for strict recent-history recovery',()=>{
  sandbox.self.onmessage({data:{id:2,now,input:rest,policy:{...policy,id:'bad'}}});
  assert.equal(published[1].ok,false);
 });
+test('old session gaps recover display only from a clean contiguous tail across symbols',()=>{
+ for(const ticker of ['IREN','NBIS','ANT'])for(const n of [60,120,499]){
+  const bars=fixture(550,7);
+  bars.splice(549-n,1);
+  const i={...input(bars),ticker,quote:null};
+  const s=E.technicalSnapshot(i,now);
+  assert.match(s.reason,new RegExp(n+' consecutive sessions'));
+  assert(!s.spot&&!s.quote&&!s.canEvaluate&&!s.strikeRecovery&&!s.technical.backtest);
+  assert.deepEqual(s.technical.rankedLevels,{});
+  const clean=E.technicalSnapshot({...i,bars:bars.slice(-n)},now);
+  assert.deepEqual(s.expandedDisplayLevels,clean.expandedDisplayLevels??clean.displayLevels);
+  assert.deepEqual(s.estimatedReferences,clean.estimatedReferences);
+  for(const side of ['support','resistance']){
+   const zones=[...s.expandedDisplayLevels[side],...(s.estimatedReferences?.[side]||[])];
+   assert.equal(new Set(zones.map(z=>z.tier)).size,4);
+  }
+ }
+});
+test('short, mixed, malformed and unverified tails cannot supply display levels',()=>{
+ for(const change of [b=>b.splice(-60,1),b=>b[0].symbol='OTHER',b=>b.at(-3).volume=-1,b=>jump(b,b.length-20,2)]){
+  const b=fixture(300);b.splice(50,1);change(b);
+  const s=E.technicalSnapshot(input(b),now);
+  assert(!s.expandedDisplayLevels&&!s.estimatedReferences);
+ }
+});
+test('short listings show observed or labeled estimated references without analytical outputs',()=>{
+ for(const ticker of ['ANT','NBIS','IREN'])for(const n of [15,20,30,45,59]){
+  const bars=fixture(n,5),s=E.technicalSnapshot({...input(bars),ticker},now);
+  assert(!s.spot&&!s.canEvaluate&&!s.strikeRecovery&&!s.technical.backtest);
+  assert.match(s.reason,/Short history/);
+  for(const side of ['support','resistance']){
+   const rows=[...(s.expandedDisplayLevels?.[side]||[]),...(s.estimatedReferences?.[side]||[])];
+   assert.equal(new Set(rows.map(z=>z.tier)).size,4);
+   for(const z of rows){
+    assert(z.estimated?z.referenceOnly:z.recovered&&z.evidencePoints.every(p=>bars[p.index][p.field]===p.price));
+    assert(side==='support'?z.high<bars.at(-1).close:z.low>bars.at(-1).close);
+   }
+  }
+ }
+ for(const change of [b=>b.pop(),b=>b.splice(3,1),b=>b[1].volume=-1,b=>b[2].symbol='OTHER',b=>jump(b,10,2),b=>b.splice(0,16)]){
+  const b=fixture(30);change(b);const s=E.technicalSnapshot(input(b),now);
+  assert(!s.expandedDisplayLevels&&!s.estimatedReferences);
+ }
+});

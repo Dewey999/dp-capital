@@ -6,7 +6,13 @@
  const cache=new WeakMap();
 
  function historyProblem(bars,now,ticker,feed,proof){
-  if(!calendar||!Array.isArray(bars)||bars.length<60||bars.length>750||!feed||!ticker)
+  return checkHistory(bars,now,ticker,feed,proof,false);
+ }
+ // 15 closes supply 14 true ranges. This gate is for display only.
+ E.shortDisplayHistoryOK=(bars,now,ticker,feed,proof)=>
+  Array.isArray(bars)&&bars.length<60&&!checkHistory(bars,now,ticker,feed,proof,true);
+ function checkHistory(bars,now,ticker,feed,proof,short){
+  if(!calendar||!Array.isArray(bars)||bars.length<(short?15:60)||bars.length>750||!feed||!ticker)
    return 'Insufficient matching Alpaca history.';
   const last=calendar.expectedCompleted(now,1)?.[0];
   if(!last||last!==bars.at(-1)?.date)return 'Latest completed exchange session unavailable.';
@@ -16,7 +22,7 @@
   const check=calendar.inspectRecent(bars,now,bars.length);
   if(!check.ok)return check.reason;
   const quality=E.quality(bars,now);
-  if(!quality.ok)return quality.reason;
+  if(!quality.ok&&!(short&&quality.ageDays<=7&&quality.maxGapDays<=7))return quality.reason;
   if(proof&&(proof.symbol!==ticker||proof.feed!==feed||proof.adjustmentBasis!=='split'||
      proof.verified!==true||!proof.basisId||proof.lastSession!==last||proof.lastClose!==bars.at(-1).close))
    return 'Unverified price basis or mismatched history.';
@@ -35,6 +41,20 @@
   if(!proof&&Object.isFrozen(bars)&&bars.every(Object.isFrozen))cache.set(bars,{last,ticker,feed,proof,problem:null});
   return null;
  }
+ // A listing suspension or missing older session must never be bridged.
+ // Only the uninterrupted tail may supply display references.
+ E.displayHistoryTail=function(bars,now,ticker,feed,proof){
+  const dates=calendar.expectedCompleted(now,bars.length);
+  if(!dates)return null;
+  let start=bars.length;
+  while(start&&bars[start-1].date===dates[start-1])start--;
+  if(!start||bars.length-start<60)return null;
+  const basis=bars.at(-1).basisId??proof?.basisId;
+  if(bars.some(b=>(b.symbol!=null&&b.symbol!==ticker)||(b.feed!=null&&b.feed!==feed)||
+    (b.basisId??proof?.basisId)!==basis))return null;
+  const tail=bars.slice(start);
+  return historyProblem(tail,now,ticker,feed,proof)?null:tail;
+ };
  function regularQuote(quote,ticker,now){
   if(!quote||!ticker||quote.symbol!==ticker||!positive(quote.price)||
      !/^Finnhub stock (quote|trade)$/.test(quote.source))return null;
