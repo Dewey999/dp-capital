@@ -1,7 +1,8 @@
 {
-  "version": "20261227.183129.440",
+  "version": "20261227.183804.534",
   "notes": [
-    "New DP Capital monogram on the sign-in screen."
+    "Write notes in one field. See the original date and time above each note.",
+    "Improved month and year controls and aligned the add button."
   ],
-  "fingerprint": "7f60a5c2db045898b760bb8ebfbd2db016b9fc2b02d672333712fc2246a7a820"
+  "fingerprint": "9ba653f3af0299cb8f3d4fb7cacd2f4fa3fd43235986b3de49c8cfe8b3111048"
 }

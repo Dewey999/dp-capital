@@ -181,3 +181,6 @@ The horizontal guide uses the pointer height across the full price canvas, inclu
 
 ## Login branding, 2026-12-27
 The login card uses an inline DP monogram with theme colors in base.css and a serif wordmark. The legacy car image is no longer requested.
+
+## Journal Notes, 2026-12-27
+New notes use one autosaving text area. Existing metadata is editable under Note details. Cards, pinned-first sorting and period filters use local creation time with the last update as a fallback for older records.

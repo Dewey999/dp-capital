@@ -44,6 +44,11 @@ with sync_playwright() as pw:
     page.get_by_role('button',name='New Note').wait_for()
     assert page.locator('.dp-note').count()==20
     assert page.locator('.dp-note strong').first.text_content()=='Note 24'
+    for control in page.locator('.dp-notes-toolbar select').all():
+        before=control.evaluate('e=>getComputedStyle(e).borderColor')
+        control.hover()
+        page.wait_for_timeout(250)
+        assert control.evaluate('e=>getComputedStyle(e).borderColor')!=before
     year_select=page.get_by_role('combobox',name='Notes year')
     original_year=year_select.input_value()
     future=str(int(original_year)+1)
@@ -59,18 +64,24 @@ with sync_playwright() as pw:
     page.wait_for_function("(year)=>!Array.from(document.querySelector('[aria-label=\"Notes year\"]').options).some(o=>o.value===year)",arg=future)
     assert year_select.input_value()==original_year
     assert page.locator('.dp-note').count()==20
-    page.get_by_role('button',name='Load more').click()
+    # Scrolling to the button can itself load the next page.
+    page.locator('.dp-notes-list').evaluate('e=>e.scrollTop=e.scrollHeight')
+    page.wait_for_function("document.querySelectorAll('.dp-note').length===25")
     assert page.locator('.dp-note').count()==25
     page.get_by_role('button',name='New Note').click()
-    page.get_by_role('textbox',name='Title',exact=True).fill('Private note')
+    assert page.locator('#dpNoteEditor input:visible').count()==0
+    assert page.locator('#dpNoteEditor textarea').evaluate('(e)=>e===document.activeElement')
     page.get_by_role('textbox',name='Note',exact=True).fill('<script>never execute</script>')
     page.locator('#dpNoteEditorStatus').get_by_text('Saved',exact=True).wait_for()
     page.get_by_role('button',name='Done',exact=True).click()
     page.get_by_text('<script>never execute</script>',exact=True).wait_for()
-    note=page.locator('.dp-note').filter(has_text='Private note')
+    note=page.locator('.dp-note').filter(has_text='never execute')
+    created=note.locator('time').get_attribute('datetime')
     note.get_by_role('button',name='Edit',exact=True).click()
     page.get_by_role('textbox',name='Note',exact=True).fill('Changed')
     page.get_by_role('button',name='Done',exact=True).click()
+    note=page.locator('.dp-note').filter(has_text='Changed')
+    assert note.locator('time').get_attribute('datetime')==created
     note.get_by_text('Changed',exact=True).wait_for()
     note.get_by_role('button',name='Pin note',exact=True).click()
     note.get_by_role('button',name='Unpin note',exact=True).wait_for()
@@ -85,6 +96,7 @@ with sync_playwright() as pw:
     assert page.locator('.dp-note').count()==20
     for size in [{'width':390,'height':844},{'width':1440,'height':900}]:
         page.set_viewport_size(size)
+        assert page.evaluate("Math.abs(document.querySelector('.dp-note').getBoundingClientRect().right-document.querySelector('.dp-notes-toolbar button').getBoundingClientRect().right)<1")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2")
     assert not errors,errors
     browser.close()
