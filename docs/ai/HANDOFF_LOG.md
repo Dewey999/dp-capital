@@ -478,3 +478,6 @@ Owner approved publication. Baseline and rollback 9ccaa44. Replaced the car grap
 
 ## 2026-12-27 — Quick Notes
 Baseline and rollback e6962d1. Owner approved publication after testing. Simplified note entry, emphasized creation dates and aligned toolbar controls with cards. No record migration. Release check, 235 unit tests and mock Firebase Notes browser test passed including hover and mobile/desktop alignment. Candidate 20261227.183804.534 pending Pages verification.
+
+## 2026-12-27 Journal note cards
+Baseline and rollback reference 9e3c261. Removed pinning and Edit controls, added hover and keyboard-accessible card editing and redrew the delete icon. Legacy pins are ignored. Node syntax check and Chromium mock Journal Notes smoke passed. Owner authorized deployment of build 20261227.184453.330. All 235 unit tests, dashboard mock smoke, engine and release checks passed. Verify Pages after merge.
