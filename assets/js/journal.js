@@ -731,10 +731,16 @@ function monthKeysFor(trades) {
     for (let m = 1; m <= 12; m++) keys.push(`${y}-${pad2(m)}`);
     return keys;
   }
-  const months = trades.filter(t => t.date).map(t => t.date.slice(0, 7)).sort();
-  if (!months.length) return keys;
-  let [y, m] = months[0].split("-").map(Number);
-  const [ey, em] = months[months.length - 1].split("-").map(Number);
+  let first, last;
+  for (const trade of trades) {
+    if (!trade.date) continue;
+    const month = trade.date.slice(0, 7);
+    if (first === undefined || month < first) first = month;
+    if (last === undefined || month > last) last = month;
+  }
+  if (first === undefined) return keys;
+  let [y, m] = first.split("-").map(Number);
+  const [ey, em] = last.split("-").map(Number);
   while (y < ey || (y === ey && m <= em)) {
     keys.push(`${y}-${pad2(m)}`);
     m++;
@@ -864,25 +870,20 @@ function mondayOf(date) {
   return d;
 }
 
-function dateKey(d) {
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-}
-
-function weekKeysFor(trades) {
+function weekKeysFor(latest) {
   let start, end;
   if (!isAllYears()) {
     const year = Number(getSelectedYear());
     start = mondayOf(new Date(year, 0, 1));
     end = mondayOf(new Date(year, 11, 31));
   } else {
-    const dated = trades.map(t => new Date(`${t.date}T12:00:00`)).filter(d => !isNaN(d));
-    if (!dated.length) return [];
-    end = mondayOf(dated.reduce((a, b) => a > b ? a : b));
+    if (!latest) return [];
+    end = mondayOf(latest);
     start = new Date(end);
     start.setDate(start.getDate() - 51 * 7);
   }
   const keys = [];
-  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 7)) keys.push(dateKey(d));
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 7)) keys.push(ymd(d));
   return isAllYears() ? keys.slice(-52) : keys;
 }
 
@@ -896,7 +897,19 @@ function updateWeeklyChart(datedTrades = getTradesForYear().filter(t => t.date))
 
   const sub = document.getElementById("weekSub");
   const trades = datedTrades;
-  const keys = weekModelSource===trades && weekModel ? weekModel.keys : (trades.length ? weekKeysFor(trades) : []);
+  const cached = weekModelSource === trades && weekModel;
+  const totals = cached ? cached.totals : {};
+  let latest;
+  if (!cached) for (const t of trades) {
+    const d = new Date(`${t.date}T12:00:00`);
+    if (isNaN(d)) continue;
+    if (!latest || d > latest) latest = d;
+    const k = ymd(mondayOf(d));
+    const o = totals[k] || (totals[k] = { sum: 0, count: 0 });
+    o.sum += calculatePnL(t);
+    o.count++;
+  }
+  const keys = cached ? cached.keys : trades.length ? weekKeysFor(latest) : [];
   if (!keys.length) {
     weekHover = -1;
     weekGeom = { L: 48, R: 10, slot: 1, n: 0 };
@@ -906,21 +919,11 @@ function updateWeeklyChart(datedTrades = getTradesForYear().filter(t => t.date))
     return;
   }
 
-  if(weekModelSource!==trades){
-  const totals = {};
-  trades.forEach(t => {
-    const d = new Date(`${t.date}T12:00:00`);
-    if (isNaN(d)) return;
-    const k = dateKey(mondayOf(d));
-    const o = totals[k] || (totals[k] = { sum: 0, count: 0 });
-    o.sum += calculatePnL(t);
-    o.count++;
-  });
-
-  const vals = keys.map(k => totals[k] ? totals[k].sum : 0);
+  if (!cached) {
+    const vals = keys.map(k => totals[k] ? totals[k].sum : 0);
     weekModelSource=trades;weekModel={keys,totals,vals};
   }
-  const {totals,vals}=weekModel;
+  const {vals}=weekModel;
   const nonzeroWeeks = vals.filter(v => v !== 0).length;
   if (sub) sub.textContent = `${nonzeroWeeks} active ${nonzeroWeeks === 1 ? "week" : "weeks"}`;
 
@@ -1100,11 +1103,23 @@ function scheduleSearch() {
   });
 }
 // Aggregate the selected year in one pass; preserve original tie ordering.
-function summarizeTrades(trades) {
+function summarizeTrades(trades, year, cutoff7, cutoff30) {
+  let total = 0, p1w = 0, p1m = 0;
+  const all = year === "all";
   let wins = 0, totalPnL = 0, optionsPnL = 0, stocksPnL = 0, pctSum = 0, optionCount = 0;
   let bestTrade = null, worstTrade = null;
   for (const trade of trades) {
+    const selected = all || (trade.date && trade.date.startsWith(year));
+    // Rolling totals cross year boundaries even when a single year is selected.
+    const recent = trade.date && trade.date >= cutoff30;
+    if (!selected && !recent) continue;
     const pnl = calculatePnL(trade);
+    if (recent) {
+      p1m += pnl;
+      if (trade.date >= cutoff7) p1w += pnl;
+    }
+    if (!selected) continue;
+    total++;
     totalPnL += pnl;
     if (pnl > 0) wins++;
     if (trade.type === "Stock") stocksPnL += pnl;
@@ -1112,7 +1127,7 @@ function summarizeTrades(trades) {
     if (!bestTrade || pnl > bestTrade.pnl) bestTrade = { trade, pnl };
     if (!worstTrade || pnl < worstTrade.pnl) worstTrade = { trade, pnl };
   }
-  return { wins, totalPnL, optionsPnL, stocksPnL, avgPct: optionCount ? pctSum / optionCount : 0, bestTrade, worstTrade };
+  return { total, p1w, p1m, wins, totalPnL, optionsPnL, stocksPnL, avgPct: optionCount ? pctSum / optionCount : 0, bestTrade, worstTrade };
 }
 
 /* Trading calendar: same closing dates and realized P&L as the closed-trades journal. */
@@ -1191,22 +1206,21 @@ function render() {
   window.dpNotesRefresh?.();
   updateAccountSelect();
   updateYearSelect();
-  const trades = getTradesForYear();
-  const total = trades.length;
-  const { wins, avgPct, totalPnL, bestTrade, worstTrade, optionsPnL, stocksPnL } = summarizeTrades(trades);
-  const avgPnL = total ? totalPnL / total : 0;
-  const winRate = total ? (wins / total * 100) : 0;
   const rollingNow = new Date(), rolling7 = new Date(rollingNow), rolling30 = new Date(rollingNow);
   rolling7.setDate(rolling7.getDate()-7); rolling30.setDate(rolling30.getDate()-30);
   const cutoff7=ymd(rolling7), cutoff30=ymd(rolling30);
-  let p1w=0,p1m=0;
-  for(const trade of getTrades()) { if(!trade.date || trade.date<cutoff30) continue; const pnl=calculatePnL(trade); p1m+=pnl; if(trade.date>=cutoff7)p1w+=pnl; }
-  const interestTotal = getInterestForYear().reduce((s, i) => s + Math.abs(Number(i.amount) || 0), 0);
+  const year = getSelectedYear();
+  const { total, p1w, p1m, wins, avgPct, totalPnL, bestTrade, worstTrade, optionsPnL, stocksPnL } =
+    summarizeTrades(getTrades(), year, cutoff7, cutoff30);
+  const avgPnL = total ? totalPnL / total : 0;
+  const winRate = total ? (wins / total * 100) : 0;
+  const expenses = getInterestForYear();
+  const interestTotal = expenses.reduce((s, i) => s + Math.abs(Number(i.amount) || 0), 0);
   const totalIncome = totalPnL - interestTotal;
 
   const heroLabel = document.getElementById("heroLabel");
   const heroValue = document.getElementById("heroValue");
-  heroLabel.textContent = isAllYears() ? "All-time realized P&L" : `${getSelectedYear()} realized P&L`;
+  heroLabel.textContent = year === "all" ? "All-time realized P&L" : `${year} realized P&L`;
   heroValue.textContent = fmtMoney(totalPnL);
   heroValue.className = "hero-value " + (totalPnL >= 0 ? "pos" : "neg");
 
@@ -1233,7 +1247,7 @@ function render() {
   pendingJournalLists.set('openPositionsContainer', renderOpenPositions);
   paintVisibleJournalLists();
   renderTradingCalendar();
-  const interest = getInterestForYear().slice().sort((a, b) => (b.month || "").localeCompare(a.month || ""));
+  const interest = expenses.slice().sort((a, b) => (b.month || "").localeCompare(a.month || ""));
   document.getElementById("expenseTotal").textContent = "$" + priceFormatter.format(interest.reduce((sum,i)=>sum+Math.abs(Number(i.amount)||0),0));
   document.getElementById("expenseCount").textContent = `${interest.length} ${interest.length === 1 ? "record" : "records"}`;
   if (!interest.length) {
@@ -1675,8 +1689,6 @@ function exportCSV() {
 
 /* ---------- live alpaca watchlist ---------- */
 
-const WATCH_KEY = "optionsTrackerWatch";
-const DEFAULT_WATCH = ["SPY", "QQQ", "AAPL", "TSLA", "NVDA"];
 
 let watchlist = [];
 let quotes = {};
@@ -2059,7 +2071,7 @@ function dpQueueMarketQuotes(accepted){
   if(epoch!==finnEpoch||!authorized)return;
   const detail={};for(const sym of symbols){const q=dpSharedQuote(sym);if(q)detail[sym]=q;}
   if(Object.keys(detail).length){dpMarketQuoteLastAt=Date.now();document.dispatchEvent(new CustomEvent('dpMarketQuotes',{detail}));}
- },Math.max(76,dpMarketQuoteLastAt+80-Date.now()));
+ },Math.max(79,dpMarketQuoteLastAt+80-Date.now()));
 }
 let dpCryptoStreamFrame=null,dpCryptoStreamBatch={};
 function finnClearTradeBatch(){
@@ -2135,7 +2147,7 @@ function dpStreamTick(){const verified=dpHasFinn(),warming=finnVerifying&&dpVaul
  const syms=dpPollingSymbols(),want=new Set([...syms,...(!document.getElementById('proApp').hidden&&!document.querySelector('#proApp [data-page=market]')?.hidden?dpOverviewCryptoPairs().map(pair=>finnCryptoSymbol[pair]).filter(Boolean):[])]),now=Date.now();
  if(!want.size){finnClose();return;}
  if(finnSocket&&((!finnRelayReady&&now-finnLastEvent>30000)||finnSocket.readyState>=2||(finnSocket.readyState===1&&now-finnLastEvent>180000)))finnClose(true);
- if(!finnSocket&&now>=finnRetry){try{const relay=dpVaultUsing('finnhub'),w=new WebSocket(relay?dpVaultRelay:'wss://ws.finnhub.io?token='+encodeURIComponent(dpCredentials().finnhubKey));finnSocket=w;finnRelayReady=false;finnLastEvent=now;w.onopen=async()=>{if(!active()||w!==finnSocket)return;finnLastEvent=Date.now();if(relay){try{const token=await dpProviderToken(auth.currentUser);if(!active()||w!==finnSocket||!dpVaultUsing('finnhub')||w.readyState!==1)return;w.send(JSON.stringify({type:'auth',token}));}catch{if(active()&&w===finnSocket)finnClose(true);}return;}finnRelayReady=true;finnSocketOpenedAt=finnLastEvent;dpStreamTick();};w.onmessage=e=>{if(!active()||w!==finnSocket)return;let d;try{d=JSON.parse(e.data)}catch{return;}finnLastEvent=Date.now();if(d.type==='error'){finnClose(true);return;}if(relay&&!finnRelayReady){if(d.type==='ready'){finnRelayReady=true;finnSocketOpenedAt=finnLastEvent;dpStreamTick();}return;}if(finnSocketOpenedAt&&finnLastEvent-finnSocketOpenedAt>=30000)finnFailures=0;if(d.type!=='trade'||!Array.isArray(d.data))return;for(const r of d.data){if(!r||!finnSubs.has(r.s)||!Number.isFinite(r.p)||r.p<=0||!Number.isFinite(r.t)||r.t>Date.now()+1000||Date.now()-r.t>120000)continue;if(r.t<(finnLastTrade.get(r.s)||0))continue;finnLastTrade.set(r.s,r.t);const pair=Object.keys(finnCryptoSymbol).find(p=>finnCryptoSymbol[p]===r.s),sym=pair||r.s;const q={price:r.p,asOf:new Date(r.t).toISOString(),source:pair?'Finnhub Coinbase '+pair+' · trade':'Finnhub stock trade',previousClose:null};const pending=pair?dpCryptoStreamBatch:dpStreamBatch,prev=pending[sym];if(!prev||Date.parse(q.asOf)>=Date.parse(prev.asOf))pending[sym]=q;}if(dpStreamFrame===null&&Object.keys(dpStreamBatch).length)dpStreamFrame=setTimeout(()=>{dpStreamFrame=null;const batch=dpStreamBatch;dpStreamBatch={};if(active()&&w===finnSocket)dpPublishQuotes(batch,true);},4);if(dpCryptoStreamFrame===null&&Object.keys(dpCryptoStreamBatch).length)dpCryptoStreamFrame=setTimeout(()=>{dpCryptoStreamFrame=null;const batch=dpCryptoStreamBatch;dpCryptoStreamBatch={};if(active()&&w===finnSocket)for(const [pair,q] of Object.entries(batch))finnPublishCrypto(pair,q);},80);};w.onerror=w.onclose=()=>{if(w===finnSocket&&active())finnClose(true);};}catch{finnClose(true);}}
+ if(!finnSocket&&now>=finnRetry){try{const relay=dpVaultUsing('finnhub'),w=new WebSocket(relay?dpVaultRelay:'wss://ws.finnhub.io?token='+encodeURIComponent(dpCredentials().finnhubKey));finnSocket=w;finnRelayReady=false;finnLastEvent=now;w.onopen=async()=>{if(!active()||w!==finnSocket)return;finnLastEvent=Date.now();if(relay){try{const token=await dpProviderToken(auth.currentUser);if(!active()||w!==finnSocket||!dpVaultUsing('finnhub')||w.readyState!==1)return;w.send(JSON.stringify({type:'auth',token}));}catch{if(active()&&w===finnSocket)finnClose(true);}return;}finnRelayReady=true;finnSocketOpenedAt=finnLastEvent;dpStreamTick();};w.onmessage=e=>{if(!active()||w!==finnSocket)return;let d;try{d=JSON.parse(e.data)}catch{return;}finnLastEvent=Date.now();if(d.type==='error'){finnClose(true);return;}if(relay&&!finnRelayReady){if(d.type==='ready'){finnRelayReady=true;finnSocketOpenedAt=finnLastEvent;dpStreamTick();}return;}if(finnSocketOpenedAt&&finnLastEvent-finnSocketOpenedAt>=30000)finnFailures=0;if(d.type!=='trade'||!Array.isArray(d.data))return;for(const r of d.data){if(!r||!finnSubs.has(r.s)||!Number.isFinite(r.p)||r.p<=0||!Number.isFinite(r.t)||r.t>Date.now()+1000||Date.now()-r.t>120000)continue;if(r.t<(finnLastTrade.get(r.s)||0))continue;finnLastTrade.set(r.s,r.t);const pair=Object.keys(finnCryptoSymbol).find(p=>finnCryptoSymbol[p]===r.s),sym=pair||r.s;const q={price:r.p,asOf:new Date(r.t).toISOString(),source:pair?'Finnhub Coinbase '+pair+' · trade':'Finnhub stock trade',previousClose:null};const pending=pair?dpCryptoStreamBatch:dpStreamBatch,prev=pending[sym];if(!prev||Date.parse(q.asOf)>=Date.parse(prev.asOf))pending[sym]=q;}if(dpStreamFrame===null&&Object.keys(dpStreamBatch).length)dpStreamFrame=setTimeout(()=>{dpStreamFrame=null;const batch=dpStreamBatch;dpStreamBatch={};if(active()&&w===finnSocket)dpPublishQuotes(batch,true);},1);if(dpCryptoStreamFrame===null&&Object.keys(dpCryptoStreamBatch).length)dpCryptoStreamFrame=setTimeout(()=>{dpCryptoStreamFrame=null;const batch=dpCryptoStreamBatch;dpCryptoStreamBatch={};if(active()&&w===finnSocket)for(const [pair,q] of Object.entries(batch))finnPublishCrypto(pair,q);},80);};w.onerror=w.onclose=()=>{if(w===finnSocket&&active())finnClose(true);};}catch{finnClose(true);}}
  // The relay handshake may overlap verification, but subscriptions and live state remain gated by a verified REST quote.
  if(!verified)return;
  syncWatchAlpaca();

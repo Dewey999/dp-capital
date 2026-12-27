@@ -38,3 +38,9 @@ Former priority: prospective observational validation, not auto-learning. Read v
 If older sessions are missing, use only an uninterrupted, independently screened tail of 60+ completed sessions for display at the completed close. The full history still fails analytical validation. Keep recovered rows out of strikes and backtests. Admitted provisional history can supply explicitly labeled spacing references. Dashboard worker submissions coalesce identical pending inputs and reuse current closed-market paints within a minute.
 
 For 15–59 consecutive completed sessions, apply the same calendar, row, identity, provenance and discontinuity screening before display recovery. Fourteen true ranges are required for ATR. No short-history analytical map, backtest or strike output.
+
+## Indicator implementation, 2026-12-27
+ATR and RSI share a scan. Return calculations cover the final 30 changes. MACD, signal and EMA20 retain running values. Pivot checks inspect neighbors without copying windows. The Wilder seeds, arithmetic order and tie rule are unchanged. Run node tests/benchmark_indicators.cjs /path/to/baseline against 07eb119 for exact field comparisons and alternating local timings.
+
+## Volatility profile, 2026-12-27
+History7 computes window variances by index over the last 60 returns. Historical and current ATR share one implementation. Historical calculations continue to use uncached inputs. Compare with 69f794d using tests/benchmark_summaries.cjs.

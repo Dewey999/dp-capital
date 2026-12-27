@@ -103,7 +103,7 @@ test('rapid header changes fetch only settled symbols and reuse in-flight and ca
  ${block('function dpUpcomingKey(','function dpHighlightSelectedTicker(')}
  return {select(t){selected=t;dpRenderHeaderEarnings(t)},change(){dpCredentialGeneration++}};
  `);
- const api=make(el,(fn,ms)=>{assert.equal(ms,450);timers.set(++seq,fn);return seq},id=>timers.delete(id),
+ const api=make(el,(fn,ms)=>{assert.equal(ms,250);timers.set(++seq,fn);return seq},id=>timers.delete(id),
  (path,data)=>new Promise(resolve=>jobs.push({data,resolve})));
  const fire=async()=>{for(const [id,fn] of [...timers]){timers.delete(id);fn()}await flush()};
  const finish=async(i,date)=>{const {data,resolve}=jobs[i];resolve({...data,ticker:data.target,events:[{date}]});await flush()};
@@ -136,9 +136,9 @@ test('selected earnings retry without a workspace refresh and cancel on switch',
   assert.equal(timers.size,1);const [[fn,delay]]=timers;assert.equal(delay,ms);
   timers.delete(fn);now+=delay;fn();await flush();
  }
- select('SOFI');await fire(450);await fire(60000);
+ select('SOFI');await fire(250);await fire(60000);
  assert.equal(nodes.dpHeaderEarnDate.textContent,'2027-01-05');
- select('COIN');await fire(450);select('NVDA');await fire(450);
+ select('COIN');await fire(250);select('NVDA');await fire(250);
  assert.deepEqual(calls,['SOFI','SOFI','COIN','NVDA']);
 });
 test('rolling Finnhub budget reserves selected capacity and expires costs in order',()=>{
