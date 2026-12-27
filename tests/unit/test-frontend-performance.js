@@ -22,10 +22,11 @@ test('startup preloads exactly match Firebase classic scripts and keep their dep
  assert.match(firebase[1],/firebase-database-compat/);
  assert.match(firebase[2],/firebase-auth-compat/);
  assert.ok(html.indexOf(preloads[2])<html.indexOf('</head>'));
- assert.match(html,/<img class="dp-logo"[^>]*src="assets\/dp-login-logo\.webp\?v=1" loading="lazy" decoding="async"/);
- const image=read('assets/dp-login-logo.webp');
- assert.equal(image.toString('ascii',0,4),'RIFF');
- assert.equal(image.toString('ascii',8,12),'WEBP');
+ const mark=html.match(/<svg class="dp-logo"[^>]*>[\s\S]*?<\/svg>/)?.[0];
+ assert.ok(mark&&mark.length<1024);
+ assert.match(mark,/aria-hidden="true"/);
+ assert.doesNotMatch(mark,/<image|href=/);
+ assert.doesNotMatch(html,/dp-login-logo\.webp/);
 });
 test('reused date formatter exactly matches independent formatting at DST, midnight and session boundaries',()=>{
  const s=read('assets/js/market-intelligence.js').toString();

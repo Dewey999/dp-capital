@@ -1,7 +1,7 @@
 {
-  "version": "20261227.182213.186",
+  "version": "20261227.183129.440",
   "notes": [
-    "Simplify the warning when a large price move interrupts price history."
+    "New DP Capital monogram on the sign-in screen."
   ],
-  "fingerprint": "c8a781774a514cac5dbff3428c20098619ee92927415884e873be656e77e5956"
+  "fingerprint": "7f60a5c2db045898b760bb8ebfbd2db016b9fc2b02d672333712fc2246a7a820"
 }

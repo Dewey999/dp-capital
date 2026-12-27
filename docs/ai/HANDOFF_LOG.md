@@ -472,3 +472,6 @@ Baseline and rollback e150d83. Owner approved merge and publication after tests.
 
 ## 2026-12-27 — Simplified price warning
 Baseline and rollback 805b91d. Shortened the blocked-history warning to the move date and 60 verified trading days. No calculation changes. Engine and release checks, 235 unit tests and mock Chromium smoke passed. Candidate 20261227.182213.186 pending Pages publication and asset verification.
+
+## 2026-12-27 — Login branding
+Owner approved publication. Baseline and rollback 9ccaa44. Replaced the car graphic with a navy and gold DP vector and serif wordmark. Verified desktop light and mobile dark renders, frontend benchmark, release check, 235 unit tests and Chromium mock smoke. Candidate 20261227.183129.440 pending Pages verification. Authentication unchanged.
