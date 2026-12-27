@@ -18,7 +18,7 @@ function page(p,remember=true){syncResearchPortfolio();p=p==='journal'&&shell?'j
   window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }}
 window.dpRestoreWorkspace=()=>{let p='market';try{p=sessionStorage.getItem('dpWorkspace:'+activeUid)||'market'}catch{}page(p,false)};nav.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(b)page(b.dataset.pro)});if(!shell){nav.querySelector('[data-pro=journal]').hidden=true;}
-function parseCSV(s){const lines=s.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(l=>l.trim());if(lines.length<3)throw Error('At least two rows are required.');if(lines.length>15001)throw Error('Limit: 15,000 daily bars.');const split=l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,''));const head=split(lines.shift()).map(x=>x.toLowerCase()), keys=['date','open','high','low','close','volume'];if(keys.some(k=>!head.includes(k)))throw Error('Expected date,open,high,low,close,volume columns.');const out=lines.map((l,i)=>{const a=split(l),r={};for(const k of keys){const raw=a[head.indexOf(k)];r[k]=k==='date'?raw:raw==null||raw===''?NaN:Number(raw)}if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!Number.isFinite(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date||keys.slice(1).some(k=>!Number.isFinite(r[k]))||Math.min(r.open,r.high,r.low,r.close)<=0||r.volume<0||r.high<Math.max(r.open,r.close,r.low)||r.low>Math.min(r.open,r.close,r.high))throw Error('Invalid OHLCV row '+(i+2));return r}).sort((a,b)=>a.date.localeCompare(b.date));if(new Set(out.map(b=>b.date)).size!==out.length)throw Error('Duplicate dates.');return out}let indCacheRows=null,indCacheDay='',indCache=null;
+function parseCSV(s){const lines=s.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(l=>l.trim());if(lines.length<3)throw Error('At least two rows are required.');if(lines.length>15001)throw Error('Limit: 15,000 daily bars.');const split=l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,''));const head=split(lines.shift()).map(x=>x.toLowerCase()), keys=['date','open','high','low','close','volume'];if(keys.some(k=>!head.includes(k)))throw Error('Expected date,open,high,low,close,volume columns.');const out=lines.map((l,i)=>{const a=split(l),r={};for(const k of keys){const raw=a[head.indexOf(k)];r[k]=k==='date'?raw:raw==null||raw===''?NaN:Number(raw)}if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!Number.isFinite(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date||keys.slice(1).some(k=>!Number.isFinite(r[k]))||Math.min(r.open,r.high,r.low,r.close)<=0||r.volume<0||r.high<Math.max(r.open,r.close,r.low)||r.low>Math.min(r.open,r.close,r.high))throw Error('Invalid OHLCV row '+(i+2));return r}).sort((a,b)=>a.date.localeCompare(b.date));if(new Set(out.map(b=>b.date)).size!==out.length)throw Error('Duplicate dates.');return out}
 // Historical arrays are replaced, never mutated. Preserve window identity for the engine's WeakMap caches.
 const dpHistoryWindows=new WeakMap();
 function dpHistoryWindow(source){let rows=dpHistoryWindows.get(source);if(!rows){rows=Object.freeze(source.slice(-750).map(b=>Object.freeze({...b})));dpHistoryWindows.set(source,rows);}return rows;}
@@ -305,6 +305,7 @@ function dpUpcomingKey(ticker){
  return JSON.stringify([activeUid,dpCredentialGeneration,v909NYDay(),ticker]);
 }
 // These two tracked funds have quotes and price history, not issuer reports.
+const dpHeaderDelayMs=250;
 function dpIndexFund(ticker){return ticker==='SPY'||ticker==='QQQ';}
 function dpUpcomingFor(ticker){
  if(dpIndexFund(ticker))return {status:'ready',at:Date.now(),events:[],promise:Promise.resolve()};
@@ -323,7 +324,7 @@ function dpUpcomingFor(ticker){
  }).catch(err=>{
   entry.status='error';entry.at=Date.now();
   // Only the selected header schedules a retry.
-  const status=/Provider HTTP 429|rate.limit|too many requests/i.test(err?.message||'')?429:err?.httpStatus;
+  const status=/\b429\b|rate.limit|too many requests|quota/i.test(err?.message||'')?429:err?.httpStatus;
   const temporary=!status||status===408||status>=500;
   entry.failures=old?.status==='error'&&old.retryMs<300000?old.failures+1:1;
   if(err?.retryAfterMs){
@@ -333,7 +334,7 @@ function dpUpcomingFor(ticker){
   }
   entry.limited=status===429;
   entry.retryMs=entry.failures>2?300000:entry.limited?60000:
-   temporary?(entry.failures===1?15000:60000):300000;
+   temporary?(entry.failures===1?5000:60000):300000;
   throw err;
  });
  return entry;
@@ -358,7 +359,7 @@ function dpRenderHeaderEarnings(ticker,settled=false){
   if(host._earnTimer==null)host._earnTimer=setTimeout(()=>{
    host._earnTimer=null;
    if(host._earnKey===key&&!host.hidden&&val('paTarget').toUpperCase()===ticker&&dpUpcomingKey(ticker)===key)dpRenderHeaderEarnings(ticker,true);
-  },450);
+  },dpHeaderDelayMs);
   return;
  }
  clearTimeout(host._earnTimer);host._earnTimer=null;
@@ -452,7 +453,7 @@ function dpRenderValuation(ticker){
   try{
    const r=await dpMarket('finn-valuation',{target:ticker},AbortSignal.any&&AbortSignal.timeout?AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]):controller.signal);
    if(r.ticker===ticker&&r.source==='Finnhub'){data=r;ttl=1800000;}
-  }catch(err){localDelay=err?.retryAfterMs;status=/Provider HTTP 429|rate.limit|too many requests/i.test(err?.message||'')?429:err?.httpStatus;}
+  }catch(err){localDelay=err?.retryAfterMs;status=/\b429\b|rate.limit|too many requests|quota/i.test(err?.message||'')?429:err?.httpStatus;}
   if(!active()){if(dpValFlight===flight)dpValFlight=null;return;}
   // A short retry can land inside the same provider cooldown. Allow one
   // further attempt after a full minute, only for the selected symbol.
@@ -470,7 +471,7 @@ function dpRenderValuation(ticker){
     visibleMs=old.visibleMs-(at-old.at);
    }
   }
-  if(failed)ttl=schedule?Math.min(visibleMs,localDelay||(temporary&&failures===1?15000:60000)):visibleMs;
+  if(failed)ttl=schedule?Math.min(visibleMs,localDelay||(temporary&&failures===1?5000:60000)):visibleMs;
   dpValFlight=null;dpValCache.delete(ticker);
   const state=failed?'Unavailable':'N/A';
   const entry={data,ttl,at,visibleMs,failures,state,retry:schedule};
@@ -481,16 +482,21 @@ function dpRenderValuation(ticker){
   while(dpValCache.size>32)dpValCache.delete(dpValCache.keys().next().value);
   dpValPaint(data,schedule?dpValRetryLabel(entry,at):state);
   if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();
- },retry?0:450);
+ },retry?0:dpHeaderDelayMs);
 }
  // END display-only Finnhub valuation.
 function renderWorkspace(){const target=val('paTarget').toUpperCase(),matched=marketContext?.ticker===target?marketContext:null,hasBars=target&&historyTicker===target,q=matched?.quote,headerTarget=matched||hasBars?target:'';txt('dpStockTitle',headerTarget?(headerTarget+(matched?.company?' · '+matched.company:'')):'');dpSetUI($('dpStockIdentity'),'hidden',!headerTarget);dpHighlightSelectedTicker(headerTarget);dpRenderHeaderEarnings(headerTarget);dpRenderValuation(headerTarget);dpSetLogo($('dpStockIdentity'),headerTarget);$('dpSearchClear').hidden=!val('paTarget');const validPrice=Number.isFinite(q?.price)&&q.price>0&&Number.isFinite(Date.parse(q.asOf));const priceEl=$('dpStockPrice');priceEl.hidden=!headerTarget;priceEl.classList.toggle('v904-price-unavailable',!validPrice);txt('dpStockPrice',!headerTarget?'':validPrice?money(q.price):'Price unavailable');priceEl.title=validPrice?quoteText(q):'Finnhub price unavailable';txt('v104StockAge',validPrice?(Date.now()-Date.parse(q.asOf)>120000?'Last reported · ':'Finnhub · ')+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'):'');dpAnimateQuote(priceEl,headerTarget,validPrice?q.price:NaN,Date.parse(q?.asOf),Date.now()-Date.parse(q?.asOf)<60000);const ch=validPrice&&q.previousClose>0?(q.price/q.previousClose-1):NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();renderOptions();if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();}
 let overviewSymbols=dpOverviewSelection();let overviewGen=0,overviewLast=0,overviewFlight=false,overviewCredential=-1,overviewTimes={};
 let overviewQuotes={};
 function dpOverviewStamp(){
- const latest=Math.max(0,...Object.values(overviewQuotes).map(q=>Date.parse(q?.asOf)).filter(Number.isFinite));
- const date=latest?new Date(latest):null,now=new Date();
- const sameDay=date&&date.toDateString()===now.toDateString();
+ const latest=Math.max(0,...Object.values(overviewTimes));
+ const host=$('dpOverviewLatest');
+ // The displayed timestamps have minute precision. Recheck on local date changes.
+ const minute=Math.floor(latest/60000),today=new Date().toDateString();
+ if(host && host._quoteMinute===minute && host._quoteToday===today && host._hasQuote===!!latest)return;
+ if(host){host._quoteMinute=minute;host._quoteToday=today;host._hasQuote=!!latest;}
+ const date=latest?new Date(latest):null;
+ const sameDay=date&&date.toDateString()===today;
  txt('dpOverviewLatest',date?'Latest quote · '+(sameDay?dpStockTime:dpStockStamp).format(date):'Quotes unavailable');
  dpSetUI($('dpOverviewLatest'),'title',date?'Latest individual quote · '+dpStockStamp.format(date)+' · not a simultaneous refresh':'Quotes unavailable');
 }
@@ -528,13 +534,15 @@ function paintOverview(t,q){
  const row=!t.includes('/')&&watchIsOn()&&getWatchSymbols().includes(t)?watchPrice(t):null;
  if(row){
   if(d&&old?.price===row.price&&old?.previousClose===row.prevClose&&old?.source===row.source&&
-     Date.parse(old.asOf)===row.updatedAt&&old.watchRow&&d.dataset.stale===String(Date.now()-row.updatedAt>120000))return;
+     overviewTimes[t]===row.updatedAt&&old.watchRow&&d.dataset.stale===String(Date.now()-row.updatedAt>120000))return;
   q={price:row.price,previousClose:row.prevClose,source:row.source,asOf:new Date(row.updatedAt).toISOString(),watchRow:true};
  }
  const stamp=Date.parse(q?.asOf);
- if(!d||!q||!Number.isFinite(q.price)||q.price<=0||!Number.isFinite(stamp))return;if(row||stamp>=(overviewTimes[t]||0)){overviewTimes[t]=stamp;overviewQuotes[t]=row?q:{...q,previousClose:q.previousClose>0?q.previousClose:old?.previousClose};}else if(q.previousClose>0&&old){overviewQuotes[t]={...old,previousClose:q.previousClose};}q=overviewQuotes[t];if(!q)return;const price=d.querySelector('strong');dpSetUI(price,'textContent',row?fmtPrice(q.price):money(q.price));dpAnimateQuote(price,t,q.price,Date.parse(q.asOf),Date.now()-Date.parse(q.asOf)<60000);const sm=d.querySelector('.v902-change'),change=row?row.pct:q.previousClose>0?100*(q.price/q.previousClose-1):NaN;dpSetUI(sm,'textContent',Number.isFinite(change)?(change>=0?'+':'')+change.toFixed(2)+'%'+(t.endsWith('/USD')?' · ~24h':' · Day'):t.endsWith('/USD')?'':'Change unavailable');dpSetUI(sm,'hidden',t.endsWith('/USD')&&!Number.isFinite(change));dpSetUI(sm,'className','v902-change '+(Number.isFinite(change)?change>=0?'pro-pos':'pro-neg':''));const meta=d.querySelector('.dp-quote-meta');
- const time=Date.parse(q.asOf),stale=Date.now()-time>120000;
- const label=Number.isFinite(time)?dpStockStamp.format(time):'Invalid Date';
+ if(!d||!q||!Number.isFinite(q.price)||q.price<=0||!Number.isFinite(stamp))return;if(row||stamp>=(overviewTimes[t]||0)){overviewTimes[t]=stamp;overviewQuotes[t]=row?q:{...q,previousClose:q.previousClose>0?q.previousClose:old?.previousClose};}else if(q.previousClose>0&&old){overviewQuotes[t]={...old,previousClose:q.previousClose};}q=overviewQuotes[t];if(!q)return;const price=d.querySelector('strong');dpSetUI(price,'textContent',row?fmtPrice(q.price):money(q.price));const time=overviewTimes[t];dpAnimateQuote(price,t,q.price,time,Date.now()-time<60000);const sm=d.querySelector('.v902-change'),change=row?row.pct:q.previousClose>0?100*(q.price/q.previousClose-1):NaN;dpSetUI(sm,'textContent',Number.isFinite(change)?(change>=0?'+':'')+change.toFixed(2)+'%'+(t.endsWith('/USD')?' · ~24h':' · Day'):t.endsWith('/USD')?'':'Change unavailable');dpSetUI(sm,'hidden',t.endsWith('/USD')&&!Number.isFinite(change));dpSetUI(sm,'className','v902-change '+(Number.isFinite(change)?change>=0?'pro-pos':'pro-neg':''));const meta=d.querySelector('.dp-quote-meta');
+ const stale=Date.now()-time>120000;
+ const minute=Math.floor(time/60000);
+ if(d._stampMinute!==minute){d._stampMinute=minute;d._stampLabel=dpStockStamp.format(time);}
+ const label=d._stampLabel;
  const title=quoteText(q,label);
  dpSetUI(meta,'textContent',label+(stale?' · Last reported':''));
  dpSetUI(meta,'title',title);dpSetUI(d,'title',title);
@@ -771,7 +779,7 @@ function dpAnalysisSubmit(job){
  if(w&&(w.uid!==job.uid||w.gen!==job.gen||w.alpacaGen!==job.alpacaGen||(w.busy&&(w.ticker!==job.input.ticker||w.history!==job.input.bars)))){dpAnalysisStop();w=null;}
  if(!w){
   try{
-   const worker=new Worker('analysis-worker-refactor.js?v=v5.1.1-history5-calendar4');
+   const worker=new Worker('analysis-worker-refactor.js?v=v5.1.1-history7-calendar4');
    w={worker,uid:job.uid,gen:job.gen,alpacaGen:job.alpacaGen,ticker:job.input.ticker,history:job.input.bars,seq:0};dpAnalysisWorkerState=w;
    worker.onmessage=e=>{
     if(dpAnalysisWorkerState!==w)return;
@@ -828,15 +836,6 @@ function renderOptions(){
  if(!previous||previous.uid!==activeUid||previous.s.ticker!==input.ticker||previous.s.inputs.expiration!==input.inputs.expiration||!Number.isFinite(previous.s.spot)||(!input.quote&&previous.s.quote)||(dpStrikeView(previous.s).strikeBasis==='completed-close'&&dpExchange.state(now).market==='regular')||((now-Date.parse(input.quote?.asOf)>120000)&&previous.s.quote))dpStrikePending(input.inputs.dte,!previous||previous.uid!==activeUid||previous.s.ticker!==input.ticker||!Number.isFinite(previous.s.spot)||(!input.quote&&previous.s.quote));
  const policy={schema:1,id:DPV9.levelPolicy,params:DPV9.levelParameters};
  dpAnalysisSubmit({input,now,uid:activeUid,gen:dpCredentialGeneration,alpacaGen:dpAlpacaGeneration,policy,policyKey:JSON.stringify([policy.id,policy.params])});
-}
-function dpRangeModel(s){
- const levels=s?.technical?.rankedLevels;
- const support=levels?.support?.find(z=>z.tier==='Immediate');
- const resistance=levels?.resistance?.find(z=>z.tier==='Immediate');
- const spot=s?.spot,low=s?.ranges?.immediate?.low??support?.high,high=s?.ranges?.immediate?.high??resistance?.low;
- if(!s?.matched||!support||!resistance||![spot,low,high].every(v=>Number.isFinite(v)&&v>0)||high<=low)return null;
- const position=(spot-low)/(high-low)*100;
- return {spot,low,high,position,below:(low/spot-1)*100,above:(high/spot-1)*100,dynamic:support.kind==='dynamic'||resistance.kind==='dynamic',supportDynamic:support.kind==='dynamic',resistanceDynamic:resistance.kind==='dynamic',provisional:[support,resistance].some(z=>z.presentation?.confirmationVerified!==true),live:!!s.quote,label:position<0?'Below support':position>100?'Above resistance':position<=25?'Very close to support':position<40?'Near support':position<=60?'Middle of range':position<75?'Near resistance':'Very close to resistance'};
 }
 function dpSyncPriceChart(s){
  if(!window.DPPriceChart)return;
@@ -1527,7 +1526,7 @@ const earnPanel = $('earnPanel');
 const earnFields = {revenue:'Revenue',dilutedEps:'EPS',netIncome:'Net income'};
 const earnTiming = {bmo:'Before market open',amc:'After market close',dmh:'During market hours'};
 const earnDateFormat = new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-const earnMoney = new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
+
 let earnStock, earnDismissed = false, earnFlight, earnData, earnDataKey='', earnMetric = 'dilutedEps', earnDrag, earnManualPosition = false;
 const earnCache = new Map();dpUpcomingReady=true;
 const FI_AUTO_SUCCESS_MS=1800000,FI_AUTO_RECOVERY_MS=300000;
@@ -1555,6 +1554,14 @@ function fiMetricSet(k,value,basis,source='',shared=false){
 function fiMetricKind(k){return k==='netMargin'?'pct':k==='pe'?'ratio':'money';}
 function fiMetricExact(k,v){return !fiNum(v)?'N/A':k==='netMargin'?v.toFixed(4)+'%':k==='pe'?v.toFixed(2)+'×':fiExactFor(k,v);}
 
+function fiForeignNumber(value,eps=false){
+ const fmt=eps?(fiForeignNumber.eps??=new Intl.NumberFormat(undefined,{minimumFractionDigits:2,maximumFractionDigits:6}))
+              :(fiForeignNumber.compact??=new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:2}));
+ return fmt.format(value);
+}
+function fiForeignDetail(value){
+ return (fiForeignDetail.formatter??=new Intl.NumberFormat(undefined,{maximumFractionDigits:8})).format(value);
+}
 const fiMoney=new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
 const fiExact=new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',maximumFractionDigits:2});
 const fiExactEps=new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:6});
@@ -2583,8 +2590,8 @@ function fiForeignRender(){
   else items.push(['ordinaryDilutedEps','Diluted EPS · ordinary share']);
   for(const [key,label] of items){
    const value=row.fields[key]?.value,eps=['ordinaryDilutedEps','issuerReportedDilutedEps'].includes(key);
-   const shown=fiNum(value)?a.currency+' '+value.toLocaleString(undefined,eps?{minimumFractionDigits:2,maximumFractionDigits:6}:{notation:'compact',maximumFractionDigits:2}):'N/A';
-   const title=fiNum(value)?a.currency+' '+value.toLocaleString(undefined,{maximumFractionDigits:8})+(eps?(key==='issuerReportedDilutedEps'?' per reported share':' per ordinary share'):''):undefined;
+   const shown=fiNum(value)?a.currency+' '+fiForeignNumber(value,eps):'N/A';
+   const title=fiNum(value)?a.currency+' '+fiForeignDetail(value)+(eps?(key==='issuerReportedDilutedEps'?' per reported share':' per ordinary share'):''):undefined;
    cells.append(fiKpi(label,shown,title));
   }
   output.append(cells);
@@ -2594,15 +2601,15 @@ function fiForeignRender(){
  const reported=fiNode('div',null,'fi-overview');
  for(const [name,label] of [['grossProfit','Reported gross profit'],['operatingIncome','Reported operating income'],['ocf','Reported operating cash flow'],['capex','Reported PP&E purchases']]){
   const value=fields[name]?.value;
-  reported.append(fiKpi(label,fiNum(value)?a.currency+' '+value.toLocaleString(undefined,{notation:'compact',maximumFractionDigits:2}):'N/A',
-   fiNum(value)?a.currency+' '+value.toLocaleString(undefined,{maximumFractionDigits:8}):undefined));
+  reported.append(fiKpi(label,fiNum(value)?a.currency+' '+fiForeignNumber(value):'N/A',
+   fiNum(value)?a.currency+' '+fiForeignDetail(value):undefined));
  }
  if(!a.annual[0].reportedShareProof&&['grossProfit','operatingIncome','ocf','capex'].some(k=>fiNum(fields[k]?.value)))output.append(fiNode('div','Latest fiscal year · Reported amounts','fi-muted'),reported);
  const calculated=fiForeignCalculated(a);
  if(calculated.some(r=>fiNum(r[2]))){
   output.append(fiNode('div','Latest year · Calculated from the same filing','fi-muted'));
   const cells=fiNode('div',null,'fi-overview');
-  for(const [unit,label,value] of calculated)cells.append(fiKpi(label,fiNum(value)?unit==='%'?fiFmt(value,'pct'):unit+' '+value.toLocaleString(undefined,{notation:'compact',maximumFractionDigits:2}):'N/A',unit==='%'?undefined:'Operating cash flow less PP&E purchases; not a standardized '+standard+' metric.'));
+  for(const [unit,label,value] of calculated)cells.append(fiKpi(label,fiNum(value)?unit==='%'?fiFmt(value,'pct'):unit+' '+fiForeignNumber(value):'N/A',unit==='%'?undefined:'Operating cash flow less PP&E purchases; not a standardized '+standard+' metric.'));
   output.append(cells,fiNode('small','Free cash flow is operating cash flow less PP&E purchases; not a standardized '+standard+' metric.'));
  }
  const link=fiNode('div',null,'fi-source-links');link.append(arLink(f.url,'Official SEC annual filing ↗'));output.append(link);
@@ -2679,7 +2686,7 @@ function fiForeignQuarterRender(){
    output.append(fiNode('div',a.periods[i],'fi-muted'));const cells=fiNode('div',null,'fi-overview');
    for(const [key,x] of Object.entries(a.fields)){
     const label=x.label+(key==='issuerDilutedEPS'?' · issuer-reported share':'');
-    cells.append(fiKpi(label,a.currency+' '+x.values[i].toLocaleString(undefined,key==='issuerDilutedEPS'?{minimumFractionDigits:2,maximumFractionDigits:6}:{notation:'compact',maximumFractionDigits:2}),x.unit+' '+x.values[i].toLocaleString(undefined,{maximumFractionDigits:8})));
+    cells.append(fiKpi(label,a.currency+' '+fiForeignNumber(x.values[i],key==='issuerDilutedEPS'),x.unit+' '+fiForeignDetail(x.values[i])));
    }
    output.append(cells);
  }
@@ -2906,7 +2913,7 @@ function earnDate(value) {
   return Number.isFinite(time) ? earnDateFormat.format(time) : '—';
 }
 function earnValue(value,key) {
-  return Number.isFinite(value) ? key === 'dilutedEps' ? '$'+value.toFixed(2) : earnMoney.format(value) : '—';
+  return Number.isFinite(value) ? key === 'dilutedEps' ? '$'+value.toFixed(2) : fiMoney.format(value) : '—';
 }
 function earnPreference(value) { try { const key="dp-earn-visibility:"+activeUid; if(value!==undefined) localStorage.setItem(key,value?"closed":"open"); return localStorage.getItem(key)==="closed"; } catch { return earnDismissed; } }
 function earnChoose(ticker,company) {

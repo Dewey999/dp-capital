@@ -140,3 +140,20 @@ test('background polling yields to selected quote and returns exact delay at cap
  const full=harness();full.setBudget(42);
  assert.equal(await full.select(),60000);assert.equal(full.called.length,0);
 });
+
+test('unrelated failed polls back off independently while provider limits remain shared',async()=>{
+ for(const [error,delay] of [[Error('offline'),0],[{httpStatus:503},0],[{httpStatus:429},30000],[Error('quota exhausted'),30000]]){
+  const symbols=['AAA'],h=harness(false,symbols);
+  const poll=h.poll();
+  h.pending[0].reject(error);
+  await poll;
+  symbols.unshift('WXYZ');
+  const selection=h.select();
+  assert.equal(h.called.length,delay?1:2);
+  if(delay)assert.equal(await selection,delay);
+  else{
+   h.finish(h.pending[1]);await selection;
+   assert.equal(h.getQuote().price,price);
+  }
+ }
+});
