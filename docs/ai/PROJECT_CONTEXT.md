@@ -178,3 +178,6 @@ All periods aim for five rounded labels with a maximum of six and 18px minimum s
 
 ## Price guide v29
 The horizontal guide uses the pointer height across the full price canvas, including gaps and the right axis. Only real chart slots show bar details and a timestamp. The volume pane remains separate.
+
+## Login branding, 2026-12-27
+The login card uses an inline DP monogram with theme colors in base.css and a serif wordmark. The legacy car image is no longer requested.
