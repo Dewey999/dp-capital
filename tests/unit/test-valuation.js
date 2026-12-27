@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('assets/js/market-intelligence.js','utf8');
-const code=js.slice(js.indexOf('function dpIndexFund('),js.indexOf('function dpUpcomingFor('))+js.split('// BEGIN display-only Finnhub valuation')[1].split('// END display-only Finnhub valuation.')[0].replace(/^.*\n/,'');
+const code=js.slice(js.indexOf('const dpHeaderDelayMs='),js.indexOf('function dpUpcomingFor('))+js.split('// BEGIN display-only Finnhub valuation')[1].split('// END display-only Finnhub valuation.')[0].replace(/^.*\n/,'');
 function fixture(){
  let now=1000,uid='one',gen=0,selected='AAA',ctx={ticker:selected,quote:null},busy=false,allowed=true;
  const nodes={},requests=[],timers=new Map();let seq=0,delay;
@@ -72,7 +72,7 @@ test('partial valuation retries once while retaining cap',async()=>{
 });
 test('short debounce only fetches the final selection and reuses unchanged snapshots',async()=>{
  const f=fixture();f.select('AAA');f.select('BBB');f.select('CCC');
- assert.equal(f.delay(),450);f.flush();
+ assert.equal(f.delay(),250);f.flush();
  assert.deepEqual(f.requests.map(r=>r.data.target),['CCC']);
  f.requests[0].resolve(data('CCC'));await tick();
  const cap=f.el('dpValCap');assert.equal(cap.textContent,'$3.47T');

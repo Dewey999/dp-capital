@@ -1,8 +1,7 @@
 {
-  "version": "20261227.184453.330",
+  "version": "20261227.191004.556",
   "notes": [
-    "Click a note to edit it. Notes now appear newest first without pins or Edit buttons.",
-    "Added card hover feedback and a redesigned trash icon."
+    "Faster earnings and valuation lookups after stock selection. Shorter wait for live watchlist updates."
   ],
-  "fingerprint": "3e99d4fb229c9c15fd32c1a34db75d9ac82b514ab57c776851d8a11f46f67cd4"
+  "fingerprint": "33c98305301d26779be4c2d8d0f8d7fa3ecfc30c5015c5c2796bb07ec1739677"
 }
