@@ -1,7 +1,8 @@
 {
-  "version": "20261227.191730.304",
+  "version": "20261227.192443.137",
   "notes": [
-    "Restored the previous dashboard version, including stock data loading and watchlist timing."
+    "Faster journal summaries, analytics and stock headers.",
+    "Keep selected stocks responsive during watchlist failures and retry temporary earnings and valuation failures sooner."
   ],
-  "fingerprint": "62ccb6b7c72a55aa3a0bd532adec4d0fd76c5f6dc83f4d5a3fc0336de2308317"
+  "fingerprint": "2240ad0e49f662138d4200bd7a7d39c0f4fd4084a2a48d6c740949a5da6af6f6"
 }

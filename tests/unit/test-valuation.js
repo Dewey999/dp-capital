@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('assets/js/market-intelligence.js','utf8');
-const code=js.slice(js.indexOf('function dpIndexFund('),js.indexOf('function dpUpcomingFor('))+js.split('// BEGIN display-only Finnhub valuation')[1].split('// END display-only Finnhub valuation.')[0].replace(/^.*\n/,'');
+const code=js.slice(js.indexOf('const dpHeaderDelayMs='),js.indexOf('function dpUpcomingFor('))+js.split('// BEGIN display-only Finnhub valuation')[1].split('// END display-only Finnhub valuation.')[0].replace(/^.*\n/,'');
 function fixture(){
  let now=1000,uid='one',gen=0,selected='AAA',ctx={ticker:selected,quote:null},busy=false,allowed=true;
  const nodes={},requests=[],timers=new Map();let seq=0,delay;
@@ -72,7 +72,7 @@ test('partial valuation retries once while retaining cap',async()=>{
 });
 test('short debounce only fetches the final selection and reuses unchanged snapshots',async()=>{
  const f=fixture();f.select('AAA');f.select('BBB');f.select('CCC');
- assert.equal(f.delay(),450);f.flush();
+ assert.equal(f.delay(),250);f.flush();
  assert.deepEqual(f.requests.map(r=>r.data.target),['CCC']);
  f.requests[0].resolve(data('CCC'));await tick();
  const cap=f.el('dpValCap');assert.equal(cap.textContent,'$3.47T');
@@ -97,7 +97,7 @@ test('earnings panel follows the current header entry across refresh and day rol
  assert.equal(read(cache,1),'2027-01-13');assert.equal(read(cache,2),undefined);
 });
 test('valuation recovers without reloading and preserves rate-limit backoff',async()=>{
- for(const [httpStatus,delay] of [[503,15000],[429,60000]]){
+ for(const [httpStatus,delay] of [[503,5000],[429,60000]]){
   const f=fixture();f.select('AAA');f.flush();f.requests[0].reject({httpStatus});await tick();
   assert.equal(f.delay(),delay);f.advance(delay);f.flush();f.flush();
   assert.equal(f.requests.length,2);f.requests[1].resolve(data());await tick();
@@ -146,4 +146,10 @@ test('index funds cancel outstanding company valuations and keep stock caching i
  }
  assert.equal(f.requests[1].signal.aborted,true);
  f.select('KO');assert.equal(f.el('dpValCap').textContent,'$3.47T');
+});
+
+test('provider quota errors wrapped in a gateway failure still wait a minute',async()=>{
+ const f=fixture();f.select('XYZ');f.flush();
+ f.requests[0].reject({httpStatus:502,message:'quota exceeded'});await tick();
+ assert.equal(f.delay(),60000);
 });
