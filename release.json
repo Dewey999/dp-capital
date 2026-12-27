@@ -1,8 +1,7 @@
 {
-  "version": "20261227.181152.241",
+  "version": "20261227.182213.186",
   "notes": [
-    "Show labeled support and resistance references for short listings and histories with older gaps.",
-    "Reduce duplicate dashboard calculations."
+    "Simplify the warning when a large price move interrupts price history."
   ],
-  "fingerprint": "fde864c2cef5c74fe36299887ca6b9722604e629c258f0f268a4240439a37f66"
+  "fingerprint": "c8a781774a514cac5dbff3428c20098619ee92927415884e873be656e77e5956"
 }

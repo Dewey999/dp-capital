@@ -161,7 +161,7 @@ test('ordinary large moves retain provisional technical analysis without enablin
  const t=engine.technicalSnapshot(overnight,now);assert(t.spot>0&&!t.canEvaluate);
  const recentSplit=sample(now,210);
  for(const b of recentSplit.bars.slice(i))for(const k of ['open','high','low','close'])b[k]*=2;
- const blocked=engine.technicalSnapshot(recentSplit,now);assert(!blocked.spot);assert.match(blocked.reason,/possible split/);
+ const blocked=engine.technicalSnapshot(recentSplit,now);assert(!blocked.spot);assert.match(blocked.reason,/60 verified trading days after the large price move/);
  const wrong=sample(now,210);
  for(const b of wrong.bars.slice(i))for(const k of ['open','high','low','close'])b[k]*=1.27;
  wrong.bars[205].symbol='OTHER';assert(!engine.technicalSnapshot(wrong,now).spot);

@@ -469,3 +469,6 @@ Baseline and rollback ed5e265. Price inspection now works independently of bar s
 
 ## 2026-12-27 — Short histories and dashboard worker
 Baseline and rollback e150d83. Owner approved merge and publication after tests. Recovered display-only levels for screened 15–59 session listings and valid 60+ session tails after older gaps. Added provisional spacing labels and coalesced repeat worker requests. Engine and release checks, 234 unit tests, mock Chromium smoke, and 390px mock ANT (28 sessions, eight displayed tiers) passed. Pages served 20261226.180351.789 before release. Candidate 20261227.181152.241 awaiting publication and live verification. No backend changes. Verify provider history in an authenticated session.
+
+## 2026-12-27 — Simplified price warning
+Baseline and rollback 805b91d. Shortened the blocked-history warning to the move date and 60 verified trading days. No calculation changes. Engine and release checks, 235 unit tests and mock Chromium smoke passed. Candidate 20261227.182213.186 pending Pages publication and asset verification.
