@@ -1,7 +1,7 @@
 {
-  "version": "20261227.191004.556",
+  "version": "20261227.191730.304",
   "notes": [
-    "Faster earnings and valuation lookups after stock selection. Shorter wait for live watchlist updates."
+    "Restored the previous dashboard version, including stock data loading and watchlist timing."
   ],
-  "fingerprint": "33c98305301d26779be4c2d8d0f8d7fa3ecfc30c5015c5c2796bb07ec1739677"
+  "fingerprint": "62ccb6b7c72a55aa3a0bd532adec4d0fd76c5f6dc83f4d5a3fc0336de2308317"
 }

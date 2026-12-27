@@ -103,7 +103,7 @@ def measure(browser,ROOT):
         const p=100+.03*i+5*Math.sin(i/5)+1.5*Math.sin(i*1.7);
         return {date,open:p,high:p+1,low:p-1,close:p,volume:1e6};
       });
-      const price=rows.at(-1).close, calls=[], headerCalls=[];
+      const price=rows.at(-1).close, calls=[];
       let expectedDate;
       const dateFormat=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
       dpMarket=async (path,body,signal)=>{
@@ -113,7 +113,6 @@ def measure(browser,ROOT):
           return {candidates:[{ticker,company:ticker+' Synthetic'}]};
         }
         if(path==='finn-valuation'||path==='finn-earnings'){
-          headerCalls.push([path,ticker]);
           await new Promise(resolve=>setTimeout(resolve,80));
           if(path==='finn-valuation')return {ticker,source:'Finnhub',peBasis:'peTTM',peTtm:22,marketCapUsd:5e9};
           const date=new Date(Date.parse(body.from)+4*86400000);
@@ -163,8 +162,7 @@ def measure(browser,ROOT):
         if(performance.now()-started>3000)throw Error('Missing or incorrect valuation or earnings date');
         await new Promise(requestAnimationFrame);
       }
-      if(headerCalls.some(([,t])=>t==='ABCD'))throw Error('Transient selection fetched issuer data');
-      let metrics={headerMs:performance.now()-started,headerRequests:headerCalls.length};
+      let metrics={headerMs:performance.now()-started};
       if(simulate){
         await complete;
         clearInterval(tickerTimer);

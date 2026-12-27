@@ -46,7 +46,6 @@ def link(cik, accession):
 def records(facts, tags, unit, asof, instant=False,*,historical_40f=False,annual_form=None):
     rows = []
     if not isinstance(facts,dict): return rows
-    has_registration = False
     for rank, tag in enumerate(tags):
         node=facts.get(tag)
         units=node.get("units") if isinstance(node,dict) else None
@@ -54,25 +53,22 @@ def records(facts, tags, unit, asof, instant=False,*,historical_40f=False,annual
         if not isinstance(values,list):continue
         for row in values:
             if not isinstance(row,dict):continue
-            if instant and row.get("start") is not None: continue
-            end, filed = day(row.get("end")), day(row.get("filed"))
-            start = None if instant else day(row.get("start"))
+            end, start, filed = (day(row.get(k)) for k in ("end", "start", "filed"))
             acc, value = row.get("accn"), row.get("val")
             form=row.get("form")
             if (not end or not filed or not end <= filed <= asof or not number(value)
                 or not isinstance(acc, str) or not ACC.fullmatch(acc)):
                 continue
+            if instant and row.get("start") is not None: continue
             if not instant and (not start or start > end): continue
             is_reg=form in REGISTRATION_FORMS and not instant and 350<=(end-start).days+1<=380
             is_reported_eps=form in EARNINGS_FORMS and tag=="EarningsPerShareDiluted" and not instant and 70<=(end-start).days+1<=125
             is_foreign_annual=((historical_40f and form=="40-F") or (annual_form in ("20-F","40-F") and form==annual_form)) and not instant and 350<=(end-start).days+1<=380
             if form not in FORMS and not is_reg and not is_reported_eps and not is_foreign_annual: continue
-            if is_reg: has_registration = True
             rows.append((start, end, filed, acc, rank, tag, value, (), row.get("decimals"),form,row.get("precisionSource")))
     # For the same period, public periodic financial report is stronger than
     # registration/earnings-exhibit facts. Keep registration only to recover
     # otherwise unavailable annual periods. EPS exhibit is used only as fallback.
-    if not has_registration: return rows
     periodic={(r[0],r[1],r[5]) for r in rows if r[9] in FORMS}
     rows=[r for r in rows if r[9] not in REGISTRATION_FORMS or (r[0],r[1],r[5]) not in periodic]
     return rows

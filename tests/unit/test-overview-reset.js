@@ -63,19 +63,3 @@ test('signed-out bootstrap and logout construct no quote cards or read the accou
  h.paint('SPY',quote(h,123));h.setAuthorized(false);h.reset();assert.equal(h.host.children.length,0);assert.equal(h.latest.textContent,'Quotes unavailable');assert.deepEqual(h.state().quotes,{});assert.equal(h.cacheReads(),1);
  h.setAuthorized(true);delete h.cache.SPY;h.reset();assert.ok(readout(h).every(c=>c.price==='—'&&!c.title));assert.equal(h.counts().logos,8);
 });
-
-test('minute labels preserve tick precision, ignore older quotes and roll forward',()=>{
- const h=harness();h.reset();
- const first=quote(h,101);h.paint('SPY',first);
- const label=h.latest.textContent;
- h.advance(59999);h.paint('SPY',quote(h,102));
- assert.equal(h.latest.textContent,label);
- assert.equal(h.state().times.SPY,h.clock());
- assert.equal(readout(h)[0].price,'102.00');
- h.paint('SPY',first);
- assert.equal(h.state().times.SPY,h.clock());
- assert.equal(readout(h)[0].price,'102.00');
- h.advance(1);h.paint('QQQ',quote(h,103));
- assert.notEqual(h.latest.textContent,label);
- h.reset();assert.equal(h.latest.textContent,'Quotes unavailable');
-});

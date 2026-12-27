@@ -184,12 +184,3 @@ The login card uses an inline DP monogram with theme colors in base.css and a se
 
 ## Journal Notes, 2026-12-27
 New notes use one autosaving text area. Existing metadata is editable under Note details. Cards open the editor on click or keyboard activation. Newest-first sorting and period filters use local creation time with the last update as a fallback for older records.
-
-## App performance review, 2026-12-27
-Journal month bounds use a linear scan. Weekly totals and latest date share a pass. Foreign financial reports reuse number formatters. SEC normalization skips the registration precedence pass when no eligible registration rows exist. The browser and worker use the same history6 bundle. Keep their cache versions aligned.
-
-## Journal summaries, 2026-12-27
-The summary now visits each trade once. Year filters govern the selected summary only. Recent P&L still includes trades across year boundaries. Expenses share the year selection and preserve the original summation order for each display.
-
-## Dashboard responsiveness, 2026-12-27
-Cold header earnings and valuation now wait 250 ms after selection, superseding the earlier timing notes. Switching after 250 ms can start more issuer lookups than the previous 450 ms delay. Retry, scope and index exclusions remain in effect. The watchlist batches equity trades for 1 ms and market notifications wait another 79 ms or longer. Overview labels reuse formatted minutes while prices and freshness retain precise timestamps.
