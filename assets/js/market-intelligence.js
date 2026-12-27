@@ -649,7 +649,9 @@ function dpCompletedHistory(history,now){
 function dpAnalysisInput(t=val('paTarget').toUpperCase(),inputs=optionInputs()){
  const current=t&&marketContext?.ticker===t?marketContext:null,matched=!!current&&t===val('paTarget').toUpperCase()&&authorized&&researchUid===activeUid;
  const now=Date.now(),history=matched&&historyTicker===t?dpHistoryWindow(bars):[];
- const rows=dpCompletedHistory(history,now)?history:[];
+ // The engine checks the full calendar off-thread. Keep the last-session
+ // guard here so stale data cannot trigger a worker resubmission loop.
+ const rows=history.length>=15&&history.at(-1)?.date===dpExchange.expectedCompleted(now,1)?.[0]?history:[];
 
  return {ticker:matched?t:'',company:current?.company,quote:matched?dpRegularQuote(current.quote,now):null,provenance:matched?current.provenance:null,inputs,historySource:matched&&historyTicker===t?dataLabel:'',warnings:matched?current.warnings||[]:[],includeBacktest:!!$('dpLocalAnalysis').open,bars:rows,fetchedAt:matched?current.fetchedAt:null};
 }
@@ -769,7 +771,7 @@ function dpAnalysisSubmit(job){
  if(w&&(w.uid!==job.uid||w.gen!==job.gen||w.alpacaGen!==job.alpacaGen||(w.busy&&(w.ticker!==job.input.ticker||w.history!==job.input.bars)))){dpAnalysisStop();w=null;}
  if(!w){
   try{
-   const worker=new Worker('analysis-worker-refactor.js?v=v5.1.1-history3-calendar4');
+   const worker=new Worker('analysis-worker-refactor.js?v=v5.1.1-history4-calendar4');
    w={worker,uid:job.uid,gen:job.gen,alpacaGen:job.alpacaGen,ticker:job.input.ticker,history:job.input.bars,seq:0};dpAnalysisWorkerState=w;
    worker.onmessage=e=>{
     if(dpAnalysisWorkerState!==w)return;
@@ -780,6 +782,7 @@ function dpAnalysisSubmit(job){
      // A formerly valid quote must not survive invalidation or age expiry.
      if(dpWorkerQuoteCurrent(m.snapshot,j.input,marketContext?.quote,Date.now())){
       dpPaintOptions(dpFinishSnapshot(m.snapshot,j.input.inputs));
+      j.painted=dpLastPainted;
      }else{renderOptions();return;}
     }
     if(w.queued)dpAnalysisSend(w,w.queued);
@@ -792,6 +795,13 @@ function dpAnalysisSubmit(job){
  if(w.ticker!==job.input.ticker||w.history!==job.input.bars){
   w.rows=null;w.ticker=job.input.ticker;w.history=job.input.bars;
  }
+ // Repeated workspace paints often submit identical work. Coalesce only
+ // within the same time bucket and frozen dataset. Recheck freshness on receipt.
+ const {bars:history,...fields}=job.input;
+ job.key=JSON.stringify([job.policyKey,fields,Math.floor(job.now/60000)]);
+ if(w.latest?.input.bars===history&&w.latest.key===job.key&&
+    (w.busy||(!fields.quote&&w.latest.painted&&w.latest.painted===dpLastPainted&&
+      dpExchange.state(job.now).market!=='regular'&&dpWorkerQuoteCurrent(w.latest.painted.s,job.input,null,job.now))))return;
  w.latest=job;
  if(w.busy){w.queued=job;return;}
  dpAnalysisSend(w,job);

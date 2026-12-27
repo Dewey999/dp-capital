@@ -36,3 +36,14 @@ test('worker swaps immutable datasets only while idle and terminates stale jobs'
  run('CCC');assert.equal(workers[0].stopped,true);idle();run('DDD',2);
  assert.equal(workers.length,3);assert.equal(workers[1].stopped,true);
 });
+test('identical pending renders submit once and changed quotes queue the newest request',()=>{
+ const code=source.slice(source.indexOf('function dpAnalysisSend'),source.indexOf('function dpPaintSynchronous'));
+ const submit=new Function('Worker','setTimeout','let dpAnalysisWorkerState;'+code+';return job=>{dpAnalysisSubmit(job);return dpAnalysisWorkerState}')(class{postMessage(){}},()=>0);
+ const bars=Object.freeze([]),run=price=>submit({uid:'a',gen:1,alpacaGen:1,now:1000,input:{ticker:'IREN',bars,quote:{price}}});
+ const state=run(10);
+ for(let i=0;i<99;i++)run(10);
+ assert.equal(state.latest,state.busy);
+ assert.equal(state.queued,null);
+ run(11);run(12);
+ assert.equal(state.queued.input.quote.price,12);
+});

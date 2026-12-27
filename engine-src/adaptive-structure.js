@@ -313,7 +313,7 @@ function recoveryCandidates(b,ind,side,boundary,outer,confirmedOnly,lookback=500
 }
 function displayStructuralRecovery(ind,b,spot,base,expanded=false){
  const lookback=expanded?750:500;
- if(b.length<(expanded?60:181)||!Number.isFinite(spot)||spot<=0||!Number.isFinite(ind.atr)||ind.atr<=0)return base;
+ if(b.length<(expanded?15:181)||!Number.isFinite(spot)||spot<=0||!Number.isFinite(ind.atr)||ind.atr<=0)return base;
  const levels={...base},x={...ind,price:spot};
  for(const side of ['support','resistance']){
   const old=base[side]||[],d=side==='support'?-1:1;
@@ -582,6 +582,30 @@ function referenceGrid(spot,atr,historical){
      }
     }
    }
+  }
+  if(problem&&E.shortDisplayHistoryOK(originalBars,now,ticker,feed,provenance)){
+   const short=E.indicators(originalBars,now);
+   if(Number.isFinite(short.atr)&&short.atr>0){
+    expandedReferenceDisplay(snapshot,short,originalBars,short.price,{support:[],resistance:[]});
+    snapshot.reason='Short history: '+originalBars.length+' sessions. Display references only at completed close $'+short.price.toFixed(2)+'. Strikes require 60 sessions.';
+   }
+  }
+  // Keep a failed full history out of analytical levels, strikes and backtests.
+  if(problem==='Recent exchange sessions missing'){
+   const tail=E.displayHistoryTail(originalBars,now,ticker,feed,provenance);
+   if(tail){
+    const view=technicalSnapshot({ticker,bars:tail,historySource,provenance,includeBacktest:false},now,policy);
+    if(view.spot){
+     snapshot.expandedDisplayLevels=view.expandedDisplayLevels??view.displayLevels??view.technical.rankedLevels;
+     snapshot.estimatedReferences=view.estimatedReferences;
+     snapshot.reason='Display only: '+tail.length+' consecutive sessions after missing history. Completed close $'+view.spot.toFixed(2)+'. Strikes withheld.';
+    }
+   }
+  }
+  // Provisional history already admitted for technical display can supply
+  // labeled spacing estimates, never additional strike evidence.
+  if(historyOK&&fallback&&!snapshot.estimatedReferences){
+   snapshot.estimatedReferences=referenceGrid(spot,ind.atr,snapshot.expandedDisplayLevels??levels);
   }
   return snapshot;
  }

@@ -111,7 +111,13 @@ root.DPV9={quality,indicators,weekKey};if(typeof module!=='undefined')module.exp
  const cache=new WeakMap();
 
  function historyProblem(bars,now,ticker,feed,proof){
-  if(!calendar||!Array.isArray(bars)||bars.length<60||bars.length>750||!feed||!ticker)
+  return checkHistory(bars,now,ticker,feed,proof,false);
+ }
+ // 15 closes supply 14 true ranges. This gate is for display only.
+ E.shortDisplayHistoryOK=(bars,now,ticker,feed,proof)=>
+  Array.isArray(bars)&&bars.length<60&&!checkHistory(bars,now,ticker,feed,proof,true);
+ function checkHistory(bars,now,ticker,feed,proof,short){
+  if(!calendar||!Array.isArray(bars)||bars.length<(short?15:60)||bars.length>750||!feed||!ticker)
    return 'Insufficient matching Alpaca history.';
   const last=calendar.expectedCompleted(now,1)?.[0];
   if(!last||last!==bars.at(-1)?.date)return 'Latest completed exchange session unavailable.';
@@ -121,7 +127,7 @@ root.DPV9={quality,indicators,weekKey};if(typeof module!=='undefined')module.exp
   const check=calendar.inspectRecent(bars,now,bars.length);
   if(!check.ok)return check.reason;
   const quality=E.quality(bars,now);
-  if(!quality.ok)return quality.reason;
+  if(!quality.ok&&!(short&&quality.ageDays<=7&&quality.maxGapDays<=7))return quality.reason;
   if(proof&&(proof.symbol!==ticker||proof.feed!==feed||proof.adjustmentBasis!=='split'||
      proof.verified!==true||!proof.basisId||proof.lastSession!==last||proof.lastClose!==bars.at(-1).close))
    return 'Unverified price basis or mismatched history.';
@@ -140,6 +146,20 @@ root.DPV9={quality,indicators,weekKey};if(typeof module!=='undefined')module.exp
   if(!proof&&Object.isFrozen(bars)&&bars.every(Object.isFrozen))cache.set(bars,{last,ticker,feed,proof,problem:null});
   return null;
  }
+ // A listing suspension or missing older session must never be bridged.
+ // Only the uninterrupted tail may supply display references.
+ E.displayHistoryTail=function(bars,now,ticker,feed,proof){
+  const dates=calendar.expectedCompleted(now,bars.length);
+  if(!dates)return null;
+  let start=bars.length;
+  while(start&&bars[start-1].date===dates[start-1])start--;
+  if(!start||bars.length-start<60)return null;
+  const basis=bars.at(-1).basisId??proof?.basisId;
+  if(bars.some(b=>(b.symbol!=null&&b.symbol!==ticker)||(b.feed!=null&&b.feed!==feed)||
+    (b.basisId??proof?.basisId)!==basis))return null;
+  const tail=bars.slice(start);
+  return historyProblem(tail,now,ticker,feed,proof)?null:tail;
+ };
  function regularQuote(quote,ticker,now){
   if(!quote||!ticker||quote.symbol!==ticker||!positive(quote.price)||
      !/^Finnhub stock (quote|trade)$/.test(quote.source))return null;
@@ -527,7 +547,7 @@ function recoveryCandidates(b,ind,side,boundary,outer,confirmedOnly,lookback=500
 }
 function displayStructuralRecovery(ind,b,spot,base,expanded=false){
  const lookback=expanded?750:500;
- if(b.length<(expanded?60:181)||!Number.isFinite(spot)||spot<=0||!Number.isFinite(ind.atr)||ind.atr<=0)return base;
+ if(b.length<(expanded?15:181)||!Number.isFinite(spot)||spot<=0||!Number.isFinite(ind.atr)||ind.atr<=0)return base;
  const levels={...base},x={...ind,price:spot};
  for(const side of ['support','resistance']){
   const old=base[side]||[],d=side==='support'?-1:1;
@@ -796,6 +816,30 @@ function referenceGrid(spot,atr,historical){
      }
     }
    }
+  }
+  if(problem&&E.shortDisplayHistoryOK(originalBars,now,ticker,feed,provenance)){
+   const short=E.indicators(originalBars,now);
+   if(Number.isFinite(short.atr)&&short.atr>0){
+    expandedReferenceDisplay(snapshot,short,originalBars,short.price,{support:[],resistance:[]});
+    snapshot.reason='Short history: '+originalBars.length+' sessions. Display references only at completed close $'+short.price.toFixed(2)+'. Strikes require 60 sessions.';
+   }
+  }
+  // Keep a failed full history out of analytical levels, strikes and backtests.
+  if(problem==='Recent exchange sessions missing'){
+   const tail=E.displayHistoryTail(originalBars,now,ticker,feed,provenance);
+   if(tail){
+    const view=technicalSnapshot({ticker,bars:tail,historySource,provenance,includeBacktest:false},now,policy);
+    if(view.spot){
+     snapshot.expandedDisplayLevels=view.expandedDisplayLevels??view.displayLevels??view.technical.rankedLevels;
+     snapshot.estimatedReferences=view.estimatedReferences;
+     snapshot.reason='Display only: '+tail.length+' consecutive sessions after missing history. Completed close $'+view.spot.toFixed(2)+'. Strikes withheld.';
+    }
+   }
+  }
+  // Provisional history already admitted for technical display can supply
+  // labeled spacing estimates, never additional strike evidence.
+  if(historyOK&&fallback&&!snapshot.estimatedReferences){
+   snapshot.estimatedReferences=referenceGrid(spot,ind.atr,snapshot.expandedDisplayLevels??levels);
   }
   return snapshot;
  }
