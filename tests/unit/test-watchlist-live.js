@@ -72,7 +72,7 @@ test('actual socket-to-watchlist scheduling baseline versus candidate; chart not
   assert.equal(h.quotes.T0.price,101);assert.equal(h.notifications.length,1);
   timings.push({watchlistScheduleMs:h.writes[0],marketEventMs:h.notifications[0].at});
  }
- assert.equal(timings[0].watchlistScheduleMs,16);assert.equal(timings[1].watchlistScheduleMs,1);
+ assert.equal(timings[0].watchlistScheduleMs,16);assert.equal(timings[1].watchlistScheduleMs,4);
  assert.ok(timings[1].marketEventMs>=80&&timings[1].marketEventMs<=100);
  console.log('Synthetic socket scheduling, excludes DOM paint:',JSON.stringify(timings));
 });

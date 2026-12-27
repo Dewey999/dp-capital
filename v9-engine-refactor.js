@@ -2,7 +2,8 @@
 (function(root){'use strict';
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;
 const sma=(a,n)=>a.length>=n?mean(a.slice(-n)):NaN;
-const smaSeed=(a,n)=>a.length<n?NaN:mean(a.slice(0,n));
+const emaSeries=(a,n)=>{if(a.length<n)return[];let v=mean(a.slice(0,n)),out=[v];for(const x of a.slice(n)){v+=(x-v)*2/(n+1);out.push(v)}return out};
+const wilder=(a,n)=>{if(a.length<n)return NaN;let v=mean(a.slice(0,n));for(const x of a.slice(n))v=(v*(n-1)+x)/n;return v};
 const sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)));};
 function quality(a,now=Date.now()){
  if(!Array.isArray(a)||!a.length)return {ok:false,reason:'No completed bars'};
@@ -17,63 +18,13 @@ function weekKey(date){let key=weekCache.get(date);if(key!==undefined)return key
 function indicators(a,now=Date.now()){
  const q=quality(a,now),empty={quality:q,price:NaN,atr:NaN,rsi:NaN,vol:NaN,sma20:NaN,sma50:NaN,ema20:NaN,macd:NaN,support:[],resistance:[]};
  if(!a.length||q.ageDays==null)return empty;
- const c=[],ret=[];
- let atr=0,up=0,dn=0;
- for(let i=0;i<a.length;i++){
-  const b=a[i];
-  c.push(b.close);
-  if(!i)continue;
-  const prev=c[i-1],change=b.close-prev;
-  const tr=Math.max(b.high-b.low,Math.abs(b.high-prev),Math.abs(b.low-prev));
-  // Seed each Wilder average with 14 changes, preserving operation order.
-  if(i<=14){
-   atr+=tr;up+=Math.max(0,change);dn+=Math.max(0,-change);
-   if(i===14){atr/=14;up/=14;dn/=14;}
-  }else{
-   atr=(atr*13+tr)/14;
-   up=(up*13+Math.max(0,change))/14;
-   dn=(dn*13+Math.max(0,-change))/14;
-  }
-  if(i>=a.length-30)ret.push(Math.log(b.close/prev));
- }
- if(a.length<=14)atr=NaN;
- const price=c.at(-1),rsi=a.length<=14?NaN:dn===0?(up===0?50:100):100-100/(1+up/dn);
- const m=mean(ret),vol=ret.length===30?Math.sqrt(ret.reduce((s,r)=>s+(r-m)**2,0)/29)*Math.sqrt(252):NaN;
- // MACD needs only the most recent signal, not the intermediate EMA series.
- let fast=smaSeed(c,12),slow=smaSeed(c,26),macd=NaN,signal=NaN,seed=0;
- for(let i=12;i<c.length;i++){
-  fast+=(c[i]-fast)*2/13;
-  if(i<25)continue;
-  if(i>25)slow+=(c[i]-slow)*2/27;
-  macd=fast-slow;
-  if(i<34){seed+=macd;if(i===33)signal=seed/9;}
-  else signal+=(macd-signal)*2/10;
- }
- const mid=sma(c,20),fifty=sma(c,50),dev=c.length>=20?sd(c.slice(-20)):NaN;
- let ema20=smaSeed(c,20);
- for(let i=20;i<c.length;i++)ema20+=(c[i]-ema20)*2/21;
- const levels=[];
- if(q.ok&&Number.isFinite(atr)&&atr>0){
-  const pivots=[];
-  for(let i=2;i<a.length-2;i++){
-   const {high,low}=a[i];
-   let top=true,bottom=true,higher=false,lower=false;
-   // Tied extremes qualify only if at least one neighbor differs.
-   for(let j=i-2;j<=i+2&&(top||bottom);j++){
-    const b=a[j];
-    if(high<b.high)top=false;
-    if(low>b.low)bottom=false;
-    if(high>b.high)higher=true;
-    if(low<b.low)lower=true;
-   }
-   if(top&&higher)pivots.push({p:high,i});
-   if(bottom&&lower)pivots.push({p:low,i});
-  }
-  const tol=Math.max(atr*.5,price*.002),groups=[];for(const p of pivots.sort((a,b)=>a.p-b.p)){let g=groups.at(-1);if(g&&p.p-g[0].p<=tol)g.push(p);else groups.push([p]);}for(const g of groups){const distinct=new Set(g.map(x=>x.i));if(distinct.size<2)continue;const ps=g.map(x=>x.p),value=mean(ps);levels.push({value,count:distinct.size,low:Math.min(...ps),high:Math.max(...ps),score:Math.min(100,distinct.size*12+30*Math.max(...g.map(x=>x.i))/(a.length-1))});}}
+ const c=a.map(b=>b.close),price=c.at(-1),tr=a.slice(1).map((b,i)=>Math.max(b.high-b.low,Math.abs(b.high-a[i].close),Math.abs(b.low-a[i].close))),atr=wilder(tr,14),changes=c.slice(1).map((v,i)=>v-c[i]),up=wilder(changes.map(x=>Math.max(0,x)),14),dn=wilder(changes.map(x=>Math.max(0,-x)),14),rsi=changes.length<14?NaN:dn===0?(up===0?50:100):100-100/(1+up/dn),ret=changes.map((_,i)=>Math.log(c[i+1]/c[i])).slice(-30),m=mean(ret),vol=ret.length===30?Math.sqrt(ret.reduce((s,r)=>s+(r-m)**2,0)/29)*Math.sqrt(252):NaN;
+ const e12=emaSeries(c,12),e26=emaSeries(c,26),ml=e26.map((x,i)=>e12[i+14]-x),macd=ml.at(-1)??NaN,signal=emaSeries(ml,9).at(-1)??NaN,mid=sma(c,20),dev=c.length>=20?sd(c.slice(-20)):NaN;
+ const levels=[];if(q.ok&&Number.isFinite(atr)&&atr>0){const pivots=[];for(let i=2;i<a.length-2;i++){const b=a[i],near=a.slice(i-2,i+3);if(near.every(x=>b.high>=x.high)&&near.some(x=>b.high>x.high))pivots.push({p:b.high,i});if(near.every(x=>b.low<=x.low)&&near.some(x=>b.low<x.low))pivots.push({p:b.low,i});}const tol=Math.max(atr*.5,price*.002),groups=[];for(const p of pivots.sort((a,b)=>a.p-b.p)){let g=groups.at(-1);if(g&&p.p-g[0].p<=tol)g.push(p);else groups.push([p]);}for(const g of groups){const distinct=new Set(g.map(x=>x.i));if(distinct.size<2)continue;const ps=g.map(x=>x.p),value=mean(ps);levels.push({value,count:distinct.size,low:Math.min(...ps),high:Math.max(...ps),score:Math.min(100,distinct.size*12+30*Math.max(...g.map(x=>x.i))/(a.length-1))});}}
  const support=levels.filter(g=>g.high<price).sort((a,b)=>b.value-a.value).slice(0,3),resistance=levels.filter(g=>g.low>price).sort((a,b)=>a.value-b.value).slice(0,3);
  const weekly=new Map(),currentWeek=weekKey(new Date(now).toISOString().slice(0,10));for(const b of a){const wk=weekKey(b.date);if(wk<currentWeek)weekly.set(wk,b.close);}const wc=[...weekly.values()],weeklyTrend=q.ok&&wc.length>=20?(sma(wc,10)>sma(wc,20)?'up':sma(wc,10)<sma(wc,20)?'down':'flat'):'unknown';
  const recent=a.slice(-60),lo=Math.min(...recent.map(x=>x.low)),hi=Math.max(...recent.map(x=>x.high));
- return{price,atr,rsi,vol,sma20:mid,sma50:fifty,sma200:sma(c,200),ema20,macd,signal,macdHist:macd-signal,bbLower:mid-2*dev,bbUpper:mid+2*dev,fib:q.ok?[.236,.382,.5,.618,.786].map(r=>hi-(hi-lo)*r):[],support,resistance,levels,quality:q,weeklyTrend,weeklyBars:wc.length,trend:q.ok&&Number.isFinite(fifty)?(mid>fifty?'up':mid<fifty?'down':'flat'):'unknown'};
+ return{price,atr,rsi,vol,sma20:mid,sma50:sma(c,50),sma200:sma(c,200),ema20:emaSeries(c,20).at(-1)??NaN,macd,signal,macdHist:macd-signal,bbLower:mid-2*dev,bbUpper:mid+2*dev,fib:q.ok?[.236,.382,.5,.618,.786].map(r=>hi-(hi-lo)*r):[],support,resistance,levels,quality:q,weeklyTrend,weeklyBars:wc.length,trend:q.ok&&Number.isFinite(sma(c,50))?(mid>sma(c,50)?'up':mid<sma(c,50)?'down':'flat'):'unknown'};
 }
 root.DPV9={quality,indicators,weekKey};if(typeof module!=='undefined')module.exports=root.DPV9;
 })(globalThis);
@@ -284,13 +235,7 @@ root.DPV9={quality,indicators,weekKey};if(typeof module!=='undefined')module.exp
 /* V1.0.3: adaptive stock-only model. Existing v1 protocol stays available for rollback. */
 (function(E){'use strict';
  const num=Number.isFinite, good=s=>s==='Good'||s==='Limited', mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
- function sampleVar(values,start,end){
-  let sum=0,squares=0;
-  for(let i=start;i<end;i++)sum+=values[i];
-  const avg=sum/(end-start);
-  for(let i=start;i<end;i++)squares+=(values[i]-avg)**2;
-  return squares/(end-start-1);
- }
+ const sampleVar=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)};
  const cache=new WeakMap();
  function evidence(ind,bars,now,factor){
   const cached=cache.get(ind);if(cached?.has(factor))return cached.get(factor);
@@ -369,16 +314,10 @@ root.DPV9={quality,indicators,weekKey};if(typeof module!=='undefined')module.exp
  const backtestCache=new WeakMap();
  function volProfile(bars){
   // All consumers use at most 60 returns. Retain the preceding close.
-  const r=[];
-  for(let i=Math.max(1,bars.length-60);i<bars.length;i++)r.push(Math.log(bars[i].close/bars[i-1].close));
-  const windows={};
-  for(const n of [10,20,30,60])windows[n]=r.length>=n?Math.sqrt(252*sampleVar(r,r.length-n,r.length)):null;
-  let ew=null;
-  if(r.length>=30){
-   let variance=sampleVar(r,0,20);
-   for(let i=20;i<r.length;i++)variance=.94*variance+.06*r[i]*r[i];
-   ew=Math.sqrt(252*variance);
-  }
+  const tailBars=bars.slice(-61);
+  const r=tailBars.slice(1).map((b,i)=>Math.log(b.close/tailBars[i].close));
+  const windows=Object.fromEntries([10,20,30,60].map(n=>[n,r.length>=n?Math.sqrt(252*sampleVar(r.slice(-n))):null]));
+  const tail=r.slice(-60);let ew=null;if(tail.length>=30){let variance=sampleVar(tail.slice(0,20));for(const x of tail.slice(20))variance=.94*variance+.06*x*x;ew=Math.sqrt(252*variance);}
   const mix=(weights)=>{const pairs=weights.map(([k,w])=>[k==='ewma'?ew:windows[k],w]).filter(([v])=>num(v));const total=pairs.reduce((a,[,w])=>a+w,0);return total?Math.sqrt(pairs.reduce((a,[v,w])=>a+w*v*v,0)/total):null;};
   const values=[...Object.values(windows),ew].filter(v=>num(v)&&v>0);return {windows,ewma:ew,ratio:values.length>1?Math.max(...values)/Math.min(...values):null,baseline:mix([[20,.25],[30,.35],[60,.2],['ewma',.2]]),short:mix([[10,.25],[20,.35],[30,.15],['ewma',.25]]),long:mix([[20,.15],[30,.3],[60,.45],['ewma',.1]])};
  }
@@ -388,11 +327,7 @@ root.DPV9={quality,indicators,weekKey};if(typeof module!=='undefined')module.exp
  const structureCache=new WeakMap(),timelineCache=new WeakMap();
  const rules=Object.freeze({breakATR:.25,retestATR:.20,reactionATR:.5,gapATR:1,maxRetestBars:3,minTouchSeparation:3,lookback:180});
  E.structureRules=rules;
- function computeAtrTimeline(bars){let sum=0,atr=null;return bars.map((b,i)=>{if(!i)return null;const prev=bars[i-1].close,tr=Math.max(b.high-b.low,Math.abs(b.high-prev),Math.abs(b.low-prev));if(i<=14){sum+=tr;if(i===14)atr=sum/14;}else atr=(atr*13+tr)/14;return atr;});}
- function atrTimeline(bars){
-  if(!timelineCache.has(bars))timelineCache.set(bars,computeAtrTimeline(bars));
-  return timelineCache.get(bars);
- }
+ function atrTimeline(bars){if(timelineCache.has(bars))return timelineCache.get(bars);let sum=0,atr=null;const series=bars.map((b,i)=>{if(!i)return null;const prev=bars[i-1].close,tr=Math.max(b.high-b.low,Math.abs(b.high-prev),Math.abs(b.low-prev));if(i<=14){sum+=tr;if(i===14)atr=sum/14;}else atr=(atr*13+tr)/14;return atr;});timelineCache.set(bars,series);return series;}
  function reversalCandidates(bars, params){
   const ruleKey=[params.breakMargin,params.retestWidth,params.reactionATR].join("/");
   if(!Array.isArray(bars)||bars.length<20)return [];
@@ -717,8 +652,9 @@ function referenceGrid(spot,atr,historical){
   // For a wholly valid ordered tape, every historical origin has >=60 bars
   // and age equal to the validated next interbar gap (<=7 days).
   // Wilder's left recurrence at end-1 is exactly the isolated prefix ATR.
+  function historicalAtrTimeline(bars){let sum=0,atr=null;return bars.map((b,i)=>{if(!i)return null;const prev=bars[i-1].close,tr=Math.max(b.high-b.low,Math.abs(b.high-prev),Math.abs(b.low-prev));if(i<=14){sum+=tr;if(i===14)atr=sum/14;}else atr=(atr*13+tr)/14;return atr;});}
   const validated=E.quality(bars,Date.parse(bars.at(-1).date)+864e5).ok;
-  const prefixAtr=validated?computeAtrTimeline(bars):null;
+  const prefixAtr=validated?historicalAtrTimeline(bars):null;
   const origins=new Map();
   const results={};for(const h of [5,10,20]){const bucket=()=>({eligible:0,gap:0,unresolved:0,touch:0,hold:0,reject:0,break:0,reclaim:0,followup:0});const out={windows:0,support:bucket(),resistance:bucket(),coverage:{eligible:0,terminal:0,path:0},byType:{},byTouches:{}};
    for(let end=60;end+h<=bars.length;end+=h){
@@ -726,7 +662,7 @@ function referenceGrid(spot,atr,historical){
     if(!origins.has(end)){
      const past=bars.slice(0,end),asof=Date.parse(future[0].date+'T00:00:00Z');
      // The historical shelf uses only the validated prefix ATR and completed close.
-     const indicators={atr:prefixAtr?prefixAtr[end-1]:computeAtrTimeline(past).at(-1)},spot=past.at(-1).close;
+     const indicators={atr:prefixAtr?prefixAtr[end-1]:historicalAtrTimeline(past).at(-1)},spot=past.at(-1).close;
      if((!validated&&!E.quality(past,asof).ok)||!num(indicators.atr)||indicators.atr<=0)continue;
      const levels=leanMap(indicators,past,spot,asof).levels;
      origins.set(end,{levels,spot,atr:indicators.atr,profile:volProfile(past)});

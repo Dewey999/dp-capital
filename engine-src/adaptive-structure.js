@@ -1,13 +1,7 @@
 /* V1.0.3: adaptive stock-only model. Existing v1 protocol stays available for rollback. */
 (function(E){'use strict';
  const num=Number.isFinite, good=s=>s==='Good'||s==='Limited', mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
- function sampleVar(values,start,end){
-  let sum=0,squares=0;
-  for(let i=start;i<end;i++)sum+=values[i];
-  const avg=sum/(end-start);
-  for(let i=start;i<end;i++)squares+=(values[i]-avg)**2;
-  return squares/(end-start-1);
- }
+ const sampleVar=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)};
  const cache=new WeakMap();
  function evidence(ind,bars,now,factor){
   const cached=cache.get(ind);if(cached?.has(factor))return cached.get(factor);
@@ -86,16 +80,10 @@
  const backtestCache=new WeakMap();
  function volProfile(bars){
   // All consumers use at most 60 returns. Retain the preceding close.
-  const r=[];
-  for(let i=Math.max(1,bars.length-60);i<bars.length;i++)r.push(Math.log(bars[i].close/bars[i-1].close));
-  const windows={};
-  for(const n of [10,20,30,60])windows[n]=r.length>=n?Math.sqrt(252*sampleVar(r,r.length-n,r.length)):null;
-  let ew=null;
-  if(r.length>=30){
-   let variance=sampleVar(r,0,20);
-   for(let i=20;i<r.length;i++)variance=.94*variance+.06*r[i]*r[i];
-   ew=Math.sqrt(252*variance);
-  }
+  const tailBars=bars.slice(-61);
+  const r=tailBars.slice(1).map((b,i)=>Math.log(b.close/tailBars[i].close));
+  const windows=Object.fromEntries([10,20,30,60].map(n=>[n,r.length>=n?Math.sqrt(252*sampleVar(r.slice(-n))):null]));
+  const tail=r.slice(-60);let ew=null;if(tail.length>=30){let variance=sampleVar(tail.slice(0,20));for(const x of tail.slice(20))variance=.94*variance+.06*x*x;ew=Math.sqrt(252*variance);}
   const mix=(weights)=>{const pairs=weights.map(([k,w])=>[k==='ewma'?ew:windows[k],w]).filter(([v])=>num(v));const total=pairs.reduce((a,[,w])=>a+w,0);return total?Math.sqrt(pairs.reduce((a,[v,w])=>a+w*v*v,0)/total):null;};
   const values=[...Object.values(windows),ew].filter(v=>num(v)&&v>0);return {windows,ewma:ew,ratio:values.length>1?Math.max(...values)/Math.min(...values):null,baseline:mix([[20,.25],[30,.35],[60,.2],['ewma',.2]]),short:mix([[10,.25],[20,.35],[30,.15],['ewma',.25]]),long:mix([[20,.15],[30,.3],[60,.45],['ewma',.1]])};
  }
@@ -105,11 +93,7 @@
  const structureCache=new WeakMap(),timelineCache=new WeakMap();
  const rules=Object.freeze({breakATR:.25,retestATR:.20,reactionATR:.5,gapATR:1,maxRetestBars:3,minTouchSeparation:3,lookback:180});
  E.structureRules=rules;
- function computeAtrTimeline(bars){let sum=0,atr=null;return bars.map((b,i)=>{if(!i)return null;const prev=bars[i-1].close,tr=Math.max(b.high-b.low,Math.abs(b.high-prev),Math.abs(b.low-prev));if(i<=14){sum+=tr;if(i===14)atr=sum/14;}else atr=(atr*13+tr)/14;return atr;});}
- function atrTimeline(bars){
-  if(!timelineCache.has(bars))timelineCache.set(bars,computeAtrTimeline(bars));
-  return timelineCache.get(bars);
- }
+ function atrTimeline(bars){if(timelineCache.has(bars))return timelineCache.get(bars);let sum=0,atr=null;const series=bars.map((b,i)=>{if(!i)return null;const prev=bars[i-1].close,tr=Math.max(b.high-b.low,Math.abs(b.high-prev),Math.abs(b.low-prev));if(i<=14){sum+=tr;if(i===14)atr=sum/14;}else atr=(atr*13+tr)/14;return atr;});timelineCache.set(bars,series);return series;}
  function reversalCandidates(bars, params){
   const ruleKey=[params.breakMargin,params.retestWidth,params.reactionATR].join("/");
   if(!Array.isArray(bars)||bars.length<20)return [];
@@ -434,8 +418,9 @@ function referenceGrid(spot,atr,historical){
   // For a wholly valid ordered tape, every historical origin has >=60 bars
   // and age equal to the validated next interbar gap (<=7 days).
   // Wilder's left recurrence at end-1 is exactly the isolated prefix ATR.
+  function historicalAtrTimeline(bars){let sum=0,atr=null;return bars.map((b,i)=>{if(!i)return null;const prev=bars[i-1].close,tr=Math.max(b.high-b.low,Math.abs(b.high-prev),Math.abs(b.low-prev));if(i<=14){sum+=tr;if(i===14)atr=sum/14;}else atr=(atr*13+tr)/14;return atr;});}
   const validated=E.quality(bars,Date.parse(bars.at(-1).date)+864e5).ok;
-  const prefixAtr=validated?computeAtrTimeline(bars):null;
+  const prefixAtr=validated?historicalAtrTimeline(bars):null;
   const origins=new Map();
   const results={};for(const h of [5,10,20]){const bucket=()=>({eligible:0,gap:0,unresolved:0,touch:0,hold:0,reject:0,break:0,reclaim:0,followup:0});const out={windows:0,support:bucket(),resistance:bucket(),coverage:{eligible:0,terminal:0,path:0},byType:{},byTouches:{}};
    for(let end=60;end+h<=bars.length;end+=h){
@@ -443,7 +428,7 @@ function referenceGrid(spot,atr,historical){
     if(!origins.has(end)){
      const past=bars.slice(0,end),asof=Date.parse(future[0].date+'T00:00:00Z');
      // The historical shelf uses only the validated prefix ATR and completed close.
-     const indicators={atr:prefixAtr?prefixAtr[end-1]:computeAtrTimeline(past).at(-1)},spot=past.at(-1).close;
+     const indicators={atr:prefixAtr?prefixAtr[end-1]:historicalAtrTimeline(past).at(-1)},spot=past.at(-1).close;
      if((!validated&&!E.quality(past,asof).ok)||!num(indicators.atr)||indicators.atr<=0)continue;
      const levels=leanMap(indicators,past,spot,asof).levels;
      origins.set(end,{levels,spot,atr:indicators.atr,profile:volProfile(past)});

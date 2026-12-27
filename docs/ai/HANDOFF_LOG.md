@@ -496,3 +496,6 @@ Mock tests/benchmark_startup.py with run limit raised to 24 pairs gave mixed res
 ## Dashboard responsiveness candidate, 2026-12-27
 Baseline and rollback a1aad78. Shortened cold header delay and equity batching, retained 80 ms market notification schedule, reused overview timestamps. Added minute rollover and stale tick tests and transient symbol assertion. node --test tests/unit/*.js passed 236/236, engine and release checks passed, Chromium smoke.py and smoke_market_calendar.py passed.
 tests/benchmark_selection.py against baseline with 5 pairs and --traffic (25 synthetic symbols) gave median header 539 to 350.9 ms, two issuer calls and six history/quote calls on each side. Watchlist p95 went from 25.5 to 21.7 ms, first selection 232.8 to 224.5 ms, switch 200.7 to 202.5 ms. Small timing changes varied between runs. Shorter waits can increase work during bursts or requests when users pause 250–450 ms. Local only. Pending owner review and live checks of provider pressure and device timing.
+
+## 2026-12-27 Owner-requested rollback of PR #101
+Production bb237c8 reverted after reports of recurring data availability issues. Restore 07eb119 runtime with fresh rollback build 20261227.191730.304. No backend deployment or account data changes. Verify Pages assets after merge. Root cause unconfirmed.
