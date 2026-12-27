@@ -510,7 +510,13 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 .dp-note-tools{margin-left:auto}
 .dp-note-tools button,.dp-note-expand,.dp-notes-toolbar .icon-btn{width:auto!important;min-width:0!important;margin:0!important;padding:5px 8px!important;font-size:12px!important;min-height:30px}
 .dp-notes-toolbar .icon-btn{width:36px!important;height:36px!important;padding:0!important;display:grid;place-items:center}
-.dp-note-pin[aria-pressed=true]{color:var(--text)!important;background:var(--row-hover)!important}
+.dp-note{position:relative;transition:background-color .15s,border-color .15s}
+.dp-note:hover,.dp-note:focus-within{background:var(--row-hover);border-color:var(--muted)}
+.dp-note button.dp-note-open{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:inherit;background:transparent!important;box-shadow:none;cursor:pointer;transform:none}
+.dp-note-open:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.dp-note-expand,.dp-note-delete{position:relative}
+.dp-note-tools .dp-note-delete{border:0!important;background:transparent!important;color:var(--muted)!important;display:grid;place-items:center}
+.dp-note-tools .dp-note-delete:is(:hover,:focus-visible){color:var(--red,#ef5350)!important;background:rgba(239,83,80,.12)!important}
 #dpNoteEditor{width:min(540px,calc(100% - 24px));max-height:90vh;overflow:auto;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
 #dpNoteEditor::backdrop{background:rgba(0,0,0,.65)}
 #dpNoteEditor input,#dpNoteEditor textarea{width:100%;box-sizing:border-box;margin-bottom:10px;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px;font:inherit}

@@ -81,7 +81,7 @@
     if(!ys.includes(year)){year=current;limit=pageSize;expanded.clear();list.scrollTop=0}
     if([...years.options].map(o=>o.value).join(',')!==[...ys,addYearValue,removeYearValue].join(','))years.replaceChildren(...ys.map(y=>new Option(y,y)),new Option('Add year…',addYearValue),new Option('Remove year…',removeYearValue));
     years.value=year;months.value=month;
-    const selected=all.filter(n=>{const d=new Date(created(n));return String(d.getFullYear())===year&&(month==='all'||String(d.getMonth()+1)===month)}).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||created(b)-created(a)||a.id.localeCompare(b.id));
+    const selected=all.filter(n=>{const d=new Date(created(n));return String(d.getFullYear())===year&&(month==='all'||String(d.getMonth()+1)===month)}).sort((a,b)=>created(b)-created(a)||a.id.localeCompare(b.id));
     const shown=selected.slice(0,limit), key=JSON.stringify([scope,year,month,limit,shown,selected.length,[...expanded]]);
     if(key===fingerprint)return;fingerprint=key;
     const scroll=list.scrollTop;
@@ -99,11 +99,18 @@
   }
   function card(n){
     const c=node('article','dp-note'),top=node('div','dp-note-top'),h=node('strong','',n.title);
-    const pin=btn('',()=>modify(n,'pin'),'icon-btn dp-note-pin');pin.innerHTML=svg('M12 17v5M5 17h14l-3-4V6l2-3H6l2 3v7z');pin.setAttribute('aria-pressed',String(!!n.pinned));pin.title=pin.ariaLabel=n.pinned?'Unpin note':'Pin note';top.append(timestamp(created(n)));c.append(top);if(n.title)c.append(h);
+    const open=btn('',()=>openEditor(n),'dp-note-open');
+    open.setAttribute('aria-label','Open note: '+(n.title||n.body.slice(0,80)));
+    open.setAttribute('aria-haspopup','dialog');
+    top.append(open);
+    top.append(timestamp(created(n)));c.append(top);if(n.title)c.append(h);
     if(n.category||n.ticker)c.append(node('div','dp-note-meta',[n.category,n.ticker].filter(Boolean).join(' · ')));
     const content=node('div','dp-note-body'+(expanded.has(n.id)?'':' clipped'),n.body);c.append(content);
     if(n.body.length>100||n.body.split('\n').length>3)c.append(btn(expanded.has(n.id)?'Show less':'Read more',()=>{expanded.has(n.id)?expanded.delete(n.id):expanded.add(n.id);refresh()},'secondary dp-note-expand'));
-    const tools=node('div','dp-note-tools'),edit=btn('Edit',()=>openEditor(n)),del=btn('',()=>modify(n,'delete'),'icon-btn');del.innerHTML=svg('M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6');del.title=del.ariaLabel='Delete note';tools.append(pin,edit,del);top.append(tools);return c;
+    const tools=node('div','dp-note-tools'),del=btn('',()=>deleteNote(n),'icon-btn dp-note-delete');
+    del.innerHTML=svg('M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 6l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7');
+    del.title=del.ariaLabel='Delete note';
+    tools.append(del);top.append(tools);return c;
   }
   // Use the existing account transaction boundary so account rename/delete and
   // simultaneous trades are atomic. Revision checks prevent stale note edits.
@@ -120,10 +127,9 @@
       const a=accs[ctx.account],notes=a.notes||{},old=notes[ctx.id];
       if(ctx.previous ? !old||old.revision!==ctx.previous : old)return;
       if(kind==='delete')delete notes[ctx.id];
-      else if(kind==='pin')notes[ctx.id]={...old,pinned:!old.pinned,revision:rev};
       else {
         const stamp=firebase.database.ServerValue.TIMESTAMP;
-        notes[ctx.id]={...fields,pinned:!!old?.pinned,createdAt:old?.createdAt??old?.updatedAt??stamp,updatedAt:stamp,revision:rev};
+        notes[ctx.id]={...fields,createdAt:old?.createdAt??old?.updatedAt??stamp,updatedAt:stamp,revision:rev};
       }
       a.notes=notes;return accs;
     },undefined,false);
@@ -131,11 +137,11 @@
     return rev;
   }
   const context=n=>({uid:activeUid,ref:dataRef,account:currentAccount,id:n?.id||crypto.randomUUID(),previous:n?.revision||null});
-  async function modify(n,kind){
+  async function deleteNote(n){
     if(!visible()||busy)return;const ctx=context(n);
-    if(kind==='delete'&&!await dpDialog('Permanently delete this note?'))return;
+    if(!await dpDialog('Permanently delete this note?'))return;
     if(!visible()||ctx.account!==currentAccount||ctx.uid!==activeUid)return;
-    busy=true;try{await write(ctx,kind)}catch(e){toast(e.message||'Unable to save note')}finally{busy=false}
+    busy=true;try{await write(ctx,'delete')}catch(e){toast(e.message||'Unable to save note')}finally{busy=false}
   }
   const dialog=node('dialog');dialog.id='dpNoteEditor';dialog.setAttribute('aria-label','Edit note');
   const title=node('input'),category=node('input'),ticker=node('input'),body=node('textarea');

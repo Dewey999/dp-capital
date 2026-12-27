@@ -1,8 +1,8 @@
 {
-  "version": "20261227.183804.534",
+  "version": "20261227.184453.330",
   "notes": [
-    "Write notes in one field. See the original date and time above each note.",
-    "Improved month and year controls and aligned the add button."
+    "Click a note to edit it. Notes now appear newest first without pins or Edit buttons.",
+    "Added card hover feedback and a redesigned trash icon."
   ],
-  "fingerprint": "9ba653f3af0299cb8f3d4fb7cacd2f4fa3fd43235986b3de49c8cfe8b3111048"
+  "fingerprint": "3e99d4fb229c9c15fd32c1a34db75d9ac82b514ab57c776851d8a11f46f67cd4"
 }

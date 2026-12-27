@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     page.locator('#notesTab').click()
     page.get_by_role('button',name='New Note').wait_for()
     assert page.locator('.dp-note').count()==20
-    assert page.locator('.dp-note strong').first.text_content()=='Note 24'
+    assert page.locator('.dp-note strong').first.text_content()=='Note 0'
     for control in page.locator('.dp-notes-toolbar select').all():
         before=control.evaluate('e=>getComputedStyle(e).borderColor')
         control.hover()
@@ -77,15 +77,25 @@ with sync_playwright() as pw:
     page.get_by_text('<script>never execute</script>',exact=True).wait_for()
     note=page.locator('.dp-note').filter(has_text='never execute')
     created=note.locator('time').get_attribute('datetime')
-    note.get_by_role('button',name='Edit',exact=True).click()
+    page.mouse.move(0,0)
+    page.wait_for_timeout(200)
+    border=note.evaluate("e=>getComputedStyle(e).borderColor")
+    note.hover()
+    page.wait_for_timeout(200)
+    assert note.evaluate("e=>getComputedStyle(e).borderColor")!=border
+    assert note.locator(".dp-note-tools button").count()==1
+    assert note.get_by_role('button',name='Edit',exact=True).count()==0
+    note.click()
     page.get_by_role('textbox',name='Note',exact=True).fill('Changed')
     page.get_by_role('button',name='Done',exact=True).click()
     note=page.locator('.dp-note').filter(has_text='Changed')
     assert note.locator('time').get_attribute('datetime')==created
     note.get_by_text('Changed',exact=True).wait_for()
-    note.get_by_role('button',name='Pin note',exact=True).click()
-    note.get_by_role('button',name='Unpin note',exact=True).wait_for()
+    note.locator('.dp-note-open').press('Enter')
+    page.keyboard.press('Escape')
+    page.locator('#dpNoteEditor').wait_for(state='hidden')
     note.get_by_role('button',name='Delete note',exact=True).click()
+    assert not page.locator('#dpNoteEditor').is_visible()
     page.locator('#dpDialogOK').click()
     note.wait_for(state='detached')
     page.locator('#accountSelect').select_option('Other')
