@@ -509,3 +509,9 @@ Baseline and rollback 57434bb. Fixed foreground admission at full polling capaci
 
 ## 2026-12-27 | Stock header retries
 Baseline and rollback e6c4aa3. Shared header retries after sustained outages and avoids redundant closed-day quotes. node --test tests/unit/*.js passed 241 tests, Chromium smoke_stock_recovery.py and release consistency passed. Provider logs unavailable. Pending owner release and authenticated verification.
+
+### 2026-12-27 · Grok Advanced Research candidate
+Baseline and rollback 13089f07538f14bf5d27d6d66726e7af77c782a7. Separate Grok session UI, shared rendering and xAI adapter. Claude history and vault remain independent. No release, live API calls or cloud changes. Verified node --test tests/unit/*.js (243 passed), python -B -m unittest discover -s tests -p test_grok.py (4 passed), CHROMIUM=/usr/bin/chromium python tests/smoke.py and node scripts/prepare-release.cjs --check. Next obtain private serving source, wire authenticated route, verify prompt parity and search limits as described in integrations/README.md.
+
+### 2026-12-27 · Grok backend integration
+Follow-up to eb07ff2, pre-feature rollback 13089f0. Added offline installer for both reviewed exports. The same body builder and report pipeline handle both models. Grok uses a session key only. Matched system and user messages with frozen time, tested isolation, cooldown, source links, quote and expiration safeguards via tests/verify_grok_backend.py on both copies. 243 JS tests, 4 adapter tests, Chromium smoke and release check passed. No public backend source, paid calls or deployment. Verify provider limits and serving revisions before release.

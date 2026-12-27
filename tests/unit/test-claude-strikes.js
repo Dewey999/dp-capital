@@ -19,7 +19,7 @@ test('Claude strike cards show six exact prices and signed reference distances',
  assert.equal(card.children[0].children[1].text,'2026-12-24 · 4 DTE');
  assert.match(card.children[2].text,/Reference \$100.00/);
  assert.match(source,/host.append\(arLevelCards\(levels,modelDisplay,q\)\)/);
- assert.match(source,/const strikeCard=arStrikeCard\(s,r\);if\(strikeCard\)host.append\(strikeCard\);\s+const digest=/);
+ assert.match(source,/const strikeCard=arStrikeCard\(s,r,provider\);if\(strikeCard\)host.append\(strikeCard\);\s+const digest=/);
 });
 test('legacy saved, partial and mismatched-expiry reports retain original rendering',()=>{
  assert.match(render(snap,{quote:{price:100}}).children[2].text,/No strike prices were saved/);

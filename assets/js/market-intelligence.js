@@ -1297,7 +1297,70 @@ $('arHistoryDelete').onclick=()=>arHistoryRemove(false);$('arHistoryClear').oncl
 function arEstimate(result){const u=result.usage||{},i=u.input_tokens,o=u.output_tokens,w=u.web_search_requests;if(!Object.hasOwn(arModels,result.model)||![i,o,w].every(x=>Number.isInteger(x)&&x>=0)||u.cache_creation_input_tokens||u.cache_read_input_tokens)return null;const [,a,b]=arModels[result.model],factor=result.model==='claude-haiku-5-5'&&i>100000?5:1;return (i*a+o*b)*factor/1e6+w*.01;}
 const arE=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const arLink=(url,label)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return arE('span','Source unavailable','pro-note');const a=arE('a',label||u.hostname);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return arE('span','Source unavailable','pro-note');}};
-function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){arOwner=uid;arReferenceReady=false;$('v122Model').value=arLoadModel(uid);arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
+// Session-only Grok research. Never share Claude credentials, results or history.
+let grokEpoch=0,grokSelection='',grokBusy=false;
+function grokReset(clearKey){
+ ++grokEpoch;
+ grokBusy=false;
+ if(clearKey){
+  $('grokKey').value='';
+  $('grokPanel').open=false;
+ }
+ $('grokContent').replaceChildren();
+ txt('grokStatus','');
+ $('grokRun').disabled=false;
+}
+function grokRefresh(context){
+ const selection=JSON.stringify(context);
+ if(selection!==grokSelection){
+  grokReset(false);
+  grokSelection=selection;
+ }
+ const valid=/^[A-Z][A-Z0-9.\-]{0,14}$/.test(context.ticker);
+ $('grokRun').disabled=grokBusy||!valid;
+ txt('grokRun',grokBusy?'Researching…':valid?'Research '+context.ticker+' with Grok':'Select a stock');
+}
+$('grokClear').onclick=()=>grokReset(true);
+$('grokKey').oninput=()=>{grokReset(false);grokRefresh(arContext());};
+$('grokRun').onclick=async()=>{
+ const uid=arSyncOwner(),context=arContext();
+ grokRefresh(context);
+ if(!sameUser(uid)||$('grokRun').disabled)return;
+ const grokKey=$('grokKey').value.trim(),model='grok-4.7';
+ if(!/^xai-[!-~]{8,508}$/.test(grokKey)){
+  txt('grokStatus','Enter a valid xAI API key.');
+  return;
+ }
+ if(!confirm('Run one paid '+model+' web research request for '+context.ticker+'? xAI charges for usage and searches.'))return;
+ const epoch=++grokEpoch,selection=grokSelection,finn=dpCredentialGeneration,alpaca=dpAlpacaGeneration;
+ const current=()=>sameUser(uid)&&epoch===grokEpoch;
+ const active=()=>current()&&selection===JSON.stringify(arContext())&&finn===dpCredentialGeneration&&alpaca===dpAlpacaGeneration;
+ grokBusy=true;
+ grokRefresh(context);
+ $('grokContent').replaceChildren();
+ try{
+  txt('grokStatus','Checking latest market price…');
+  const referenceQuote=await arAcquireReference(context.ticker,active);
+  if(!active())throw Error();
+  txt('grokStatus','Grok is researching '+context.ticker+'…');
+  const response=await dpApi('grok-research',{method:'POST',redirect:'error',body:JSON.stringify({
+   grokKey,model,explicitResearch:true,context,referenceQuote
+  })},active);
+  if(!response.ok)throw Error();
+  const result=await response.json();
+  if(!active()||result.provider!=='grok'||result.model!==model||!result.report||!arReferenceMatches(result,referenceQuote))throw Error();
+  arRenderReport($('grokContent'),{snapshot:context,result},'Grok');
+  txt('grokStatus',[model,context.ticker,new Date(result.asOf).toLocaleString(),money(referenceQuote.price)+' reference',result.report.partial?'Partial report':'Session only'].join(' · '));
+ }catch{
+  if(current()){
+   $('grokContent').replaceChildren();
+   txt('grokStatus','Grok report unavailable or unverified. Check the backend, key and quote. No automatic retry.');
+  }
+ }finally{
+  if(current()){grokBusy=false;grokRefresh(arContext());}
+ }
+};
+function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){grokReset(true);arOwner=uid;arReferenceReady=false;$('v122Model').value=arLoadModel(uid);arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
 window.dpResearchReset=arSyncOwner;
 function arKeyStatus(){const verified=!!arKey&&arVerifiedKey===arKey&&arVerifiedModel===arModel();const message=arChecking?'Checking Claude model access…':verified?'Connected · '+arModelName(arModel())+' verified.':arKey?'Key configured · connect to verify model access.':'Not configured.';txt('dpClaudeStatus',message);const top=$('dpClaudeTop');top.dataset.state=arChecking?'busy':verified?'on':arKey?'configured':'off';$('dpClaudeConnect').disabled=arChecking||dpVaultBusy||dpVaultMode==='checking';$('v122Model').disabled=arBusy;top.title='Claude: '+message;top.setAttribute('aria-label',top.title);}
 function arContext(){const ticker=val('paTarget').trim().toUpperCase(),{dte,expiration}=optionInputs();return {ticker,dte,expiration};}
@@ -1413,7 +1476,7 @@ function arLevelCards(levels,modelDisplay,quote){
  return cards;
 }
 // Display only independent Claude estimates. Always make missing results explicit.
-function arStrikeCard(snapshot,report){
+function arStrikeCard(snapshot,report,provider='Claude'){
  const strikes=report.strikeLevels,tiers=['conservative','balanced','aggressive'];
  if(!Number.isInteger(snapshot.dte)||snapshot.dte<1||snapshot.dte>90||!/^\d{4}-\d{2}-\d{2}$/.test(snapshot.expiration||''))return null;
  const matched=!!strikes&&strikes.dte===snapshot.dte&&strikes.expiration===snapshot.expiration&&!report.partial;
@@ -1437,7 +1500,7 @@ function arStrikeCard(snapshot,report){
   card.append(choices);grid.append(card);
  }
  const note=!strikes?'No strike prices were saved with this report.':report.partial?'Partial research report.':!matched||strikes.status==='horizon-mismatch'?'Expiration could not be matched.':strikes.status==='not-returned'?'Claude did not return strike prices.':strikes.status==='unavailable'||strikes.status==='invalid-geometry'?'Claude returned no usable strike prices.':(validSpot?'Claude estimates; not verified listed strikes or probabilities.':'Claude estimates · no reference price verified; not verified listed strikes or probabilities.');
- section.append(grid,arE('small',(validSpot?(strikes.referenceSource==='claude-estimate'?'Claude reference ':'Reference ')+money(spot)+' · ':'')+note,'dp-sl-foot'));
+ section.append(grid,arE('small',((validSpot?(strikes.referenceSource==='claude-estimate'?'Claude reference ':'Reference ')+money(spot)+' · ':'')+note).replaceAll('Claude',provider),'dp-sl-foot'));
  return section;
 }
 // Presentation only: metadata always uses the selected saved report, not live controls.
@@ -1454,7 +1517,9 @@ function arHeaderRender(p){
  txt('arReference',ref?'Research-time price: '+money(ref.price)+' · '+ref.source+' · '+new Date(ref.asOf).toLocaleString()+(ref.session==='last-reported'?' · Last reported':''):Number.isFinite(price)&&price>0?'Claude reference price: '+money(price)+' · legacy estimate':'Claude estimates · reference price unavailable');
  $('arSummary').hidden=false;
 }
-function arDraw(){const host=$('arContent');host.replaceChildren();const p=arReport;if(!p){$('arSummary').hidden=true;return;}arHeaderRender(p);const {snapshot:s,result}=p,r=result.report;const modelDisplay=Array.isArray(r.displayLevels);const levels=modelDisplay?r.displayLevels.filter(z=>z&&typeof z==='object'&&Number.isFinite(z.low)&&Number.isFinite(z.high)&&0<z.low&&z.low<=z.high&&z.high<1e9&&['support','resistance'].includes(z.side)&&['Immediate','Intermediate','Intermediate 2','Major structural'].includes(z.tier)):Array.isArray(r.levels)?r.levels:[];const modelLabel=z=>'Claude estimate · '+(z.sourceLinked===true?'Source linked':'No verified source');const levelLink=(z,label)=>{if(!modelDisplay)return arLink(z.url,label);if(z.sourceLinked===true){const a=arLink(z.url,label);if(a.tagName==='A')return a;}return arE('span',label);};
+function arDraw(){const host=$('arContent');host.replaceChildren();const p=arReport;if(!p){$('arSummary').hidden=true;return;}arHeaderRender(p);arRenderReport(host,p,'Claude');arUpdateLiveDistances(p);}
+function arRenderReport(host,p,provider){
+ const {snapshot:s,result}=p,r=result.report;const modelDisplay=Array.isArray(r.displayLevels);const levels=modelDisplay?r.displayLevels.filter(z=>z&&typeof z==='object'&&Number.isFinite(z.low)&&Number.isFinite(z.high)&&0<z.low&&z.low<=z.high&&z.high<1e9&&['support','resistance'].includes(z.side)&&['Immediate','Intermediate','Intermediate 2','Major structural'].includes(z.tier)):Array.isArray(r.levels)?r.levels:[];const modelLabel=z=>provider+' estimate · '+(z.sourceLinked===true?'Source linked':'No verified source');const levelLink=(z,label)=>{if(!modelDisplay)return arLink(z.url,label);if(z.sourceLinked===true){const a=arLink(z.url,label);if(a.tagName==='A')return a;}return arE('span',label);};
  const evidence=arE('details',null,'arFold arEvidence');
  evidence.append(arE('summary','Data & Sources'));
  const meta=arE('div',null,'arPriceMeta');const q=r.quote;if(q){meta.append(arE('strong','Reference price: '+money(q.price)),arE('span','Market data time · '+(q.asOf||'Unavailable')+(q.description?' · '+q.description:''),'pro-note'),q.source?arE('span',q.source+' · provider reference','pro-note'):arLink(q.url,'Price source'));}else meta.append(arE('span','Independent quote unavailable','pro-note'));evidence.append(meta);
@@ -1466,7 +1531,7 @@ function arDraw(){const host=$('arContent');host.replaceChildren();const p=arRep
  for(const [key,label] of [['cache_read_input_tokens','Cached input read tokens'],['cache_creation_input_tokens','Cache creation tokens']])if(usageCount(usage[key])>0)usageFields.splice(1,0,[label,usageFmt(usage[key])]);
  const usageTable=arE('table',null,'arIndependentTable'),usageBody=usageTable.createTBody();for(const [label,value] of usageFields){const row=usageBody.insertRow();row.insertCell().textContent=label;row.insertCell().textContent=value;}
  usagePanel.append(usageTable,arE('small','Actual reported API usage. Source links are not a count of searches. Older saved reports may not record their original limits.','pro-note'));evidence.append(usagePanel);
- const diag=r.levelDiagnostics;if(modelDisplay)evidence.append(arE('p',`${levels.length} Claude levels displayed${diag?' · '+diag.accepted+' passed the existing learning screen':''}${diag?.quoteConflict?' · Conflicting reference quotes':''} · Model estimates, not independently verified prices.`,'pro-note'));else if(diag)evidence.append(arE('p',`${diag.accepted} accepted · ${diag.rejected} rejected${diag.quoteConflict?' · Conflicting reference quotes':''} · Source-linked estimates, not independently verified prices.`,'pro-note'));else evidence.append(arE('p','Sourced estimates, not guaranteed outcomes.','pro-note'));
+ const diag=r.levelDiagnostics;if(modelDisplay)evidence.append(arE('p',`${levels.length} ${provider} levels displayed${diag?' · '+diag.accepted+' passed the existing learning screen':''}${diag?.quoteConflict?' · Conflicting reference quotes':''} · Model estimates, not independently verified prices.`,'pro-note'));else if(diag)evidence.append(arE('p',`${diag.accepted} accepted · ${diag.rejected} rejected${diag.quoteConflict?' · Conflicting reference quotes':''} · Source-linked estimates, not independently verified prices.`,'pro-note'));else evidence.append(arE('p','Sourced estimates, not guaranteed outcomes.','pro-note'));
  host.append(arLevelCards(levels,modelDisplay,q));
  const priceEvidence=arE('details',null,'arFold arEvidence');
  priceEvidence.append(arE('summary','Price Evidence'));
@@ -1478,7 +1543,7 @@ function arDraw(){const host=$('arContent');host.replaceChildren();const p=arRep
    if(level.evidence)item.append(arE('p',level.evidence));
    evidenceList.append(item);
  }
- priceEvidence.append(levels.length?evidenceList:arE('p',modelDisplay?'Claude returned no price levels.':'Insufficient sourced price evidence.','pro-note'));
+ priceEvidence.append(levels.length?evidenceList:arE('p',modelDisplay?provider+' returned no price levels.':'Insufficient sourced price evidence.','pro-note'));
  const sourceList=arE('ul'),sourceUrls=new Set();
  for(const source of r.sources||[]){
    if(!source.url||sourceUrls.has(source.url))continue;
@@ -1489,9 +1554,9 @@ function arDraw(){const host=$('arContent');host.replaceChildren();const p=arRep
    sourceList.append(item);
  }
  if(sourceList.childElementCount)evidence.append(sourceList);
- const strikeCard=arStrikeCard(s,r);if(strikeCard)host.append(strikeCard);
- const digest=arE('section',null,'arDigest');digest.append(arE('h3','Market Digest'),arE('strong',r.headline||'Research summary','arHeadline'),arE('p',r.summary||'External summary unavailable.'));const news=arE('div',null,'arSection');news.append(arE('h3','Latest developments'));const unique=new Set();const dated=(r.news||[]).filter(n=>{const k=(n.headline||'').toLowerCase().replace(/\W/g,'');if(!k||unique.has(k))return false;unique.add(k);return true;}).sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0));for(const n of dated){const item=arE('div',null,'arNews');const dot=arE('span','●',n.impact==='Negative'?'arBad':n.impact==='Positive'?'arGood':'arWarn');const content=arE('div');content.append(arE('strong',n.headline),arE('small',arNewsTime(n.publishedAt,result.asOf)+(n.eventAt?' · Event '+n.eventAt:''),'pro-note'),arE('p',n.summary),arLink(n.url,(r.sources||[]).find(q=>q.url===n.url)?.title||undefined));item.append(dot,content);news.append(item);}if(!dated.length)news.append(arE('p',r.newsStatus==='None identified'?'No material recent news found in the returned research.':'Recent news unavailable.','pro-note'));digest.append(news);for(const [label,val,cls,icon] of [['Bullish factors',r.bullish,'arGood','↗'],['Bearish factors',r.bearish,'arBad','↘'],['What to watch',modelDisplay?(r.displayWatch??r.watch):r.watch,'','◎']])if(val){const item=arE('div',null,'arNews');const c=arE('div');c.append(arE('strong',label,cls),arE('p',val));item.append(arE('span',icon,cls),c);digest.append(item);}const ev=arE('div',null,'arSection');ev.append(arE('h3','Upcoming catalysts'));const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(result.asOf));const events=(r.catalysts||[]).filter(c=>/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&c.date>=today).sort((a,b)=>a.date.localeCompare(b.date));for(const c of events){const x=arE('div',null,'arNews'),b=arE('div');b.append(arE('strong',c.headline),arE('small',c.date||'Date unverified','pro-note'),arE('p',c.summary),arLink(c.url));if(s.expiration&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&c.date>=today&&c.date<=s.expiration)b.append(arE('small','Within selected DTE window','arWarn'));x.append(arE('span','◷'),b);ev.append(x);}if(!events.length)ev.append(arE('p','No sourced upcoming catalysts returned; not proof of no risk.','pro-note'));digest.append(ev);if(s.dte)digest.append(arE('h3','Expiration outlook · '+s.dte+' DTE'),arE('p',r.expiration||'External expiration risks unavailable.'));host.append(digest,evidence,priceEvidence);arUpdateLiveDistances(p);}
-function arRefresh(){arSyncOwner();const c=arContext(),ticker=c.ticker,working=arBusy&&arRequest?.ticker===ticker;if(arRenderedTicker!==ticker){arRenderedTicker=ticker;arReport=null;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;if(arReport)arDraw();if(working)txt('arMessage','Research in progress…');arHistoryWatch(arOwner,ticker);}arHistoryUI();const show=!!arReport||working;dpSetUI($('arPanel'),'hidden',v122Mode!=='research');dpSetUI($('v122Empty'),'hidden',show);dpSetUI($('v122ArHead'),'hidden',!show);const run=$('arRun'),host=$(arReport?'arSummaryTop':working?'v122ArHead':'v122Empty');if(run.parentElement!==host)host.append(run);const valid=/^[A-Z][A-Z0-9.\-]{0,14}$/.test(ticker);dpSetUI(run,'disabled',arBusy||arChecking||!valid);const hint=valid?'Research '+ticker+'.':'Select a stock to begin.';if($('v122EmptyHint').textContent!==hint)txt('v122EmptyHint',hint);dpSetUI($('v122EmptyHint'),'hidden',valid);const label=valid?'Research '+ticker:'Start Research';if($('arRunLabel').textContent!==label)txt('arRunLabel',label);dpSetUI($('arRun'),'title',arCache.has(ticker)?'Request updated research (paid); the saved report is available in Research History.':'Run one paid independent research request');const old=arReport?.snapshot;if(old&&show){const mins=Math.max(0,Math.floor((Date.now()-Date.parse(arReport.result.asOf))/60000)),changed=old.dte!==c.dte||old.expiration!==c.expiration,age=mins<60?mins+'m':mins<1440?Math.floor(mins/60)+'h':Math.floor(mins/1440)+'d';txt('arFresh','Saved · '+age+' old'+(changed?' · Expiration changed':'')+(mins>=15?' · May be outdated':'')+' · No automatic refresh.');}else txt('arFresh','');if(arReport&&v122Mode==='research')arUpdateLiveDistances(arReport);}
+ const strikeCard=arStrikeCard(s,r,provider);if(strikeCard)host.append(strikeCard);
+ const digest=arE('section',null,'arDigest');digest.append(arE('h3','Market Digest'),arE('strong',r.headline||'Research summary','arHeadline'),arE('p',r.summary||'External summary unavailable.'));const news=arE('div',null,'arSection');news.append(arE('h3','Latest developments'));const unique=new Set();const dated=(r.news||[]).filter(n=>{const k=(n.headline||'').toLowerCase().replace(/\W/g,'');if(!k||unique.has(k))return false;unique.add(k);return true;}).sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0));for(const n of dated){const item=arE('div',null,'arNews');const dot=arE('span','●',n.impact==='Negative'?'arBad':n.impact==='Positive'?'arGood':'arWarn');const content=arE('div');content.append(arE('strong',n.headline),arE('small',arNewsTime(n.publishedAt,result.asOf)+(n.eventAt?' · Event '+n.eventAt:''),'pro-note'),arE('p',n.summary),arLink(n.url,(r.sources||[]).find(q=>q.url===n.url)?.title||undefined));item.append(dot,content);news.append(item);}if(!dated.length)news.append(arE('p',r.newsStatus==='None identified'?'No material recent news found in the returned research.':'Recent news unavailable.','pro-note'));digest.append(news);for(const [label,val,cls,icon] of [['Bullish factors',r.bullish,'arGood','↗'],['Bearish factors',r.bearish,'arBad','↘'],['What to watch',modelDisplay?(r.displayWatch??r.watch):r.watch,'','◎']])if(val){const item=arE('div',null,'arNews');const c=arE('div');c.append(arE('strong',label,cls),arE('p',val));item.append(arE('span',icon,cls),c);digest.append(item);}const ev=arE('div',null,'arSection');ev.append(arE('h3','Upcoming catalysts'));const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(result.asOf));const events=(r.catalysts||[]).filter(c=>/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&c.date>=today).sort((a,b)=>a.date.localeCompare(b.date));for(const c of events){const x=arE('div',null,'arNews'),b=arE('div');b.append(arE('strong',c.headline),arE('small',c.date||'Date unverified','pro-note'),arE('p',c.summary),arLink(c.url));if(s.expiration&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&c.date>=today&&c.date<=s.expiration)b.append(arE('small','Within selected DTE window','arWarn'));x.append(arE('span','◷'),b);ev.append(x);}if(!events.length)ev.append(arE('p','No sourced upcoming catalysts returned; not proof of no risk.','pro-note'));digest.append(ev);if(s.dte)digest.append(arE('h3','Expiration outlook · '+s.dte+' DTE'),arE('p',r.expiration||'External expiration risks unavailable.'));host.append(digest,evidence,priceEvidence);}
+function arRefresh(){arSyncOwner();const c=arContext(),ticker=c.ticker,working=arBusy&&arRequest?.ticker===ticker;grokRefresh(c);if(arRenderedTicker!==ticker){arRenderedTicker=ticker;arReport=null;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;if(arReport)arDraw();if(working)txt('arMessage','Research in progress…');arHistoryWatch(arOwner,ticker);}arHistoryUI();const show=!!arReport||working;dpSetUI($('arPanel'),'hidden',v122Mode!=='research');dpSetUI($('v122Empty'),'hidden',show);dpSetUI($('v122ArHead'),'hidden',!show);const run=$('arRun'),host=$(arReport?'arSummaryTop':working?'v122ArHead':'v122Empty');if(run.parentElement!==host)host.append(run);const valid=/^[A-Z][A-Z0-9.\-]{0,14}$/.test(ticker);dpSetUI(run,'disabled',arBusy||arChecking||!valid);const hint=valid?'Research '+ticker+'.':'Select a stock to begin.';if($('v122EmptyHint').textContent!==hint)txt('v122EmptyHint',hint);dpSetUI($('v122EmptyHint'),'hidden',valid);const label=valid?'Claude · Research '+ticker:'Start Claude Research';if($('arRunLabel').textContent!==label)txt('arRunLabel',label);dpSetUI($('arRun'),'title',arCache.has(ticker)?'Request updated research (paid); the saved report is available in Research History.':'Run one paid independent research request');const old=arReport?.snapshot;if(old&&show){const mins=Math.max(0,Math.floor((Date.now()-Date.parse(arReport.result.asOf))/60000)),changed=old.dte!==c.dte||old.expiration!==c.expiration,age=mins<60?mins+'m':mins<1440?Math.floor(mins/60)+'h':Math.floor(mins/1440)+'d';txt('arFresh','Saved · '+age+' old'+(changed?' · Expiration changed':'')+(mins>=15?' · May be outdated':'')+' · No automatic refresh.');}else txt('arFresh','');if(arReport&&v122Mode==='research')arUpdateLiveDistances(arReport);}
 function arWarningOff(uid){try{return !!uid&&localStorage.getItem('dp-research-warning-off:'+uid)==='1'}catch{return false}}
 function arWarningSet(uid,off){if(!uid||!sameUser(uid))return;try{localStorage.setItem('dp-research-warning-off:'+uid,off?'1':'0')}catch{}}
 function arOpusAcknowledged(uid){try{return !!uid&&localStorage.getItem('dp-research-opus56-ack:'+uid)==='1';}catch{return false;}}

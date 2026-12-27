@@ -365,6 +365,12 @@ with sync_playwright() as pw:
  page.wait_for_function("document.getElementById('dpValCap').innerText==='$1B'",timeout=3000)
  assert page.locator('#dpHeaderEarnings').is_visible()
  assert sorted(page.evaluate('headerCalls'))==sorted([[t,path] for t in ('ZA','ZT') for path in ('finn-earnings','finn-valuation')])
+ page.locator("#v122ArTab").click(timeout=3000)
+ page.locator("#grokPanel summary").click(timeout=3000)
+ assert page.locator("#arRun").is_visible()
+ page.locator("#grokKey").fill("synthetic-test-key")
+ page.locator("#grokClear").click(timeout=3000)
+ assert not page.locator("#grokKey").input_value()
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed')
  browser.close()

@@ -1,8 +1,7 @@
 {
-  "version": "20261227.211218.317",
+  "version": "20261227.235410.133",
   "notes": [
-    "Recover earnings, market cap and trailing P/E after longer outages",
-    "Avoid repeated checks of confirmed stock quotes on non-trading days"
+    "Run Grok separately with the same Advanced Research instructions as Claude"
   ],
-  "fingerprint": "59639c562c41b496251e0d13fa92b08c99ddaa3c9623af981b5636de81e4e351"
+  "fingerprint": "b26b7bac6d99e01c894a9bbb9243a2fb4ede42561aa3b90f9cec86ae1c99ae85"
 }

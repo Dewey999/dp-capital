@@ -202,3 +202,9 @@ Match open, range and volume to the chart session and date prior-session bars. C
 
 ## Stock header recovery, 2026-12-27
 After repeated temporary failures the visible selected stock retries earnings and valuation at five-minute intervals. Early valuation timers rearm. Non-trading days skip redundant automatic checks for confirmed last-session prints with a current baseline. Manual polling remains available.
+
+### 2026-12-27 Grok research candidate
+Grok uses a separate session key, explicit confirmation and transient output. The adapter expects the same server-assembled prompt as Claude. The private session route and end-to-end parity check are outstanding. See integrations/README.md before release.
+
+### 2026-12-27 Grok backend follow-up
+Both reviewed private exports now pass offline route and prompt parity checks via integrations/prepare_grok.sh. No private source is stored in the repository. Live provider verification and release are pending.
