@@ -145,3 +145,8 @@ test('short listings show observed or labeled estimated references without analy
   assert(!s.expandedDisplayLevels&&!s.estimatedReferences);
  }
 });
+test('large price moves show a concise dated warning before 60 verified sessions',()=>{
+ const bars=jump(fixture(120),60,1.5);
+ const s=E.technicalSnapshot(input(bars),now);
+ assert.equal(s.reason,'Levels unavailable. We need 60 verified trading days after the large price move on '+bars[60].date+'.');
+});
