@@ -223,3 +223,15 @@ test('server search budget retries only the active query and clears the retry st
   else assert.equal(calls,1);
  }
 });
+test('full polling pool still allows reserved selected requests after provider failure',()=>{
+ const journal=fs.readFileSync('assets/js/journal.js','utf8');
+ const make=new Function('v106PollSpend','quoteRetryAt','Date',journal.slice(journal.indexOf('let dpFinnForeground='),journal.indexOf('async function dpMarket('))+
+ 'dpFinnFeedback("finn-valuation",true);return dpFinnReserve');
+ const reserve=make(Array(42).fill(1000),2000,{now:()=>1000});
+ assert.equal(reserve('finn-valuation',true,1000),1000);
+ for(let i=0;i<3;i++){
+  assert.equal(reserve('finn-valuation',true,2000),0);
+  assert.equal(reserve('finn-earnings',true,2000),0);
+ }
+ assert.equal(reserve('finn-earnings',true,2000),59000);
+});

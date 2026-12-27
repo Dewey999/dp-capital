@@ -75,4 +75,14 @@ test('1D uses fresh session quotes alone until completed bars arrive',async()=>{
   assert.equal(elements.dpPcEmpty.hidden,false);
   assert.equal(elements.dpPcLivePrice.hidden,true);
  }
+
+ now=Date.parse('2026-12-27T20:48Z');
+ response={ticker:'TEST',day:'2026-12-24',bars:[candle(Date.parse('2026-12-24T14:30Z'))]};
+ await sync(null,'holiday');
+ assert.equal(elements.dpPrOpen.textContent,'$100.00');
+ assert.equal(elements.dpPrVol.textContent,'500');
+ assert.match(elements.dpPrDayLabel.textContent,/2026-12-24/);
+ now=Date.parse('2026-12-28T14:31Z');
+ await sync(null,'holiday');
+ assert.equal(elements.dpPrVol.textContent,'—');
 });

@@ -196,3 +196,6 @@ Cold header earnings and valuation now wait 250 ms after selection, superseding 
 
 ## Stock recovery candidate, 2026-12-27
 Separate polling backoff from the shared Finnhub rate-limit deadline. Ordinary background failures pause polling only. Keep explicit limits, rolling budgets and partial-valuation delays. Temporary earnings and valuation failures retry first at five seconds, then one minute. Run tests/smoke_stock_recovery.py with Chromium for simulated gateway failures.
+
+## Closed-session header and selected requests, 2026-12-27
+Match open, range and volume to the chart session and date prior-session bars. Clear them at the regular open. Fully reserved foreground requests respect provider cooldowns without waiting on an already full polling pool.

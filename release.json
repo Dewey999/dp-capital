@@ -1,8 +1,8 @@
 {
-  "version": "20261227.192443.137",
+  "version": "20261227.205325.748",
   "notes": [
-    "Faster journal summaries, analytics and stock headers.",
-    "Keep selected stocks responsive during watchlist failures and retry temporary earnings and valuation failures sooner."
+    "Show dated last-session statistics on closed days",
+    "Use reserved stock lookup capacity during heavy quote polling"
   ],
-  "fingerprint": "2240ad0e49f662138d4200bd7a7d39c0f4fd4084a2a48d6c740949a5da6af6f6"
+  "fingerprint": "b753420032cac5f97c3ad444a96a7f172009df0a5e8ecd93303e909070864d03"
 }

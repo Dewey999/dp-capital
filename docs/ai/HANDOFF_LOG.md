@@ -503,3 +503,6 @@ Production bb237c8 reverted after reports of recurring data availability issues.
 ## 2026-12-27 Combined recovery and optimization candidate
 Baseline and rollback bb995eb. Restored PR #101 in a local candidate with independent polling failure delays, explicit HTTP 429 and quota handling and faster first temporary header retry. The earlier release remains rolled back. Actual provider failures in the reported session are unknown. Retain the earlier caveat about additional requests during rapid switching.
 node --test tests/unit/*.js passed 238/238. Engine and release checks passed. Chromium smoke.py, smoke_fundamental.py and smoke_stock_recovery.py passed with synthetic data. Three symbols recovered after 503s using one history request each. Pending authenticated checks and release approval. No production changes.
+
+## 2026-12-27 | Selected stock recovery follow-up
+Baseline and rollback 57434bb. Fixed foreground admission at full polling capacity and dated closed-day header statistics. Full-history node --test tests/unit/*.js passed 239 tests. Chromium smoke_stock_recovery.py and release check passed. Owner approved release. Live verification pending.

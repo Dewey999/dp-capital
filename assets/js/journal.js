@@ -1845,9 +1845,12 @@ function dpFinnReserve(path,selected,now){
  const limit=path==='finn-search'?(selected?30:41):selected?39:30;
  const interactive=limit>30;
  const extra=interactive?Math.min(cost,12-dpFinnForeground.length):0;
- const excess=v106PollSpend.length+cost-extra-limit;
+ // Polling can already exceed the shared admission threshold. A fully
+ // reserved foreground request adds nothing to that pool.
+ const excess=cost===extra?0:v106PollSpend.length+cost-extra-limit;
  const ready=excess>0?[...v106PollSpend].sort((a,b)=>a-b)[excess-1]+60000:now;
- const freed=interactive&&excess>0&&excess<=dpFinnForeground.length?dpFinnForeground[excess-1]+60000:Infinity;
+ const needed=Math.min(cost-extra,excess);
+ const freed=interactive&&needed>0&&needed<=dpFinnForeground.length?dpFinnForeground[needed-1]+60000:Infinity;
  const delay=Math.max(Math.min(ready,freed),quoteRetryAt)-now;
  if(delay>0)return delay;
  dpFinnForeground.push(...Array(extra).fill(now));
