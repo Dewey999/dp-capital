@@ -1,7 +1,7 @@
 {
-  "version": "20261228.071347.662",
+  "version": "20261228.072133.358",
   "notes": [
-    "Tightened Advanced Research toolbar spacing and sized dropdowns around their selected labels."
+    "Aligned the Saved Reports arrow and matched Advanced Research typography across devices."
   ],
-  "fingerprint": "8e0efeb3d0e3e6d47461f681677c246a5ff7e5188012b6e464da046dbd9d8bf1"
+  "fingerprint": "15762cccc89835a5de38a38bc36859d45ecb17881926c4a040237f536c71762b"
 }
