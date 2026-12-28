@@ -1,7 +1,7 @@
 {
-  "version": "20261228.020238.032",
+  "version": "20261228.021443.272",
   "notes": [
-    "Aligned Advanced Research dropdown chevrons and added consistent toolbar hover feedback."
+    "Grok research now opens a theme-matched in-app confirmation, with the same paid-request warning and explicit consent."
   ],
-  "fingerprint": "e2f061d5a44f595f779ba9235e9571e3a96fc7a2668e406971d0236ea0d5907b"
+  "fingerprint": "040a53a832478bdb41cb801fa0374e70ce6cf7708b419fbe326aabc61010c220"
 }

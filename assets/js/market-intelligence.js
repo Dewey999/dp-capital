@@ -1612,6 +1612,8 @@ function grokHold(uid,until){
  return Math.max(0,Math.ceil((value-Date.now())/1000));
 }
 function grokReset(clearKey){
+ const dialog=$('grokConfirmDialog');
+ if(dialog.open)dialog.close('cancel');
  ++grokEpoch;
  grokBusy=false;
  if(grokHistory){grokHistory.selected='';grokHistoryUI(grokHistory);}
@@ -1652,6 +1654,23 @@ $('grokKey').oninput=()=>{
  }
  grokStorageUI();
 };
+let grokConfirmPending=false;
+async function grokConfirmPaid(context,model){
+ if(grokConfirmPending)return false;
+ const d=$('grokConfirmDialog');
+ if(d.open)return false;
+ grokConfirmPending=true;
+ try{
+  txt('grokConfirmTitle','Research '+context.ticker);
+  const warning=grokWarning(context).trim();
+  txt('grokConfirmWarning',warning);$('grokConfirmWarning').hidden=!warning;
+  txt('grokConfirmMessage','Run one paid '+model+' web research request for '+context.ticker+'? xAI may charge even if no report is returned.');
+  d.returnValue='cancel';
+  d.showModal();
+  return await new Promise(resolve=>d.addEventListener('close',()=>resolve(d.returnValue==='confirm'),{once:true}));
+ }catch{return false}
+ finally{grokConfirmPending=false}
+}
 $('grokRun').onclick=async()=>{
  if(!arUsesGrok())return;
  const uid=arSyncOwner(),context=arContext();
@@ -1669,8 +1688,14 @@ $('grokRun').onclick=async()=>{
   txt('grokStatus','A prior Grok request may still be billed. New requests paused for '+wait+' seconds. Check xAI usage first.');
   return;
  }
- if(!confirm(grokWarning(context)+'Run one paid '+model+' web research request for '+context.ticker+'? xAI may charge even if no report is returned. Keep this selection open for up to ten minutes.'))return;
- const epoch=++grokEpoch,selection=grokSelection,finn=dpCredentialGeneration,alpaca=dpAlpacaGeneration;
+ const beforeEpoch=grokEpoch,selection=grokSelection,finn=dpCredentialGeneration,alpaca=dpAlpacaGeneration;
+ if(!await grokConfirmPaid(context,model))return;
+ // Unlike window.confirm, a dialog is asynchronous: consent applies only to the displayed request.
+ if(!arUsesGrok()||!sameUser(uid)||v122Mode!=='research'||grokBusy||dpVaultBusy||grokChecking||
+    beforeEpoch!==grokEpoch||selection!==JSON.stringify(arContext())||saved!==grokUseSaved()||
+    grokKey!==$('grokKey').value.trim()||model!==$('grokModel').value||
+    finn!==dpCredentialGeneration||alpaca!==dpAlpacaGeneration||grokHold(uid))return;
+ const epoch=++grokEpoch;
  const current=()=>sameUser(uid)&&epoch===grokEpoch;
  const active=()=>current()&&saved===grokUseSaved()&&model===$('grokModel').value&&selection===JSON.stringify(arContext())&&finn===dpCredentialGeneration&&alpaca===dpAlpacaGeneration;
  grokBusy=true;
