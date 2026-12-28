@@ -1078,7 +1078,13 @@ function attachChartEvents() {
 
 /* ---------- render ---------- */
 
-const TRASH_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6M10 10v7M14 10v7"/></svg>';
+const TRASH_PATH = '<path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 6l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/>';
+const PENCIL_PATH = '<path d="m15 5 4 4M4 16l13-13a2.83 2.83 0 0 1 4 4L8 20l-5 1z"/>';
+function recordIcon(path) {
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${path}</svg>`;
+}
+const TRASH_ICON = recordIcon(TRASH_PATH);
+const EDIT_ICON = recordIcon(PENCIL_PATH);
 
 function setMarkupIfChanged(id, markup) {
   const el = document.getElementById(id);
@@ -1203,6 +1209,7 @@ function renderClosedTrades() {
 }
 
 function render() {
+  if (positionEdit && positionEdit.account !== currentAccount) cancelPositionEdit();
   window.dpNotesRefresh?.();
   updateAccountSelect();
   updateYearSelect();
@@ -1256,7 +1263,7 @@ function render() {
     const irows = interest.map(i => `
       <div class="trade-row expense-record">
         <div class="tr-top"><strong>${esc(i.month || "-")}</strong><span class="tr-id"></span><span class="tr-pnl negative">−$${priceFormatter.format(Math.abs(Number(i.amount)||0))}</span></div>
-        <div class="expense-record-bottom"><span class="muted">${esc(i.notes || "No notes")}</span><div class="oj-actions"><button class="icon-btn" title="Edit interest payment" aria-label="Edit interest payment" onclick="editInterest('${esc(i.id)}')">✎</button><button class="icon-btn danger" title="Delete interest payment" aria-label="Delete interest payment" onclick="deleteInterest('${esc(i.id)}')">${TRASH_ICON}</button></div></div>
+        <div class="expense-record-bottom"><span class="muted">${esc(i.notes || "No notes")}</span><div class="oj-actions"><button class="icon-btn record-edit" title="Edit interest payment" aria-label="Edit interest payment" onclick="editInterest('${esc(i.id)}')">${EDIT_ICON}</button><button class="icon-btn danger" title="Delete interest payment" aria-label="Delete interest payment" onclick="deleteInterest('${esc(i.id)}')">${TRASH_ICON}</button></div></div>
       </div>`).join("");
     setMarkupIfChanged("interestContainer", `<div class="trade-list">${irows}</div>`);
   }
@@ -1469,6 +1476,47 @@ function resolveOpenTotalPremium(pos) {
   return c * 100 * p;
 }
 
+const positionFields = ['ticker','type','openDate','expiration','strike','contracts','premium','totalPremium'];
+const positionInput = key => document.getElementById('oj' + key[0].toUpperCase() + key.slice(1));
+let positionEdit = null;
+
+function showPositionMode(editing) {
+  const panel = document.getElementById('positionEntry');
+  panel.querySelector('.dp-section-label').textContent = editing ? 'Edit Position Record' : 'Add Position Record';
+  panel.querySelector('.dp-section-icon').innerHTML = editing ? PENCIL_PATH : '<path d="M12 5v14M5 12h14"/>';
+  panel.querySelector('.open-journal-desc').textContent = editing ? 'Update the selected open position.' : 'Record an existing position for the selected account.';
+  panel.querySelector('.oj-submit').textContent = editing ? 'Save changes' : 'Save position record';
+  panel.querySelector('#ojCancel').hidden = !editing;
+  syncPanelChevron(panel.querySelector('.dp-section-toggle'), panel.querySelector('.dp-panel-body'));
+  document.getElementById('ojMsg').textContent = '';
+}
+
+function editOpenPosition(id) {
+  const record = getOpenJournal().find(p => String(p.id) === id);
+  if (!record || document.getElementById('ojMsg').dataset.saving) return;
+  if (positionEdit && positionEdit.record.id !== record.id) return toast('Save or cancel the current edit first.');
+  if (!positionEdit) {
+    const draft = positionFields.map(key => positionInput(key).value);
+    positionEdit = {record, account:currentAccount, uid:activeUid, draft, manual:ojTotalEditedManually};
+    positionFields.forEach(key => positionInput(key).value = record[key] ?? '');
+    ojTotalEditedManually = false;
+    showPositionMode(true);
+  }
+  const panel = document.getElementById('positionEntry');
+  if (panel.querySelector('.dp-panel-body')?.hidden) panel.querySelector('.dp-section-toggle').click();
+  panel.scrollIntoView({block:'nearest'});
+  positionInput('ticker').focus();
+}
+
+function cancelPositionEdit() {
+  if (!positionEdit) return;
+  const {draft, manual} = positionEdit;
+  positionEdit = null;
+  positionFields.forEach((key,i) => positionInput(key).value = draft[i]);
+  ojTotalEditedManually = manual;
+  showPositionMode(false);
+}
+
 function addOpenPosition() {
   const msg = document.getElementById("ojMsg");
   if (msg.dataset.saving === "true") return;
@@ -1508,8 +1556,13 @@ function addOpenPosition() {
     ? Math.round(parseFloat(totalRaw) * 100) / 100
     : Math.round(contracts * 100 * premium * 100) / 100;
 
+  const editing = positionEdit;
+  if (editing && (editing.account !== currentAccount || editing.uid !== activeUid)) {
+    cancelPositionEdit();
+    return toast('Account changed. Select the position again.');
+  }
   const entry = {
-    id: newId(),
+    id: editing ? editing.record.id : newId(),
     ticker,
     type,
     openDate,
@@ -1520,18 +1573,33 @@ function addOpenPosition() {
     totalPremium
   };
 
-  const draftUnchanged=journalDraft("ojTicker ojType ojOpenDate ojExpiration ojStrike ojContracts ojPremium ojTotalPremium".split(" "));
+  const draftUnchanged = journalDraft(positionFields.map(key => positionInput(key).id));
   msg.dataset.saving = "true";
   mutateAccount(currentAccount, acct => {
-    acct.openJournal.push(entry);
-  }).then(committed => {
-    delete msg.dataset.saving;
-    if (!committed) {
-      msg.className = "msg error";
-      msg.textContent = "Could not save journal record.";
+    if (!editing) {
+      acct.openJournal.push(entry);
       return;
     }
-    if (!draftUnchanged()) return;
+    const existing = acct.openJournal.find(p => p.id === entry.id);
+    if (!existing || positionFields.some(key => existing[key] !== editing.record[key])) return false;
+    Object.assign(existing, entry);
+  }).then(committed => {
+    delete msg.dataset.saving;
+    if (positionEdit !== editing) return;
+    if (!committed) {
+      msg.className = "msg error";
+      msg.textContent = editing ? "Update failed. Check your connection or reopen the latest position." : "Could not save journal record.";
+      return;
+    }
+    if (!draftUnchanged()) {
+      if (editing) editing.record = entry;
+      return;
+    }
+    if (editing) {
+      cancelPositionEdit();
+      toast("Position updated");
+      return;
+    }
     document.getElementById("ojTicker").value = "";
     document.getElementById("ojOpenDate").value = "";
     document.getElementById("ojExpiration").value = "";
@@ -1641,7 +1709,7 @@ function renderOpenPositions() {
     return `<details class="position-card" data-position-id="${esc(p.id)}" ${expanded.has(String(p.id)) ? 'open' : ''}>
       <summary><span class="position-head-row"><span class="ticker">${esc(p.ticker || "-")}</span><span class="badge ${badgeClass}">${esc(p.type || "Call")}</span><span class="position-status">$${priceFormatter.format(totalPrem)}</span><span class="position-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span><span class="position-meta">Strike ${p.strike != null ? esc(p.strike) : "—"} · Expires ${esc(p.expiration || "—")}</span></summary>
       <div class="position-fields"><div><label>Recorded premium / share</label><strong>$${Number(p.premium || 0).toFixed(2)}</strong></div><div><label>Opened</label>${esc(p.openDate || "—")}</div><div><label>Contracts</label>${esc(p.contracts || 1)}</div><div><label>Total recorded premium</label>$${priceFormatter.format(totalPrem)}</div></div>
-      <div class="oj-actions position-record-actions"><button type="button" class="oj-close-btn" title="Record an existing close" onclick="togglePositionClose(this,true)">Close</button><button type="button" class="icon-btn danger" title="Delete journal record" aria-label="Delete journal record" onclick="deleteOpenPosition('${esc(p.id)}')">${TRASH_ICON}</button></div>
+      <div class="oj-actions position-record-actions"><button type="button" class="oj-close-btn" title="Record an existing close" onclick="togglePositionClose(this,true)">Close</button><button type="button" class="icon-btn record-edit" title="Edit position" aria-label="Edit position" onclick="editOpenPosition(this.closest('.position-card').dataset.positionId)">${EDIT_ICON}</button><button type="button" class="icon-btn danger" title="Delete journal record" aria-label="Delete journal record" onclick="deleteOpenPosition('${esc(p.id)}')">${TRASH_ICON}</button></div>
       <form class="position-close-form" autocomplete="off" hidden onsubmit="event.preventDefault();closeOpenPositionToTrades(this)">
         <h3><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>Close Position</h3>
         <div class="row"><div><label>Closing premium ($/share)<input name="closePremium" autocomplete="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-protonpass-ignore="true" type="number" min="0" step="any" placeholder="0.00" oninput="updateCloseRecordPreview(this.form)"></label></div><div><label>Closing date<input name="closeDate" autocomplete="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-protonpass-ignore="true" type="date" required></label></div></div>
@@ -2538,6 +2606,7 @@ if(!window.dpStartup.failed)auth.onAuthStateChanged(user=>dpDeliverAuth(()=>{
     return;
   }
   if (activeUid === uid) return;
+  cancelPositionEdit();
   activeUid = uid;
   dataRef = db.ref(storagePath(uid));
   currentAccount = loadSavedAccount() || "Main";

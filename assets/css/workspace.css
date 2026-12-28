@@ -389,7 +389,7 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 
 /* v105-style */
 
-#dpSettings{width:min(560px,calc(100vw - 32px))}#dpSettings .dp-v9-api-grid{display:block!important}#dpSettings [hidden]{display:none!important}#dpSettings .v105-tabs{display:flex;gap:6px;margin:12px 0}#dpSettings .v105-tabs button{flex:1;border-radius:8px;border:1px solid var(--border);background:var(--input);color:var(--text);padding:9px 4px}#dpSettings .v105-tabs [aria-selected=true]{background:var(--text);color:var(--card)}#dpSettings .v105-retain{display:flex;align-items:center;gap:8px;margin:14px 0 8px}#dpSettings .v105-retain input{width:15px!important;height:15px!important;flex:none;margin:0!important}#proApp .v902-provider[data-state=limited]{color:#b8861c!important}#proApp .v902-provider[data-state=busy]{color:#478be8!important}#proApp .v902-provider[data-state=off]{color:var(--red)!important}#proApp .v902-provider[data-state=on]{color:var(--green)!important}#watchPanel #liveBadge.partial{color:#b8861c!important}#watchPanel #liveBadge.reconnecting{color:#478be8!important}#watchPanel #liveBadge.disconnected{color:var(--red)!important}#watchPanel #liveBadge:is(.partial,.reconnecting,.disconnected) .dp-live-dot{background:currentColor!important}#watchPanel #liveBadge.partial .dp-live-dot::after,#watchPanel #liveBadge.disconnected .dp-live-dot::after{animation:none!important;display:none!important}#watchPanel #liveBadge.reconnecting .dp-live-dot::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:-1;background:currentColor!important;animation:dp-market-pulse 2.2s ease-out infinite!important}#proApp .v105-meta{display:grid!important;gap:5px!important;margin:8px 0 12px;padding:6px 0}#proApp .v105-meta-head{display:flex;justify-content:space-between;align-items:center;gap:8px}#proApp .v105-meta-head #dpExpiry{font-weight:600;color:var(--text)}#v105Listed{display:grid;gap:5px}#v105Listed[hidden]{display:none!important}.v105-strikes{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.v105-strikes>small:first-child{min-width:35px;color:var(--muted)}.v105-strikes>span{border:1px solid var(--border);border-radius:5px;padding:3px 7px;font-size:11px;font-variant-numeric:tabular-nums}.v105-info{font-size:11px;color:var(--muted)}.v105-info summary{cursor:pointer}.v105-info p{margin:5px 0 0}
+#dpSettings{width:min(560px,calc(100vw - 32px))}#dpSettings .dp-v9-api-grid{display:block!important}#dpSettings [hidden]{display:none!important}#dpSettings .v105-tabs{display:flex;gap:6px;margin:12px 0}#dpSettings .v105-tabs button{flex:1;border-radius:8px;border:1px solid var(--border);background:var(--input);color:var(--text);padding:9px 4px}#dpSettings .v105-tabs [aria-selected=true]{background:var(--text);color:var(--card)}#dpSettings .v105-retain{display:flex;align-items:center;gap:8px;margin:14px 0 8px}#dpSettings .v105-retain input{width:15px!important;height:15px!important;flex:none;margin:0!important}#proApp .v902-provider[data-state=limited]{color:var(--status-limited)!important}#proApp .v902-provider[data-state=busy]{color:var(--status-busy)!important}#proApp .v902-provider[data-state=off]{color:var(--red)!important}#proApp .v902-provider[data-state=on]{color:var(--green)!important}#watchPanel #liveBadge.partial{color:var(--status-limited)!important}#watchPanel #liveBadge.reconnecting{color:var(--status-busy)!important}#watchPanel #liveBadge.disconnected{color:var(--red)!important}#watchPanel #liveBadge:is(.partial,.reconnecting,.disconnected) .dp-live-dot{background:currentColor!important}#watchPanel #liveBadge.partial .dp-live-dot::after,#watchPanel #liveBadge.disconnected .dp-live-dot::after{animation:none!important;display:none!important}#watchPanel #liveBadge.reconnecting .dp-live-dot::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:-1;background:currentColor!important;animation:dp-market-pulse 2.2s ease-out infinite!important}#proApp .v105-meta{display:grid!important;gap:5px!important;margin:8px 0 12px;padding:6px 0}#proApp .v105-meta-head{display:flex;justify-content:space-between;align-items:center;gap:8px}#proApp .v105-meta-head #dpExpiry{font-weight:600;color:var(--text)}#v105Listed{display:grid;gap:5px}#v105Listed[hidden]{display:none!important}.v105-strikes{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.v105-strikes>small:first-child{min-width:35px;color:var(--muted)}.v105-strikes>span{border:1px solid var(--border);border-radius:5px;padding:3px 7px;font-size:11px;font-variant-numeric:tabular-nums}.v105-info{font-size:11px;color:var(--muted)}.v105-info summary{cursor:pointer}.v105-info p{margin:5px 0 0}
 @media(prefers-reduced-motion:reduce){#watchPanel #liveBadge.reconnecting .dp-live-dot::after{animation:none!important}}
 
 
@@ -515,8 +515,6 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 .dp-note button.dp-note-open{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:inherit;background:transparent!important;box-shadow:none;cursor:pointer;transform:none}
 .dp-note-open:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .dp-note-expand,.dp-note-delete{position:relative}
-.dp-note-tools .dp-note-delete{border:0!important;background:transparent!important;color:var(--muted)!important;display:grid;place-items:center}
-.dp-note-tools .dp-note-delete:is(:hover,:focus-visible){color:var(--red,#ef5350)!important;background:rgba(239,83,80,.12)!important}
 #dpNoteEditor{width:min(540px,calc(100% - 24px));max-height:90vh;overflow:auto;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
 #dpNoteEditor::backdrop{background:rgba(0,0,0,.65)}
 #dpNoteEditor input,#dpNoteEditor textarea{width:100%;box-sizing:border-box;margin-bottom:10px;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px;font:inherit}
@@ -603,3 +601,23 @@ html[data-watch=off] .shell>#watchPanel{display:none!important}
 #proApp #arTools #arActions button:enabled:hover{background:var(--row-hover)}
 #proApp #arPanel [hidden],#grokHistoryNote:empty,#grokStatus:empty{display:none!important}
 #grokStatus{font-variant-numeric:tabular-nums}
+
+/* Dashboard controls share the theme palette and outline icon weight. */
+:where(button,input,select,textarea),#journalWorkspace :is(button,input,select,textarea){font-family:var(--sans)}
+:is(.icon-btn,.v902-icon,.dp-section-icon,.dp-tab-icon,.dp-eye,.journal-tabs button) svg[stroke],svg:is(.dp-section-icon,.dp-tab-icon){stroke-width:1.8}
+:is(#earnClose,#dpOverviewEditorClose,.dp-update-close){display:inline-grid;place-items:center}
+#journalWorkspace .icon-btn:is(.danger,.record-edit){
+  display:inline-grid;place-items:center;width:34px!important;height:34px!important;
+  padding:0!important;margin:0;border:0;border-radius:8px;background:transparent;color:var(--muted)
+}
+#journalWorkspace .icon-btn:is(.danger,.record-edit) svg{display:block;width:18px;height:18px;stroke-width:1.8}
+#journalWorkspace .record-edit:is(:hover,:focus-visible){color:var(--accent);background:var(--accent-soft)}
+#journalWorkspace .danger.icon-btn:is(:hover,:focus-visible){color:var(--red);background:var(--red-soft)}
+:is(.icon-btn,.v902-icon,#earnClose,#dpOverviewEditorClose,.dp-update-close):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ojCancel[hidden]{display:none}
+#ojCancel{width:100%;margin:0 0 18px}
+
+:root{--status-limited:#946800;--status-busy:#2563eb}
+:root[data-mode=dark]{--status-limited:#e3b34d;--status-busy:#79bbff}
+#earnBody .fi-chart text{font-family:var(--sans)}
+#watchPanel .dp-add svg,.v902-icon svg,.dp-close svg{width:18px;height:18px}

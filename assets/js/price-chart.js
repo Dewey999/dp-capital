@@ -314,14 +314,15 @@ const y=p=>PRICE_PAD+(hi-p)/(hi-lo)*(priceH-2*PRICE_PAD),ticks=priceTicks(lo,hi,
 const labels=chartLabelRows(zones,y,priceH).map(z=>({...z,caption:compactLevelCaption(z)}));
 // Size each column from its actual text, not three fixed-width columns.
 // Keep these dimensions independent of the hovered value.
+const axisFont=st.fontFamily||"system-ui";
 const widthOf=(font,items,pad,min)=>{ctx.font=font;return Math.max(min,Math.ceil((Math.max(0,...items.map(t=>ctx.measureText(t).width))+pad)/4)*4);};
-const gridWidth=widthOf('11px system-ui',ticks.map(t=>t.label),12,28);
+const gridWidth=widthOf('11px '+axisFont,ticks.map(t=>t.label),12,28);
 const markerPrices=[lo,hi,...[.9999,9.999].filter(p=>p>=lo&&p<=hi),...(live?[q.price]:[])];
-const markerWidth=widthOf('600 11px system-ui',markerPrices.map(axisPrice),14,44);
-const levelWidth=labels.length?widthOf('10px system-ui',labels.map(z=>z.caption),8,0):0;
+const markerWidth=widthOf('600 11px '+axisFont,markerPrices.map(axisPrice),14,44);
+const levelWidth=labels.length?widthOf('10px '+axisFont,labels.map(z=>z.caption),8,0):0;
 const {gutter,pw,tagLeft,tagWidth}=priceRails(w,{axisWidth:gridWidth,tagWidth:markerWidth,gutterWidth:levelWidth});
 const weekly=isWeek&&!multi&&!line,{step,left,width:cw,positions}=period==='1D'?intradaySlots(pw,rows,halfHourly?1800000:QUOTE_INTERVAL):plotSlots(pw,rows.length,weekly);
-const x=i=>left+((positions?.[i]??i)+.5)*step;const i=hover<0?rows.length-1:Math.min(hover,rows.length-1),b=rows[i],hy=Number.isFinite(hoverY)?hoverY:hover>=0?y(b.close):NaN,hp=cursorPrice(hy,lo,hi,priceH),ly=live?y(q.price):NaN,showLive=live&&(hp===null||Math.abs(hy-ly)>=TAG_H+2),volumeHover=v&&hover>=0&&Number.isFinite(hoverY)&&hoverY>=priceH&&hoverY<=ph;ctx.font='11px system-ui';ctx.textBaseline='middle';
+const x=i=>left+((positions?.[i]??i)+.5)*step;const i=hover<0?rows.length-1:Math.min(hover,rows.length-1),b=rows[i],hy=Number.isFinite(hoverY)?hoverY:hover>=0?y(b.close):NaN,hp=cursorPrice(hy,lo,hi,priceH),ly=live?y(q.price):NaN,showLive=live&&(hp===null||Math.abs(hy-ly)>=TAG_H+2),volumeHover=v&&hover>=0&&Number.isFinite(hoverY)&&hoverY>=priceH&&hoverY<=ph;ctx.font='11px '+axisFont;ctx.textBaseline='middle';
 for(const {price:p,label} of ticks){const yy=y(p);ctx.strokeStyle=border;ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=muted;ctx.textAlign='right';ctx.fillText(label,w-6,yy);ctx.textAlign='left';}
 for(const z of zones){const top=y(z.high),bottom=y(z.low);ctx.fillStyle=z.side==='support'?red:green;ctx.globalAlpha=z.recovered?.035:.06;if(!z.estimated)ctx.fillRect(0,top,pw,Math.max(1,bottom-top));if(z.boundary!==null){const yy=y(z.boundary);ctx.lineWidth=.75;ctx.globalAlpha=z.estimated?.45:z.recovered?.36:.55;ctx.strokeStyle=z.estimated?muted:z.side==='support'?red:green;ctx.setLineDash(z.estimated?[2,5]:[4,4]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;}ctx.globalAlpha=1;}
 const maxV=data.maxV;if(line){
@@ -336,14 +337,14 @@ const maxV=data.maxV;if(line){
 }
 rows.forEach((b,i)=>{const xx=x(i),cc=b.close>=b.open?green:red;ctx.fillStyle=cc;ctx.strokeStyle=cc;if(!line){ctx.globalAlpha=b.quoteOnly?.65:1;ctx.beginPath();ctx.moveTo(xx,y(b.high));ctx.lineTo(xx,y(b.low));ctx.stroke();ctx.fillRect(xx-cw/2,Math.min(y(b.open),y(b.close)),cw,Math.max(1,Math.abs(y(b.open)-y(b.close))));ctx.globalAlpha=1;}if(v&&!b.quoteOnly){const vh=b.volume/maxV*(ph-priceH-3);ctx.globalAlpha=volumeHover&&i===hover?.95:.40;ctx.fillRect(xx-cw/2,ph-vh,cw,vh);ctx.globalAlpha=1;}});
 // Keep level identifiers in a dedicated gutter between the candles and price axis.
-ctx.font='10px system-ui';ctx.textAlign='left';ctx.textBaseline='bottom';
+ctx.font='10px '+axisFont;ctx.textAlign='left';ctx.textBaseline='bottom';
 for(const z of labels){
  const id=z.label.split(' · ')[0],label=z.caption;
  const caption=ctx.measureText(label).width+8<=gutter?label:(z.estimated?id+' · Vol':z.recovered?id+(z.label.includes('Tent.')?' · Tent':' · Hist'):id); if(ctx.measureText(caption).width+8>gutter)continue;
  ctx.fillStyle=z.estimated?muted:z.side==='support'?red:green;
  ctx.fillText(caption,pw+4,z.bottom);
 }
-ctx.font='11px system-ui';ctx.textBaseline='middle';
+ctx.font='11px '+axisFont;ctx.textBaseline='middle';
 if(live){ctx.strokeStyle=muted;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(pw+1,ly);ctx.stroke();ctx.setLineDash([]);}
 const placePrice=(id,p,yy,show)=>{const e=$(id);assign(e,'hidden',!show);if(show){set(id,axisPrice(p));e.style.left=tagLeft+'px';e.style.width=tagWidth+'px';e.style.top=yy+'px';}};
 placePrice('dpPcLivePrice',q?.price,ly,showLive);assign($('dpPcLivePrice').dataset,'direction',Number.isFinite(q?.previousClose)&&q.previousClose>0?q.price<q.previousClose?'down':q.price>q.previousClose?'up':'flat':'flat');
@@ -357,8 +358,8 @@ if(hover>=0||hp!==null){
  ctx.stroke();ctx.setLineDash([]);
 }
 placePrice('dpPcHoverPrice',hp,hy,hp!==null);
-if(hover>=0){const xx=x(i);const vt=$('dpPcHoverVolume');assign(vt,'hidden',!volumeHover);if(volumeHover){const str=b.quoteOnly?'Volume unavailable (quote-only)':'Volume: '+fullVolume(b.volume);set('dpPcHoverVolume',str);ctx.font='600 11px system-ui';const vg=timeTag(xx,Math.ceil(ctx.measureText(str).width)+14,pw);ctx.font='11px system-ui';vt.style.width=vg.width+'px';vt.style.left=vg.left+'px';vt.style.top=Math.max(PRICE_PAD,priceH-10)+'px';}
-const tt=$('dpPcHoverTime'),str=label(b);ctx.font='600 11px system-ui';tag=timeTag(xx,Math.ceil(ctx.measureText(str).width)+12,pw);ctx.font='11px system-ui';set('dpPcHoverTime',str);tt.style.width=tag.width+'px';tt.style.left=tag.left+'px';tt.style.top=timeY+'px';assign(tt,'hidden',false);
+if(hover>=0){const xx=x(i);const vt=$('dpPcHoverVolume');assign(vt,'hidden',!volumeHover);if(volumeHover){const str=b.quoteOnly?'Volume unavailable (quote-only)':'Volume: '+fullVolume(b.volume);set('dpPcHoverVolume',str);ctx.font='600 11px '+axisFont;const vg=timeTag(xx,Math.ceil(ctx.measureText(str).width)+14,pw);ctx.font='11px '+axisFont;vt.style.width=vg.width+'px';vt.style.left=vg.left+'px';vt.style.top=Math.max(PRICE_PAD,priceH-10)+'px';}
+const tt=$('dpPcHoverTime'),str=label(b);ctx.font='600 11px '+axisFont;tag=timeTag(xx,Math.ceil(ctx.measureText(str).width)+12,pw);ctx.font='11px '+axisFont;set('dpPcHoverTime',str);tt.style.width=tag.width+'px';tt.style.left=tag.left+'px';tt.style.top=timeY+'px';assign(tt,'hidden',false);
 }else{
  assign($('dpPcHoverTime'),'hidden',true);
  assign($('dpPcHoverVolume'),'hidden',true);

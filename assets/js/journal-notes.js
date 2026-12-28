@@ -11,7 +11,7 @@
   const addYearValue='add-year',removeYearValue='remove-year';
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const btn=(text,fn,cls='secondary')=>{const e=node('button',cls,text);e.type='button';e.onclick=fn;return e};
-  const svg=(path)=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+  const svg=(path)=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
   const allowed=()=>authorized&&activeUid&&auth.currentUser?.uid===activeUid;
   const visible=()=>allowed()&&!mount.closest('[hidden]')&&document.documentElement.dataset.privacy!=='on';
   const identity=()=>JSON.stringify([activeUid,currentAccount]);
@@ -107,8 +107,8 @@
     if(n.category||n.ticker)c.append(node('div','dp-note-meta',[n.category,n.ticker].filter(Boolean).join(' · ')));
     const content=node('div','dp-note-body'+(expanded.has(n.id)?'':' clipped'),n.body);c.append(content);
     if(n.body.length>100||n.body.split('\n').length>3)c.append(btn(expanded.has(n.id)?'Show less':'Read more',()=>{expanded.has(n.id)?expanded.delete(n.id):expanded.add(n.id);refresh()},'secondary dp-note-expand'));
-    const tools=node('div','dp-note-tools'),del=btn('',()=>deleteNote(n),'icon-btn dp-note-delete');
-    del.innerHTML=svg('M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 6l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7');
+    const tools=node('div','dp-note-tools'),del=btn('',()=>deleteNote(n),'icon-btn danger dp-note-delete');
+    del.innerHTML=TRASH_ICON;
     del.title=del.ariaLabel='Delete note';
     tools.append(del);top.append(tools);return c;
   }

@@ -40,8 +40,55 @@ with sync_playwright() as pw:
     page.locator('#proNav [data-pro=journal]').click()
     assert page.locator('#positionsTab').get_attribute('aria-selected')=='true'
     assert page.locator('.journal-tabs button').all_text_contents()==['Open Positions','Trades','Expenses','Calendar','Notes']
+    # Position edits use the same account transaction and delete control as Notes.
+    for panel in ['positionEntry','positionRecords']:
+        if page.locator('#'+panel+' .dp-panel-body').is_hidden():
+            page.locator('#'+panel+' .dp-section-toggle').click()
+    page.fill('#ojTicker','TEST')
+    page.fill('#ojPremium','2')
+    page.fill('#ojContracts','3')
+    page.click('.oj-submit')
+    page.click('.position-card summary')
+    original=page.evaluate('mockData().accounts.Main.openJournal[0]')
+    page.fill('#ojTicker','DRAFT')
+    page.click('[aria-label="Edit position"]')
+    assert page.input_value('#ojTicker')=='TEST'
+    page.fill('#ojTicker','CANCEL')
+    page.click('#ojCancel')
+    assert page.input_value('#ojTicker')=='DRAFT'
+    assert page.evaluate('mockData().accounts.Main.openJournal[0]')==original
+    page.set_viewport_size({'width':390,'height':844})
+    page.evaluate("document.documentElement.dataset.mode='light'")
+    page.click('[aria-label="Edit position"]')
+    page.fill('#ojContracts','0')
+    page.click('.oj-submit')
+    assert 'positive' in page.inner_text('#ojMsg')
+    page.fill('#ojContracts','4')
+    page.click('.oj-submit')
+    page.locator('#ojCancel').wait_for(state='hidden')
+    assert page.evaluate('mockData().accounts.Main.openJournal')==[dict(original,contracts=4,totalPremium=800)]
+    assert page.input_value('#ojTicker')=='DRAFT'
+    trash=page.locator('.position-card .danger svg').evaluate('s=>s.outerHTML')
+    page.set_viewport_size({'width':1440,'height':900})
+    page.evaluate("document.documentElement.dataset.mode='dark'")
+    def action_style(selector):
+        return page.locator(selector).first.evaluate("""button=>{
+            const b=getComputedStyle(button), icon=getComputedStyle(button.querySelector('svg'));
+            return [b.width,b.height,b.color,b.backgroundColor,b.fontFamily,icon.width,icon.height,icon.strokeWidth];
+        }""")
+    page.mouse.move(0,0)
+    page.wait_for_timeout(300)
+    position_style=action_style('.position-card .danger')
+    assert position_style==action_style('.position-card .record-edit'), (position_style,action_style('.position-card .record-edit'))
+    page.click('[aria-label="Edit position"]')
+    page.locator('#accountSelect').select_option('Other')
+    assert page.locator('#ojCancel').is_hidden()
+    assert page.input_value('#ojTicker')=='DRAFT'
+    page.locator('#accountSelect').select_option('Main')
     page.locator('#notesTab').click()
     page.get_by_role('button',name='New Note').wait_for()
+    assert page.locator('.dp-note-delete svg').first.evaluate('s=>s.outerHTML')==trash
+    assert action_style('.dp-note-delete')==position_style, (position_style,action_style('.dp-note-delete'))
     assert page.locator('.dp-note').count()==20
     assert page.locator('.dp-note strong').first.text_content()=='Note 0'
     for control in page.locator('.dp-notes-toolbar select').all():

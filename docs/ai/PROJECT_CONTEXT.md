@@ -241,3 +241,6 @@ The vault service handles grok-connect via an authenticated xAI model list GET. 
 
 ### 2026-12-28 — First selection history verification
 For an ordinary history discontinuity, Market Intelligence retries verified history once after 400 ms on transient errors or rejected same-symbol evidence. Selection and credential changes cancel further requests. Rate limits and wrong-ticker responses do not trigger a retry. All existing history gates still apply.
+
+## 2026-12-28 dashboard controls candidate
+Open Positions reuses the entry panel for edits and restores an unfinished add draft on cancel or success. Updates check account, owner, record ID and original editable values. Journal actions share SVGs in journal.js and theme styles in workspace.css. Chart labels follow the dashboard font.

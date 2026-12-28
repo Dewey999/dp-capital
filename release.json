@@ -1,7 +1,8 @@
 {
-  "version": "20261228.160052.627",
+  "version": "20261228.233140.032",
   "notes": [
-    "Retry temporary price history verification failures on first stock selection."
+    "Edit an open position without recreating it.",
+    "Standardize dashboard icons, chart fonts and status colors."
   ],
-  "fingerprint": "7ded16420b5d9a884acb3f0a397f209e807e7ec07aa180d74c6c2999c25e76b6"
+  "fingerprint": "7d67b4ce474bc7ffe14da7207b4d0c49f4104ff7854a616f9b539334f9653d5f"
 }

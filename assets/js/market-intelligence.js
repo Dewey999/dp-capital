@@ -3872,7 +3872,7 @@ function earnDraw() {
   for (const line of [22,60,98]) {
     ctx.beginPath();ctx.moveTo(8,line);ctx.lineTo(w-8,line);ctx.stroke();
   }
-  ctx.font = '10px system-ui';
+  ctx.font = '10px '+style.fontFamily;
   ctx.textAlign = 'center';
   ctx.fillStyle = ink;
   points.forEach((point,i)=>ctx.fillText(point.date.slice(2,7),x(i),h-5));
