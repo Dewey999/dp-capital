@@ -1,7 +1,7 @@
 {
-  "version": "20261228.142946.285",
+  "version": "20261228.145753.529",
   "notes": [
-    "Removed automatic watchlist and support/resistance hover popups; level details remain available on selection."
+    "Replaced question-mark help cursors with the normal clickable pointer."
   ],
-  "fingerprint": "4753e932b23bdca2a5fbe6689b4b354d0861d6adfdcd409d4320edf4d98cca23"
+  "fingerprint": "1fa95c05c0275a333259b2d0bdc70286dfc5cf98290b718553ce9bb34cd82365"
 }
