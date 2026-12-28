@@ -554,6 +554,6 @@ html[data-watch=off] .shell>#watchPanel{display:none!important}
 
 #grokHistory:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;border-top:1px solid var(--border);padding-top:10px}
 #grokHistory label{min-width:0;max-width:100%;font-size:13px;font-weight:600}
-#grokSaved{max-width:100%;padding:7px;margin:4px 0;border:1px solid var(--border);border-radius:6px;font:inherit}
+#grokSaved,#grokModel{max-width:100%;padding:7px;margin:4px 0;border:1px solid var(--border);border-radius:6px;font:inherit}
 #grokHistoryNote:empty{display:none}
 #grokStatus{font-variant-numeric:tabular-nums}

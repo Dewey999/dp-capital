@@ -26,7 +26,7 @@ def install(source, destination):
         if path=='grok-research':
             import grok_research
             if data=={'checkOnly':True}:
-                return result(200,{'grokVersion':4,'stream':True,'billing':True})
+                return result(200,{'grokVersion':4,'stream':True,'billing':True,'models':list(grok_research.MODELS)})
             if data.pop('streamTrial',False) is not True:
                 raise ValueError('Streaming client required.')
             grok_research.credentials(data)

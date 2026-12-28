@@ -220,3 +220,6 @@ The owner approved a special link using ?grokTrial=1. This is a UI opt-in, not a
 
 ### Grok trial costs
 Trial link only. Grok report history is stored separately in the signed-in account. Never store the xAI key in report history. Pricing comes from the completed provider response. The cost target is not a guaranteed cap. No earlier charges can be inferred from aggregate usage.
+
+### 2026-12-28 · Grok Economy
+Owner approved Grok 4.3 Economy as the trial default. Grok 4.7 Standard remains selectable. The ordinary dashboard stays paused. Preserve the identical shared instructions, low reasoning effort, existing search requirements and explicit billing confirmation. Never silently substitute a model.

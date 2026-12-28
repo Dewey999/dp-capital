@@ -1301,29 +1301,33 @@ const arLink=(url,label)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.
 let grokEpoch=0,grokSelection='',grokBusy=false;
 const grokPaused=new URLSearchParams(location.search).get('grokTrial')!=='1';
 if(!grokPaused){
+ $('grokModelLabel').hidden=false;
+ $('grokModel').value='grok-4.3';
  $('grokKeyLabel').hidden=false;
  $('grokKey').disabled=false;
  $('grokClear').hidden=false;
  $('grokCheck').hidden=false;
  $('grokCheck').onclick=async()=>{
   const uid=arSyncOwner(),epoch=grokEpoch;
-  const active=()=>sameUser(uid)&&!grokBusy&&epoch===grokEpoch;
+  const model=$('grokModel').value;
+  const active=()=>sameUser(uid)&&!grokBusy&&epoch===grokEpoch&&model===$('grokModel').value;
   if(!active())return;
   $('grokCheck').disabled=true;
   try{
-   const ok=await grokReady(active);
-   if(active())txt('grokStatus',ok?'Streaming backend ready with cost tracking. No xAI call made.':'Billing update required. No paid request sent.');
+   const ok=await grokReady(active,model);
+   if(active())txt('grokStatus',ok?'Streaming backend ready for '+model+' with cost tracking. No xAI call made.':'Backend update required for '+model+'. No paid request sent.');
   }catch{
    if(active())txt('grokStatus','Backend check failed. No paid request sent.');
   }finally{$('grokCheck').disabled=false;}
  };
- txt('grokNotice','Streaming trial · Key stays in this session. The latest 20 verified reports per ticker are saved to your Grok history. Open them free. Keep this selection open while researching.');
+ txt('grokNotice','Economy has lower token rates. Search fees are unchanged and total charges vary. Both models use the same research instructions. Key stays in this session. The latest 20 verified reports per ticker are saved to your Grok history. Open them free. Keep this selection open while researching.');
 }
-async function grokReady(active){
+async function grokReady(active,model){
  const check=await dpApi('grok-research',{method:'POST',redirect:'error',body:'{"checkOnly":true}'},active);
  if(!check.ok||!active())return false;
  const capability=await check.json();
- return capability.grokVersion===4&&capability.billing===true&&capability.stream===true&&active();
+ const models=capability.models??['grok-4.7']; // The original billing backend only serves 4.7.
+ return Array.isArray(models)&&models.includes(model)&&capability.grokVersion===4&&capability.billing===true&&capability.stream===true&&active();
 }
 async function grokRead(response,active){
  const reader=response.body.getReader(),decoder=new TextDecoder();
@@ -1377,7 +1381,7 @@ function grokHistoryUI(h){
  const sel=$('grokSaved');
  sel.replaceChildren(new Option('Open a saved report · Free',''));
  for(const [id,{snapshot,result}] of h.rows){
-  sel.append(new Option([new Date(result.asOf).toLocaleString(),snapshot.expiration||'No expiration',grokCost(result.usage)].join(' · '),id));
+  sel.append(new Option([new Date(result.asOf).toLocaleString(),result.model,snapshot.expiration||'No expiration',grokCost(result.usage)].join(' · '),id));
  }
  sel.value=h.selected||'';
  $('grokHistory').hidden=!h.rows.length;
@@ -1458,7 +1462,7 @@ function grokWarning(context){
  const p=h?.rows.find(([,p])=>p.snapshot.ticker===context.ticker&&
   (p.snapshot.expiration||'')===(context.expiration||'')&&
   (p.snapshot.dte||0)===(context.dte||0)&&Date.now()-Date.parse(p.result.asOf)<86400000)?.[1];
- if(p)return 'Already researched '+context.ticker+' at '+new Date(p.result.asOf).toLocaleString()+' ('+grokCost(p.result.usage)+'). Cancel to open Grok history for free.\n\n';
+ if(p)return 'Already researched '+context.ticker+' with '+p.result.model+' at '+new Date(p.result.asOf).toLocaleString()+' ('+grokCost(p.result.usage)+'). Cancel to open Grok history for free.\n\n';
  return h?.ready?'':'History unavailable or still loading. This may duplicate a report.\n\n';
 }
 const grokHolds=new Map();
@@ -1495,6 +1499,7 @@ function grokRefresh(context){
  if(!grokPaused){
   if(!valid&&grokHistory)grokStopHistory();
   if(valid)grokWatch(arOwner,context.ticker);
+  $('grokModel').disabled=grokBusy;
   $('grokSaved').disabled=grokBusy;
   $('grokDeleteAll').disabled=grokBusy;
   $('grokDelete').disabled=grokBusy||!grokHistory?.selected;
@@ -1509,7 +1514,8 @@ $('grokRun').onclick=async()=>{
  const uid=arSyncOwner(),context=arContext();
  grokRefresh(context);
  if(!sameUser(uid)||$('grokRun').disabled)return;
- const grokKey=$('grokKey').value.trim(),model='grok-4.7';
+ const grokKey=$('grokKey').value.trim(),model=$('grokModel').value;
+ if(!['grok-4.3','grok-4.7'].includes(model))return;
  if(!/^xai-[!-~]{8,508}$/.test(grokKey)){
   txt('grokStatus','Enter a valid xAI API key.');
   return;
@@ -1522,13 +1528,13 @@ $('grokRun').onclick=async()=>{
  if(!confirm(grokWarning(context)+'Run one paid '+model+' web research request for '+context.ticker+'? xAI may charge even if no report is returned. Keep this selection open for up to ten minutes.'))return;
  const epoch=++grokEpoch,selection=grokSelection,finn=dpCredentialGeneration,alpaca=dpAlpacaGeneration;
  const current=()=>sameUser(uid)&&epoch===grokEpoch;
- const active=()=>current()&&selection===JSON.stringify(arContext())&&finn===dpCredentialGeneration&&alpaca===dpAlpacaGeneration;
+ const active=()=>current()&&model===$('grokModel').value&&selection===JSON.stringify(arContext())&&finn===dpCredentialGeneration&&alpaca===dpAlpacaGeneration;
  grokBusy=true;
  grokRefresh(context);
- let sent=false,reason='Grok billing backend update required or unavailable.';
+ let sent=false,reason='Backend unavailable or update required for '+model+'.';
  try{
   txt('grokStatus','Checking Grok backend…');
-  if(!await grokReady(active))throw Error();
+  if(!await grokReady(active,model))throw Error();
   reason='Market quote unavailable or selection changed.';
   txt('grokStatus','Checking latest market price…');
   const referenceQuote=await arAcquireReference(context.ticker,active);
@@ -1583,7 +1589,7 @@ $('grokRun').onclick=async()=>{
   if(current()){grokBusy=false;grokRefresh(arContext());}
  }
 };
-function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){grokStopHistory();grokReset(true);arOwner=uid;arReferenceReady=false;$('v122Model').value=arLoadModel(uid);arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
+function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){$('grokModel').value='grok-4.3';grokStopHistory();grokReset(true);arOwner=uid;arReferenceReady=false;$('v122Model').value=arLoadModel(uid);arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
 window.dpResearchReset=arSyncOwner;
 function arKeyStatus(){const verified=!!arKey&&arVerifiedKey===arKey&&arVerifiedModel===arModel();const message=arChecking?'Checking Claude model access…':verified?'Connected · '+arModelName(arModel())+' verified.':arKey?'Key configured · connect to verify model access.':'Not configured.';txt('dpClaudeStatus',message);const top=$('dpClaudeTop');top.dataset.state=arChecking?'busy':verified?'on':arKey?'configured':'off';$('dpClaudeConnect').disabled=arChecking||dpVaultBusy||dpVaultMode==='checking';$('v122Model').disabled=arBusy;top.title='Claude: '+message;top.setAttribute('aria-label',top.title);}
 function arContext(){const ticker=val('paTarget').trim().toUpperCase(),{dte,expiration}=optionInputs();return {ticker,dte,expiration};}

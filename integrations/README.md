@@ -89,3 +89,6 @@ The opt-in URL uses ?grokTrial=1. The authenticated version 3 preflight sends on
 
 ### Billing and history update
 Version 4 adds billing metadata to the streaming trial. Keep integer cost_in_usd_ticks (10 billion per dollar), with cost_in_nano_usd converted when ticks are absent. Keep zero distinct from unavailable. The same account uses a stable prompt_cache_key routing hint without changing the instructions or sending old reports. Cache hits and savings are not guaranteed. History is scoped to the existing authenticated account root under grokResearchHistory, separate from Claude. Opening history never makes a provider request. The default dashboard stays paused.
+
+### Trial model selection
+Billing capability version 4 now advertises a models array. The trial defaults to grok-4.3 and also supports grok-4.7. An earlier version 4 without a model list supports only grok-4.7. The free check verifies backend support only. Actual billing and account model access depend on xAI. Lower token prices do not guarantee a lower total charge.

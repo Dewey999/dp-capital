@@ -5,7 +5,8 @@ import re
 import time
 import uuid
 
-MODEL = 'grok-4.7'
+MODEL = 'grok-4.3'
+MODELS = (MODEL, 'grok-4.7')
 STREAM_BUDGET = 540
 
 
@@ -15,6 +16,9 @@ class GrokFailure(RuntimeError):
 
 def request_body(assembled):
     """Consume the same server-built request used by Claude, without its settings."""
+    model = assembled.get('model', MODEL)
+    if model not in MODELS:
+        raise ValueError('Unsupported Grok model')
     messages = assembled['messages']
     if len(messages) != 1 or messages[0]['role'] != 'user':
         raise ValueError('Expected a single research request')
@@ -26,7 +30,7 @@ def request_body(assembled):
     if not all(isinstance(x, str) and x for x in (assembled['system'], content)):
         raise ValueError('Missing research prompt')
     return {
-        'model': MODEL, 'store': False, 'stream': True,
+        'model': model, 'store': False, 'stream': True,
         'reasoning': {'effort': 'low'}, 'include': ['no_inline_citations'],
         'input': [{'role': 'system', 'content': assembled['system']},
                   {'role': 'user', 'content': content}],
@@ -196,10 +200,10 @@ def normalize(response, limit):
 def credentials(data):
     key = data.get('grokKey')
     if (set(data) != {'explicitResearch', 'model', 'grokKey', 'context', 'referenceQuote'}
-            or data['explicitResearch'] is not True or data['model'] != MODEL
+            or data['explicitResearch'] is not True or data['model'] not in MODELS
             or not isinstance(key, str) or not re.fullmatch(r'xai-[!-~]{8,508}', key)):
         raise ValueError('Use an xAI key and explicitly request Grok research.')
-    return MODEL, key
+    return data['model'], key
 
 
 def complete(key, assembled, uid=None):

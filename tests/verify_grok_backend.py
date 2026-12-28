@@ -77,10 +77,10 @@ def call(data,uid='user',path='grok-research',signed=True):
     end=frames[-1]
     return status,end.get('result',end)
 
-assert call({'checkOnly':True})==(200,{'grokVersion':4,'stream':True,'billing':True})
+assert call({'checkOnly':True})==(200,{'grokVersion':4,'stream':True,'billing':True,'models':['grok-4.3','grok-4.7']})
 assert call({'checkOnly':True},signed=False)[0]==401
 assert call(xai,signed=False)[0]==401
-for change in [dict(useSavedCredentials=True),dict(claudeKey='mixed'),dict(explicitResearch=False),
+for change in [dict(model='grok-unknown'),dict(useSavedCredentials=True),dict(claudeKey='mixed'),dict(explicitResearch=False),
                dict(referenceQuote={**quote,'symbol':'XYZ'}),dict(referenceQuote={**quote,'asOf':'2026-12-23T14:00:00.000Z'})]:
     status,bad=call({**xai,**change})
     assert status==400 or bad.get('code')=='GROK_INVALID'
@@ -101,6 +101,12 @@ assert 'prompt_cache_key' in b and 'user' not in b['prompt_cache_key']
 assert g['report']==c['report'] and g['report']['strikeLevels']['put']['balanced']==95
 assert g['report']['sources'][0]['url']==url
 assert grok.send.call_count==research.OPENER.open.call_count==1
+assert g['model']==b['model']=='grok-4.3'
+status,standard=call({**xai,'model':'grok-4.7'},'other-model')
+standard_body=grok.send.call_args.args[1]
+assert status==200 and standard['model']==standard_body['model']=='grok-4.7'
+assert standard_body['input']==b['input'] and standard['report']==g['report']
+assert grok.send.call_count==2
 context['expiration']='2026-12-28'
 for data,path in [(xai,'grok-research'),(claude,'advanced-research')]:
     status,r=call(data,path,path)

@@ -368,6 +368,7 @@ with sync_playwright() as pw:
  page.locator("#v122ArTab").click(timeout=3000)
  page.locator("#grokPanel summary").click(timeout=3000)
  assert page.locator("#arRun").is_visible()
+ assert page.locator("#grokModel").is_hidden()
  assert page.locator("#grokKey").is_hidden()
  assert page.locator("#grokRun").is_disabled()
  assert "paused" in page.locator("#grokPanel").inner_text()
@@ -378,11 +379,13 @@ with sync_playwright() as pw:
  page.locator('#v122ArTab').click(timeout=4000)
  page.locator('#grokPanel summary').click(timeout=3000)
  assert page.locator('#grokKey').is_visible()
+ assert page.locator('#grokModel').input_value()=='grok-4.3'
+ assert page.locator('#grokModel option').count()==2
  page.evaluate("""()=>{
    window.probeCalls=[];
    dpApi=async(path,options)=>{
      probeCalls.push([path,JSON.parse(options.body)]);
-     return Response.json({grokVersion:4,stream:true,billing:true});
+     return Response.json({grokVersion:4,stream:true,billing:true,models:['grok-4.3','grok-4.7']});
    };
  }""")
  page.locator('#grokCheck').click(timeout=3000)

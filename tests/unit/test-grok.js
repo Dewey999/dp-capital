@@ -13,13 +13,13 @@ function setup(paused=false,db=null){
    assert.ok(active());
    if(JSON.parse(options.body).checkOnly){
     assert.deepEqual(JSON.parse(options.body),{checkOnly:true});
-    return {ok:!state.old,json:async()=>({grokVersion:4,stream:true,billing:true})};
+    return {ok:!state.old,json:async()=>({grokVersion:4,stream:true,billing:true,models:state.legacy?undefined:['grok-4.3','grok-4.7']})};
    }
    calls.push([path,JSON.parse(options.body)]);
    if(state.timeout)return {ok:false,status:504,json:async()=>({code:'GROK_TIMEOUT'})};
    const encoder=new TextEncoder();
    const events=[{stage:'accepted'},{stage:'search',count:3},{stage:'writing'}];
-   if(!state.cut)events.push(state.code?{code:state.code}:{result:{provider:state.provider,model:'grok-4.7',report:{},referenceQuote:{price:12,symbol:'ABC'},asOf:new Date().toISOString(),usage:{cost_in_usd_ticks:1234567890}}});
+   if(!state.cut)events.push(state.code?{code:state.code}:{result:{provider:state.provider,model:state.returned||JSON.parse(options.body).model,report:{},referenceQuote:{price:12,symbol:'ABC'},asOf:new Date().toISOString(),usage:{cost_in_usd_ticks:1234567890}}});
    return new Response(new ReadableStream({start(controller){
     for(const event of events){
      const bytes=encoder.encode(JSON.stringify(event)+'\n');
@@ -36,7 +36,7 @@ test('Grok requires confirmation and sends only its own credentials',async()=>{
  const {state,calls,reports,run,$}=setup();
  state.allow=false;await run();assert.equal(calls.length,0);
  state.allow=true;await Promise.all([run(),run()]);
- assert.deepEqual(calls,[['grok-research',{grokKey:'xai-synthetic-test-key',model:'grok-4.7',explicitResearch:true,streamTrial:true,context:{ticker:'ABC'},referenceQuote:{price:12}}]]);
+ assert.deepEqual(calls,[['grok-research',{grokKey:'xai-synthetic-test-key',model:'grok-4.3',explicitResearch:true,streamTrial:true,context:{ticker:'ABC'},referenceQuote:{price:12}}]]);
  assert.equal(reports.length,1);assert.equal(reports[0][2],'Grok');
  $('grokClear').onclick();assert.equal($('grokKey').value,'');
 });
@@ -106,4 +106,22 @@ test('history isolates providers, retains 20 per ticker and warns before another
  assert.match($('grokStatus').textContent,/Historical/);
  state.allow=true;await $('grokDelete').onclick();assert.equal($('grokHistory').hidden,true);
  helpers.grokStopHistory();assert.equal(listener,null);
+});
+
+test('Economy never falls back to 4.7 on the old backend',async()=>{
+ const {state,run,calls,$,reports}=setup();
+ state.legacy=true;await run();
+ assert.equal(calls.length,0);
+ assert.match($('grokStatus').textContent,/No paid request sent/);
+ $('grokModel').value='grok-4.7';await run();
+ assert.equal(calls.length,1);
+ assert.equal(calls[0][1].model,'grok-4.7');
+ assert.match(state.prompt,/grok-4.7/);
+ assert.equal(reports.length,1);
+});
+test('reject mismatched report models and never retry',async()=>{
+ const {state,run,calls,reports}=setup();
+ state.returned='grok-4.7';await run();
+ assert.equal(reports.length,0);assert.equal(calls.length,1);
+ assert.match(state.prompt,/grok-4.3/);
 });
