@@ -1790,7 +1790,7 @@ const dpVaultMarker='account-vault-verified-placeholder';
 let dpVaultState=null;
 function dpVaultEligible(){return !!(dpVaultPreview&&authorized&&activeUid&&auth.currentUser?.uid===activeUid&&dpVaultState?.uid===activeUid);}
 function dpVaultUsing(provider){return !!(dpVaultEligible()&&dpVaultState.providers?.[provider]?.saved===true&&dpVaultState.selected?.[provider]===true);}
-function dpVaultProvider(path){return path.startsWith('finn-')?'finnhub':path==='claude-connect'||path==='advanced-research'?'claude':['market','intraday','overview','quotes','search','options','contract-metadata','earnings-reaction'].includes(path)?'alpaca':null;}
+function dpVaultProvider(path){return path==='grok-research'?'grok':path.startsWith('finn-')?'finnhub':path==='claude-connect'||path==='advanced-research'?'claude':['market','intraday','overview','quotes','search','options','contract-metadata','earnings-reaction'].includes(path)?'alpaca':null;}
 function dpCredentials(){return {finnhubKey:document.getElementById('paFinnKey')?.value.trim()||'',alpacaKey:document.getElementById('paAlpacaKey')?.value.trim()||'',alpacaSecret:document.getElementById('paAlpacaSecret')?.value.trim()||'',feed:document.getElementById('dpFeed')?.value||'iex',environment:document.getElementById('dpEnv')?.value||'paper'};}
 const dpOverviewDefaults=[['SPY','S&P 500 proxy'],['QQQ','Nasdaq-100 proxy'],['BTC/USD','Bitcoin · Coinbase'],['ETH/USD','Ethereum · Coinbase']];
 function dpOverviewNormalize(raw){

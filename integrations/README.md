@@ -92,3 +92,6 @@ Version 4 adds billing metadata to the streaming trial. Keep integer cost_in_usd
 
 ### Trial model selection
 Billing capability version 4 now advertises a models array. The trial defaults to grok-4.3 and also supports grok-4.7. An earlier version 4 without a model list supports only grok-4.7. The free check verifies backend support only. Actual billing and account model access depend on xAI. Lower token prices do not guarantee a lower total charge.
+
+### Grok account storage
+Main dashboard availability supersedes the earlier trial notes. On the reviewed vault export the installer also patches the provider list and saved-key resolution. Provision one scoped secret per eligible account before deploying the vault service. Run the offline verifier on the candidate. The dashboard requires a Grok status entry to enable account saving. Session research still uses the primary endpoint. Saved requests send a selection flag to the vault endpoint, and the backend checks the authenticated user and provider. A free check verifies backend readiness only.

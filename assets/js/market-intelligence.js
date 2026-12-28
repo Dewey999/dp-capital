@@ -1055,13 +1055,51 @@ function forgetLocalDevice(){const uid=activeUid,session=v105VaultSession;for(co
 
 async function restoreLocalDevice(uid){const epoch=++vaultEpoch;try{const c=await DPV9.deviceLoad(uid);if(!sameUser(uid)||epoch!==vaultEpoch)return;if(!c){if(localStorage.getItem('dp9-vault:'+uid))txt('dpVaultStatus','Old passphrase vault detected. Re-enter keys and enable Remember to replace it.');return;}$('dpRemember').checked=true;$('v105RememberFinn').checked=!!c.finnhubKey;$('v105RememberAlpaca').checked=!!(c.alpacaKey&&c.alpacaSecret);arSyncOwner();arKey=c.claudeKey||'';$('paClaudeKey').value=arKey;$('v105RememberClaude').checked=!!arKey;arKeyStatus();$('paFinnKey').value=c.finnhubKey||'';$('paAlpacaKey').value=c.alpacaKey||'';$('paAlpacaSecret').value=c.alpacaSecret||'';$('dpFeed').value=c.feed==='sip'?'sip':'iex';$('dpEnv').value=c.environment==='live'?'live':'paper';txt('dpVaultStatus','Saved keys restored.');dpKeysChanged();if(c.finnhubKey)$('dpFinnTest').click();if(c.alpacaKey&&c.alpacaSecret)$('dpAlpacaTest').click();if(arKey&&sameUser(uid))void arConnect(true);if(Object.keys(c).some(k=>!['finnhubKey','alpacaKey','alpacaSecret','feed','environment','claudeKey'].includes(k))&&sameUser(uid)){await saveDevice('Finn');}}catch{if(sameUser(uid))txt('dpVaultStatus','Saved credentials unavailable. Re-enter keys.')}}
 // Account vault: distinguish saved server credentials from the selected session connection.
-const dpVaultNames={Finn:'finnhub',Alpaca:'alpaca',Claude:'claude'};
-const dpVaultInputs={Finn:['paFinnKey'],Alpaca:['paAlpacaKey','paAlpacaSecret'],Claude:['paClaudeKey']};
+const dpVaultNames={Finn:'finnhub',Alpaca:'alpaca',Claude:'claude',Grok:'grok'};
+const dpVaultInputs={Finn:['paFinnKey'],Alpaca:['paAlpacaKey','paAlpacaSecret'],Claude:['paClaudeKey'],Grok:['grokKey']};
 const dpVaultTests={Finn:'dpFinnTest',Alpaca:'dpAlpacaTest',Claude:'dpClaudeConnect'};
 let dpVaultMode='checking',dpVaultBusy=false;
 function dpVaultLabel(n,value){const last=$('v105Remember'+n).parentElement.lastChild;if(last?.nodeType===3)last.nodeValue=' '+value;}
 function dpVaultNote(message){txt('dpVaultStatus',message);}
+function grokStorageUI(){
+ const account=dpVaultEligible()&&dpVaultState.providers.grok;
+ const saved=!!account?.saved,typed=!!$('grokKey').value.trim();
+ const locked=dpVaultBusy||grokBusy;
+ $('grokKey').disabled=locked;
+ $('grokKey').placeholder=saved?'Saved on server · Enter a replacement key':'';
+ $('grokSaveKey').hidden=!account;
+ $('grokSaveKey').disabled=locked||!typed;
+ $('grokForget').hidden=!saved;
+ $('grokForget').disabled=locked;
+ $('grokClear').disabled=locked||!typed;
+ txt('grokSaveKey',saved?'Replace saved key':'Save to my account');
+ txt('grokStorage',saved?(typed?'Using session key. Clear it to use your saved key.':'Using saved account key.') :
+     account?'Session only.':dpVaultMode==='checking'?'Checking account storage…':'Session only. Account saving unavailable.');
+}
+async function grokSaveKey(){
+ const key=$('grokKey').value.trim();
+ if(!dpVaultEligible()||!dpVaultState.providers.grok||dpVaultBusy||grokBusy)return;
+ if(!/^xai-[!-~]{8,508}$/.test(key))return txt('grokKeyStatus','Enter a valid xAI API key.');
+ const state=dpVaultState,uid=activeUid;
+ const current=()=>sameUser(uid)&&state===dpVaultState;
+ dpVaultBusy=true;dpVaultRender();
+ try{
+  if(state.providers.grok.saved&&!await dpDialog('Replace the Grok API key saved on your account?'))return;
+  if(!current()||$('grokKey').value.trim()!==key)return;
+  const result=await dpVaultCall('vault-save',{provider:'grok',credentials:{grokKey:key}});
+  if(!current())return;
+  if(result.saved!==true)throw Error();
+  state.providers.grok.saved=true;
+  state.selected.grok=true;
+  $('grokKey').value='';
+  txt('grokKeyStatus','Saved to your account. Available across devices after sign-in.');
+ }catch{if(current())txt('grokKeyStatus','Save not confirmed. Reload to check your account before retrying.');}
+ finally{if(current()){dpVaultBusy=false;dpVaultRender();}}
+}
+$('grokSaveKey').onclick=grokSaveKey;
+$('grokForget').onclick=()=>dpVaultForget(['Grok']);
 function dpVaultRender(){
+ grokStorageUI();
  const account=dpVaultEligible(),checking=dpVaultMode==='checking',locked=checking||dpVaultBusy;
  for(const n of v105Tabs){
   const p=dpVaultNames[n],saved=account&&dpVaultState.providers[p].saved,selected=dpVaultUsing(p);
@@ -1138,7 +1176,7 @@ function saveDevice(n){
 }
 async function dpVaultForget(names){
  if(!dpVaultEligible()||dpVaultBusy)return;
- const uid=activeUid,state=dpVaultState,targets=names.filter(n=>state.providers[dpVaultNames[n]].saved);
+ const uid=activeUid,state=dpVaultState,targets=names.filter(n=>state.providers[dpVaultNames[n]]?.saved);
  if(!targets.length)return;
  const guard=()=>sameUser(uid)&&dpVaultState===state;
  dpVaultBusy=true;dpVaultRender();
@@ -1154,6 +1192,7 @@ async function dpVaultForget(names){
     if(!guard())return;
     if(result.saved!==false)throw Error('Removal not confirmed.');
     state.providers[provider]={saved:false};state.selected[provider]=false;
+    if(n==='Grok'){txt('grokKeyStatus','Saved Grok key removed.');continue;}
     $('v105Remember'+n).checked=false;dpVaultClearConnection(n);
    }catch{if(!guard())return;failed++;}
   }
@@ -1177,11 +1216,12 @@ for(const n of v105Tabs){
  };
  $('v105Forget'+n).onclick=()=>{if(dpVaultMode==='device'){$('v105Remember'+n).checked=false;return saveLocalDevice(n);}return dpVaultForget([n]);};
 }
-$('dpForget').onclick=()=>dpVaultMode==='device'?forgetLocalDevice():dpVaultForget(v105Tabs);
+$('dpForget').onclick=()=>dpVaultMode==='device'?forgetLocalDevice():dpVaultForget([...v105Tabs,'Grok']);
 function dpVaultNormalize(p){
  if(!p||typeof p!=='object')throw Error('Invalid account storage status.');
  const out={};
  for(const name of Object.values(dpVaultNames)){
+  if(name==='grok'&&!p.grok)continue;
   const row=p[name];if(!row||typeof row.saved!=='boolean')throw Error('Invalid account storage status.');
   out[name]={saved:row.saved};
   if(name==='alpaca'&&row.saved){
@@ -1204,7 +1244,7 @@ async function restoreDevice(uid){
   }
   if(!r.ok)throw Error('Account storage unavailable.');
   const providers=dpVaultNormalize(data?.providers);
-  dpVaultState={uid,providers,selected:{finnhub:false,alpaca:false,claude:false}};dpVaultMode='account';dpVaultBusy=false;
+  dpVaultState={uid,providers,selected:{finnhub:false,alpaca:false,claude:false,grok:providers.grok?.saved===true}};dpVaultMode='account';dpVaultBusy=false;
   arSyncOwner();
   for(const n of v105Tabs){dpVaultClearConnection(n,providers.finnhub.saved===true);$('v105Remember'+n).checked=false;}
   dpVaultRender();
@@ -1377,7 +1417,7 @@ $('arHistoryDelete').onclick=()=>arHistoryRemove(false);$('arHistoryClear').oncl
 function arEstimate(result){const u=result.usage||{},i=u.input_tokens,o=u.output_tokens,w=u.web_search_requests;if(!Object.hasOwn(arModels,result.model)||![i,o,w].every(x=>Number.isInteger(x)&&x>=0)||u.cache_creation_input_tokens||u.cache_read_input_tokens)return null;const [,a,b]=arModels[result.model],factor=result.model==='claude-haiku-5-5'&&i>100000?5:1;return (i*a+o*b)*factor/1e6+w*.01;}
 const arE=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const arLink=(url,label)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return arE('span','Source unavailable','pro-note');const a=arE('a',label||u.hostname);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return arE('span','Source unavailable','pro-note');}};
-// Session-only key. Verified reports have their own account history.
+// Explicit session key takes precedence over saved Grok credentials. Verified reports have their own account history.
 let grokEpoch=0,grokSelection='',grokBusy=false;
 $('grokModel').value='grok-4.3';
  $('grokCheck').onclick=async()=>{
@@ -1394,7 +1434,7 @@ $('grokModel').value='grok-4.3';
   }finally{$('grokCheck').disabled=false;}
  };
 async function grokReady(active,model){
- const check=await dpApi('grok-research',{method:'POST',redirect:'error',body:'{"checkOnly":true}'},active);
+ const check=await dpApi('grok-research',{method:'POST',redirect:'error',body:JSON.stringify({checkOnly:true,...(grokUseSaved()?{useSavedCredentials:true}:{})})},active);
  if(!check.ok||!active())return false;
  const capability=await check.json();
  const models=capability.models??['grok-4.7']; // The original billing backend only serves 4.7.
@@ -1557,23 +1597,24 @@ function grokRefresh(context){
   if(!valid&&grokHistory)grokStopHistory();
   if(valid)grokWatch(arOwner,context.ticker);
   $('grokModel').disabled=grokBusy;
-  $('grokClear').disabled=grokBusy;
-  $('grokKey').disabled=grokBusy;
+  grokStorageUI();
  }
  $('grokRun').disabled=grokBusy||!valid;
  txt('grokRun',grokBusy?'Researching…':valid?'Research '+context.ticker:'Research');
  arHistoryUI();
 }
-$('grokClear').onclick=()=>{$('grokKey').value='';txt('grokKeyStatus','Key cleared.');};
-$('grokKey').oninput=()=>txt('grokKeyStatus',$('grokKey').value?'Key entered for this session.':'');
+function grokUseSaved(){return !$('grokKey').value.trim()&&dpVaultUsing('grok');}
+$('grokClear').onclick=()=>{$('grokKey').value='';txt('grokKeyStatus','');grokStorageUI();};
+$('grokKey').oninput=()=>{txt('grokKeyStatus','');grokStorageUI();};
 $('grokRun').onclick=async()=>{
  if(!arUsesGrok())return;
  const uid=arSyncOwner(),context=arContext();
  grokRefresh(context);
  if(!arUsesGrok()||!sameUser(uid)||$('grokRun').disabled)return;
- const grokKey=$('grokKey').value.trim(),model=$('grokModel').value;
+ if(dpVaultBusy)return;
+ const saved=grokUseSaved(),grokKey=$('grokKey').value.trim(),model=$('grokModel').value;
  if(!['grok-4.3','grok-4.7'].includes(model))return;
- if(!/^xai-[!-~]{8,508}$/.test(grokKey)){
+ if(!saved&&!/^xai-[!-~]{8,508}$/.test(grokKey)){
   $('arSettings').onclick();txt('grokKeyStatus','Enter a valid xAI API key.');
   return;
  }
@@ -1585,7 +1626,7 @@ $('grokRun').onclick=async()=>{
  if(!confirm(grokWarning(context)+'Run one paid '+model+' web research request for '+context.ticker+'? xAI may charge even if no report is returned. Keep this selection open for up to ten minutes.'))return;
  const epoch=++grokEpoch,selection=grokSelection,finn=dpCredentialGeneration,alpaca=dpAlpacaGeneration;
  const current=()=>sameUser(uid)&&epoch===grokEpoch;
- const active=()=>current()&&model===$('grokModel').value&&selection===JSON.stringify(arContext())&&finn===dpCredentialGeneration&&alpaca===dpAlpacaGeneration;
+ const active=()=>current()&&saved===grokUseSaved()&&model===$('grokModel').value&&selection===JSON.stringify(arContext())&&finn===dpCredentialGeneration&&alpaca===dpAlpacaGeneration;
  grokBusy=true;
  grokRefresh(context);
  let sent=false,reason='Backend unavailable or update required for '+model+'.';
@@ -1601,7 +1642,7 @@ $('grokRun').onclick=async()=>{
   sent=true;
   grokHold(uid,Date.now()+600000);
   const response=await dpApi('grok-research',{method:'POST',redirect:'error',body:JSON.stringify({
-   grokKey,model,explicitResearch:true,streamTrial:true,context,referenceQuote
+   ...(saved?{useSavedCredentials:true}:{grokKey}),model,explicitResearch:true,streamTrial:true,context,referenceQuote
   })},active);
   if(!response.ok){
    reason=response.status===504?'Grok timed out before a report arrived.':'Research service returned HTTP '+response.status+'.';

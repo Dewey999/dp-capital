@@ -118,3 +118,33 @@ grok.send.side_effect=grok.GrokFailure('GROK_TIMEOUT')
 assert call(xai,'timeout')==(200,{'code':'GROK_TIMEOUT'})
 assert not research._active
 print('Passed authenticated routing, isolation, cooldown, prompt equality, evidence, reference and expiry checks')
+
+if (root/'account_vault.py').exists():
+    import os
+    sys.modules['policy']=SimpleNamespace(PROJECT='mock')
+    import account_vault as av
+    os.environ.update(DP_ACCOUNT_VAULT_ENABLED='true',DP_ACCOUNT_VAULT_PILOT_UIDS='first,second')
+    env['account_vault']=av
+    records={}
+    store=Mock()
+    store.load.side_effect=lambda uid,p:records.get((uid,p))
+    store.save.side_effect=lambda uid,p,d: (records.update({(uid,p):d}) or {'saved':True})
+    store.forget.side_effect=lambda uid,p: (records.pop((uid,p),None) and {'saved':False})
+    av.store=lambda:store
+    save={'provider':'grok','credentials':{'grokKey':xai['grokKey']}}
+    assert call(save,'first','vault-save')==(200,{'saved':True})
+    assert call(save,'unknown','vault-save')[0]!=200
+    assert call({'provider':'grok','credentials':{'claudeKey':'wrong'}},'first','vault-save')[0]==400
+    probe={'checkOnly':True,'useSavedCredentials':True}
+    assert call(probe,'first')[0]==200
+    assert call(probe,'second')[0]==400
+    assert call({**probe,'claudeKey':'wrong'},'first')[0]==400
+    report['referencePrice']=100
+    grok.send.side_effect=response
+    saved={**xai,'useSavedCredentials':True}
+    del saved['grokKey']
+    status,result=call(saved,'first')
+    assert status==200 and result.get('provider')=='grok' and xai['grokKey'] not in json.dumps(result)
+    assert call({'provider':'grok'},'first','vault-forget')==(200,{'saved':False})
+    assert call(probe,'first')[0]==400
+    print('Passed server-side Grok save, resolution, isolation and removal checks')

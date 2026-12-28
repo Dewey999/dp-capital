@@ -229,3 +229,6 @@ Owner approved main dashboard availability. Claude initially selected. Grok defa
 
 ### 2026-12-28 · Compact research toolbar
 Provider, optional Grok model, run action and saved reports share a toolbar. More options contains API settings and history actions.
+
+### 2026-12-28 · Optional Grok account storage
+Settings → Grok can save, replace or forget the xAI key on eligible accounts when the vault advertises Grok status. The browser never retrieves a saved key. A typed session key overrides the saved key until cleared. No device storage for Grok.

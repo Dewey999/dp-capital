@@ -539,3 +539,6 @@ Baseline and rollback b9e8383. Owner approved main dashboard release. Shared pro
 
 ### 2026-12-28 · Compact toolbar
 Baseline and rollback 3c3e6a5. Owner approved live release. Consolidated research controls and moved settings and deletion into a popover. 251 unit tests and mock Chromium smoke passed. Verify Pages after publication. No provider changes.
+
+### 2026-12-28 · Grok vault support
+Baseline and frontend rollback b1a2639. Owner approved publication and a Cloud Shell kit for scoped Grok secret provisioning and vault deployment. Status-gated UI, saved selection, session override, individual and global forgetting. 252 JS tests, Chromium smoke and fake-auth vault verification passed. Verify Pages after push. Owner Cloud Shell deployment and a second-session check pending. A UI rollback does not delete secrets.

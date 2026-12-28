@@ -5,14 +5,14 @@ function setup(paused=false,db=null){
  const elements={},calls=[],reports=[];
  const $=id=>elements[id]??={replaceChildren(){},append(){}};
  const state={ticker:'ABC',allow:true,user:true,provider:'grok'};
- const mocks={arHistoryUI:()=>{},arUsesGrok:()=>!paused,arOwner:1,dataRef:db,arHistoryKey:t=>t,arValidSaved:(p,t)=>p.snapshot.ticker===t,Option:function(){},location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
+ const mocks={dpVaultBusy:false,dpVaultUsing:p=>p==="grok"&&state.saved===true,grokStorageUI:()=>{},arHistoryUI:()=>{},arUsesGrok:()=>!paused,arOwner:1,dataRef:db,arHistoryKey:t=>t,arValidSaved:(p,t)=>p.snapshot.ticker===t,Option:function(){},location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
   arContext:()=>({ticker:state.ticker}),confirm:msg=>{state.prompt=msg;return state.allow;},dpCredentialGeneration:1,
   dpAlpacaGeneration:1,arAcquireReference:async()=>({price:12}),money:String,
   arReferenceMatches:()=>true,arRenderReport:(...args)=>reports.push(args),
   dpApi:async(path,options,active)=>{
    assert.ok(active());
    if(JSON.parse(options.body).checkOnly){
-    assert.deepEqual(JSON.parse(options.body),{checkOnly:true});
+    assert.deepEqual(JSON.parse(options.body),state.saved&&!$('grokKey').value?{checkOnly:true,useSavedCredentials:true}:{checkOnly:true});
     return {ok:!state.old,json:async()=>({grokVersion:4,stream:true,billing:true,models:state.legacy?undefined:['grok-4.3','grok-4.7']})};
    }
    calls.push([path,JSON.parse(options.body)]);
@@ -124,4 +124,14 @@ test('reject mismatched report models and never retry',async()=>{
  state.returned='grok-4.7';await run();
  assert.equal(reports.length,0);assert.equal(calls.length,1);
  assert.match(state.prompt,/grok-4.3/);
+});
+
+test('account research uses only the saved flag and a session key overrides it',async()=>{
+ const {state,run,calls,$}=setup();
+ state.saved=true;$('grokKey').value='';
+ await run();
+ assert.equal(calls[0][1].useSavedCredentials,true);
+ assert.ok(!('grokKey' in calls[0][1]));
+ $('grokKey').value='xai-synthetic-example';await run();
+ assert.ok(!('useSavedCredentials' in calls[1][1]));
 });

@@ -73,6 +73,34 @@ def run_stream(data,uid,*,grok):
 """ + code[end:]
     adapter = Path(__file__).with_name('grok_research.py').read_text()
     files = {'main.py':main, 'research.py':code, 'grok_research.py':adapter}
+    if 'import account_vault' in main:
+        vault = (source/'account_vault.py').read_bytes()
+        if sha256(vault).hexdigest() != '2a76da9bea3f9d9fef9f2a9d2bfa2aab28ff5e234ca4d42aea60df19b419e0f8':
+            raise ValueError('Unreviewed account vault.')
+        vault = vault.decode().replace("'alpaca', 'claude')", "'alpaca', 'claude', 'grok')")
+        vault = vault.replace("FIELDS = {", "FIELDS = {\n    'grok': ('grokKey',),")
+        vault = vault.replace("'alpacaSecret', 'claudeKey'))", "'alpacaSecret', 'claudeKey', 'grokKey'))")
+        vault = vault.replace("ROUTES = {", "ROUTES = {\n    'grok-research': 'grok',")
+        vault = vault.replace("    elif provider == 'claude':", """    elif provider == 'grok':
+        k = data['grokKey']
+        if not isinstance(k,str) or not re.fullmatch(r'xai-[!-~]{8,508}',k):
+            raise ValueError('Enter a valid xAI API key.')
+    elif provider == 'claude':""")
+        # A missing Grok grant must not disable existing connections.
+        vault = vault.replace('            data=self.load(uid,provider)', '''            try:
+                data=self.load(uid,provider)
+            except Exception:
+                if provider=='grok':
+                    continue
+                raise''')
+        files['account_vault.py'] = vault
+        files['main.py'] = main.replace('            import grok_research', """            import grok_research
+            if 'useSavedCredentials' in data:
+                if 'grokKey' in data or data.get('useSavedCredentials') is not True:
+                    raise ValueError('Choose one credential source.')
+                data=account_vault.resolve(path,data,uid)
+                if data.keys()=={'checkOnly','grokKey'} and data['checkOnly'] is True:
+                    data={'checkOnly':True}""")
     for name, content in files.items():
         compile(content, name, 'exec')
     shutil.copytree(source,destination,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))

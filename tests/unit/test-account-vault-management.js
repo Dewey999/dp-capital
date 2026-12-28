@@ -7,7 +7,7 @@ function build(j,m,{preview=true,status,saveResult={saved:true},forgetResult={sa
  const section=m.slice(m.indexOf('// Account vault: distinguish'),m.indexOf('// Independent V1.0.20 on-demand'));
  if(begin<0||end<0||!section.includes('async function restoreDevice'))throw Error('Source anchors missing');
  return new Function('config', 'let authorized=true,activeUid="u1",auth={currentUser:{uid:"u1",getIdToken:async()=>"mock-token"}},location={search:config.preview?"":"?vault=device"},dpProductionApi="https://example.invalid/prod";class URLSearchParams{constructor(s){this.s=s}get(){return this.s?"device":null}};'+j.slice(begin,end)+
- 'let calls=[],elements={},v105Tabs=["Finn","Alpaca","Claude"],vaultEpoch=0,v105VaultSession=0,vaultUid=null,arChecking=false,arCheckEpoch=0,arKey="",arVerifiedKey="",arVerifiedModel="",v105FinnEnabled=false,v105AlpacaEnabled=false,localLoads=0,localSaves=0,localForgets=0;'+
+ 'let calls=[],elements={},v105Tabs=["Finn","Alpaca","Claude"],vaultEpoch=0,v105VaultSession=0,vaultUid=null,grokBusy=false,arChecking=false,arCheckEpoch=0,arKey="",arVerifiedKey="",arVerifiedModel="",v105FinnEnabled=false,v105AlpacaEnabled=false,localLoads=0,localSaves=0,localForgets=0;'+
  'function $(id){return elements[id]??=( {id,value:"",checked:false,disabled:false,hidden:false,placeholder:"",parentElement:{lastChild:{nodeType:3,nodeValue:""}},addEventListener(){},click(){calls.push(["test",id])}})};function txt(id,s){$(id).textContent=s}function sameUser(u){return authorized&&activeUid===u&&auth.currentUser.uid===u}function dpCredentials(){return {finnhubKey:$("paFinnKey").value,alpacaKey:$("paAlpacaKey").value,alpacaSecret:$("paAlpacaSecret").value,feed:$("dpFeed").value,environment:$("dpEnv").value}};function arModel(){return "model"}function arKeyStatus(){}function arRefresh(){}function arSyncOwner(){}function v105InvalidateFinn(){v105FinnEnabled=false}function v105InvalidateAlpaca(){v105AlpacaEnabled=false}const document={addEventListener(){}};function setInterval(){}function restoreLocalDevice(){localLoads++}function saveLocalDevice(){localSaves++}function forgetLocalDevice(){localForgets++}async function dpDialog(){return config.confirm}async function dpApi(path,opts){calls.push([path,JSON.parse(opts.body)]);let d=path==="vault-status"?config.status:path==="vault-save"?{ok:true,status:200,data:config.saveResult}:{ok:true,status:200,data:config.forgetResult};return {ok:d.ok,status:d.status,json:async()=>d.data}};'+section+
  'return {$,calls,restoreDevice,saveDevice,dpVaultForget,dpVaultUsing,dpVaultDisconnect,dpVaultNormalize,dpVaultEligible,dpVaultActivate,localLoads:()=>localLoads,localSaves:()=>localSaves,localForgets:()=>localForgets,mode:()=>dpVaultMode,state:()=>dpVaultState,verifiedFinn(k){$("paFinnKey").value=k;v105FinnEnabled=true},switchUser(){activeUid="u2";auth.currentUser.uid="u2"}};')({preview,status,saveResult,forgetResult,confirm});
 }
@@ -17,6 +17,19 @@ async function checks(j,m){
  const empty={ok:true,status:200,data:{providers:{finnhub:{saved:false},alpaca:{saved:false},claude:{saved:false}}}};
  const full={ok:true,status:200,data:{providers:{finnhub:{saved:true},alpaca:{saved:true,feed:"sip",environment:"paper"},claude:{saved:true}}}};
  const tests=[
+  ["Grok account save, restore and forget",async()=>{
+   const status={ok:true,data:{providers:{...empty.data.providers,grok:{saved:false}}}};
+   const a=build(j,m,{status});await a.restoreDevice('u1');
+   a.$('grokKey').value='xai-synthetic-example';
+   await a.$('grokSaveKey').onclick();
+   assert(a.dpVaultUsing('grok')&&!a.$('grokKey').value,'saved without browser key');
+   assert(a.calls.at(-1)[1].provider==='grok','isolated');
+   status.data.providers.grok.saved=true;
+   const b=build(j,m,{status});await b.restoreDevice('u1');
+   assert(b.dpVaultUsing('grok')&&!b.$('grokKey').value,'restored');
+   await b.$('dpForget').onclick();
+   assert(!b.dpVaultUsing('grok')&&b.calls.at(-1)[1].provider==='grok','forget all');
+  }],
   ["default partial account restoration",async()=>{let a=build(j,m,{status:partial});await a.restoreDevice("u1");assert(a.dpVaultUsing("finnhub")&&!a.dpVaultUsing("alpaca")&&!a.dpVaultUsing("claude"),"partial");assert(a.$("paFinnKey").value===""&&a.$("paFinnKey").placeholder==="Saved on server"&&a.localLoads()===0,"no browser secret");}],
   ["all three restore and Alpaca metadata",async()=>{let a=build(j,m,{status:full});await a.restoreDevice("u1");assert(["finnhub","alpaca","claude"].every(a.dpVaultUsing),"restore");assert(a.$("dpFeed").value==="sip"&&a.$("dpEnv").disabled,"settings");}],
   ["explicitly ineligible uses existing device vault",async()=>{let a=build(j,m,{status:{ok:false,status:503,data:{error:"Account credential storage is not enabled for this account."}}});await a.restoreDevice("u1");assert(a.mode()==="device"&&a.localLoads()===1,"fallback");}],
