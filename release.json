@@ -1,7 +1,7 @@
 {
-  "version": "20261228.022441.891",
+  "version": "20261228.023133.493",
   "notes": [
-    "Matched the Grok research dialog to Claude's layout, with model details and an optional per-model reminder preference."
+    "Simplified the Grok confirmation to match Claude's concise wording and layout."
   ],
-  "fingerprint": "257623723429b9d65ebd9dfbe11c98373cd480769d175b0e1f88e6a5e5d23a2d"
+  "fingerprint": "414b666b041a6398d0bd480166f00c343386ba31a3916ae9131388a924fa5491"
 }

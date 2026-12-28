@@ -1597,8 +1597,8 @@ function grokWarning(context){
  const p=h?.rows.find(([,p])=>p.snapshot.ticker===context.ticker&&
   (p.snapshot.expiration||'')===(context.expiration||'')&&
   (p.snapshot.dte||0)===(context.dte||0)&&Date.now()-Date.parse(p.result.asOf)<86400000)?.[1];
- if(p)return 'Already researched '+context.ticker+' with '+p.result.model+' at '+new Date(p.result.asOf).toLocaleString()+' ('+grokCost(p.result.usage)+'). Cancel to open Grok history for free.\n\n';
- return h?.ready?'':'History unavailable or still loading. This may duplicate a report.\n\n';
+ if(p)return 'Recent report available in Saved reports.';
+ return h?.ready?'':'Saved reports unavailable; duplicate charges possible.';
 }
 const grokHolds=new Map();
 function grokHold(uid,until){
@@ -1672,8 +1672,8 @@ async function grokConfirmPaid(uid,context,model){
  grokConfirmPending=true;
  try{
   txt('grokConfirmTitle','Research '+context.ticker);
-  txt('grokConfirmWarning',warning);$('grokConfirmWarning').hidden=!warning;
-  txt('grokConfirmTiming',(model==='grok-4.3'?'Grok 4.3 · Economy.':'Grok 4.7 · Standard.')+' Keep this selection open for up to ten minutes.');
+  txt('grokConfirmWarning',warning?' '+warning:'');$('grokConfirmWarning').hidden=!warning;
+  txt('grokConfirmTiming',model==='grok-4.3'?'Grok 4.3 · Economy.':'Grok 4.7 · Standard.');
   $('grokConfirmSkip').checked=skip;
   d.returnValue='cancel';
   d.showModal();
@@ -1721,7 +1721,7 @@ $('grokRun').onclick=async()=>{
   txt('grokStatus','Checking latest market price…');
   const referenceQuote=await arAcquireReference(context.ticker,active);
   if(!active()||grokHold(uid))throw Error();
-  txt('grokStatus','Grok is researching '+context.ticker+'… Keep this selection open. Any report below is from the previous request.');
+  txt('grokStatus','Grok is researching '+context.ticker+'… Keep this selection open for up to ten minutes. Any report below is from the previous request.');
   reason='Connection interrupted.';
   sent=true;
   grokHold(uid,Date.now()+600000);

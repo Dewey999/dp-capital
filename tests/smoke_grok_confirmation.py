@@ -61,8 +61,8 @@ with sync_playwright() as pw:
                 assert model.replace('grok-','Grok ') in modal.locator('#grokConfirmTiming').inner_text()
                 assert 'Grok API key' in modal.locator('#grokConfirmMessage').inner_text()
                 assert modal.locator('#grokConfirmSkip').is_visible() and not modal.locator('#grokConfirmSkip').is_checked()
-                assert 'xAI may charge even if no report is returned' in modal.locator('#grokConfirmCost').inner_text()
-                assert 'ten minutes' in modal.locator('#grokConfirmTiming').inner_text()
+                assert modal.locator('#grokConfirmCost').inner_text()=='Actual costs depend on your selected model, token usage and search activity.'
+                assert modal.locator('#grokConfirmTiming').inner_text() in ('Grok 4.3 · Economy.','Grok 4.7 · Standard.')
                 assert modal.evaluate("""e=>{let r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&getComputedStyle(e).backgroundColor===getComputedStyle(document.querySelector('#arConfirmDialog')).backgroundColor}""")
                 assert page.evaluate("mockResearchRequests.length")==0
                 # Initial focus is the non-billable action. Enter cancels; Escape and X also cancel.
