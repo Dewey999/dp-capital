@@ -48,7 +48,7 @@ test('in-app Grok confirmation waits for explicit acceptance, prevents double di
  const {state,calls,run,$}=setup();state.manual=true;
  const pending=run();assert.equal(state.shown,1);assert.equal(calls.length,0);
  assert.match($('grokConfirmTitle').textContent,/ABC/);
- assert.match($('grokConfirmTiming').textContent,/Grok 4\.3.*ten minutes/);
+ assert.match($('grokConfirmTiming').textContent,/^Grok 4\.3 · Economy\.$/);
  await run();assert.equal(state.shown,1);assert.equal(calls.length,0);
  $('grokConfirmDialog').close('cancel');await pending;assert.equal(calls.length,0);
  const confirmed=run();assert.equal(state.shown,2);$('grokConfirmDialog').close('confirm');await confirmed;
@@ -69,9 +69,9 @@ test('opt-out is explicit, per account and per model; duplicate and unavailable 
  const shown=h.state.shown;await h.run();assert.equal(h.state.shown,shown);
  h.$('grokModel').value='grok-4.7';pending=h.run();assert.equal(h.state.shown,shown+1);h.$('grokConfirmDialog').close('cancel');await pending;
  h.$('grokModel').value='grok-4.3';h.state.uid=2;pending=h.run();assert.equal(h.state.shown,shown+2);h.$('grokConfirmDialog').close('cancel');await pending;
- h.state.uid=1;h.helpers.setHistory(false);pending=h.run();assert.match(h.state.prompt,/History unavailable/);h.$('grokConfirmDialog').close('cancel');await pending;
+ h.state.uid=1;h.helpers.setHistory(false);pending=h.run();assert.match(h.state.prompt,/Saved reports unavailable/);h.$('grokConfirmDialog').close('cancel');await pending;
  h.helpers.setHistory(true,[['r1',{snapshot:{ticker:'ABC'},result:{model:'grok-4.3',asOf:new Date().toISOString()}}]]);
- pending=h.run();assert.match(h.state.prompt,/Already researched ABC/);h.$('grokConfirmSkip').checked=false;h.$('grokConfirmDialog').close('confirm');await pending;
+ pending=h.run();assert.match(h.state.prompt,/Recent report available in Saved reports/);h.$('grokConfirmSkip').checked=false;h.$('grokConfirmDialog').close('confirm');await pending;
  assert.equal(h.storage.get(key),'0');
  assert.equal(h.calls.length,0); // mock capability check always rejects before a paid call
 });
@@ -150,7 +150,7 @@ test('history isolates providers, retains 20 per ticker and warns before another
  assert.equal(helpers.grokRows({reports:rows},'ABC').length,20);
  assert.equal(helpers.grokRows(node,'XYZ').length,0);
  assert.equal(helpers.grokRows({reports:{rx:{...p,result:{...p.result,provider:'claude'}}}},'ABC').length,0);
- state.allow=false;await run();assert.match(state.prompt,/Already researched ABC/);
+ state.allow=false;await run();assert.match(state.prompt,/Recent report available in Saved reports/);
  $('grokKey').value='';
  assert.ok(helpers.grokOpen(id));
  assert.equal(reports.length,2);assert.equal(calls.length,1);
