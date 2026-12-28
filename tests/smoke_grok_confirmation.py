@@ -58,8 +58,10 @@ with sync_playwright() as pw:
                 modal.wait_for(state='visible')
                 assert modal.evaluate("e=>e.matches(':modal')")
                 assert modal.locator('#grokConfirmTitle').inner_text()=='Research TEST'
-                assert model in modal.locator('#grokConfirmMessage').inner_text()
-                assert 'xAI may charge even if no report is returned' in modal.locator('#grokConfirmMessage').inner_text()
+                assert model.replace('grok-','Grok ') in modal.locator('#grokConfirmTiming').inner_text()
+                assert 'Grok API key' in modal.locator('#grokConfirmMessage').inner_text()
+                assert modal.locator('#grokConfirmSkip').is_visible() and not modal.locator('#grokConfirmSkip').is_checked()
+                assert 'xAI may charge even if no report is returned' in modal.locator('#grokConfirmCost').inner_text()
                 assert 'ten minutes' in modal.locator('#grokConfirmTiming').inner_text()
                 assert modal.evaluate("""e=>{let r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&getComputedStyle(e).backgroundColor===getComputedStyle(document.querySelector('#arConfirmDialog')).backgroundColor}""")
                 assert page.evaluate("mockResearchRequests.length")==0
@@ -78,7 +80,24 @@ with sync_playwright() as pw:
                 assert requests[0]=={'checkOnly':True},requests
                 assert len(requests)==1,requests
                 count+=1
+            # A checked opt-out is stored only after Start Research, never after cancel.
             run.click();modal.wait_for(state='visible')
+            modal.locator('#grokConfirmSkip').check()
+            modal.locator('button[value=cancel]').last.click();modal.wait_for(state='hidden')
+            assert page.evaluate("localStorage.getItem('dp-grok-warning-off:mock:grok-4.7')")!='1'
+            run.click();modal.wait_for(state='visible')
+            modal.locator('#grokConfirmSkip').check()
+            modal.locator('button[value=confirm]').click();modal.wait_for(state='hidden')
+            page.wait_for_function("mockResearchRequests.length===1 && !document.getElementById('grokRun').disabled")
+            assert page.evaluate("localStorage.getItem('dp-grok-warning-off:mock:grok-4.7')")=='1'
+            page.evaluate("mockResearchRequests.length=0")
+            run.click()
+            page.wait_for_function("mockResearchRequests.length===1 && !document.getElementById('grokRun').disabled")
+            assert not modal.is_visible()
+            page.evaluate("mockResearchRequests.length=0; localStorage.removeItem('dp-grok-warning-off:mock:grok-4.7')")
+            run.click();modal.wait_for(state='visible')
+            if width==1440 and mode=='dark':
+                modal.screenshot(path='/tmp/dp-grok-matched-dialog.png')
             page.evaluate("document.getElementById('paTarget').value='OTHER';document.getElementById('paTarget').dispatchEvent(new Event('input',{bubbles:true}))")
             modal.wait_for(state='hidden')
             assert page.evaluate("mockResearchRequests.length")==0

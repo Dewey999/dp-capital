@@ -1655,19 +1655,30 @@ $('grokKey').oninput=()=>{
  grokStorageUI();
 };
 let grokConfirmPending=false;
-async function grokConfirmPaid(context,model){
+function grokWarningOff(uid,model){
+ try{return !!uid&&localStorage.getItem('dp-grok-warning-off:'+uid+':'+model)==='1';}catch{return false}
+}
+function grokWarningSet(uid,model,off){
+ if(!sameUser(uid))return;
+ try{localStorage.setItem('dp-grok-warning-off:'+uid+':'+model,off?'1':'0');}catch{}
+}
+async function grokConfirmPaid(uid,context,model){
  if(grokConfirmPending)return false;
  const d=$('grokConfirmDialog');
  if(d.open)return false;
+ const warning=grokWarning(context).trim(),skip=grokWarningOff(uid,model);
+ // A deliberate per-model opt-out suppresses only routine reminders, never a duplicate or unavailable-history warning.
+ if(skip&&!warning)return {skip:null};
  grokConfirmPending=true;
  try{
   txt('grokConfirmTitle','Research '+context.ticker);
-  const warning=grokWarning(context).trim();
   txt('grokConfirmWarning',warning);$('grokConfirmWarning').hidden=!warning;
-  txt('grokConfirmMessage','Run one paid '+model+' web research request for '+context.ticker+'? xAI may charge even if no report is returned.');
+  txt('grokConfirmTiming',(model==='grok-4.3'?'Grok 4.3 · Economy.':'Grok 4.7 · Standard.')+' Keep this selection open for up to ten minutes.');
+  $('grokConfirmSkip').checked=skip;
   d.returnValue='cancel';
   d.showModal();
-  return await new Promise(resolve=>d.addEventListener('close',()=>resolve(d.returnValue==='confirm'),{once:true}));
+  const accepted=await new Promise(resolve=>d.addEventListener('close',()=>resolve(d.returnValue==='confirm'),{once:true}));
+  return accepted?{skip:$('grokConfirmSkip').checked}:false;
  }catch{return false}
  finally{grokConfirmPending=false}
 }
@@ -1689,12 +1700,14 @@ $('grokRun').onclick=async()=>{
   return;
  }
  const beforeEpoch=grokEpoch,selection=grokSelection,finn=dpCredentialGeneration,alpaca=dpAlpacaGeneration;
- if(!await grokConfirmPaid(context,model))return;
+ const consent=await grokConfirmPaid(uid,context,model);
+ if(!consent)return;
  // Unlike window.confirm, a dialog is asynchronous: consent applies only to the displayed request.
  if(!arUsesGrok()||!sameUser(uid)||v122Mode!=='research'||grokBusy||dpVaultBusy||grokChecking||
     beforeEpoch!==grokEpoch||selection!==JSON.stringify(arContext())||saved!==grokUseSaved()||
     grokKey!==$('grokKey').value.trim()||model!==$('grokModel').value||
     finn!==dpCredentialGeneration||alpaca!==dpAlpacaGeneration||grokHold(uid))return;
+ if(consent.skip!==null)grokWarningSet(uid,model,consent.skip);
  const epoch=++grokEpoch;
  const current=()=>sameUser(uid)&&epoch===grokEpoch;
  const active=()=>current()&&saved===grokUseSaved()&&model===$('grokModel').value&&selection===JSON.stringify(arContext())&&finn===dpCredentialGeneration&&alpaca===dpAlpacaGeneration;
