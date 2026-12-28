@@ -1,7 +1,7 @@
 {
-  "version": "20261228.001709.236",
+  "version": "20261228.002302.184",
   "notes": [
-    "Pause paid Grok research after timeouts. Claude remains available."
+    "Add an opt-in Grok streaming trial and a free backend check. Standard Grok runs stay paused."
   ],
-  "fingerprint": "a3b817dafeb1f3b934bf112406a2143169f430525e8b34969881f35a2f7e946d"
+  "fingerprint": "155c865953b8cf5fe8e1079401f5ea5aef02d64abbe5d4d8497817b9a18b4aee"
 }

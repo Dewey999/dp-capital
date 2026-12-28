@@ -43,6 +43,8 @@ class Reply:
 
 def response(key,body):
     assert key==xai['grokKey']
+    assert body['stream'] and not body['store'] and body['reasoning']=={'effort':'low'}
+    yield {'stage':'accepted'}
     return dict(status='completed',usage=dict(input_tokens=30,output_tokens=100,
         server_side_tool_usage_details=dict(web_search_calls=2)),output=[
         dict(type='message',role='assistant',content=[dict(type='output_text',text=json.dumps(report),
@@ -57,22 +59,31 @@ handler = next(n for n in ast.parse((root/'main.py').read_text()).body
 vault = Mock(VAULT_ROUTES=())
 vault.resolve.side_effect = lambda path,data,uid:data
 env = dict(research=research,account_vault=vault,json=json,ALLOWED_ORIGIN='https://example.test',
-           auth=Mock(),policy=Mock(),Response=lambda body,status,**kw:(status,json.loads(body)))
+           auth=Mock(),policy=Mock(),Response=lambda body,status,**kw:(status,json.loads(body) if isinstance(body,str) else body))
 env['policy'].permitted.return_value=True
 exec(compile(ast.Module(body=[handler],type_ignores=[]),'handler','exec'),env)
 def call(data,uid='user',path='grok-research',signed=True):
     env['auth'].verify_id_token.return_value={'uid':uid}
     headers={'Origin':env['ALLOWED_ORIGIN']}
     if signed:headers['Authorization']='Bearer mock'
-    return env['dpProApi'](SimpleNamespace(headers=headers,path=path,method='POST',
+    if path=='grok-research' and 'checkOnly' not in data:
+        data={**data,'streamTrial':True}
+    status,out = env['dpProApi'](SimpleNamespace(headers=headers,path=path,method='POST',
         content_length=500,get_json=lambda **kw:data))
 
-assert call({'checkOnly':True})==(200,{'grokVersion':2,'readTimeout':260})
+    if isinstance(out,dict):return status,out
+    frames=[json.loads(line) for line in out]
+    assert all(set(frame) <= {'stage','count','code','result'} for frame in frames)
+    end=frames[-1]
+    return status,end.get('result',end)
+
+assert call({'checkOnly':True})==(200,{'grokVersion':3,'stream':True})
 assert call({'checkOnly':True},signed=False)[0]==401
 assert call(xai,signed=False)[0]==401
 for change in [dict(useSavedCredentials=True),dict(claudeKey='mixed'),dict(explicitResearch=False),
                dict(referenceQuote={**quote,'symbol':'XYZ'}),dict(referenceQuote={**quote,'asOf':'2026-12-23T14:00:00.000Z'})]:
-    assert call({**xai,**change})[0]==400
+    status,bad=call({**xai,**change})
+    assert status==400 or bad.get('code')=='GROK_INVALID'
 assert not grok.send.called and not vault.resolve.called
 status,g=call(xai)
 assert status==200,g
@@ -93,8 +104,8 @@ for data,path in [(xai,'grok-research'),(claude,'advanced-research')]:
     assert status==200 and r['report']['strikeLevels']['status']=='horizon-mismatch'
 report['referencePrice']=101
 status,r=call(xai,'mismatch')
-assert status!=200 or r['referenceStatus']=='mismatch'
+assert r=={'code':'GROK_REFERENCE'}
 grok.send.side_effect=grok.GrokFailure('GROK_TIMEOUT')
-assert call(xai,'timeout')==(504,{'code':'GROK_TIMEOUT'})
+assert call(xai,'timeout')==(200,{'code':'GROK_TIMEOUT'})
 assert not research._active
 print('Passed authenticated routing, isolation, cooldown, prompt equality, evidence, reference and expiry checks')

@@ -214,3 +214,6 @@ The dashboard requires grokVersion 2 via a checkOnly POST before submitting a pa
 
 ### 2026-12-28 · Grok paused
 Owner wants time-sensitive research without stored batches. Keep paid Grok dashboard submissions paused pending a reviewed solution to repeated timeouts. Preserve the independent Claude flow.
+
+### 2026-12-28 · Opt-in streaming trial
+The owner approved a special link using ?grokTrial=1. This is a UI opt-in, not access control. Normal dashboard submissions stay paused. Authentication and a separate per-run confirmation remain mandatory. Do not retry, enable batches or persist xAI responses. Version 3 requires a streaming backend. The keyless check verifies the session endpoint only.

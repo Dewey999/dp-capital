@@ -1299,7 +1299,56 @@ const arE=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.t
 const arLink=(url,label)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return arE('span','Source unavailable','pro-note');const a=arE('a',label||u.hostname);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return arE('span','Source unavailable','pro-note');}};
 // Session-only Grok research. Never share Claude credentials, results or history.
 let grokEpoch=0,grokSelection='',grokBusy=false;
-const grokPaused=true;
+const grokPaused=new URLSearchParams(location.search).get('grokTrial')!=='1';
+if(!grokPaused){
+ $('grokKeyLabel').hidden=false;
+ $('grokKey').disabled=false;
+ $('grokClear').hidden=false;
+ $('grokCheck').hidden=false;
+ $('grokCheck').onclick=async()=>{
+  const uid=arSyncOwner(),epoch=grokEpoch;
+  const active=()=>sameUser(uid)&&!grokBusy&&epoch===grokEpoch;
+  if(!active())return;
+  $('grokCheck').disabled=true;
+  try{
+   const ok=await grokReady(active);
+   if(active())txt('grokStatus',ok?'Streaming backend ready. No xAI call made.':'Streaming update required. No paid request sent.');
+  }catch{
+   if(active())txt('grokStatus','Backend check failed. No paid request sent.');
+  }finally{$('grokCheck').disabled=false;}
+ };
+ txt('grokNotice','Streaming trial · Low reasoning effort. One paid request, no automatic retries. Keep this ticker and expiration selected. Clearing the key or leaving may lose a paid result.');
+}
+async function grokReady(active){
+ const check=await dpApi('grok-research',{method:'POST',redirect:'error',body:'{"checkOnly":true}'},active);
+ if(!check.ok||!active())return false;
+ const capability=await check.json();
+ return capability.grokVersion===3&&capability.stream===true&&active();
+}
+async function grokRead(response,active){
+ const reader=response.body.getReader(),decoder=new TextDecoder();
+ let buffer='',size=0;
+ try{
+  while(true){
+   const {done,value}=await reader.read();
+   if(!active())throw Error();
+   if(done)throw Error();
+   size+=value.byteLength;
+   if(size>4000000)throw Error();
+   buffer+=decoder.decode(value,{stream:true});
+   const lines=buffer.split('\n');
+   buffer=lines.pop();
+   for(const line of lines){
+    if(!line.trim())continue;
+    const event=JSON.parse(line);
+    if(event.result||event.code)return event;
+    if(event.stage==='accepted')txt('grokStatus','Grok accepted the request. Waiting for research…');
+    if(event.stage==='search'&&Number.isSafeInteger(event.count))txt('grokStatus','Grok is searching the web · '+event.count+' search steps observed.');
+    if(event.stage==='writing')txt('grokStatus','Grok is writing the report. Checking sources and prices next…');
+   }
+  }
+ }finally{reader.releaseLock();}
+}
 const grokHolds=new Map();
 function grokHold(uid,until){
  const name='dp-grok-hold:'+uid;
@@ -1349,7 +1398,7 @@ $('grokRun').onclick=async()=>{
   txt('grokStatus','A prior Grok request may still be billed. New requests paused for '+wait+' seconds. Check xAI usage first.');
   return;
  }
- if(!confirm('Run one paid '+model+' web research request for '+context.ticker+'? xAI may charge even if no report is returned. Keep this selection open for up to five minutes.'))return;
+ if(!confirm('Run one paid '+model+' web research request for '+context.ticker+'? xAI may charge even if no report is returned. Keep this selection open for up to ten minutes.'))return;
  const epoch=++grokEpoch,selection=grokSelection,finn=dpCredentialGeneration,alpaca=dpAlpacaGeneration;
  const current=()=>sameUser(uid)&&epoch===grokEpoch;
  const active=()=>current()&&selection===JSON.stringify(arContext())&&finn===dpCredentialGeneration&&alpaca===dpAlpacaGeneration;
@@ -1358,10 +1407,7 @@ $('grokRun').onclick=async()=>{
  let sent=false,reason='Grok backend update required or unavailable.';
  try{
   txt('grokStatus','Checking Grok backend…');
-  const check=await dpApi('grok-research',{method:'POST',redirect:'error',body:'{"checkOnly":true}'},active);
-  if(!check.ok||!active())throw Error();
-  const capability=await check.json();
-  if(capability.grokVersion!==2||capability.readTimeout!==260||!active())throw Error();
+  if(!await grokReady(active))throw Error();
   reason='Market quote unavailable or selection changed.';
   txt('grokStatus','Checking latest market price…');
   const referenceQuote=await arAcquireReference(context.ticker,active);
@@ -1369,19 +1415,33 @@ $('grokRun').onclick=async()=>{
   txt('grokStatus','Grok is researching '+context.ticker+'… Keep this selection open. Any report below is from the previous request.');
   reason='Connection interrupted.';
   sent=true;
-  grokHold(uid,Date.now()+300000);
+  grokHold(uid,Date.now()+600000);
   const response=await dpApi('grok-research',{method:'POST',redirect:'error',body:JSON.stringify({
-   grokKey,model,explicitResearch:true,context,referenceQuote
+   grokKey,model,explicitResearch:true,streamTrial:true,context,referenceQuote
   })},active);
-  reason='Research service returned HTTP '+response.status+'.';
-  const result=await response.json();
   if(!response.ok){
-   if(response.status===504||result.code==='GROK_TIMEOUT')reason='Grok timed out before a report arrived.';
-   if(result.code==='GROK_INCOMPLETE')reason='Grok returned incomplete output or unverified search usage.';
-   if(response.status===400||response.status===401||response.status===403){
-    reason='Research request rejected. Check your session, quote, key and research cooldown.';
+   reason=response.status===504?'Grok timed out before a report arrived.':'Research service returned HTTP '+response.status+'.';
+   if([400,401,403].includes(response.status)){
+    reason='Research request rejected. Check your session, quote and key.';
     sent=false;grokHold(uid,0);
    }
+   throw Error();
+  }
+  reason='Grok stream interrupted before the final report.';
+  const {result,code}=await grokRead(response,active);
+  if(code){
+   const reasons={
+    GROK_TIMEOUT:'Grok timed out before a report arrived.',
+    GROK_INCOMPLETE:'Incomplete output or search usage outside the verified limits.',
+    GROK_NO_USAGE:'The stream ended without final usage data.',
+    GROK_REFERENCE:'Grok did not verify the supplied reference price and timestamp.',
+    GROK_HTTP_400:'xAI rejected the request format.',
+    GROK_HTTP_401:'xAI rejected the key.',
+    GROK_HTTP_403:'Check xAI credits and model access.',
+    GROK_HTTP_429:'xAI rate or usage limit reached.',
+    GROK_INVALID:'The research service could not validate the report or the request.'
+   };
+   reason=Object.hasOwn(reasons,code)?reasons[code]:'Grok could not finish the request.';
    throw Error();
   }
   reason='Report identity or reference price could not be verified.';

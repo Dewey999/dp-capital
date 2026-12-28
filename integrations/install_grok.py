@@ -26,20 +26,29 @@ def install(source, destination):
         if path=='grok-research':
             import grok_research
             if data=={'checkOnly':True}:
-                return result(200,{'grokVersion':2,'readTimeout':grok_research.READ_TIMEOUT})
-            try:
-                return result(200,research.run(data,uid,grok=True))
-            except grok_research.GrokFailure as exc:
-                return result(504 if str(exc)=='GROK_TIMEOUT' else 502,{'code':str(exc)})
-            except RuntimeError:
-                return result(503,{'code':'GROK_UNAVAILABLE'})
+                return result(200,{'grokVersion':3,'stream':True})
+            if data.pop('streamTrial',False) is not True:
+                raise ValueError('Streaming client required.')
+            grok_research.credentials(data)
+            return Response(grok_research.stream(research,data,uid),status=200,
+                            content_type='application/x-ndjson',headers=headers)
         if 'grokKey' in data:raise ValueError('Wrong credential type.')""")
     assert main.count("'grok-research'") == 2
     code = research.decode()
     start = code.index('def run(data,uid):')
     validate = code.index("    if data.get('explicitResearch')", start)
     original = code[code.index('\n', start)+1:validate]
-    code = code[:start] + """def run(data,uid,*,grok=False):
+    code = code[:start] + """def run(data,uid):
+    job=run_stream(data,uid,grok=False)
+    try:
+        next(job)
+        raise RuntimeError('Unexpected provider event.')
+    except StopIteration as done:
+        return done.value
+    finally:
+        job.close()
+
+def run_stream(data,uid,*,grok):
     if grok:
         import grok_research
         model,key=grok_research.credentials(data)
@@ -49,14 +58,15 @@ def install(source, destination):
     start = code.index('        req=urllib.request.Request', start)
     end = code.index('        parsed=parse_response', start)
     code = code[:start] + """        if grok:
-            r=grok_research.complete(key,body)
+            r=yield from grok_research.complete(key,body)
         else:
 """ + textwrap.indent(code[start:end],'    ') + code[end:]
     code = code.replace('        return {**reference_meta,','        result={**reference_meta,')
     end = code.index('    finally:',end)
     code = code[:end] + """        if grok:
             result['provider']='grok'
-            result['researchConfig'].pop('reasoningEffort',None)
+            if report.get('partial'):
+                report['summary']='Partial Grok output. Missing findings are unverified.'
         return result
 """ + code[end:]
     adapter = Path(__file__).with_name('grok_research.py').read_text()

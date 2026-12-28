@@ -373,4 +373,21 @@ with sync_playwright() as pw:
  assert "paused" in page.locator("#grokPanel").inner_text()
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed')
+ page.goto('https://dewey999.github.io/dp-capital/?grokTrial=1')
+ page.wait_for_selector('body.dashboard-ready',timeout=6000)
+ page.locator('#v122ArTab').click(timeout=4000)
+ page.locator('#grokPanel summary').click(timeout=3000)
+ assert page.locator('#grokKey').is_visible()
+ page.evaluate("""()=>{
+   window.probeCalls=[];
+   dpApi=async(path,options)=>{
+     probeCalls.push([path,JSON.parse(options.body)]);
+     return Response.json({grokVersion:3,stream:true});
+   };
+ }""")
+ page.locator('#grokCheck').click(timeout=3000)
+ page.wait_for_function("document.querySelector('#grokStatus').textContent.includes('backend ready')",timeout=3000)
+ assert page.evaluate('probeCalls')==[['grok-research',{'checkOnly':True}]]
+ assert not errors,errors
+ print('Opt-in streaming trial and keyless check passed')
  browser.close()

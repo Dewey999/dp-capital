@@ -2,10 +2,10 @@
 from http.client import HTTPSConnection
 import json
 import re
+import time
 
 MODEL = 'grok-4.7'
-# The production function allows 300 seconds. Reserve time for validation and delivery.
-READ_TIMEOUT = 260
+STREAM_BUDGET = 540
 
 
 class GrokFailure(RuntimeError):
@@ -25,7 +25,8 @@ def request_body(assembled):
     if not all(isinstance(x, str) and x for x in (assembled['system'], content)):
         raise ValueError('Missing research prompt')
     return {
-        'model': MODEL, 'store': False,
+        'model': MODEL, 'store': False, 'stream': True,
+        'reasoning': {'effort': 'low'}, 'include': ['no_inline_citations'],
         'input': [{'role': 'system', 'content': assembled['system']},
                   {'role': 'user', 'content': content}],
         'tools': [{'type': 'web_search'}], 'parallel_tool_calls': False,
@@ -34,17 +35,96 @@ def request_body(assembled):
     }
 
 
+def events(response, sock, deadline):
+    """Decode bounded SSE frames. Never forward provider events or private text."""
+    total = 0
+    lines = []
+    while True:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError()
+        sock.settimeout(left)
+        line = response.readline(2_000_001)
+        total += len(line)
+        if len(line) > 2_000_000 or total > 16_000_000:
+            raise GrokFailure('GROK_SIZE')
+        if line.startswith(b'data:'):
+            lines.append(line[5:].strip())
+        if not line.strip() and lines:
+            payload = b'\n'.join(lines)
+            lines = []
+            if payload == b'[DONE]':
+                return
+            yield json.loads(payload)
+        if not line:
+            return
+
+
+def collect(frames):
+    """Handle both full terminal output and a usage-only terminal event."""
+    messages, fragments, annotations, searches = {}, {}, [], set()
+    last = 0
+    final = {}
+    try:
+        for event in frames:
+            kind = event.get('type')
+            item = event.get('item') or {}
+            idx = event.get('output_index', 0)
+            if kind == 'response.created':
+                yield {'stage':'accepted'}
+            elif kind in ('response.output_item.added','response.output_item.done'):
+                if item.get('type') == 'web_search_call':
+                    searches.add(item.get('id') or idx)
+                    yield {'stage':'search','count':len(searches)}
+                elif kind.endswith('.done') and item.get('type') == 'message':
+                    messages[idx] = item
+            elif kind == 'response.output_text.annotation.added':
+                annotations.append(event['annotation'])
+            elif kind == 'response.output_text.delta':
+                fragments.setdefault((idx,event.get('content_index',0)),[]).append(event['delta'])
+                if time.monotonic() - last >= 2:
+                    yield {'stage':'writing'}
+                    last = time.monotonic()
+            elif kind == 'response.output_text.done':
+                fragments[(idx,event.get('content_index',0))]=[event['text']]
+            elif kind in ('response.completed','response.incomplete'):
+                final = event['response']
+                final.setdefault('status',kind.split('.')[1])
+                break
+            elif kind in ('error','response.failed'):
+                raise GrokFailure('GROK_PROVIDER')
+    except (TimeoutError,OSError) as exc:
+        if not messages and not fragments:
+            raise GrokFailure('GROK_TIMEOUT' if isinstance(exc,TimeoutError) else 'GROK_TRANSPORT') from None
+    if not final:
+        final = {'status':'incomplete'}
+    if not any(x.get('type')=='message' for x in final.get('output') or []):
+        final['output'] = [messages[k] for k in sorted(messages)]
+        if not messages and fragments:
+            text = ''.join(''.join(fragments[k]) for k in sorted(fragments))
+            final['output'] = [dict(type='message',role='assistant',
+                content=[dict(type='output_text',text=text,annotations=annotations)])]
+    # Missing usage cannot establish compliance with the search limit.
+    if not final.get('usage'):
+        raise GrokFailure('GROK_NO_USAGE')
+    return final
+
+
 def send(key, body):
+    deadline = time.monotonic()+STREAM_BUDGET
     connection = HTTPSConnection('api.grok.com', timeout=10)
     try:
         connection.connect()
-        connection.sock.settimeout(READ_TIMEOUT)
+        sock = connection.sock
+        sock.settimeout(STREAM_BUDGET)
         connection.request('POST', '/v1/responses', json.dumps(body).encode(),
                            {'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
         response = connection.getresponse()
         if response.status != 200:
             raise GrokFailure('GROK_HTTP_' + str(response.status))
-        return json.loads(response.read(4_000_000))
+        if 'text/event-stream' not in response.getheader('Content-Type',''):
+            return json.loads(response.read(4_000_000))
+        return (yield from collect(events(response,sock,deadline)))
     except TimeoutError:
         raise GrokFailure('GROK_TIMEOUT') from None
     except GrokFailure:
@@ -57,7 +137,9 @@ def send(key, body):
 
 def normalize(response, limit):
     """Translate provider evidence into the existing research parser's input."""
-    if response.get('status') != 'completed':
+    truncated = (response.get('status')=='incomplete' and
+                 (response.get('incomplete_details') or {}).get('reason')=='max_output_tokens')
+    if response.get('status') != 'completed' and not truncated:
         raise ValueError('Incomplete Grok response')
     usage = response['usage']
     count = (usage.get('server_side_tool_usage_details') or {}).get('web_search_calls')
@@ -81,7 +163,7 @@ def normalize(response, limit):
                                         title=citation.get('title') or url)
     if not texts:
         raise ValueError('Missing Grok report')
-    return {'stop_reason': 'end_turn',
+    return {'stop_reason': 'max_tokens' if truncated else 'end_turn',
             'content': [dict(type='web_search_tool_result', content=list(sources.values())),
                         dict(type='text', text=''.join(texts))],
             'usage': dict(input_tokens=usage['input_tokens'], output_tokens=usage['output_tokens'],
@@ -100,8 +182,33 @@ def credentials(data):
 def complete(key, assembled):
     body = request_body(assembled)
     try:
-        return normalize(send(key, body), body['max_turns'])
+        raw = yield from send(key, body)
+        return normalize(raw, body['max_turns'])
     except GrokFailure:
         raise
     except Exception:
         raise GrokFailure('GROK_INCOMPLETE') from None
+
+
+def stream(research, data, uid):
+    # The generator remains inside the authenticated HTTP response. Closing it
+    # also closes the provider connection and releases the existing user lock.
+    job = research.run_stream(data,uid,grok=True)
+    try:
+        while True:
+            try:
+                progress = next(job)
+            except StopIteration as done:
+                result = done.value
+                if result.get('referenceStatus') != 'verified':
+                    yield json.dumps({'code':'GROK_REFERENCE'})+'\n'
+                else:
+                    yield json.dumps({'result':result},allow_nan=False)+'\n'
+                return
+            yield json.dumps(progress)+'\n'
+    except GrokFailure as exc:
+        yield json.dumps({'code':str(exc)})+'\n'
+    except Exception:
+        yield json.dumps({'code':'GROK_INVALID'})+'\n'
+    finally:
+        job.close()

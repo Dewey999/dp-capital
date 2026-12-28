@@ -524,3 +524,6 @@ Baseline 73a8e34. Owner approved corrective rollout after a billed request retur
 
 ### 2026-12-28 · Paid Grok dashboard pause
 Owner approved pausing dashboard submissions after a second timeout. Baseline a391ca3. Build 20261228.001709.236 hides key entry and disables both the button and the submission handler. Claude remains available. 246 JavaScript tests and the Chromium smoke test passed. The existing API and cached clients remain separate from this dashboard change. Do not revert the pause without a new release decision. No paid verification or stored batches.
+
+### 2026-12-28 · Grok stream trial
+Baseline 32ee196. Build 20261228.002302.184. Opt-in client requires version 3, explicit trial flag, paid confirmation and a verified reference. The adapter requests low reasoning effort and SSE with the same prompt, retains usage limits and filters events before returning progress. 247 JS tests, eight mocked Python tests, Chromium smoke including the keyless probe and private offline handler checks passed. Owner authorized trial publication. Backend deployment via Cloud Shell and live provider verification pending. Roll back frontend to 32ee196 and restore prior session function revision if needed. No default enablement.
