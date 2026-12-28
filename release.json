@@ -1,7 +1,7 @@
 {
-  "version": "20261228.023133.493",
+  "version": "20261228.023725.316",
   "notes": [
-    "Simplified the Grok confirmation to match Claude's concise wording and layout."
+    "Aligned Advanced Research provider and model control dimensions."
   ],
-  "fingerprint": "414b666b041a6398d0bd480166f00c343386ba31a3916ae9131388a924fa5491"
+  "fingerprint": "328737883e6e0746daed669c1a95f5ebe583d24c364bed6eabfd8764b02c8229"
 }

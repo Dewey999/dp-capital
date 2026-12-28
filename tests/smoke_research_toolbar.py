@@ -49,6 +49,16 @@ with sync_playwright() as pw:
             for grok in (False,True):
                 page.evaluate("""g=>{arProvider.value=g?'grok':'claude';grokModelLabel.hidden=!g;grokRun.hidden=!g;grokRun.disabled=false;arRun.hidden=g}""",grok)
                 ids=['arProvider','arHistorySelect','arMore']+(['grokModel','grokRun'] if grok else ['arRun'])
+                boxes={id:page.locator('#'+id).bounding_box() for id in ids}
+                assert all(abs(b['height']-36)<.1 for b in boxes.values()),(width,mode,boxes)
+                assert abs(boxes['arProvider']['width']-112)<.1,(width,mode,boxes)
+                if width==1440:
+                    assert max(b['y'] for b in boxes.values())-min(b['y'] for b in boxes.values())<.1,(mode,boxes)
+                # Wrapped rows must not overlap; each control remains within its toolbar.
+                for a,x in boxes.items():
+                    for b,y in boxes.items():
+                        if a==b:continue
+                        assert min(x['x']+x['width'],y['x']+y['width'])<=max(x['x'],y['x'])+.1 or min(x['y']+x['height'],y['y']+y['height'])<=max(x['y'],y['y'])+.1,(width,mode,boxes)
                 for id in ids:
                     e=page.locator('#'+id)
                     page.mouse.move(0,0)
@@ -83,11 +93,11 @@ with sync_playwright() as pw:
                 page.keyboard.press('Escape')
                 assert not page.locator('#arActions').evaluate("e=>e.matches(':popover-open')")
                 assert page.locator('#arTools').evaluate("e=>e.scrollWidth<=e.clientWidth+1")
-                if not grok and width==1440:
+                if width==1440:
                     page.mouse.move(0,0)
                     page.wait_for_timeout(200)
 
-                    page.locator('#arTools').screenshot(path=f'/tmp/dp-toolbar-{mode}.png')
+                    page.locator('#arTools').screenshot(path=f"/tmp/dp-toolbar-{mode}-{'Grok' if grok else 'Claude'}.png")
             page.close()
     browser.close()
     print(f'PASS {count} toolbar control hover/alignment checks, 12 provider/layout combinations.')
