@@ -14,6 +14,8 @@ function stored(initial={}){
 test('picker contains only current model IDs; catalog retains historical labels and prices',()=>{
  const ids=[...selector.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(ids,models);
+ const toolbar=html.match(/<select aria-label="Claude model" id="claudeModel"[^>]*>([\s\S]*?)<\/select>/)[1];
+ assert.deepEqual([...toolbar.matchAll(/value="([^"]+)"/g)].map(m=>m[1]),models);
  assert.deepEqual(new Function(chunk+'return arCurrentModels;')(),models);
  assert.deepEqual(modelMap['claude-sonnet-5-6'],['Sonnet 5.6',2,10]);
  assert.deepEqual(modelMap['claude-opus-5-6'],['Opus 5.6',4,20]);

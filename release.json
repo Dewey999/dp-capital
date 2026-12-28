@@ -1,7 +1,7 @@
 {
-  "version": "20261228.023725.316",
+  "version": "20261228.070213.158",
   "notes": [
-    "Aligned Advanced Research provider and model control dimensions."
+    "Added a Claude model dropdown to Advanced Research, synchronized with API settings."
   ],
-  "fingerprint": "328737883e6e0746daed669c1a95f5ebe583d24c364bed6eabfd8764b02c8229"
+  "fingerprint": "b9157ddb788940a8632f12bb5f589f1fafb80f61ee25477a6b0f8cad9735d672"
 }
