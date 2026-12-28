@@ -560,3 +560,6 @@ Owner approved deployment. Main advanced from d1dcd57 to f445257. GitHub Pages s
 
 ### 2026-12-28 — Clock and Notes alignment
 Baseline and rollback f445257. Reduced clock spacing and matched Notes button heights. Chromium mock journal smoke passed including 320/390/1440px layouts. Clock inspected at 390/1440px. Release check and 261 unit tests passed. Awaiting release approval.
+
+## 2026-12-28 price chart moving averages
+Local chart-averages branch from a8c9a38. Added configurable EMA/SMA overlays, hover values and optional crossing markers. Refreshed asset versions and release metadata. Full-history node --test tests/unit/*.js passed 262/262. Engine build check and mocked Chromium tests/smoke.py passed. Isolated chart check at 375 and 1100 px verified settings persistence and daily values. No live provider verification or deployment. Review before release. Roll back by reverting the feature commit.

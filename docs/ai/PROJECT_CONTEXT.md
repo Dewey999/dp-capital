@@ -247,3 +247,6 @@ Open Positions reuses the entry panel for edits and restores an unfinished add d
 
 ## 2026-12-28 alignment candidate
 Clock digits use intrinsic width. Notes actions share typography and height, with the status above both buttons on narrow screens.
+
+## 2026-12-28 chart overlays
+Indicators uses browser-local preferences for six optional moving averages. Periods count completed bars at the chart resolution. Daily overlays use loaded pre-window history. Intraday overlays use only available session or week bars. Crossings compare the first two enabled lines in menu order. No engine or provider changes.

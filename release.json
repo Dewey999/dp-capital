@@ -1,7 +1,7 @@
 {
-  "version": "20261228.234619.584",
+  "version": "20261228.235542.081",
   "notes": [
-    "Tighten market clock spacing and align the Notes editor buttons."
+    "Add customizable EMA and SMA overlays and optional crossover markers to the price chart."
   ],
-  "fingerprint": "c8492ef2e2a1a14275e4d1caaef77636846798dde4e2e39d961e97f65b5190d3"
+  "fingerprint": "03271c258f65b56c2789396cf6bc7eda9a0e6f435b6c2f7ae894a128e5c8aee9"
 }
