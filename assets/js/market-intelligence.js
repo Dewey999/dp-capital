@@ -1290,10 +1290,15 @@ function arUsesGrok(){return $('arProvider').value==='grok';}
 function arProviderUI(){
  const grok=arUsesGrok();
  $('arClaudePanel').hidden=grok;
+ $('arRun').hidden=grok;
+ $('grokRun').hidden=!grok;
  $('grokPanel').hidden=!grok;
  $('grokModelLabel').hidden=!grok;
  $('arProvider').disabled=arBusy||grokBusy||arHistoryBusy;
 }
+$('arActions').addEventListener('click',e=>{
+ if(e.target.closest('button'))$('arActions').hidePopover();
+},true);
 $('arProvider').onchange=()=>{arRefresh();};
 $('arSettings').onclick=()=>{
  v105SelectTab(arUsesGrok()?'Grok':'Claude');
@@ -1310,7 +1315,7 @@ function arHistoryUI(){
  const key=JSON.stringify(rows.map(([id,p])=>[id,p.result.asOf,p.result.model]));
  if(sel._key!==key){
   sel._key=key;
-  sel.replaceChildren(new Option('Open saved research · Free',''));
+  sel.replaceChildren(new Option('Saved reports',''));
   for(const [id,{result:r,snapshot}] of rows){
    const label=id.startsWith('grok:')?'Grok '+String(r.model||'').replace(/^grok-/,''):'Claude';
    sel.append(new Option([label,new Date(r.asOf).toLocaleString(),snapshot.expiration,id.startsWith('grok:')?grokCost(r.usage):''].filter(Boolean).join(' · '),id));
@@ -1556,7 +1561,7 @@ function grokRefresh(context){
   $('grokKey').disabled=grokBusy;
  }
  $('grokRun').disabled=grokBusy||!valid;
- txt('grokRun',grokBusy?'Researching…':valid?'Grok · Research '+context.ticker:'Select a stock');
+ txt('grokRun',grokBusy?'Researching…':valid?'Research '+context.ticker:'Research');
  arHistoryUI();
 }
 $('grokClear').onclick=()=>{$('grokKey').value='';txt('grokKeyStatus','Key cleared.');};
@@ -1841,7 +1846,7 @@ function arRenderReport(host,p,provider){
  if(sourceList.childElementCount)evidence.append(sourceList);
  const strikeCard=arStrikeCard(s,r,provider);if(strikeCard)host.append(strikeCard);
  const digest=arE('section',null,'arDigest');digest.append(arE('h3','Market Digest'),arE('strong',r.headline||'Research summary','arHeadline'),arE('p',r.summary||'External summary unavailable.'));const news=arE('div',null,'arSection');news.append(arE('h3','Latest developments'));const unique=new Set();const dated=(r.news||[]).filter(n=>{const k=(n.headline||'').toLowerCase().replace(/\W/g,'');if(!k||unique.has(k))return false;unique.add(k);return true;}).sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0));for(const n of dated){const item=arE('div',null,'arNews');const dot=arE('span','●',n.impact==='Negative'?'arBad':n.impact==='Positive'?'arGood':'arWarn');const content=arE('div');content.append(arE('strong',n.headline),arE('small',arNewsTime(n.publishedAt,result.asOf)+(n.eventAt?' · Event '+n.eventAt:''),'pro-note'),arE('p',n.summary),arLink(n.url,(r.sources||[]).find(q=>q.url===n.url)?.title||undefined));item.append(dot,content);news.append(item);}if(!dated.length)news.append(arE('p',r.newsStatus==='None identified'?'No material recent news found in the returned research.':'Recent news unavailable.','pro-note'));digest.append(news);for(const [label,val,cls,icon] of [['Bullish factors',r.bullish,'arGood','↗'],['Bearish factors',r.bearish,'arBad','↘'],['What to watch',modelDisplay?(r.displayWatch??r.watch):r.watch,'','◎']])if(val){const item=arE('div',null,'arNews');const c=arE('div');c.append(arE('strong',label,cls),arE('p',val));item.append(arE('span',icon,cls),c);digest.append(item);}const ev=arE('div',null,'arSection');ev.append(arE('h3','Upcoming catalysts'));const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(result.asOf));const events=(r.catalysts||[]).filter(c=>/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&c.date>=today).sort((a,b)=>a.date.localeCompare(b.date));for(const c of events){const x=arE('div',null,'arNews'),b=arE('div');b.append(arE('strong',c.headline),arE('small',c.date||'Date unverified','pro-note'),arE('p',c.summary),arLink(c.url));if(s.expiration&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&c.date>=today&&c.date<=s.expiration)b.append(arE('small','Within selected DTE window','arWarn'));x.append(arE('span','◷'),b);ev.append(x);}if(!events.length)ev.append(arE('p','No sourced upcoming catalysts returned; not proof of no risk.','pro-note'));digest.append(ev);if(s.dte)digest.append(arE('h3','Expiration outlook · '+s.dte+' DTE'),arE('p',r.expiration||'External expiration risks unavailable.'));host.append(digest,evidence,priceEvidence);}
-function arRefresh(){arSyncOwner();const c=arContext(),ticker=c.ticker,working=arBusy&&arRequest?.ticker===ticker;grokRefresh(c);if(arRenderedTicker!==ticker){arRenderedTicker=ticker;arReport=null;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;if(arReport)arDraw();if(working)txt('arMessage','Research in progress…');arHistoryWatch(arOwner,ticker);}arHistoryUI();const show=!!arReport||working;dpSetUI($('arPanel'),'hidden',v122Mode!=='research');dpSetUI($('v122Empty'),'hidden',show);dpSetUI($('v122ArHead'),'hidden',!show);const run=$('arRun'),host=$(arReport?'arSummaryTop':working?'v122ArHead':'v122Empty');if(run.parentElement!==host)host.append(run);const valid=/^[A-Z][A-Z0-9.\-]{0,14}$/.test(ticker);dpSetUI(run,'disabled',arBusy||arChecking||!valid);const hint=valid?'Research '+ticker+'.':'Select a stock to begin.';if($('v122EmptyHint').textContent!==hint)txt('v122EmptyHint',hint);dpSetUI($('v122EmptyHint'),'hidden',valid);const label=valid?'Claude · Research '+ticker:'Start Claude Research';if($('arRunLabel').textContent!==label)txt('arRunLabel',label);dpSetUI($('arRun'),'title',arCache.has(ticker)?'Request updated research (paid); the saved report is available in Research History.':'Run one paid independent research request');const old=arReport?.snapshot;if(old&&show){const mins=Math.max(0,Math.floor((Date.now()-Date.parse(arReport.result.asOf))/60000)),changed=old.dte!==c.dte||old.expiration!==c.expiration,age=mins<60?mins+'m':mins<1440?Math.floor(mins/60)+'h':Math.floor(mins/1440)+'d';txt('arFresh','Saved · '+age+' old'+(changed?' · Expiration changed':'')+(mins>=15?' · May be outdated':'')+' · No automatic refresh.');}else txt('arFresh','');if(arReport&&v122Mode==='research')arUpdateLiveDistances(arReport);}
+function arRefresh(){arSyncOwner();const c=arContext(),ticker=c.ticker,working=arBusy&&arRequest?.ticker===ticker;grokRefresh(c);if(arRenderedTicker!==ticker){arRenderedTicker=ticker;arReport=null;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;if(arReport)arDraw();if(working)txt('arMessage','Research in progress…');arHistoryWatch(arOwner,ticker);}arHistoryUI();const show=!!arReport||working;dpSetUI($('arPanel'),'hidden',v122Mode!=='research');dpSetUI($('v122Empty'),'hidden',show||!!ticker);dpSetUI($('v122ArHead'),'hidden',!show);const run=$('arRun');const valid=/^[A-Z][A-Z0-9.\-]{0,14}$/.test(ticker);dpSetUI(run,'disabled',arBusy||arChecking||!valid);const hint=valid?'Research '+ticker+'.':'Select a stock to begin.';if($('v122EmptyHint').textContent!==hint)txt('v122EmptyHint',hint);dpSetUI($('v122EmptyHint'),'hidden',valid);const label=working?'Researching…':valid?'Research '+ticker:'Research';if($('arRunLabel').textContent!==label)txt('arRunLabel',label);dpSetUI($('arRun'),'title',arCache.has(ticker)?'Request updated research (paid); the saved report is available in Research History.':'Run one paid independent research request');const old=arReport?.snapshot;if(old&&show){const mins=Math.max(0,Math.floor((Date.now()-Date.parse(arReport.result.asOf))/60000)),changed=old.dte!==c.dte||old.expiration!==c.expiration,age=mins<60?mins+'m':mins<1440?Math.floor(mins/60)+'h':Math.floor(mins/1440)+'d';txt('arFresh','Saved · '+age+' old'+(changed?' · Expiration changed':'')+(mins>=15?' · May be outdated':'')+' · No automatic refresh.');}else txt('arFresh','');if(arReport&&v122Mode==='research')arUpdateLiveDistances(arReport);}
 function arWarningOff(uid){try{return !!uid&&localStorage.getItem('dp-research-warning-off:'+uid)==='1'}catch{return false}}
 function arWarningSet(uid,off){if(!uid||!sameUser(uid))return;try{localStorage.setItem('dp-research-warning-off:'+uid,off?'1':'0')}catch{}}
 function arOpusAcknowledged(uid){try{return !!uid&&localStorage.getItem('dp-research-opus56-ack:'+uid)==='1';}catch{return false;}}

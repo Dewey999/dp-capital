@@ -536,3 +536,6 @@ Baseline and rollback 815ddda. Build 20261228.010425.507. Added 4.3 Economy and 
 
 ### 2026-12-28 · Unified research release
 Baseline and rollback b9e8383. Owner approved main dashboard release. Shared provider picker, separate Settings tab for session-only Grok key and combined history with provider-specific deletion and confirmed atomic ticker clear. Mock browser checks exercised provider switching, same-ID reports, scoped deletion and backend probe. No paid requests. Release prepared for Pages, verify live assets after push.
+
+### 2026-12-28 · Compact toolbar
+Baseline and rollback 3c3e6a5. Owner approved live release. Consolidated research controls and moved settings and deletion into a popover. 251 unit tests and mock Chromium smoke passed. Verify Pages after publication. No provider changes.

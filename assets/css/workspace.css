@@ -549,9 +549,25 @@ html[data-watch=off] .shell>#watchPanel{display:none!important}
 
 #dpSettings #v105PanelGrok{grid-column:1/-1}
 #dpSettings .v105-tabs{flex-wrap:wrap}
-#arTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
-#arTools label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
-#arTools select,#arTools button,#grokRun{width:auto;max-width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer}
-#arTools button{margin-left:auto}
-#arPanel [hidden],#grokHistoryNote:empty,#grokStatus:empty{display:none!important}
+#arTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+#proApp #arTools :is(select,button):not(#arHistoryClose){width:auto;max-width:100%;height:36px;min-height:36px;margin:0;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer;font-size:13px}
+#proApp #arTools select{appearance:auto;background:var(--input)}
+#proApp #arTools :is(#arRun,#grokRun){background:var(--text);color:var(--card);font-weight:600}
+#proApp #arTools #arHistory{margin:0;flex:0 1 280px;min-width:0}
+#proApp #arTools #arHistorySelect{width:100%;text-overflow:ellipsis}
+#arTools button:disabled{opacity:.5;cursor:default}
+#arTools button:enabled:hover{filter:brightness(.9)}
+#arMore{anchor-name:--research-more}
+#arActions{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:6px;box-shadow:0 8px 24px #0003}
+#arActions:popover-open{display:grid;gap:4px}
+@supports(position-area:bottom){
+ #arActions{position-anchor:--research-more;position-area:bottom span-left;position-try-fallbacks:flip-block;inset:auto;margin:5px 0 0;justify-self:end}
+}
+#proApp #arTools #arActions button{text-align:left;border:none}
+#proApp #arTools #arActions button:enabled:hover{background:var(--row-hover)}
+#proApp #arPanel [hidden],#grokHistoryNote:empty,#grokStatus:empty{display:none!important}
 #grokStatus{font-variant-numeric:tabular-nums}
+@media(max-width:680px){
+ #proApp #arTools #arHistory{order:2;flex-basis:100%}
+ #proApp #arTools #arMore{margin-left:auto}
+}

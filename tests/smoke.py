@@ -381,6 +381,7 @@ with sync_playwright() as pw:
  page.wait_for_selector('body.dashboard-ready',timeout=6000)
  page.locator('#v122ArTab').click(timeout=4000)
  page.select_option('#arProvider','grok')
+ page.click('#arMore')
  page.locator('#arSettings').click(timeout=3000)
  assert page.locator('#grokKey').is_visible()
  assert page.locator('#grokModel').input_value()=='grok-4.3'
@@ -423,6 +424,7 @@ with sync_playwright() as pw:
  assert page.locator('#grokContent').is_hidden()
  page.select_option('#arHistorySelect','grok:rsame')
  page.once('dialog',lambda d:d.accept())
+ page.click('#arMore')
  page.click('#arHistoryDelete',timeout=3000)
  assert page.evaluate('removed')==[['grokResearchHistory','ABC','reports','rsame']]
  assert len(page.evaluate('probeCalls'))==1

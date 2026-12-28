@@ -1,7 +1,7 @@
 {
-  "version": "20261228.012456.830",
+  "version": "20261228.012912.280",
   "notes": [
-    "Choose Claude or Grok in Advanced Research, manage keys in Settings and browse one report history."
+    "Advanced Research now has a compact toolbar for providers and saved reports."
   ],
-  "fingerprint": "d4e10e7457af86a13fcf8a1aa2803fcfe3eeb136461a7fb94c772fd91ba359ca"
+  "fingerprint": "13f6655b4e36a838b9d4f62359680d375a0619e2e2eb9da5b9fe0e65e5fe2578"
 }
