@@ -1364,7 +1364,14 @@ function v122Tab(mode,focus=false){
  syncCalendar();
 }
 for(const [i,[id,mode]] of v122ResearchTabs.entries()){$(id).onclick=()=>v122Tab(mode);$(id).onkeydown=e=>{const n=v122ResearchTabs.length,next=e.key==="Home"?0:e.key==="End"?n-1:e.key==="ArrowRight"?(i+1)%n:e.key==="ArrowLeft"?(i+n-1)%n:-1;if(next>=0){e.preventDefault();v122Tab(v122ResearchTabs[next][1],true);}};}
- $("v122Model").onchange=()=>{if(arOwner)try{localStorage.setItem("dp-research-model:"+arOwner,arModel());}catch{}++arCheckEpoch;arChecking=false;arVerifiedKey="";arVerifiedModel="";arModelCost();arKeyStatus();if(arKey)void arConnect(true);arRefresh();};arModelCost();
+ $("v122Model").onchange=()=>{dpSetUI($("claudeModel"),"value",arModel());if(arOwner)try{localStorage.setItem("dp-research-model:"+arOwner,arModel());}catch{}++arCheckEpoch;arChecking=false;arVerifiedKey="";arVerifiedModel="";arModelCost();arKeyStatus();if(arKey)void arConnect(true);arRefresh();};arModelCost();
+ $("claudeModel").onchange=()=>{
+  const model=$("claudeModel").value;
+  if(arBusy||grokBusy||arHistoryBusy||!arCurrentModels.includes(model)){dpSetUI($("claudeModel"),"value",arModel());return;}
+  if(model===arModel())return;
+  $("v122Model").value=model;
+  $("v122Model").onchange();
+ };
 let arReferenceReady=false;
 let arOwner=null,arKey='',arVerifiedKey='',arBusy=false,arGeneration=0,arReport=null,arRequest=null;
 let arCache=new Map(),arRenderedTicker=null,arHistoryRows=[],arHistoryRef=null,arHistoryListener=null,arHistoryEpoch=0,arHistorySelection=null,arHistoryReady=false,arHistoryBusy=false,arLegacy=new Map(),arHistoryTicker=null,arHistoryRenderKey=null;
@@ -1385,6 +1392,9 @@ function arProviderUI(){
  $('grokRun').hidden=!grok;
  $('grokPanel').hidden=!grok;
  $('grokModelLabel').hidden=!grok;
+ dpSetUI($('claudeModelLabel'),'hidden',grok);
+ dpSetUI($('claudeModel'),'value',arModel());
+ dpSetUI($('claudeModel'),'disabled',arBusy||grokBusy||arHistoryBusy);
  $('arProvider').disabled=arBusy||grokBusy||arHistoryBusy;
 }
 $('arActions').addEventListener('click',e=>{
@@ -1773,7 +1783,7 @@ $('grokRun').onclick=async()=>{
   if(current()){grokBusy=false;grokRefresh(arContext());}
  }
 };
-function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){$('arProvider').value='claude';$('grokModel').value='grok-4.3';grokStopHistory();grokReset(true);arOwner=uid;arReferenceReady=false;$('v122Model').value=arLoadModel(uid);arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
+function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){$('arProvider').value='claude';$('grokModel').value='grok-4.3';grokStopHistory();grokReset(true);arOwner=uid;arReferenceReady=false;$('v122Model').value=arLoadModel(uid);dpSetUI($('claudeModel'),'value',arModel());arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
 window.dpResearchReset=arSyncOwner;
 function arKeyStatus(){const verified=!!arKey&&arVerifiedKey===arKey&&arVerifiedModel===arModel();const message=arChecking?'Checking Claude model access…':verified?'Connected · '+arModelName(arModel())+' verified.':arKey?'Key configured · connect to verify model access.':'Not configured.';txt('dpClaudeStatus',message);const top=$('dpClaudeTop');top.dataset.state=arChecking?'busy':verified?'on':arKey?'configured':'off';$('dpClaudeConnect').disabled=arChecking||dpVaultBusy||dpVaultMode==='checking';$('v122Model').disabled=arBusy;top.title='Claude: '+message;top.setAttribute('aria-label',top.title);}
 function arContext(){const ticker=val('paTarget').trim().toUpperCase(),{dte,expiration}=optionInputs();return {ticker,dte,expiration};}

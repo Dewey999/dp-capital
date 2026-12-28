@@ -47,8 +47,8 @@ with sync_playwright() as pw:
               document.querySelector('#grokRun').hidden=true;
             }""",mode)
             for grok in (False,True):
-                page.evaluate("""g=>{arProvider.value=g?'grok':'claude';grokModelLabel.hidden=!g;grokRun.hidden=!g;grokRun.disabled=false;arRun.hidden=g}""",grok)
-                ids=['arProvider','arHistorySelect','arMore']+(['grokModel','grokRun'] if grok else ['arRun'])
+                page.evaluate("""g=>{arProvider.value=g?'grok':'claude';grokModelLabel.hidden=!g;claudeModelLabel.hidden=g;grokRun.hidden=!g;grokRun.disabled=false;arRun.hidden=g}""",grok)
+                ids=['arProvider','arHistorySelect','arMore']+(['grokModel','grokRun'] if grok else ['claudeModel','arRun'])
                 boxes={id:page.locator('#'+id).bounding_box() for id in ids}
                 assert all(abs(b['height']-36)<.1 for b in boxes.values()),(width,mode,boxes)
                 assert abs(boxes['arProvider']['width']-112)<.1,(width,mode,boxes)
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
                     page.mouse.move(0,0)
                     page.wait_for_timeout(200)
                     before=styles(e)
-                    if id in ('arProvider','arHistorySelect','grokModel'):
+                    if id in ('arProvider','arHistorySelect','grokModel','claudeModel'):
                         assert before['appearance']=='none' and before['position']=='calc(100% - 12px) 50%' and before['padding']=='32px' and before['chevron']!='none',(width,mode,id,before)
                     e.hover(position={'x':4,'y':5})
                     page.wait_for_timeout(200)

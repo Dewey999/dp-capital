@@ -552,7 +552,7 @@ html[data-watch=off] .shell>#watchPanel{display:none!important}
 #arTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
 #proApp #arTools :is(select,button):not(#arHistoryClose){box-sizing:border-box;width:auto;max-width:100%;height:36px;min-height:36px;margin:0;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer;font-size:13px}
 /* The model label is a flex item, not a settings-form label with a top margin. */
-#proApp #arTools #grokModelLabel{display:flex;align-items:center;margin:0;min-width:0;max-width:100%}
+#proApp #arTools :is(#claudeModelLabel,#grokModelLabel){display:flex;align-items:center;margin:0;min-width:0;max-width:100%}
 #proApp #arTools select#arProvider{width:112px}
 /* Keep native select behavior, but align the decorative chevron consistently.
    Leave additional room for the independent saved-report close button. */
