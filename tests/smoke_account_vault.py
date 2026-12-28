@@ -86,12 +86,16 @@ with sync_playwright() as pw:
         watchlist=['SPY','QQQ'];
         dpStreamTick();
     }""")
-    page.wait_for_function("['SPY','QQQ'].every(s=>watchRows.get(s)?.row.title.includes('Alpaca SIP'))",timeout=5000)
+    page.wait_for_function("['SPY','QQQ'].every(s=>watchRows.get(s)?.row.getAttribute('aria-description').includes('Alpaca SIP'))",timeout=5000)
+    assert page.evaluate("['SPY','QQQ'].every(s=>!watchRows.get(s).row.hasAttribute('title'))")
+    # Displayed prices and symbols must not inherit a native browser tooltip.
+    assert page.evaluate("""()=>[...watchRows.values()].every(({row})=>
+        [...row.querySelectorAll('.v910-ticker,.q-price,.q-chg,.q-sub')].every(e=>!e.closest('[title]')))""")
     assert any(n=='quotes' and b=={'useSavedCredentials':True,'symbols':['SPY','QQQ']} for n,b in requests)
-    assert page.evaluate("watchRows.get('SPY').row.title.includes('trade age at receipt 1.0 s')")
+    assert page.evaluate("watchRows.get('SPY').row.getAttribute('aria-description').includes('trade age at receipt 1.0 s')")
     assert page.evaluate("watchPrice('SPY').change===2 && dpSharedQuote('SPY')?.source!=='Alpaca SIP'")
     page.evaluate("""()=>dpPublishQuotes({SPY:{price:104,previousClose:99,asOf:new Date(Date.now()).toISOString(),source:'Finnhub stock trade'}},true)""")
-    page.wait_for_function("watchRows.get('SPY').row.title.includes('Finnhub stock trade') && watchPrice('QQQ').price===103",timeout=3000)
+    page.wait_for_function("watchRows.get('SPY').row.getAttribute('aria-description').includes('Finnhub stock trade') && watchPrice('QQQ').price===103",timeout=3000)
     page.evaluate('dpStreamTick()')
     page.wait_for_function("document.getElementById('dpAlpacaTop').title.includes('1/2 rows on SIP')",timeout=3000)
     def check_header(symbol,source):
@@ -111,7 +115,7 @@ with sync_playwright() as pw:
         dpPublishQuotes({QQQ:{price:110,previousClose:99,asOf:new Date(Date.now()).toISOString(),source:'Finnhub stock trade'}},true);
         dpStreamTick();
     }""")
-    page.wait_for_function("['SPY','SPCX'].every(s=>watchRows.get(s)?.row.title.includes('Alpaca IEX (single exchange)'))",timeout=5000)
+    page.wait_for_function("['SPY','SPCX'].every(s=>watchRows.get(s)?.row.getAttribute('aria-description').includes('Alpaca IEX (single exchange)'))",timeout=5000)
     assert any(n=='quotes' and b=={'useSavedCredentials':True,'symbols':['SPY','SPCX']} for n,b in requests)
     check_header('SPY','Alpaca IEX')
     check_header('QQQ','Finnhub')
@@ -131,7 +135,7 @@ with sync_playwright() as pw:
     page.wait_for_function('''()=>['AMZN','META'].every((s,i)=>{
         const r=watchRows.get(s);
         return r?.delta.textContent===(i?'-2.00':'+2.00') &&
-            r.change.textContent===(i?'-1.98%':'+1.98%') && r.row.title.includes('Finnhub stock trade');
+            r.change.textContent===(i?'-1.98%':'+1.98%') && r.row.getAttribute('aria-description').includes('Finnhub stock trade');
     })''',timeout=4000)
     assert page.evaluate("dpSharedQuote('AMZN').previousClose===null && watchPrice('AMZN').price===103")
     # Two consecutive increases must both restart the flash, with no extra tick.
@@ -190,7 +194,7 @@ with sync_playwright() as pw:
         watchlist=['SPY','QQQ']; Date.now=()=>Date.parse('2026-12-14T15:00:04Z');
         dpStreamTick();
     }""")
-    page.wait_for_function("watchRows.get('SPY')?.row.title.includes('Alpaca SIP · stream') && watchPrice('SPY').price===106",timeout=5000)
+    page.wait_for_function("watchRows.get('SPY')?.row.getAttribute('aria-description').includes('Alpaca SIP · stream') && watchPrice('SPY').price===106",timeout=5000)
     assert not errors,errors
     print('Managed vault default restoration, keyless provider routing, relay, disconnect, forget and save passed (mock only)')
     page.evaluate("dpStopStreams()")

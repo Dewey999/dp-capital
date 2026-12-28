@@ -2373,7 +2373,8 @@ function paintWatchlist() {
     const priceText = hasPrice ? fmtPrice(q.price) : '--';
     const changeText = Number.isFinite(pct) ? (pct >= 0 ? '+' : '')+pct.toFixed(2)+'%' : '—';
     const deltaText = Number.isFinite(change) ? (change >= 0 ? '+' : '')+change.toFixed(2) : '';
-    if (nodes.row.title !== title) nodes.row.title = title;
+    // Keep quote provenance accessible without a browser hover popup.
+    if (nodes.row.getAttribute('aria-description') !== title) nodes.row.setAttribute('aria-description',title);
     if (nodes.row.dataset.stale !== String(stale)) nodes.row.dataset.stale = String(stale);
     if (nodes.price.textContent !== priceText) nodes.price.textContent = priceText;
     if (nodes.change.textContent !== changeText) nodes.change.textContent = changeText;
