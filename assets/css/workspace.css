@@ -549,32 +549,35 @@ html[data-watch=off] .shell>#watchPanel{display:none!important}
 
 #dpSettings #v105PanelGrok{grid-column:1/-1}
 #dpSettings .v105-tabs{flex-wrap:wrap}
-#arTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
-#proApp #arTools :is(select,button):not(#arHistoryClose){box-sizing:border-box;width:auto;max-width:100%;height:36px;min-height:36px;margin:0;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer;font-size:13px}
+#arTools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:14px 0}
+#proApp #arTools :is(select,button):not(#arHistoryClose){box-sizing:border-box;width:auto;max-width:100%;height:36px;min-height:36px;margin:0;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer;font-size:13px}
 /* The model label is a flex item, not a settings-form label with a top margin. */
 #proApp #arTools :is(#claudeModelLabel,#grokModelLabel){display:flex;align-items:center;margin:0;min-width:0;max-width:100%}
-#proApp #arTools select#arProvider{width:112px}
 /* Keep native select behavior, but align the decorative chevron consistently.
    Leave additional room for the independent saved-report close button. */
 #proApp #arTools select:not(#arHistoryClose){
  -webkit-appearance:none;appearance:none;box-sizing:border-box;
- padding-right:32px;background-color:var(--card);
+ padding-right:24px;background-color:var(--card);field-sizing:content;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23373737' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
- background-repeat:no-repeat;background-position:right 12px center;background-size:14px 14px
+ background-repeat:no-repeat;background-position:right 6px center;background-size:14px 14px
 }
 :root[data-mode=dark] #proApp #arTools select:not(#arHistoryClose){
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e5e7eb' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")
 }
 #proApp #arTools .ar-history-field:has(#arHistoryClose:not([hidden])) select{
- padding-right:58px!important;background-position:right 38px center
+ padding-right:50px!important;background-position:right 32px center
 }
 @media(forced-colors:active){
  #proApp #arTools select:not(#arHistoryClose){-webkit-appearance:auto;appearance:auto;background-image:none!important}
  #proApp #arTools .ar-history-field:has(#arHistoryClose:not([hidden])) select{margin-right:34px!important;width:calc(100% - 34px);padding-right:12px!important}
 }
 #proApp #arTools :is(#arRun,#grokRun){background:var(--text);color:var(--card);font-weight:600}
-#proApp #arTools #arHistory{margin:0;flex:0 1 280px;min-width:0}
-#proApp #arTools #arHistorySelect{width:100%;text-overflow:ellipsis}
+#proApp #arTools #arHistory{margin:0;flex:0 1 auto;min-width:0;max-width:min(280px,100%)}
+#proApp #arTools .ar-history-field{flex:0 1 auto;max-width:100%}
+#proApp #arTools #arHistorySelect{width:auto;flex:0 1 auto;text-overflow:ellipsis}
+@supports not (field-sizing:content){
+ #proApp #arTools #arHistorySelect:has(option[value=""]:checked){width:9em}
+}
 #arTools button:disabled{opacity:.5;cursor:default}
 @media(hover:hover){
  #proApp #arTools :is(select,button):not(#arHistoryClose):not(:disabled):hover{
@@ -591,7 +594,3 @@ html[data-watch=off] .shell>#watchPanel{display:none!important}
 #proApp #arTools #arActions button:enabled:hover{background:var(--row-hover)}
 #proApp #arPanel [hidden],#grokHistoryNote:empty,#grokStatus:empty{display:none!important}
 #grokStatus{font-variant-numeric:tabular-nums}
-@media(max-width:680px){
- #proApp #arTools #arHistory{order:2;flex-basis:100%}
- #proApp #arTools #arMore{margin-left:auto}
-}

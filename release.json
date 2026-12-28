@@ -1,7 +1,7 @@
 {
-  "version": "20261228.070213.158",
+  "version": "20261228.071347.662",
   "notes": [
-    "Added a Claude model dropdown to Advanced Research, synchronized with API settings."
+    "Tightened Advanced Research toolbar spacing and sized dropdowns around their selected labels."
   ],
-  "fingerprint": "b9157ddb788940a8632f12bb5f589f1fafb80f61ee25477a6b0f8cad9735d672"
+  "fingerprint": "8e0efeb3d0e3e6d47461f681677c246a5ff7e5188012b6e464da046dbd9d8bf1"
 }
