@@ -51,6 +51,9 @@ with sync_playwright() as pw:
             page.locator('#v122ArTab').click()
             page.locator('#arProvider').select_option('grok')
             run=page.locator('#grokRun');modal=page.locator('#grokConfirmDialog')
+            assert run.locator('svg path').get_attribute('d')==page.locator('#arRun svg path').get_attribute('d')
+            assert run.locator('#grokRunLabel').inner_text()=='Research TEST'
+
             selected=page.locator('#grokModel')
             for model in ('grok-4.3','grok-4.7'):
                 selected.select_option(model)
@@ -79,6 +82,7 @@ with sync_playwright() as pw:
                 requests=page.evaluate("mockResearchRequests.splice(0)")
                 assert requests[0]=={'checkOnly':True},requests
                 assert len(requests)==1,requests
+                assert run.locator('svg').is_visible() and run.locator('#grokRunLabel').inner_text()=='Research TEST'
                 count+=1
             # A checked opt-out is stored only after Start Research, never after cancel.
             run.click();modal.wait_for(state='visible')

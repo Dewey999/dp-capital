@@ -44,12 +44,21 @@ with sync_playwright() as pw:
               document.querySelector('#arHistorySelect').replaceChildren(new Option('Saved Reports',''),new Option('A long synthetic report title for truncation and close button testing','demo'));
               document.querySelector('#arRun').disabled=false;
               document.querySelector('#arRunLabel').textContent='Research TEST';
+              document.querySelector('#grokRunLabel').textContent='Research TEST';
               document.querySelector('#grokRun').hidden=true;
             }""",mode)
             for grok in (False,True):
                 page.evaluate("""g=>{arProvider.value=g?'grok':'claude';grokModelLabel.hidden=!g;claudeModelLabel.hidden=g;grokRun.hidden=!g;grokRun.disabled=false;arRun.hidden=g}""",grok)
                 ids=['arProvider','arHistorySelect','arMore']+(['grokModel','grokRun'] if grok else ['claudeModel','arRun'])
                 boxes={id:page.locator('#'+id).bounding_box() for id in ids}
+                run=page.locator('#grokRun' if grok else '#arRun')
+                svg=run.locator('svg')
+                assert svg.locator('path').get_attribute('d')==page.locator('#v122ArTab svg path').get_attribute('d')
+                icon=svg.bounding_box();button=run.bounding_box()
+                assert abs(icon['height']-16)<.1 and abs(icon['width']-16)<.1
+                assert abs((icon['y']+icon['height']/2)-(button['y']+button['height']/2))<.1
+                assert run.evaluate("e=>getComputedStyle(e).gap")=='8px'
+
                 assert all(abs(b['height']-36)<.1 for b in boxes.values()),(width,mode,boxes)
                 assert boxes['arProvider']['width']<100,(width,mode,boxes)
                 assert boxes['arHistorySelect']['width']<170,(width,mode,boxes)
@@ -71,7 +80,7 @@ with sync_playwright() as pw:
                     page.wait_for_timeout(200)
                     before=styles(e)
                     if id in ('arProvider','arHistorySelect','grokModel','claudeModel'):
-                        assert before['appearance']=='none' and before['position']==('calc(100% - 6px) calc(50% + 1px)' if id=='arHistorySelect' else 'calc(100% - 6px) 50%') and before['padding']=='24px' and before['chevron']!='none',(width,mode,id,before)
+                        assert before['appearance']=='none' and before['position']=='calc(100% - 6px) 50%' and before['padding']=='24px' and before['chevron']!='none',(width,mode,id,before)
                     e.hover(position={'x':4,'y':5})
                     page.wait_for_timeout(200)
                     after=styles(e)
@@ -101,7 +110,7 @@ with sync_playwright() as pw:
                 sel.press('ArrowDown')
                 assert sel.input_value()=='demo'
                 page.evaluate("arHistoryClose.hidden=false")
-                s=styles(sel);assert s['position']=='calc(100% - 32px) calc(50% + 1px)' and s['padding']=='50px',s
+                s=styles(sel);assert s['position']=='calc(100% - 32px) 50%' and s['padding']=='50px',s
                 close=page.locator('#arHistoryClose')
                 close.hover()
                 assert close.evaluate("e=>document.elementFromPoint(e.getBoundingClientRect().x+14,e.getBoundingClientRect().y+14)===e || e.contains(document.elementFromPoint(e.getBoundingClientRect().x+14,e.getBoundingClientRect().y+14))")
@@ -132,7 +141,7 @@ with sync_playwright() as pw:
           for(const id of ['authGate','sessionSplash','v122Tech'])document.getElementById(id).style.setProperty('display','none','important');
           arHistory.hidden=false;
           arHistorySelect.replaceChildren(new Option('Saved Reports',''),new Option('Grok 4.7 · 12/28/2026, 12:00:00 AM · Long expiration label · $0.123456','demo'));
-          arRunLabel.textContent='Research SPCX';grokRun.textContent='Research SPCX';arRun.disabled=false;claudeModel.value='claude-opus-5-6';grokRun.hidden=true;
+          arRunLabel.textContent='Research SPCX';grokRunLabel.textContent='Research SPCX';arRun.disabled=false;claudeModel.value='claude-opus-5-6';grokRun.hidden=true;
         }""")
         for grok in (False,True):
             page.evaluate("""g=>{arProvider.value=g?'grok':'claude';grokModelLabel.hidden=!g;claudeModelLabel.hidden=g;grokRun.hidden=!g;grokRun.disabled=false;arRun.hidden=g}""",grok)
@@ -144,7 +153,7 @@ with sync_playwright() as pw:
             for control in page.locator('#arTools :is(select,button):visible').all():
                 if control.get_attribute('id')!='arHistoryClose':
                     assert control.evaluate(typography)==tab,(width,grok,control.get_attribute('id'),control.evaluate(typography),tab)
-            assert styles(sel)['position']=='calc(100% - 6px) calc(50% + 2px)'
+            assert styles(sel)['position']=='calc(100% - 6px) 50%'
             assert abs(sel.bounding_box()['y']-page.locator('#arMore').bounding_box()['y'])<.1
             assert page.locator('#arTools').evaluate("e=>e.scrollWidth<=e.clientWidth+1")
             sel.select_option('demo');page.evaluate("arHistoryClose.hidden=false")
