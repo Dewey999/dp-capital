@@ -1,8 +1,7 @@
 {
-  "version": "20261228.233140.032",
+  "version": "20261228.234619.584",
   "notes": [
-    "Edit an open position without recreating it.",
-    "Standardize dashboard icons, chart fonts and status colors."
+    "Tighten market clock spacing and align the Notes editor buttons."
   ],
-  "fingerprint": "7d67b4ce474bc7ffe14da7207b4d0c49f4104ff7854a616f9b539334f9653d5f"
+  "fingerprint": "c8492ef2e2a1a14275e4d1caaef77636846798dde4e2e39d961e97f65b5190d3"
 }

@@ -244,3 +244,6 @@ For an ordinary history discontinuity, Market Intelligence retries verified hist
 
 ## 2026-12-28 dashboard controls candidate
 Open Positions reuses the entry panel for edits and restores an unfinished add draft on cancel or success. Updates check account, owner, record ID and original editable values. Journal actions share SVGs in journal.js and theme styles in workspace.css. Chart labels follow the dashboard font.
+
+## 2026-12-28 alignment candidate
+Clock digits use intrinsic width. Notes actions share typography and height, with the status above both buttons on narrow screens.

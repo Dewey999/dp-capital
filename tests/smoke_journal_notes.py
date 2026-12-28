@@ -118,6 +118,13 @@ with sync_playwright() as pw:
     page.get_by_role('button',name='New Note').click()
     assert page.locator('#dpNoteEditor input:visible').count()==0
     assert page.locator('#dpNoteEditor textarea').evaluate('(e)=>e===document.activeElement')
+    for width in (1440,390,320):
+        page.set_viewport_size({'width':width,'height':844})
+        discard,done=page.locator('.dp-note-editor-actions button').all()
+        a,b=discard.bounding_box(),done.bounding_box()
+        assert a['y']==b['y'] and a['height']==b['height'] and b['x']+b['width']<=width,(width,a,b)
+        assert page.locator('#dpNoteEditor').evaluate('e=>e.scrollWidth<=e.clientWidth')
+    page.set_viewport_size({'width':1440,'height':900})
     page.get_by_role('textbox',name='Note',exact=True).fill('<script>never execute</script>')
     page.locator('#dpNoteEditorStatus').get_by_text('Saved',exact=True).wait_for()
     page.get_by_role('button',name='Done',exact=True).click()

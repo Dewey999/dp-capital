@@ -198,7 +198,7 @@ html body .topbar > .dp-market {
 .dp-market:has([data-state=overnight]) {color:var(--market-overnight)}
 .topbar #dpMarketState {order:-1;gap:6px!important;font-size:inherit!important}
 .topbar #dpMarketState .dp-market-dot {position:relative;left:auto;top:auto;transform:none}
-.topbar #dpMarketDate::before {content:"·";margin-right:6px}
+.topbar #dpMarketDate::before {content:"·";margin-right:1px}
 .topbar #dpMarketDate,.topbar #dpClockSuffix {font:inherit!important;color:inherit}
 .topbar #dpMarketCountdown {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:900px){

@@ -268,7 +268,7 @@ html body .topbar #proNav button[aria-selected=true]:hover{background:transparen
 html body .topbar{padding-inline:10px!important}
 .topbar>.dp-market{gap:3px!important}
 .topbar #dpMarketDate{display:flex;align-items:baseline;justify-content:center;gap:5px;font-size:16px!important;font-weight:600!important;line-height:1.25;letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums}
-#dpClockDigits{font-variant-numeric:tabular-nums;min-width:8ch;text-align:right}
+#dpClockDigits{font-variant-numeric:tabular-nums;text-align:right}
 .topbar .v911-clock-suffix{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
 .topbar .dp-market-countdown{font-size:10px!important;line-height:1.3!important;font-weight:400}
 .topbar .dp-market-state{font-size:11px!important;font-weight:600!important;line-height:1.3!important}
@@ -385,7 +385,7 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 
 
 /* v104-final-style */
-#dpClockDigits{min-width:5ch!important}#dpAlpacaTop[hidden]{display:none!important}.v908-logo.has-logo{color:transparent!important;background:#fff!important}.v908-logo img,#watchPanel .q-sym .v908-logo img,#proApp #dpStockIdentity>.v908-logo img{position:absolute!important;inset:9%!important;width:82%!important;height:82%!important;padding:0!important;object-fit:contain!important;border-radius:0!important}.v908-logo{border-radius:50%!important}.v908-logo:not(.has-logo){background:var(--input)!important;color:var(--text)!important}.v908-logo.v909-bitcoin:not(.has-logo){background:#f7931a!important;color:#fff!important}#proApp .v103-guide{margin:6px 0!important}#proApp .v905-range-extra>div{gap:8px}#proApp .v905-range-extra{padding-top:7px!important}#proApp .dp-chart-head{margin-bottom:12px!important}#proApp .v104-source{white-space:normal;font-size:10px;color:var(--muted)}#proApp .v903-quality[data-quality=Limited]{color:var(--v103-amber)}@media(max-width:500px){#proApp .v104-source{display:block}} 
+#dpAlpacaTop[hidden]{display:none!important}.v908-logo.has-logo{color:transparent!important;background:#fff!important}.v908-logo img,#watchPanel .q-sym .v908-logo img,#proApp #dpStockIdentity>.v908-logo img{position:absolute!important;inset:9%!important;width:82%!important;height:82%!important;padding:0!important;object-fit:contain!important;border-radius:0!important}.v908-logo{border-radius:50%!important}.v908-logo:not(.has-logo){background:var(--input)!important;color:var(--text)!important}.v908-logo.v909-bitcoin:not(.has-logo){background:#f7931a!important;color:#fff!important}#proApp .v103-guide{margin:6px 0!important}#proApp .v905-range-extra>div{gap:8px}#proApp .v905-range-extra{padding-top:7px!important}#proApp .dp-chart-head{margin-bottom:12px!important}#proApp .v104-source{white-space:normal;font-size:10px;color:var(--muted)}#proApp .v903-quality[data-quality=Limited]{color:var(--v103-amber)}@media(max-width:500px){#proApp .v104-source{display:block}}
 
 /* v105-style */
 
@@ -501,7 +501,15 @@ html body #proApp .v902-toggle:not(:has(input:checked)):hover{background:var(--r
 .dp-note-tools{flex-shrink:0}
 #dpNoteEditor .dp-note-date{margin-bottom:14px;font-size:18px}
 #dpNoteEditor summary{cursor:pointer;margin-bottom:10px}
-#dpNoteEditor .dp-note-editor-actions button{width:auto;margin:0}
+#dpNoteEditor .dp-note-editor-actions button{
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  width:auto;min-height:42px;margin:0;padding:0 14px;border-radius:9px;
+  font:600 14px/1.25 var(--sans);white-space:nowrap
+}
+@media(max-width:420px){
+  #dpNoteEditorStatus{flex-basis:100%}
+  #dpNoteEditor .dp-note-editor-actions button{flex:1 0 auto;min-height:44px}
+}
 
 .dp-note-meta,.dp-note-time{color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 .dp-note-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:9px 0 0;color:var(--text)}

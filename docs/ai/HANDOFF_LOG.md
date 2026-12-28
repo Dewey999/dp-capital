@@ -554,3 +554,9 @@ Baseline and rollback 76bd40f. Added one bounded retry across tickers for failed
 
 ## 2026-12-28 — Position editing and dashboard consistency
 Baseline and rollback reference d1dcd57. Added account-scoped edits with stale record protection, shared Notes trash and pencil controls, and aligned dashboard close icons, chart fonts and status colors. Updated asset URLs and release metadata. Passed node engine-src/build.cjs --check, node scripts/prepare-release.cjs --check, node --test tests/unit/*.js (261), and Chromium mock smoke.py, smoke_position_hover.py and smoke_journal_notes.py. No live account or deployment checks. Pending owner review and release approval.
+
+### 2026-12-28 — Approved dashboard deployment
+Owner approved deployment. Main advanced from d1dcd57 to f445257. GitHub Pages served build 20261228.233140.032 with byte-identical manifest, HTML and six changed assets. Backend unchanged. Signed-in production actions were not tested. Rollback baseline d1dcd57.
+
+### 2026-12-28 — Clock and Notes alignment
+Baseline and rollback f445257. Reduced clock spacing and matched Notes button heights. Chromium mock journal smoke passed including 320/390/1440px layouts. Clock inspected at 390/1440px. Release check and 261 unit tests passed. Awaiting release approval.
