@@ -1,7 +1,7 @@
 {
-  "version": "20261228.010425.507",
+  "version": "20261228.012456.830",
   "notes": [
-    "Grok trial now defaults to 4.3 Economy with 4.7 still selectable"
+    "Choose Claude or Grok in Advanced Research, manage keys in Settings and browse one report history."
   ],
-  "fingerprint": "3364c4d29467346ec9d2fd35cfb478f5d7d5150864a5a024d53b9e2b1ea15a83"
+  "fingerprint": "d4e10e7457af86a13fcf8a1aa2803fcfe3eeb136461a7fb94c772fd91ba359ca"
 }

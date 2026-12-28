@@ -5,7 +5,7 @@ function setup(paused=false,db=null){
  const elements={},calls=[],reports=[];
  const $=id=>elements[id]??={replaceChildren(){},append(){}};
  const state={ticker:'ABC',allow:true,user:true,provider:'grok'};
- const mocks={arOwner:1,dataRef:db,arHistoryKey:t=>t,arValidSaved:(p,t)=>p.snapshot.ticker===t,Option:function(){},location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
+ const mocks={arHistoryUI:()=>{},arUsesGrok:()=>!paused,arOwner:1,dataRef:db,arHistoryKey:t=>t,arValidSaved:(p,t)=>p.snapshot.ticker===t,Option:function(){},location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
   arContext:()=>({ticker:state.ticker}),confirm:msg=>{state.prompt=msg;return state.allow;},dpCredentialGeneration:1,
   dpAlpacaGeneration:1,arAcquireReference:async()=>({price:12}),money:String,
   arReferenceMatches:()=>true,arRenderReport:(...args)=>reports.push(args),
@@ -28,7 +28,7 @@ function setup(paused=false,db=null){
     controller.close();
    }}));
   }};
- const helpers=new Function(...Object.keys(mocks),code+';return {grokCost,grokRows,grokStopHistory}')( ...Object.values(mocks));
+ const helpers=new Function(...Object.keys(mocks),code+';return {grokCost,grokRows,grokStopHistory,grokOpen,grokRemove}')( ...Object.values(mocks));
  $('grokKey').value='xai-synthetic-test-key';
  return {helpers,state,calls,reports,$,run:$('grokRun').onclick};
 }
@@ -62,7 +62,7 @@ test('timeout warns and blocks another paid run even after clear',async()=>{
  assert.match($('grokStatus').textContent,/paused/);
 });
 
-test('production pause prevents even a direct click from calling the API',async()=>{
+test('Claude selection prevents even a direct click from calling the API',async()=>{
  const {run,calls,reports}=setup(true);
  await run();assert.deepEqual(calls,[]);assert.deepEqual(reports,[]);
 });
@@ -101,10 +101,10 @@ test('history isolates providers, retains 20 per ticker and warns before another
  assert.equal(helpers.grokRows({reports:{rx:{...p,result:{...p.result,provider:'claude'}}}},'ABC').length,0);
  state.allow=false;await run();assert.match(state.prompt,/Already researched ABC/);
  $('grokKey').value='';
- $('grokSaved').value=id;$('grokSaved').onchange();
+ assert.ok(helpers.grokOpen(id));
  assert.equal(reports.length,2);assert.equal(calls.length,1);
  assert.match($('grokStatus').textContent,/Historical/);
- state.allow=true;await $('grokDelete').onclick();assert.equal($('grokHistory').hidden,true);
+ state.allow=true;await helpers.grokRemove();assert.deepEqual(node,{});
  helpers.grokStopHistory();assert.equal(listener,null);
 });
 

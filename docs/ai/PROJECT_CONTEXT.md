@@ -223,3 +223,6 @@ Trial link only. Grok report history is stored separately in the signed-in accou
 
 ### 2026-12-28 · Grok Economy
 Owner approved Grok 4.3 Economy as the trial default. Grok 4.7 Standard remains selectable. The ordinary dashboard stays paused. Preserve the identical shared instructions, low reasoning effort, existing search requirements and explicit billing confirmation. Never silently substitute a model.
+
+### 2026-12-28 · Unified Advanced Research
+Owner approved main dashboard availability. Claude initially selected. Grok defaults to 4.3 Economy with 4.7 selectable. Settings → Grok holds only the session key, outside device and account vaults. One chronological per-ticker list reads both provider paths. Existing retention and explicit paid requests remain separate. No data migration or backend changes.

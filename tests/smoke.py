@@ -366,18 +366,22 @@ with sync_playwright() as pw:
  assert page.locator('#dpHeaderEarnings').is_visible()
  assert sorted(page.evaluate('headerCalls'))==sorted([[t,path] for t in ('ZA','ZT') for path in ('finn-earnings','finn-valuation')])
  page.locator("#v122ArTab").click(timeout=3000)
- page.locator("#grokPanel summary").click(timeout=3000)
+
  assert page.locator("#arRun").is_visible()
  assert page.locator("#grokModel").is_hidden()
  assert page.locator("#grokKey").is_hidden()
- assert page.locator("#grokRun").is_disabled()
- assert "paused" in page.locator("#grokPanel").inner_text()
+ assert page.locator("#grokRun").is_hidden()
+ page.select_option('#arProvider','grok')
+ assert page.locator('#arRun').is_hidden()
+ assert page.locator('#grokRun').is_visible()
+ assert page.locator('#grokModel').is_visible()
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed')
  page.goto('https://dewey999.github.io/dp-capital/?grokTrial=1')
  page.wait_for_selector('body.dashboard-ready',timeout=6000)
  page.locator('#v122ArTab').click(timeout=4000)
- page.locator('#grokPanel summary').click(timeout=3000)
+ page.select_option('#arProvider','grok')
+ page.locator('#arSettings').click(timeout=3000)
  assert page.locator('#grokKey').is_visible()
  assert page.locator('#grokModel').input_value()=='grok-4.3'
  assert page.locator('#grokModel option').count()==2
@@ -389,8 +393,38 @@ with sync_playwright() as pw:
    };
  }""")
  page.locator('#grokCheck').click(timeout=3000)
- page.wait_for_function("document.querySelector('#grokStatus').textContent.includes('backend ready')",timeout=3000)
+ page.wait_for_function("document.querySelector('#grokKeyStatus').textContent.includes('backend ready')",timeout=3000)
  assert page.evaluate('probeCalls')==[['grok-research',{'checkOnly':True}]]
  assert not errors,errors
- print('Opt-in streaming trial and keyless check passed')
+ print('Unified research and keyless check passed')
+ page.keyboard.press('Escape')
+ page.evaluate("""()=>{
+   const quote={symbol:'ABC',price:100,asOf:'2026-12-14T15:00:00.000Z',source:'Finnhub stock quote',session:'regular'};
+   const report=provider=>({snapshot:{ticker:'ABC'},result:{provider,model:provider==='grok'?'grok-4.3':'claude-haiku-5-5',
+     referenceQuote:quote,referenceStatus:'verified',asOf:provider==='grok'?quote.asOf:'2026-12-14T14:00:00Z',
+     report:{quote,headline:provider+' example',summary:'Mock report',sources:[],displayLevels:[]}}});
+   window.removed=[];
+   function historyRef(path){
+     let listen;
+     return {child(k){return historyRef([...path,k])},off(){},
+       on(_,fn){listen=fn;fn({val:()=>({initialized:true,reports:{rsame:report(path[0]==='grokResearchHistory'?'grok':'claude')}})})},
+       async remove(){removed.push(path)}};
+   }
+   testRef.child=k=>historyRef([k]);
+   const input=document.querySelector('#paTarget');input.value='ABC';input.dispatchEvent(new Event('input'));
+ }""")
+ page.wait_for_selector('#arHistorySelect',timeout=3000)
+ assert page.locator('#arHistorySelect option').count()==3
+ page.select_option('#arHistorySelect','grok:rsame')
+ assert 'grok example' in page.locator('#grokContent').inner_text()
+ page.select_option('#arHistorySelect','rsame')
+ assert page.locator('#arProvider').input_value()=='claude'
+ assert 'claude example' in page.locator('#arContent').inner_text()
+ assert page.locator('#grokContent').is_hidden()
+ page.select_option('#arHistorySelect','grok:rsame')
+ page.once('dialog',lambda d:d.accept())
+ page.click('#arHistoryDelete',timeout=3000)
+ assert page.evaluate('removed')==[['grokResearchHistory','ABC','reports','rsame']]
+ assert len(page.evaluate('probeCalls'))==1
+ assert not errors,errors
  browser.close()

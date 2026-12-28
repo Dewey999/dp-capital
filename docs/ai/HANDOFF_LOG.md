@@ -533,3 +533,6 @@ Baseline 2f01245. Owner requested cost controls on the trial link only after a s
 
 ### 2026-12-28 · Trial model selection
 Baseline and rollback 815ddda. Build 20261228.010425.507. Added 4.3 Economy and kept 4.7 Standard on the trial link. The billing preflight verifies model support before sending credentials. The original billing backend still supports explicitly selected 4.7. History and duplicate warnings identify the original model. 251 JS and 10 Python tests passed along with Chromium smoke, release integrity and a simulated sequential deployment using both previous and current installers. Verified prompt parity, routing and no fallback. Cloud Shell backend deployment and real 4.3 quality and cost checks pending. No paid calls.
+
+### 2026-12-28 · Unified research release
+Baseline and rollback b9e8383. Owner approved main dashboard release. Shared provider picker, separate Settings tab for session-only Grok key and combined history with provider-specific deletion and confirmed atomic ticker clear. Mock browser checks exercised provider switching, same-ID reports, scoped deletion and backend probe. No paid requests. Release prepared for Pages, verify live assets after push.

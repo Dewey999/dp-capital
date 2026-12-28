@@ -547,13 +547,11 @@ html[data-watch=off] .shell>#watchPanel{display:none!important}
  html[data-watch=off] body>.container>.shell{grid-template-columns:var(--left) minmax(0,1fr)!important}
 }
 
-#grokPanel{margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:10px}
-#grokPanel summary{cursor:pointer;font-weight:600}
-#grokPanel :is(input,button){max-width:100%;margin:4px;padding:7px;border:1px solid var(--border);border-radius:6px;color:inherit;background:transparent}
-#grokPanel button:enabled{cursor:pointer}
-
-#grokHistory:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;border-top:1px solid var(--border);padding-top:10px}
-#grokHistory label{min-width:0;max-width:100%;font-size:13px;font-weight:600}
-#grokSaved,#grokModel{max-width:100%;padding:7px;margin:4px 0;border:1px solid var(--border);border-radius:6px;font:inherit}
-#grokHistoryNote:empty{display:none}
+#dpSettings #v105PanelGrok{grid-column:1/-1}
+#dpSettings .v105-tabs{flex-wrap:wrap}
+#arTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+#arTools label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+#arTools select,#arTools button,#grokRun{width:auto;max-width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer}
+#arTools button{margin-left:auto}
+#arPanel [hidden],#grokHistoryNote:empty,#grokStatus:empty{display:none!important}
 #grokStatus{font-variant-numeric:tabular-nums}
