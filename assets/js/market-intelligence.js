@@ -1416,7 +1416,7 @@ function arHistoryUI(){
  const key=JSON.stringify(rows.map(([id,p])=>[id,p.result.asOf,p.result.model]));
  if(sel._key!==key){
   sel._key=key;
-  sel.replaceChildren(new Option('Saved reports',''));
+  sel.replaceChildren(new Option('Saved Reports',''));
   for(const [id,{result:r,snapshot}] of rows){
    const label=id.startsWith('grok:')?'Grok '+String(r.model||'').replace(/^grok-/,''):'Claude';
    sel.append(new Option([label,new Date(r.asOf).toLocaleString(),snapshot.expiration,id.startsWith('grok:')?grokCost(r.usage):''].filter(Boolean).join(' · '),id));
@@ -1607,8 +1607,8 @@ function grokWarning(context){
  const p=h?.rows.find(([,p])=>p.snapshot.ticker===context.ticker&&
   (p.snapshot.expiration||'')===(context.expiration||'')&&
   (p.snapshot.dte||0)===(context.dte||0)&&Date.now()-Date.parse(p.result.asOf)<86400000)?.[1];
- if(p)return 'Recent report available in Saved reports.';
- return h?.ready?'':'Saved reports unavailable; duplicate charges possible.';
+ if(p)return 'Recent report available in Saved Reports.';
+ return h?.ready?'':'Saved Reports unavailable; duplicate charges possible.';
 }
 const grokHolds=new Map();
 function grokHold(uid,until){

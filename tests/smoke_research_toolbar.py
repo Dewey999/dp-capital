@@ -41,7 +41,7 @@ with sync_playwright() as pw:
               for(let e=panel;e;e=e.parentElement){e.hidden=false;if(e!==document.documentElement&&e!==document.body)e.style.setProperty('display','block','important')}
               for(const id of ['authGate','sessionSplash','v122Tech'])document.getElementById(id).style.setProperty('display','none','important');
               document.querySelector('#arHistory').hidden=false;
-              document.querySelector('#arHistorySelect').replaceChildren(new Option('Saved reports',''),new Option('A long synthetic report title for truncation and close button testing','demo'));
+              document.querySelector('#arHistorySelect').replaceChildren(new Option('Saved Reports',''),new Option('A long synthetic report title for truncation and close button testing','demo'));
               document.querySelector('#arRun').disabled=false;
               document.querySelector('#arRunLabel').textContent='Research TEST';
               document.querySelector('#grokRun').hidden=true;
@@ -66,7 +66,7 @@ with sync_playwright() as pw:
                     page.wait_for_timeout(200)
                     before=styles(e)
                     if id in ('arProvider','arHistorySelect','grokModel','claudeModel'):
-                        assert before['appearance']=='none' and before['position']=='calc(100% - 6px) 50%' and before['padding']=='24px' and before['chevron']!='none',(width,mode,id,before)
+                        assert before['appearance']=='none' and before['position']==('calc(100% - 6px) calc(50% + 1px)' if id=='arHistorySelect' else 'calc(100% - 6px) 50%') and before['padding']=='24px' and before['chevron']!='none',(width,mode,id,before)
                     e.hover(position={'x':4,'y':5})
                     page.wait_for_timeout(200)
                     after=styles(e)
@@ -96,7 +96,7 @@ with sync_playwright() as pw:
                 sel.press('ArrowDown')
                 assert sel.input_value()=='demo'
                 page.evaluate("arHistoryClose.hidden=false")
-                s=styles(sel);assert s['position']=='calc(100% - 32px) 50%' and s['padding']=='50px',s
+                s=styles(sel);assert s['position']=='calc(100% - 32px) calc(50% + 1px)' and s['padding']=='50px',s
                 close=page.locator('#arHistoryClose')
                 close.hover()
                 assert close.evaluate("e=>document.elementFromPoint(e.getBoundingClientRect().x+14,e.getBoundingClientRect().y+14)===e || e.contains(document.elementFromPoint(e.getBoundingClientRect().x+14,e.getBoundingClientRect().y+14))")
@@ -126,7 +126,7 @@ with sync_playwright() as pw:
           for(let e=panel;e;e=e.parentElement){e.hidden=false;if(e!==document.documentElement&&e!==document.body)e.style.setProperty('display','block','important')}
           for(const id of ['authGate','sessionSplash','v122Tech'])document.getElementById(id).style.setProperty('display','none','important');
           arHistory.hidden=false;
-          arHistorySelect.replaceChildren(new Option('Saved reports',''),new Option('Grok 4.7 · 12/28/2026, 12:00:00 AM · Long expiration label · $0.123456','demo'));
+          arHistorySelect.replaceChildren(new Option('Saved Reports',''),new Option('Grok 4.7 · 12/28/2026, 12:00:00 AM · Long expiration label · $0.123456','demo'));
           arRunLabel.textContent='Research SPCX';grokRun.textContent='Research SPCX';arRun.disabled=false;claudeModel.value='claude-opus-5-6';grokRun.hidden=true;
         }""")
         for grok in (False,True):
@@ -134,6 +134,10 @@ with sync_playwright() as pw:
             if width==960: page.locator('#arTools').evaluate("e=>e.style.maxWidth='540px'")
             sel=page.locator('#arHistorySelect')
             assert sel.bounding_box()['width']<170,(width,grok,sel.bounding_box())
+            fonts=page.locator('#arTools :is(select,button):visible').evaluate_all("els=>els.filter(e=>e.id!=='arHistoryClose').map(e=>[getComputedStyle(e).fontFamily,getComputedStyle(e).fontSize])")
+            assert len({tuple(f) for f in fonts})==1 and fonts[0][1]=='16px',(width,grok,fonts)
+            assert styles(sel)['position']=='calc(100% - 6px) calc(50% + 2px)'
+            assert abs(sel.bounding_box()['y']-page.locator('#arMore').bounding_box()['y'])<.1
             assert page.locator('#arTools').evaluate("e=>e.scrollWidth<=e.clientWidth+1")
             sel.select_option('demo');page.evaluate("arHistoryClose.hidden=false")
             close=page.locator('#arHistoryClose')
