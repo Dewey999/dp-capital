@@ -115,3 +115,21 @@ class GrokTests(unittest.TestCase):
             finish(grok.collect([dict(type='response.output_text.delta',delta='{}')]))
         self.response.update(status='incomplete',incomplete_details={'reason':'max_output_tokens'})
         self.assertEqual(grok.normalize(self.response,3)['stop_reason'],'max_tokens')
+
+    def test_billing_metadata(self):
+        self.assertEqual(grok.billing({}),{})
+        self.assertEqual(grok.billing({'cost_in_usd_ticks':True,'input_tokens_details':None}),{})
+        self.assertEqual(grok.billing({'cost_in_usd_ticks':0,'cost_in_nano_usd':7}),{'cost_in_usd_ticks':0})
+        self.assertEqual(grok.billing({'cost_in_nano_usd':123}),{'cost_in_usd_ticks':1230})
+        self.assertEqual(grok.billing({'cost_in_usd_ticks':'101','context_details':{'input_tokens':500}}),
+                         {'cost_in_usd_ticks':101,'context_input_tokens':500})
+
+    @patch.object(grok,'send')
+    def test_cache_routing(self,send):
+        keys=[]
+        for uid in ['alpha','beta','alpha']:
+            send.return_value=terminal(self.response)
+            finish(grok.complete(self.data['grokKey'],self.body,uid))
+            keys.append(send.call_args.args[1]['prompt_cache_key'])
+        self.assertEqual(keys[0],keys[2])
+        self.assertNotEqual(keys[0],keys[1])

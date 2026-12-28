@@ -26,7 +26,7 @@ def install(source, destination):
         if path=='grok-research':
             import grok_research
             if data=={'checkOnly':True}:
-                return result(200,{'grokVersion':3,'stream':True})
+                return result(200,{'grokVersion':4,'stream':True,'billing':True})
             if data.pop('streamTrial',False) is not True:
                 raise ValueError('Streaming client required.')
             grok_research.credentials(data)
@@ -58,13 +58,15 @@ def run_stream(data,uid,*,grok):
     start = code.index('        req=urllib.request.Request', start)
     end = code.index('        parsed=parse_response', start)
     code = code[:start] + """        if grok:
-            r=yield from grok_research.complete(key,body)
+            r=yield from grok_research.complete(key,body,uid)
         else:
 """ + textwrap.indent(code[start:end],'    ') + code[end:]
     code = code.replace('        return {**reference_meta,','        result={**reference_meta,')
     end = code.index('    finally:',end)
     code = code[:end] + """        if grok:
             result['provider']='grok'
+            for field in ('cost_in_usd_ticks','cached_tokens','reasoning_tokens','context_input_tokens'):
+                if field in usage:result['usage'][field]=usage[field]
             if report.get('partial'):
                 report['summary']='Partial Grok output. Missing findings are unverified.'
         return result

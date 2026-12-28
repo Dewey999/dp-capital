@@ -45,7 +45,7 @@ def response(key,body):
     assert key==xai['grokKey']
     assert body['stream'] and not body['store'] and body['reasoning']=={'effort':'low'}
     yield {'stage':'accepted'}
-    return dict(status='completed',usage=dict(input_tokens=30,output_tokens=100,
+    return dict(status='completed',usage=dict(input_tokens=30,output_tokens=100,cost_in_usd_ticks=1234567890,input_tokens_details=dict(cached_tokens=10),output_tokens_details=dict(reasoning_tokens=5),
         server_side_tool_usage_details=dict(web_search_calls=2)),output=[
         dict(type='message',role='assistant',content=[dict(type='output_text',text=json.dumps(report),
             annotations=[dict(type='url_citation',url=url,title='News')])])])
@@ -77,7 +77,7 @@ def call(data,uid='user',path='grok-research',signed=True):
     end=frames[-1]
     return status,end.get('result',end)
 
-assert call({'checkOnly':True})==(200,{'grokVersion':3,'stream':True})
+assert call({'checkOnly':True})==(200,{'grokVersion':4,'stream':True,'billing':True})
 assert call({'checkOnly':True},signed=False)[0]==401
 assert call(xai,signed=False)[0]==401
 for change in [dict(useSavedCredentials=True),dict(claudeKey='mixed'),dict(explicitResearch=False),
@@ -95,6 +95,9 @@ b=grok.send.call_args.args[1]
 assert b['input']==[dict(role='system',content=a['system']),*a['messages']]
 assert all(x not in str(b) for x in ('excluded',claude['claudeKey'],xai['grokKey']))
 assert g['referenceStatus']=='verified' and g['provider']=='grok'
+assert g['usage']['cost_in_usd_ticks']==1234567890 and g['usage']['cached_tokens']==10 and g['usage']['reasoning_tokens']==5
+assert 'cost_in_usd_ticks' not in c['usage'] and 'prompt_cache_key' not in a
+assert 'prompt_cache_key' in b and 'user' not in b['prompt_cache_key']
 assert g['report']==c['report'] and g['report']['strikeLevels']['put']['balanced']==95
 assert g['report']['sources'][0]['url']==url
 assert grok.send.call_count==research.OPENER.open.call_count==1

@@ -1,25 +1,25 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const source=require('node:fs').readFileSync('assets/js/market-intelligence.js','utf8');
 const code=source.slice(source.indexOf('let grokEpoch='),source.indexOf('function arSyncOwner()'));
-function setup(paused=false){
+function setup(paused=false,db=null){
  const elements={},calls=[],reports=[];
- const $=id=>elements[id]??={replaceChildren(){}};
+ const $=id=>elements[id]??={replaceChildren(){},append(){}};
  const state={ticker:'ABC',allow:true,user:true,provider:'grok'};
- const mocks={location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
-  arContext:()=>({ticker:state.ticker}),confirm:()=>state.allow,dpCredentialGeneration:1,
+ const mocks={arOwner:1,dataRef:db,arHistoryKey:t=>t,arValidSaved:(p,t)=>p.snapshot.ticker===t,Option:function(){},location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
+  arContext:()=>({ticker:state.ticker}),confirm:msg=>{state.prompt=msg;return state.allow;},dpCredentialGeneration:1,
   dpAlpacaGeneration:1,arAcquireReference:async()=>({price:12}),money:String,
   arReferenceMatches:()=>true,arRenderReport:(...args)=>reports.push(args),
   dpApi:async(path,options,active)=>{
    assert.ok(active());
    if(JSON.parse(options.body).checkOnly){
     assert.deepEqual(JSON.parse(options.body),{checkOnly:true});
-    return {ok:!state.old,json:async()=>({grokVersion:3,stream:true})};
+    return {ok:!state.old,json:async()=>({grokVersion:4,stream:true,billing:true})};
    }
    calls.push([path,JSON.parse(options.body)]);
    if(state.timeout)return {ok:false,status:504,json:async()=>({code:'GROK_TIMEOUT'})};
    const encoder=new TextEncoder();
    const events=[{stage:'accepted'},{stage:'search',count:3},{stage:'writing'}];
-   if(!state.cut)events.push(state.code?{code:state.code}:{result:{provider:state.provider,model:'grok-4.7',report:{}}});
+   if(!state.cut)events.push(state.code?{code:state.code}:{result:{provider:state.provider,model:'grok-4.7',report:{},referenceQuote:{price:12,symbol:'ABC'},asOf:new Date().toISOString(),usage:{cost_in_usd_ticks:1234567890}}});
    return new Response(new ReadableStream({start(controller){
     for(const event of events){
      const bytes=encoder.encode(JSON.stringify(event)+'\n');
@@ -28,9 +28,9 @@ function setup(paused=false){
     controller.close();
    }}));
   }};
- new Function(...Object.keys(mocks),code)(...Object.values(mocks));
+ const helpers=new Function(...Object.keys(mocks),code+';return {grokCost,grokRows,grokStopHistory}')( ...Object.values(mocks));
  $('grokKey').value='xai-synthetic-test-key';
- return {state,calls,reports,$,run:$('grokRun').onclick};
+ return {helpers,state,calls,reports,$,run:$('grokRun').onclick};
 }
 test('Grok requires confirmation and sends only its own credentials',async()=>{
  const {state,calls,reports,run,$}=setup();
@@ -74,4 +74,36 @@ test('incomplete streams and rejected price echoes cannot trigger a second purch
   assert.match($('grokStatus').textContent,/Charges may apply/);
   await run();assert.equal(calls.length,1);assert.deepEqual(reports,[]);
  }
+});
+
+test('Grok charge uses exact ticks and never estimates missing cost',()=>{
+ const {helpers:{grokCost}}=setup();
+ assert.equal(grokCost({cost_in_usd_ticks:1234567890}),'$0.123456789');
+ assert.equal(grokCost({cost_in_usd_ticks:1}),'$0.0000000001');
+ assert.equal(grokCost({cost_in_usd_ticks:0}),'$0.00');
+ assert.equal(grokCost({}),'Cost unavailable');
+});
+test('history isolates providers, retains 20 per ticker and warns before another purchase',async()=>{
+ let node={},listener,path=[];
+ const db={child(k){path.push(k);return this;},on(_,fn){listener=fn;fn({val:()=>node});},off(){listener=null;},
+  async transaction(fn){node=fn(node);listener({val:()=>node});return {committed:true,snapshot:this};},
+  exists(){return true;},async remove(){node={};listener({val:()=>node});}};
+ const {state,run,calls,reports,$,helpers}=setup(false,db);
+ await run();
+ assert.deepEqual(path.slice(0,2),['grokResearchHistory','ABC']);
+ assert.ok(!JSON.stringify(node).includes('xai-synthetic'));
+ assert.match($('grokStatus').textContent,/\$0.123456789/);
+ const id=Object.keys(node.reports)[0],p=node.reports[id];
+ const rows={};
+ for(let i=0;i<22;i++)rows['r'+i]=p;
+ assert.equal(helpers.grokRows({reports:rows},'ABC').length,20);
+ assert.equal(helpers.grokRows(node,'XYZ').length,0);
+ assert.equal(helpers.grokRows({reports:{rx:{...p,result:{...p.result,provider:'claude'}}}},'ABC').length,0);
+ state.allow=false;await run();assert.match(state.prompt,/Already researched ABC/);
+ $('grokKey').value='';
+ $('grokSaved').value=id;$('grokSaved').onchange();
+ assert.equal(reports.length,2);assert.equal(calls.length,1);
+ assert.match($('grokStatus').textContent,/Historical/);
+ state.allow=true;await $('grokDelete').onclick();assert.equal($('grokHistory').hidden,true);
+ helpers.grokStopHistory();assert.equal(listener,null);
 });

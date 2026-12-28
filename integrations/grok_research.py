@@ -3,6 +3,7 @@ from http.client import HTTPSConnection
 import json
 import re
 import time
+import uuid
 
 MODEL = 'grok-4.7'
 STREAM_BUDGET = 540
@@ -135,6 +136,28 @@ def send(key, body):
         connection.close()
 
 
+def billing(usage):
+    """Keep integer provider units. Never approximate prices from token counts."""
+    def number(obj, field):
+        n = obj.get(field) if isinstance(obj, dict) else None
+        if isinstance(n, str) and re.fullmatch(r'[0-9]{1,16}', n):
+            n = int(n)
+        return n if type(n) is int and 0 <= n <= 9007199254740991 else None
+
+    ticks = number(usage, 'cost_in_usd_ticks')
+    if ticks is None:
+        nano = number(usage, 'cost_in_nano_usd')
+        if nano is not None and nano <= 900719925474099:
+            ticks = nano * 10
+    fields = {
+        'cost_in_usd_ticks': ticks,
+        'cached_tokens': number(usage.get('input_tokens_details'), 'cached_tokens'),
+        'reasoning_tokens': number(usage.get('output_tokens_details'), 'reasoning_tokens'),
+        'context_input_tokens': number(usage.get('context_details'), 'input_tokens'),
+    }
+    return {k:v for k,v in fields.items() if v is not None}
+
+
 def normalize(response, limit):
     """Translate provider evidence into the existing research parser's input."""
     truncated = (response.get('status')=='incomplete' and
@@ -166,7 +189,7 @@ def normalize(response, limit):
     return {'stop_reason': 'max_tokens' if truncated else 'end_turn',
             'content': [dict(type='web_search_tool_result', content=list(sources.values())),
                         dict(type='text', text=''.join(texts))],
-            'usage': dict(input_tokens=usage['input_tokens'], output_tokens=usage['output_tokens'],
+            'usage': dict(**billing(usage), input_tokens=usage['input_tokens'], output_tokens=usage['output_tokens'],
                           server_tool_use=dict(web_search_requests=count))}
 
 
@@ -179,8 +202,11 @@ def credentials(data):
     return MODEL, key
 
 
-def complete(key, assembled):
+def complete(key, assembled, uid=None):
     body = request_body(assembled)
+    if uid:
+        # Stable per-account routing hint only. Never send the raw UID or previous reports.
+        body['prompt_cache_key'] = str(uuid.uuid5(uuid.NAMESPACE_URL, 'dp-capital/grok/v1/'+uid))
     try:
         raw = yield from send(key, body)
         return normalize(raw, body['max_turns'])

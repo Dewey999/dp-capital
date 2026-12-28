@@ -382,7 +382,7 @@ with sync_playwright() as pw:
    window.probeCalls=[];
    dpApi=async(path,options)=>{
      probeCalls.push([path,JSON.parse(options.body)]);
-     return Response.json({grokVersion:3,stream:true});
+     return Response.json({grokVersion:4,stream:true,billing:true});
    };
  }""")
  page.locator('#grokCheck').click(timeout=3000)

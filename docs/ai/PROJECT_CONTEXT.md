@@ -217,3 +217,6 @@ Owner wants time-sensitive research without stored batches. Keep paid Grok dashb
 
 ### 2026-12-28 · Opt-in streaming trial
 The owner approved a special link using ?grokTrial=1. This is a UI opt-in, not access control. Normal dashboard submissions stay paused. Authentication and a separate per-run confirmation remain mandatory. Do not retry, enable batches or persist xAI responses. Version 3 requires a streaming backend. The keyless check verifies the session endpoint only.
+
+### Grok trial costs
+Trial link only. Grok report history is stored separately in the signed-in account. Never store the xAI key in report history. Pricing comes from the completed provider response. The cost target is not a guaranteed cap. No earlier charges can be inferred from aggregate usage.

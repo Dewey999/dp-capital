@@ -1,7 +1,7 @@
 {
-  "version": "20261228.002302.184",
+  "version": "20261228.005214.502",
   "notes": [
-    "Add an opt-in Grok streaming trial and a free backend check. Standard Grok runs stay paused."
+    "Grok trial displays provider charges, saves separate history and warns before duplicate requests"
   ],
-  "fingerprint": "155c865953b8cf5fe8e1079401f5ea5aef02d64abbe5d4d8497817b9a18b4aee"
+  "fingerprint": "6ed31d7941744bc01c114c9284226101903ec67db98ae0277111635e68aa8243"
 }

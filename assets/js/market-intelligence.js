@@ -1297,7 +1297,7 @@ $('arHistoryDelete').onclick=()=>arHistoryRemove(false);$('arHistoryClear').oncl
 function arEstimate(result){const u=result.usage||{},i=u.input_tokens,o=u.output_tokens,w=u.web_search_requests;if(!Object.hasOwn(arModels,result.model)||![i,o,w].every(x=>Number.isInteger(x)&&x>=0)||u.cache_creation_input_tokens||u.cache_read_input_tokens)return null;const [,a,b]=arModels[result.model],factor=result.model==='claude-haiku-5-5'&&i>100000?5:1;return (i*a+o*b)*factor/1e6+w*.01;}
 const arE=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const arLink=(url,label)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return arE('span','Source unavailable','pro-note');const a=arE('a',label||u.hostname);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return arE('span','Source unavailable','pro-note');}};
-// Session-only Grok research. Never share Claude credentials, results or history.
+// Session-only key. Verified reports have their own account history.
 let grokEpoch=0,grokSelection='',grokBusy=false;
 const grokPaused=new URLSearchParams(location.search).get('grokTrial')!=='1';
 if(!grokPaused){
@@ -1312,18 +1312,18 @@ if(!grokPaused){
   $('grokCheck').disabled=true;
   try{
    const ok=await grokReady(active);
-   if(active())txt('grokStatus',ok?'Streaming backend ready. No xAI call made.':'Streaming update required. No paid request sent.');
+   if(active())txt('grokStatus',ok?'Streaming backend ready with cost tracking. No xAI call made.':'Billing update required. No paid request sent.');
   }catch{
    if(active())txt('grokStatus','Backend check failed. No paid request sent.');
   }finally{$('grokCheck').disabled=false;}
  };
- txt('grokNotice','Streaming trial · Low reasoning effort. One paid request, no automatic retries. Keep this ticker and expiration selected. Clearing the key or leaving may lose a paid result.');
+ txt('grokNotice','Streaming trial · Key stays in this session. The latest 20 verified reports per ticker are saved to your Grok history. Open them free. Keep this selection open while researching.');
 }
 async function grokReady(active){
  const check=await dpApi('grok-research',{method:'POST',redirect:'error',body:'{"checkOnly":true}'},active);
  if(!check.ok||!active())return false;
  const capability=await check.json();
- return capability.grokVersion===3&&capability.stream===true&&active();
+ return capability.grokVersion===4&&capability.billing===true&&capability.stream===true&&active();
 }
 async function grokRead(response,active){
  const reader=response.body.getReader(),decoder=new TextDecoder();
@@ -1349,6 +1349,118 @@ async function grokRead(response,active){
   }
  }finally{reader.releaseLock();}
 }
+function grokCost(usage){
+ const n=usage?.cost_in_usd_ticks;
+ if(!Number.isSafeInteger(n)||n<0)return 'Cost unavailable';
+ const digits=String(n).padStart(11,'0');
+ return '$'+digits.slice(0,-10)+'.'+digits.slice(-10).replace(/0+$/,'').padEnd(2,'0');
+}
+let grokHistory=null;
+function grokRows(node,ticker){
+ const reports=Object.entries(node?.reports||{}).filter(([id,p])=>{
+  const r=p?.result;
+  return /^r[\w-]+$/.test(id)&&r?.provider==='grok'&&r.referenceQuote?.symbol===ticker&&
+   arValidSaved(p,ticker)&&arReferenceMatches(r,r.referenceQuote);
+ });
+ return reports.sort((a,b)=>Date.parse(b[1].result.asOf)-Date.parse(a[1].result.asOf)).slice(0,20);
+}
+function grokStopHistory(){
+ const old=grokHistory;
+ grokHistory=null;
+ if(old?.ref)old.ref.off('value',old.listen);
+ $('grokHistory').hidden=true;
+ $('grokSaved').replaceChildren();
+ txt('grokHistoryNote','');
+}
+function grokHistoryUI(h){
+ if(grokHistory!==h||!sameUser(h.uid))return;
+ const sel=$('grokSaved');
+ sel.replaceChildren(new Option('Open a saved report · Free',''));
+ for(const [id,{snapshot,result}] of h.rows){
+  sel.append(new Option([new Date(result.asOf).toLocaleString(),snapshot.expiration||'No expiration',grokCost(result.usage)].join(' · '),id));
+ }
+ sel.value=h.selected||'';
+ $('grokHistory').hidden=!h.rows.length;
+ $('grokDelete').disabled=!sel.value||grokBusy;
+ sel.disabled=grokBusy;
+ $('grokDeleteAll').disabled=grokBusy;
+}
+function grokWatch(uid,ticker){
+ if(grokPaused||!sameUser(uid)||!dataRef||!/^[A-Z][A-Z0-9.\-]{0,14}$/.test(ticker))return;
+ if(grokHistory?.uid===uid&&grokHistory.ticker===ticker)return;
+ grokStopHistory();
+ const ref=dataRef.child('grokResearchHistory').child(arHistoryKey(ticker));
+ const h=grokHistory={ref,uid,ticker,rows:[],selected:'',ready:false};
+ h.listen=snap=>{
+  if(h!==grokHistory||!sameUser(uid))return;
+  h.ready=true;
+  h.rows=grokRows(snap.val(),ticker);
+  if(h.selected&&!h.rows.some(([id])=>id===h.selected)){
+   h.selected='';
+   $('grokContent').replaceChildren();
+   txt('grokStatus','');
+  }
+  grokHistoryUI(h);
+ };
+ ref.on('value',h.listen,()=>{
+  if(h===grokHistory){h.ready=false;txt('grokHistoryNote','Account history unavailable. Check before buying another report.');}
+ });
+}
+function grokDisplay(p,saved){
+ const {snapshot:s,result:r}=p,next=document.createElement('div');
+ arRenderReport(next,p,'Grok');
+ $('grokContent').replaceChildren(...next.childNodes);
+ const changed=s.expiration!==arContext().expiration||s.dte!==arContext().dte;
+ txt('grokStatus',[saved?'Saved Grok report':'Grok report',s.ticker,r.model,new Date(r.asOf).toLocaleString(),s.expiration||'No expiration',money(r.referenceQuote.price)+' reference',grokCost(r.usage),r.report.partial?'Partial report':'',changed?'Expiration differs from current selection':'',saved?'Historical prices · No refresh':''].filter(Boolean).join(' · '));
+}
+async function grokSave(uid,p){
+ const h=grokHistory;
+ if(!h||h.uid!==uid||h.ticker!==p.snapshot.ticker||!sameUser(uid))return;
+ const id='r'+Date.now()+'_'+Math.random().toString(36).slice(2);
+ txt('grokHistoryNote','Saving to Grok history…');
+ try{
+  const write=await h.ref.transaction(cur=>{
+   if(!sameUser(uid))return;
+   const reports={...(cur?.reports||{}),[id]:p};
+   return {reports:Object.fromEntries(grokRows({reports},h.ticker))};
+  },undefined,false);
+  if(h!==grokHistory||!sameUser(uid))return;
+  if(!write.committed||!write.snapshot.child('reports').child(id).exists())throw Error();
+  txt('grokHistoryNote','Saved to Grok history.');
+ }catch{
+  if(h===grokHistory)txt('grokHistoryNote','Could not save to history. Keep this report open.');
+ }
+}
+$('grokSaved').onchange=()=>{
+ const h=grokHistory;
+ if(!h||grokBusy||!sameUser(h.uid))return;
+ const id=$('grokSaved').value,p=h.rows.find(([k])=>id===k)?.[1];
+ h.selected=id;
+ grokHistoryUI(h);
+ if(p)grokDisplay(p,true);
+ else{$('grokContent').replaceChildren();txt('grokStatus','');}
+ txt('grokHistoryNote','');
+};
+async function grokRemove(all){
+ const h=grokHistory;
+ if(!h||!sameUser(h.uid)||grokBusy||(!all&&!h.selected))return;
+ if(!confirm('Delete '+(all?'all Grok reports':'the selected Grok report')+' for '+h.ticker+'?'))return;
+ try{
+  const ref=all?h.ref:h.ref.child('reports').child(h.selected);
+  await ref.remove();
+  if(h===grokHistory)txt('grokHistoryNote','Deleted from Grok history.');
+ }catch{if(h===grokHistory)txt('grokHistoryNote','Could not delete saved report.');}
+}
+$('grokDelete').onclick=()=>grokRemove(false);
+$('grokDeleteAll').onclick=()=>grokRemove(true);
+function grokWarning(context){
+ const h=grokHistory;
+ const p=h?.rows.find(([,p])=>p.snapshot.ticker===context.ticker&&
+  (p.snapshot.expiration||'')===(context.expiration||'')&&
+  (p.snapshot.dte||0)===(context.dte||0)&&Date.now()-Date.parse(p.result.asOf)<86400000)?.[1];
+ if(p)return 'Already researched '+context.ticker+' at '+new Date(p.result.asOf).toLocaleString()+' ('+grokCost(p.result.usage)+'). Cancel to open Grok history for free.\n\n';
+ return h?.ready?'':'History unavailable or still loading. This may duplicate a report.\n\n';
+}
 const grokHolds=new Map();
 function grokHold(uid,until){
  const name='dp-grok-hold:'+uid;
@@ -1363,6 +1475,8 @@ function grokHold(uid,until){
 function grokReset(clearKey){
  ++grokEpoch;
  grokBusy=false;
+ if(grokHistory){grokHistory.selected='';grokHistoryUI(grokHistory);}
+ txt('grokHistoryNote','');
  if(clearKey){
   $('grokKey').value='';
   $('grokPanel').open=false;
@@ -1378,6 +1492,13 @@ function grokRefresh(context){
   grokSelection=selection;
  }
  const valid=/^[A-Z][A-Z0-9.\-]{0,14}$/.test(context.ticker);
+ if(!grokPaused){
+  if(!valid&&grokHistory)grokStopHistory();
+  if(valid)grokWatch(arOwner,context.ticker);
+  $('grokSaved').disabled=grokBusy;
+  $('grokDeleteAll').disabled=grokBusy;
+  $('grokDelete').disabled=grokBusy||!grokHistory?.selected;
+ }
  $('grokRun').disabled=grokPaused||grokBusy||!valid;
  txt('grokRun',grokPaused?'Grok paused':grokBusy?'Researching…':valid?'Research '+context.ticker+' with Grok':'Select a stock');
 }
@@ -1398,13 +1519,13 @@ $('grokRun').onclick=async()=>{
   txt('grokStatus','A prior Grok request may still be billed. New requests paused for '+wait+' seconds. Check xAI usage first.');
   return;
  }
- if(!confirm('Run one paid '+model+' web research request for '+context.ticker+'? xAI may charge even if no report is returned. Keep this selection open for up to ten minutes.'))return;
+ if(!confirm(grokWarning(context)+'Run one paid '+model+' web research request for '+context.ticker+'? xAI may charge even if no report is returned. Keep this selection open for up to ten minutes.'))return;
  const epoch=++grokEpoch,selection=grokSelection,finn=dpCredentialGeneration,alpaca=dpAlpacaGeneration;
  const current=()=>sameUser(uid)&&epoch===grokEpoch;
  const active=()=>current()&&selection===JSON.stringify(arContext())&&finn===dpCredentialGeneration&&alpaca===dpAlpacaGeneration;
  grokBusy=true;
  grokRefresh(context);
- let sent=false,reason='Grok backend update required or unavailable.';
+ let sent=false,reason='Grok billing backend update required or unavailable.';
  try{
   txt('grokStatus','Checking Grok backend…');
   if(!await grokReady(active))throw Error();
@@ -1447,11 +1568,11 @@ $('grokRun').onclick=async()=>{
   reason='Report identity or reference price could not be verified.';
   if(!active()||result.provider!=='grok'||result.model!==model||!result.report||!arReferenceMatches(result,referenceQuote))throw Error();
   reason='Unable to display the returned report.';
-  const next=document.createElement('div');
-  arRenderReport(next,{snapshot:context,result},'Grok');
-  $('grokContent').replaceChildren(...next.childNodes);
+  const p={snapshot:context,result};
+  if(grokHistory){grokHistory.selected='';grokHistoryUI(grokHistory);}
+  grokDisplay(p,false);
   grokHold(uid,0);
-  txt('grokStatus',[model,context.ticker,new Date(result.asOf).toLocaleString(),money(referenceQuote.price)+' reference',result.report.partial?'Partial report':'Session only'].join(' · '));
+  void grokSave(uid,p);
  }catch{
   if(sent)grokHold(uid,Date.now()+300000);
   if(current()){
@@ -1462,7 +1583,7 @@ $('grokRun').onclick=async()=>{
   if(current()){grokBusy=false;grokRefresh(arContext());}
  }
 };
-function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){grokReset(true);arOwner=uid;arReferenceReady=false;$('v122Model').value=arLoadModel(uid);arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
+function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){grokStopHistory();grokReset(true);arOwner=uid;arReferenceReady=false;$('v122Model').value=arLoadModel(uid);arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
 window.dpResearchReset=arSyncOwner;
 function arKeyStatus(){const verified=!!arKey&&arVerifiedKey===arKey&&arVerifiedModel===arModel();const message=arChecking?'Checking Claude model access…':verified?'Connected · '+arModelName(arModel())+' verified.':arKey?'Key configured · connect to verify model access.':'Not configured.';txt('dpClaudeStatus',message);const top=$('dpClaudeTop');top.dataset.state=arChecking?'busy':verified?'on':arKey?'configured':'off';$('dpClaudeConnect').disabled=arChecking||dpVaultBusy||dpVaultMode==='checking';$('v122Model').disabled=arBusy;top.title='Claude: '+message;top.setAttribute('aria-label',top.title);}
 function arContext(){const ticker=val('paTarget').trim().toUpperCase(),{dte,expiration}=optionInputs();return {ticker,dte,expiration};}
@@ -1630,6 +1751,10 @@ function arRenderReport(host,p,provider){
  const usageCount=v=>Number.isSafeInteger(v)&&v>=0?v:null,usageFmt=v=>usageCount(v)===null?'Unavailable':v.toLocaleString(),usageWithCap=(v,cap)=>usageFmt(v)+(usageCount(v)!==null&&usageCount(cap)>0?' / '+usageFmt(cap):''),usagePanel=arE('div',null,'arPriceMeta');
  usagePanel.append(arE('strong','Research usage'));
  const usageFields=[['Input tokens',usageFmt(usage.input_tokens)],['Output tokens',usageWithCap(usage.output_tokens,config.maxOutputTokens)],['Web searches',usageWithCap(usage.web_search_requests,config.maxWebSearches)],['Reasoning effort',['low','medium','high','max'].includes(config.reasoningEffort)?config.reasoningEffort[0].toUpperCase()+config.reasoningEffort.slice(1):'Not recorded'],['Search target',usageCount(config.targetWebSearches)>0?usageFmt(config.targetWebSearches):'Not recorded'],['Source links listed',Array.isArray(r.sources)?usageFmt(r.sources.length):'Unavailable']];
+ if(provider==='Grok'){
+  usageFields.unshift(['xAI charge (USD)',grokCost(usage)]);
+  usageFields.push(['Cached input tokens',usageFmt(usage.cached_tokens)],['Reasoning tokens',usageFmt(usage.reasoning_tokens)],['Latest context input tokens',usageFmt(usage.context_input_tokens)]);
+ }
  for(const [key,label] of [['cache_read_input_tokens','Cached input read tokens'],['cache_creation_input_tokens','Cache creation tokens']])if(usageCount(usage[key])>0)usageFields.splice(1,0,[label,usageFmt(usage[key])]);
  const usageTable=arE('table',null,'arIndependentTable'),usageBody=usageTable.createTBody();for(const [label,value] of usageFields){const row=usageBody.insertRow();row.insertCell().textContent=label;row.insertCell().textContent=value;}
  usagePanel.append(usageTable,arE('small','Actual reported API usage. Source links are not a count of searches. Older saved reports may not record their original limits.','pro-note'));evidence.append(usagePanel);
