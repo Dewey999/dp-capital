@@ -1,7 +1,7 @@
 {
-  "version": "20261228.013552.710",
+  "version": "20261228.014232.521",
   "notes": [
-    "Save your Grok key to your account in Settings when account storage is available."
+    "Show Grok connection status alongside Claude in the provider menu."
   ],
-  "fingerprint": "e5fb755c3cd8c5f68d8dcfea05f1dae99d9b116ed694d18d4e09fc5f26b05127"
+  "fingerprint": "07a70fb18d2bbf25dfba0915162ed5c7746a4ffb3191ca92cd28073d8782d1c5"
 }

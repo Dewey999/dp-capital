@@ -232,3 +232,6 @@ Provider, optional Grok model, run action and saved reports share a toolbar. Mor
 
 ### 2026-12-28 · Optional Grok account storage
 Settings → Grok can save, replace or forget the xAI key on eligible accounts when the vault advertises Grok status. The browser never retrieves a saved key. A typed session key overrides the saved key until cleared. No device storage for Grok.
+
+### 2026-12-28 · Grok connection menu
+Configured keys remain unverified until successful research in this session. No extra provider calls. Off and unverified Grok states do not downgrade the existing overall status.

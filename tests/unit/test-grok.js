@@ -5,7 +5,7 @@ function setup(paused=false,db=null){
  const elements={},calls=[],reports=[];
  const $=id=>elements[id]??={replaceChildren(){},append(){}};
  const state={ticker:'ABC',allow:true,user:true,provider:'grok'};
- const mocks={dpVaultBusy:false,dpVaultUsing:p=>p==="grok"&&state.saved===true,grokStorageUI:()=>{},arHistoryUI:()=>{},arUsesGrok:()=>!paused,arOwner:1,dataRef:db,arHistoryKey:t=>t,arValidSaved:(p,t)=>p.snapshot.ticker===t,Option:function(){},location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
+ const mocks={grokConnection:'',dpVaultBusy:false,dpVaultUsing:p=>p==="grok"&&state.saved===true,grokStorageUI:()=>{},arHistoryUI:()=>{},arUsesGrok:()=>!paused,arOwner:1,dataRef:db,arHistoryKey:t=>t,arValidSaved:(p,t)=>p.snapshot.ticker===t,Option:function(){},location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
   arContext:()=>({ticker:state.ticker}),confirm:msg=>{state.prompt=msg;return state.allow;},dpCredentialGeneration:1,
   dpAlpacaGeneration:1,arAcquireReference:async()=>({price:12}),money:String,
   arReferenceMatches:()=>true,arRenderReport:(...args)=>reports.push(args),
@@ -28,7 +28,7 @@ function setup(paused=false,db=null){
     controller.close();
    }}));
   }};
- const helpers=new Function(...Object.keys(mocks),code+';return {grokCost,grokRows,grokStopHistory,grokOpen,grokRemove}')( ...Object.values(mocks));
+ const helpers=new Function(...Object.keys(mocks),code+';return {status:()=>grokConnection,grokCost,grokRows,grokStopHistory,grokOpen,grokRemove}')( ...Object.values(mocks));
  $('grokKey').value='xai-synthetic-test-key';
  return {helpers,state,calls,reports,$,run:$('grokRun').onclick};
 }
@@ -134,4 +134,16 @@ test('account research uses only the saved flag and a session key overrides it',
  assert.ok(!('grokKey' in calls[0][1]));
  $('grokKey').value='xai-synthetic-example';await run();
  assert.ok(!('useSavedCredentials' in calls[1][1]));
+});
+
+test('Grok status requires successful research and resets on credential changes',async()=>{
+ const {helpers,run,$,state}=setup();
+ await $('grokCheck').onclick();
+ assert.equal(helpers.status(),'');
+ await run();
+ assert.equal(helpers.status(),'grok-4.3');
+ $('grokKey').oninput();
+ assert.equal(helpers.status(),'');
+ state.timeout=true;await run();
+ assert.equal(helpers.status(),'error');
 });

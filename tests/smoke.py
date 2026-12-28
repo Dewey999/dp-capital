@@ -396,6 +396,10 @@ with sync_playwright() as pw:
  page.locator('#grokCheck').click(timeout=3000)
  page.wait_for_function("document.querySelector('#grokKeyStatus').textContent.includes('backend ready')",timeout=3000)
  assert page.evaluate('probeCalls')==[['grok-research',{'checkOnly':True}]]
+ assert page.locator('#dpGrokTop').get_attribute('data-state')=='off'
+ page.fill('#grokKey','xai-synthetic-example')
+ assert page.locator('#dpGrokTop').get_attribute('data-state')=='limited'
+ page.click('#grokClear')
  assert not errors,errors
  print('Unified research and keyless check passed')
  page.keyboard.press('Escape')

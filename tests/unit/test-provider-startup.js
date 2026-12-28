@@ -118,7 +118,7 @@ test('verified Alpaca starts snapshot scheduler immediately, never before Finnhu
 });
 test('connection descriptions are separate from status-pulse pseudo-elements',()=>{
  const html=read(root,'index.html'),css=read(root,'assets/css/market-layout.css');
- assert.equal((html.match(/class="dp-provider-description"/g)||[]).length,3);
+ assert.equal((html.match(/class="dp-provider-description"/g)||[]).length,4);
  assert.doesNotMatch(css,/content:attr\(data-description\)/);
  assert.match(css,/dp-provider-description\{grid-column:2;display:block;min-width:0/);
 });

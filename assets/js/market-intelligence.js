@@ -1061,7 +1061,24 @@ const dpVaultTests={Finn:'dpFinnTest',Alpaca:'dpAlpacaTest',Claude:'dpClaudeConn
 let dpVaultMode='checking',dpVaultBusy=false;
 function dpVaultLabel(n,value){const last=$('v105Remember'+n).parentElement.lastChild;if(last?.nodeType===3)last.nodeValue=' '+value;}
 function dpVaultNote(message){txt('dpVaultStatus',message);}
+let grokConnection='';
+function grokConnectionUI(){
+ const top=$('dpGrokTop'),typed=$('grokKey').value.trim();
+ const saved=!typed&&dpVaultUsing('grok');
+ const configured=saved||!!typed;
+ let state='off',message='Not configured.';
+ if(grokBusy){state='busy';message='Research in progress…';}
+ else if(typed&&!/^xai-[!-~]{8,508}$/.test(typed)){state='error';message='Check the xAI key format.';}
+ else if(configured){
+  state='limited';message=(saved?'Account key saved':'Session key entered')+' · Access unverified.';
+  if(grokConnection==='error'){state='error';message='Last request failed · Check Grok settings.';}
+  else if(grokConnection){state='on';message='Connected · '+grokConnection+' verified this session.';}
+ }
+ if(top.dataset.state!==state)top.dataset.state=state;
+ if(top.title!==message){top.title=message;top.setAttribute('aria-label','Grok: '+message);}
+}
 function grokStorageUI(){
+ grokConnectionUI();
  const account=dpVaultEligible()&&dpVaultState.providers.grok;
  const saved=!!account?.saved,typed=!!$('grokKey').value.trim();
  const locked=dpVaultBusy||grokBusy;
@@ -1090,7 +1107,7 @@ async function grokSaveKey(){
   if(!current())return;
   if(result.saved!==true)throw Error();
   state.providers.grok.saved=true;
-  state.selected.grok=true;
+  state.selected.grok=true;grokConnection='';
   $('grokKey').value='';
   txt('grokKeyStatus','Saved to your account. Available across devices after sign-in.');
  }catch{if(current())txt('grokKeyStatus','Save not confirmed. Reload to check your account before retrying.');}
@@ -1192,7 +1209,7 @@ async function dpVaultForget(names){
     if(!guard())return;
     if(result.saved!==false)throw Error('Removal not confirmed.');
     state.providers[provider]={saved:false};state.selected[provider]=false;
-    if(n==='Grok'){txt('grokKeyStatus','Saved Grok key removed.');continue;}
+    if(n==='Grok'){grokConnection='';txt('grokKeyStatus','Saved Grok key removed.');continue;}
     $('v105Remember'+n).checked=false;dpVaultClearConnection(n);
    }catch{if(!guard())return;failed++;}
   }
@@ -1255,7 +1272,7 @@ async function restoreDevice(uid){
  }
 }
 $('dpVaultRetry').onclick=()=>{if(sameUser(activeUid)&&dpVaultMode==='unavailable')void restoreDevice(activeUid);};
-function dpSyncVaultAccount(){const uid=authorized?activeUid:null;if(uid===vaultUid)return;vaultUid=uid;dpVaultState=null;dpVaultBusy=false;dpVaultMode='checking';++vaultEpoch;++v105VaultSession;$('dpRemember').checked=false;for(const n of v105Tabs)$('v105Remember'+n).checked=false;if(uid)void restoreDevice(uid);else dpVaultRender();}
+function dpSyncVaultAccount(){const uid=authorized?activeUid:null;if(uid===vaultUid)return;grokConnection='';vaultUid=uid;dpVaultState=null;dpVaultBusy=false;dpVaultMode='checking';++vaultEpoch;++v105VaultSession;$('dpRemember').checked=false;for(const n of v105Tabs)$('v105Remember'+n).checked=false;if(uid)void restoreDevice(uid);else dpVaultRender();}
 document.addEventListener('dpAuthAccountChanged',dpSyncVaultAccount);
 document.addEventListener('dpAuthAccountChanged',()=>{dpValCancel();dpValCache.clear();dpValScope='';dpValPaint(null);if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();});
 document.addEventListener('dpDashboardVisibility',dpSyncVaultAccount);
@@ -1579,6 +1596,7 @@ function grokReset(clearKey){
  if(grokHistory){grokHistory.selected='';grokHistoryUI(grokHistory);}
  txt('grokHistoryNote','');
  if(clearKey){
+  grokConnection='';
   $('grokKey').value='';
   txt('grokKeyStatus','');
  }
@@ -1604,8 +1622,9 @@ function grokRefresh(context){
  arHistoryUI();
 }
 function grokUseSaved(){return !$('grokKey').value.trim()&&dpVaultUsing('grok');}
-$('grokClear').onclick=()=>{$('grokKey').value='';txt('grokKeyStatus','');grokStorageUI();};
-$('grokKey').oninput=()=>{txt('grokKeyStatus','');grokStorageUI();};
+$('grokModel').onchange=()=>{grokConnection='';grokStorageUI();};
+$('grokClear').onclick=()=>{grokConnection='';$('grokKey').value='';txt('grokKeyStatus','');grokStorageUI();};
+$('grokKey').oninput=()=>{grokConnection='';txt('grokKeyStatus','');grokStorageUI();};
 $('grokRun').onclick=async()=>{
  if(!arUsesGrok())return;
  const uid=arSyncOwner(),context=arContext();
@@ -1675,11 +1694,13 @@ $('grokRun').onclick=async()=>{
   const p={snapshot:context,result};
   if(grokHistory){grokHistory.selected='';grokHistoryUI(grokHistory);}
   grokDisplay(p,false);
+  grokConnection=model;
   grokHold(uid,0);
   void grokSave(uid,p);
  }catch{
   if(sent)grokHold(uid,Date.now()+300000);
   if(current()){
+   if(reason!=='Market quote unavailable or selection changed.')grokConnection='error';
    const previous=$('grokContent').childElementCount?' Previous report retained.':'';
    txt('grokStatus',reason+(sent?' Charges may apply. No retry. Check xAI usage before running again.':' No paid request sent.')+previous);
   }
