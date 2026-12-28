@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const source=require('node:fs').readFileSync('assets/js/market-intelligence.js','utf8');
 const code=source.slice(source.indexOf('let grokEpoch='),source.indexOf('function arSyncOwner()'));
-function setup(){
+function setup(paused=false){
  const elements={},calls=[],reports=[];
  const $=id=>elements[id]??={replaceChildren(){}};
  const state={ticker:'ABC',allow:true,user:true,provider:'grok'};
@@ -19,7 +19,7 @@ function setup(){
    if(state.timeout)return {ok:false,status:504,json:async()=>({code:'GROK_TIMEOUT'})};
    return {ok:true,json:async()=>({provider:state.provider,model:'grok-4.7',report:{}})};
   }};
- new Function(...Object.keys(mocks),code)(...Object.values(mocks));
+ new Function(...Object.keys(mocks),paused?code:code.replace('const grokPaused=true;', 'const grokPaused=false;'))(...Object.values(mocks));
  $('grokKey').value='xai-synthetic-test-key';
  return {state,calls,reports,$,run:$('grokRun').onclick};
 }
@@ -51,4 +51,9 @@ test('timeout warns and blocks another paid run even after clear',async()=>{
  $('grokClear').onclick();$('grokKey').value='xai-synthetic-test-key';
  await run();assert.equal(calls.length,1);
  assert.match($('grokStatus').textContent,/paused/);
+});
+
+test('production pause prevents even a direct click from calling the API',async()=>{
+ const {run,calls,reports}=setup(true);
+ await run();assert.deepEqual(calls,[]);assert.deepEqual(reports,[]);
 });

@@ -1,7 +1,7 @@
 {
-  "version": "20261228.000617.923",
+  "version": "20261228.001709.236",
   "notes": [
-    "Check Grok compatibility before billing and pause repeat requests after a failure"
+    "Pause paid Grok research after timeouts. Claude remains available."
   ],
-  "fingerprint": "8a0c1a5eca320d2a57352883c678c43918c91896c0d6010dd5a364c4ddaa4eaa"
+  "fingerprint": "a3b817dafeb1f3b934bf112406a2143169f430525e8b34969881f35a2f7e946d"
 }

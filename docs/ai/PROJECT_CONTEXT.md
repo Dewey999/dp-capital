@@ -211,3 +211,6 @@ Both reviewed private exports now pass offline route and prompt parity checks vi
 
 ### 2026-12-28 Grok incident
 The dashboard requires grokVersion 2 via a checkOnly POST before submitting a paid request. This check must never access provider credentials or invoke a provider. A five-minute per-account tab hold mitigates accidental repeat charges. It is not a distributed billing lock. See the handoff for the pending backend step.
+
+### 2026-12-28 · Grok paused
+Owner wants time-sensitive research without stored batches. Keep paid Grok dashboard submissions paused pending a reviewed solution to repeated timeouts. Preserve the independent Claude flow.

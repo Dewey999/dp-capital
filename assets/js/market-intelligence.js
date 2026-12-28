@@ -1299,6 +1299,7 @@ const arE=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.t
 const arLink=(url,label)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return arE('span','Source unavailable','pro-note');const a=arE('a',label||u.hostname);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return arE('span','Source unavailable','pro-note');}};
 // Session-only Grok research. Never share Claude credentials, results or history.
 let grokEpoch=0,grokSelection='',grokBusy=false;
+const grokPaused=true;
 const grokHolds=new Map();
 function grokHold(uid,until){
  const name='dp-grok-hold:'+uid;
@@ -1319,7 +1320,7 @@ function grokReset(clearKey){
  }
  $('grokContent').replaceChildren();
  txt('grokStatus','');
- $('grokRun').disabled=false;
+ $('grokRun').disabled=grokPaused;
 }
 function grokRefresh(context){
  const selection=JSON.stringify(context);
@@ -1328,12 +1329,13 @@ function grokRefresh(context){
   grokSelection=selection;
  }
  const valid=/^[A-Z][A-Z0-9.\-]{0,14}$/.test(context.ticker);
- $('grokRun').disabled=grokBusy||!valid;
- txt('grokRun',grokBusy?'Researching…':valid?'Research '+context.ticker+' with Grok':'Select a stock');
+ $('grokRun').disabled=grokPaused||grokBusy||!valid;
+ txt('grokRun',grokPaused?'Grok paused':grokBusy?'Researching…':valid?'Research '+context.ticker+' with Grok':'Select a stock');
 }
 $('grokClear').onclick=()=>grokReset(true);
 $('grokKey').oninput=()=>{grokReset(false);grokRefresh(arContext());};
 $('grokRun').onclick=async()=>{
+ if(grokPaused)return;
  const uid=arSyncOwner(),context=arContext();
  grokRefresh(context);
  if(!sameUser(uid)||$('grokRun').disabled)return;

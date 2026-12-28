@@ -368,9 +368,9 @@ with sync_playwright() as pw:
  page.locator("#v122ArTab").click(timeout=3000)
  page.locator("#grokPanel summary").click(timeout=3000)
  assert page.locator("#arRun").is_visible()
- page.locator("#grokKey").fill("synthetic-test-key")
- page.locator("#grokClear").click(timeout=3000)
- assert not page.locator("#grokKey").input_value()
+ assert page.locator("#grokKey").is_hidden()
+ assert page.locator("#grokRun").is_disabled()
+ assert "paused" in page.locator("#grokPanel").inner_text()
  assert not errors,errors
  print('Dashboard, mock auth, navigation, worker, structural strikes and closed expiration passed')
  browser.close()
