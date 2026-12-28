@@ -3,9 +3,13 @@ const source=require('node:fs').readFileSync('assets/js/market-intelligence.js',
 const code=source.slice(source.indexOf('let grokEpoch='),source.indexOf('function arSyncOwner()'));
 function setup(paused=false,db=null){
  const elements={},calls=[],reports=[];
- const $=id=>elements[id]??={replaceChildren(){},append(){}};
- const state={ticker:'ABC',allow:true,user:true,provider:'grok'};
- const mocks={dpVaultEligible:()=>false,grokChecking:false,grokConnection:'',dpVaultBusy:false,dpVaultUsing:p=>p==="grok"&&state.saved===true,grokStorageUI:()=>{},arHistoryUI:()=>{},arUsesGrok:()=>!paused,arOwner:1,dataRef:db,arHistoryKey:t=>t,arValidSaved:(p,t)=>p.snapshot.ticker===t,Option:function(){},location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
+ const state={ticker:'ABC',allow:true,user:true,provider:'grok',selection:'grok',shown:0};
+ const $=id=>elements[id]??=(id==='grokConfirmDialog'?{
+  open:false,returnValue:'cancel',showModal(){this.open=true;state.shown++;state.prompt=$('grokConfirmWarning').textContent+' '+$('grokConfirmMessage').textContent},
+  addEventListener(event,listener){assert.equal(event,'close');this.listener=listener;if(!state.manual)queueMicrotask(()=>this.close(state.allow?'confirm':'cancel'));},
+  close(value){if(!this.open)return;this.open=false;this.returnValue=value;const listener=this.listener;this.listener=null;listener();}
+ }:{replaceChildren(){},append(){}});
+ const mocks={dpVaultEligible:()=>false,grokChecking:false,grokConnection:'',dpVaultBusy:false,dpVaultUsing:p=>p==="grok"&&state.saved===true,grokStorageUI:()=>{},arHistoryUI:()=>{},arUsesGrok:()=>!paused&&state.selection==='grok',v122Mode:'research',arOwner:1,dataRef:db,arHistoryKey:t=>t,arValidSaved:(p,t)=>p.snapshot.ticker===t,Option:function(){},location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
   arContext:()=>({ticker:state.ticker}),confirm:msg=>{state.prompt=msg;return state.allow;},dpCredentialGeneration:1,
   dpAlpacaGeneration:1,arAcquireReference:async()=>({price:12}),money:String,
   arReferenceMatches:()=>true,arRenderReport:(...args)=>reports.push(args),
@@ -28,7 +32,7 @@ function setup(paused=false,db=null){
     controller.close();
    }}));
   }};
- const helpers=new Function(...Object.keys(mocks),code+';return {status:()=>grokConnection,grokCost,grokRows,grokStopHistory,grokOpen,grokRemove}')( ...Object.values(mocks));
+ const helpers=new Function(...Object.keys(mocks),code+';return {status:()=>grokConnection,grokCost,grokRows,grokStopHistory,grokOpen,grokRemove,grokRefresh,changeCredential:()=>{dpCredentialGeneration++},switchTab:()=>{v122Mode="tech"}}')( ...Object.values(mocks));
  $('grokKey').value='xai-synthetic-test-key';
  return {helpers,state,calls,reports,$,run:$('grokRun').onclick};
 }
@@ -39,6 +43,34 @@ test('Grok requires confirmation and sends only its own credentials',async()=>{
  assert.deepEqual(calls,[['grok-research',{grokKey:'xai-synthetic-test-key',model:'grok-4.3',explicitResearch:true,streamTrial:true,context:{ticker:'ABC'},referenceQuote:{price:12}}]]);
  assert.equal(reports.length,1);assert.equal(reports[0][2],'Grok');
  $('grokKey').value='';$('grokKey').oninput();assert.equal($('grokKey').value,'');
+});
+test('in-app Grok confirmation waits for explicit acceptance, prevents double dialogs, and never reuses consent',async()=>{
+ const {state,calls,run,$}=setup();state.manual=true;
+ const pending=run();assert.equal(state.shown,1);assert.equal(calls.length,0);
+ assert.match($('grokConfirmTitle').textContent,/ABC/);
+ assert.match($('grokConfirmMessage').textContent,/grok-4.3.*xAI may charge even if no report is returned/);
+ await run();assert.equal(state.shown,1);assert.equal(calls.length,0);
+ $('grokConfirmDialog').close('cancel');await pending;assert.equal(calls.length,0);
+ const confirmed=run();assert.equal(state.shown,2);$('grokConfirmDialog').close('confirm');await confirmed;
+ assert.equal(calls.length,1);
+ const reopened=run();assert.equal(state.shown,3);$('grokConfirmDialog').close('cancel');await reopened;
+ assert.equal(calls.length,1);
+});
+test('in-app Grok consent is invalidated if context, provider, key, model, account or credential generation changes',async()=>{
+ const changes=[
+  h=>{h.state.ticker='XYZ'},h=>{h.state.selection='claude'},h=>{h.state.user=false},
+  h=>{h.$('grokKey').value='xai-changed-test-key'},h=>{h.$('grokModel').value='grok-4.7'},
+  h=>{h.helpers.changeCredential()},h=>{h.helpers.switchTab()},
+  h=>{h.state.saved=true;h.$('grokKey').value=''}
+ ];
+ for(const change of changes){
+  const h=setup();h.state.manual=true;const pending=h.run();change(h);h.$('grokConfirmDialog').close('confirm');await pending;assert.equal(h.calls.length,0);
+ }
+});
+test('ticker reset dismisses the pending Grok confirmation without requesting research',async()=>{
+ const h=setup();h.state.manual=true;
+ const pending=h.run();h.state.ticker='XYZ';h.helpers.grokRefresh({ticker:'XYZ'});await pending;
+ assert.equal(h.$('grokConfirmDialog').open,false);assert.equal(h.calls.length,0);
 });
 test('Grok rejects stale selections, account changes and Claude responses',async()=>{
  for(const change of [{ticker:'XYZ'},{user:false},{provider:'claude'}]){
