@@ -1,7 +1,7 @@
 {
-  "version": "20261228.072133.358",
+  "version": "20261228.073045.750",
   "notes": [
-    "Aligned the Saved Reports arrow and matched Advanced Research typography across devices."
+    "Matched all Advanced Research controls to the dashboard navigation typography."
   ],
-  "fingerprint": "15762cccc89835a5de38a38bc36859d45ecb17881926c4a040237f536c71762b"
+  "fingerprint": "9f88e61886a557dd1a0b85caed0a4c659cc28df396d08c7c74614e21939e4d32"
 }
