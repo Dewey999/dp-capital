@@ -1,7 +1,7 @@
 {
-  "version": "20261228.014732.137",
+  "version": "20261228.020238.032",
   "notes": [
-    "Test Grok model access and manage saved keys from API settings."
+    "Aligned Advanced Research dropdown chevrons and added consistent toolbar hover feedback."
   ],
-  "fingerprint": "0cf5e5adefe2cb9287172d85dd758107dda022c06c80f7add414885e3d2b6873"
+  "fingerprint": "e2f061d5a44f595f779ba9235e9571e3a96fc7a2668e406971d0236ea0d5907b"
 }
