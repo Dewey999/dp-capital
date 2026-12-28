@@ -5,7 +5,7 @@ const ui=fs.readFileSync(path.resolve(__dirname,'../../assets/js/market-intellig
 const source=ui.split('// BEGIN structural history recovery')[1].split('// END structural history recovery')[0];
 const {dpResolveStructuralHistory:resolve,dpVerifiedHistoryResponse:verified}=new Function('DPV9','dpExchange','dpHistoryWindow',source+';return {dpResolveStructuralHistory,dpVerifiedHistoryResponse}')(engine,cal,b=>b.slice(-750));
 const now=Date.parse('2026-12-14T15:30:00Z'),ticker='TEST';
-function fixture(){
+function fixture(ticker='TEST'){
  const bars=cal.expectedCompleted(now,210).map((date,i)=>{const p=100+.03*i+5*Math.sin(i/5)+1.5*Math.sin(i*1.7);return {date,open:p,high:p+1,low:p-1,close:p,volume:1e6};});
  // A large recent price gap defeats the original 60-session suffix fallback.
  const idx=190;for(const b of bars.slice(idx))for(const k of ['open','high','low','close'])b[k]*=1.4;
@@ -39,4 +39,25 @@ test('reject wrong symbol/feed, stale timestamp, incomplete history, unverified 
 test('selection changes abort recovery',async()=>{
  const {old,fresh}=fixture();let active=true;
  await assert.rejects(resolve(ticker,null,()=>active,async()=>{active=false;return fresh},old,'sip',()=>now),/Selection changed/);
+});
+for(const symbol of ['NVDA','AAPL','TSLA'])test(symbol+' recovers on first selection after temporary verification failure',async()=>{
+ const {old,fresh}=fixture(symbol),calls=[];
+ const hist=await resolve(symbol,null,()=>true,async shadow=>{
+  calls.push(shadow);
+  if(!shadow)return old;
+  if(calls.length===2){
+   if(symbol==='NVDA')throw Object.assign(Error('Unavailable'),{httpStatus:503});
+   return {...fresh,shadowProvenance:null};
+  }
+  return fresh;
+ },null,'sip',()=>now);
+ assert.deepEqual(calls,[false,true,true]);
+ const snapshot=engine.technicalSnapshot(hist,now);
+ assert(snapshot.spot>0&&Number.isFinite(snapshot.technical.metrics.rsi));
+});
+test('rate limits stop verification and leave unverified levels blocked',async()=>{
+ const {old}=fixture();let calls=0;
+ const hist=await resolve(ticker,null,()=>true,async()=>{calls++;throw Object.assign(Error(),{httpStatus:429});},old,'sip',()=>now);
+ assert.equal(calls,1);
+ assert.equal(engine.technicalSnapshot(hist,now).spot,null);
 });

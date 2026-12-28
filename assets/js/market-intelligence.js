@@ -69,16 +69,31 @@ async function dpResolveStructuralHistory(ticker,signal,active,load,initial,requ
  if(!problem){report({ordinary:'passed',retry:'not needed'});return hist;}
  let audit={ordinary:problem,retry:'unavailable',...(Number.isInteger(originalError?.httpStatus)?{ordinaryHttpStatus:originalError.httpStatus}:{})};
  try{
-  const response=await load(true);
-  if(!active())throw Error('Selection changed.');
-  const now=clock(),recovered=dpVerifiedHistoryResponse(response,ticker,requestedFeed,now);
-  if(recovered){report({ordinary:problem,retry:'passed'},response);return recovered;}
-  const p=response?.shadowProvenance,rows=response?.bars,last=dpExchange.expectedCompleted(now,1)?.[0],stamp=Date.parse(response?.historyRetrievedAt);
-  let strictProblem='Not checked';
-  if(Array.isArray(rows)&&p){try{strictProblem=DPV9.historyProblem(rows,now,ticker,p.feed,p)||'passed';}catch{strictProblem='Invalid history response';}}
-  audit={...audit,retry:'rejected',modeMatches:response?.mode==='shadow-history-v2',tickerMatches:response?.ticker===ticker,
-   rows:Array.isArray(rows)?rows.length:0,proofVerified:p?.verified===true,feedMatches:String(p?.feed||'').toUpperCase()===String(requestedFeed).toUpperCase(),
-   timestampValid:!!last&&Number.isFinite(stamp)&&stamp>=dpExchange.closeTime(last)&&stamp<=now,strictProblem};
+  // A cold verification request can fail before the provider has usable
+  // evidence. Give a discontinuity one more chance within this selection.
+  for(let attempt=0;attempt<2;attempt++){
+   let response;
+   try{response=await load(true);}
+   catch(e){
+    if(attempt||!active()||signal?.aborted||e?.name==='AbortError'||
+       !problem.includes('discontinuity')||(e?.httpStatus&&![408,500,502,503,504].includes(e.httpStatus)))throw e;
+   }
+   if(!active())throw Error('Selection changed.');
+   const now=clock(),recovered=dpVerifiedHistoryResponse(response,ticker,requestedFeed,now);
+   if(recovered){report({ordinary:problem,retry:'passed'},response);return recovered;}
+   if(!attempt&&problem.includes('discontinuity')&&(!response||response.ticker===ticker)){
+    await new Promise(resolve=>setTimeout(resolve,400));
+    if(!active()||signal?.aborted)throw Error('Selection changed.');
+    continue;
+   }
+   const p=response?.shadowProvenance,rows=response?.bars,last=dpExchange.expectedCompleted(now,1)?.[0],stamp=Date.parse(response?.historyRetrievedAt);
+   let strictProblem='Not checked';
+   if(Array.isArray(rows)&&p){try{strictProblem=DPV9.historyProblem(rows,now,ticker,p.feed,p)||'passed';}catch{strictProblem='Invalid history response';}}
+   audit={...audit,retry:'rejected',modeMatches:response?.mode==='shadow-history-v2',tickerMatches:response?.ticker===ticker,
+    rows:Array.isArray(rows)?rows.length:0,proofVerified:p?.verified===true,feedMatches:String(p?.feed||'').toUpperCase()===String(requestedFeed).toUpperCase(),
+    timestampValid:!!last&&Number.isFinite(stamp)&&stamp>=dpExchange.closeTime(last)&&stamp<=now,strictProblem};
+   break;
+  }
  }catch(e){if(!active())throw e;if(Number.isInteger(e?.httpStatus))audit.retryHttpStatus=e.httpStatus;}
  report(audit);
  if(hist?.ticker===ticker&&Array.isArray(hist.bars))return hist;

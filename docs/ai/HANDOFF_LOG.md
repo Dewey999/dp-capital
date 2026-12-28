@@ -548,3 +548,6 @@ Baseline and rollback ca27cb5. Owner approved Grok status in production. Synthet
 
 ### 2026-12-28 · Grok settings alignment
 Owner approved production and Cloud Shell package. Frontend rollback b112792. Claude-style settings, synchronized model selection, account check after restore, saved flag routing, session overrides. Mock model lookup, sign-in restoration, disconnect and browser smoke passed. Vault update remains pending owner execution. Verify Pages and then saved connection without inference.
+
+### 2026-12-28 — First selection verification retry
+Baseline and rollback 76bd40f. Added one bounded retry across tickers for failed discontinuity verification. Engine and release checks, 261 unit tests including simulated NVDA/AAPL/TSLA recovery, and mock Chromium smoke passed. No authenticated provider reproduction or deployment. Confirm cold selections with live data before owner-approved release.

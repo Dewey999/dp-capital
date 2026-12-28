@@ -238,3 +238,6 @@ Configured keys remain unverified until successful research in this session. No 
 
 ### 2026-12-28 · Grok access verification
 The vault service handles grok-connect via an authenticated xAI model list GET. Saved keys check access on sign-in. Explicit session keys can be tested and saved with the checkbox. Disconnect preserves saved credentials. Model availability does not establish a credit balance or guarantee a successful report.
+
+### 2026-12-28 — First selection history verification
+For an ordinary history discontinuity, Market Intelligence retries verified history once after 400 ms on transient errors or rejected same-symbol evidence. Selection and credential changes cancel further requests. Rate limits and wrong-ticker responses do not trigger a retry. All existing history gates still apply.

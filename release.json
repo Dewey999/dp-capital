@@ -1,7 +1,7 @@
 {
-  "version": "20261228.145753.529",
+  "version": "20261228.160052.627",
   "notes": [
-    "Replaced question-mark help cursors with the normal clickable pointer."
+    "Retry temporary price history verification failures on first stock selection."
   ],
-  "fingerprint": "1fa95c05c0275a333259b2d0bdc70286dfc5cf98290b718553ce9bb34cd82365"
+  "fingerprint": "7ded16420b5d9a884acb3f0a397f209e807e7ec07aa180d74c6c2999c25e76b6"
 }
