@@ -5,7 +5,7 @@ function setup(paused=false,db=null){
  const elements={},calls=[],reports=[];
  const $=id=>elements[id]??={replaceChildren(){},append(){}};
  const state={ticker:'ABC',allow:true,user:true,provider:'grok'};
- const mocks={grokConnection:'',dpVaultBusy:false,dpVaultUsing:p=>p==="grok"&&state.saved===true,grokStorageUI:()=>{},arHistoryUI:()=>{},arUsesGrok:()=>!paused,arOwner:1,dataRef:db,arHistoryKey:t=>t,arValidSaved:(p,t)=>p.snapshot.ticker===t,Option:function(){},location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
+ const mocks={dpVaultEligible:()=>false,grokChecking:false,grokConnection:'',dpVaultBusy:false,dpVaultUsing:p=>p==="grok"&&state.saved===true,grokStorageUI:()=>{},arHistoryUI:()=>{},arUsesGrok:()=>!paused,arOwner:1,dataRef:db,arHistoryKey:t=>t,arValidSaved:(p,t)=>p.snapshot.ticker===t,Option:function(){},location:{search:paused?'':'?grokTrial=1'},document:{createElement:()=>({childNodes:[]})},$,txt:(id,t)=>$(id).textContent=t,arSyncOwner:()=>1,sameUser:()=>state.user,
   arContext:()=>({ticker:state.ticker}),confirm:msg=>{state.prompt=msg;return state.allow;},dpCredentialGeneration:1,
   dpAlpacaGeneration:1,arAcquireReference:async()=>({price:12}),money:String,
   arReferenceMatches:()=>true,arRenderReport:(...args)=>reports.push(args),
@@ -38,7 +38,7 @@ test('Grok requires confirmation and sends only its own credentials',async()=>{
  state.allow=true;await Promise.all([run(),run()]);
  assert.deepEqual(calls,[['grok-research',{grokKey:'xai-synthetic-test-key',model:'grok-4.3',explicitResearch:true,streamTrial:true,context:{ticker:'ABC'},referenceQuote:{price:12}}]]);
  assert.equal(reports.length,1);assert.equal(reports[0][2],'Grok');
- $('grokClear').onclick();assert.equal($('grokKey').value,'');
+ $('grokKey').value='';$('grokKey').oninput();assert.equal($('grokKey').value,'');
 });
 test('Grok rejects stale selections, account changes and Claude responses',async()=>{
  for(const change of [{ticker:'XYZ'},{user:false},{provider:'claude'}]){
@@ -57,7 +57,7 @@ test('timeout warns and blocks another paid run even after clear',async()=>{
  const {state,run,calls,$}=setup();
  state.timeout=true;await run();
  assert.match($('grokStatus').textContent,/timed out.*Charges may apply/);
- $('grokClear').onclick();$('grokKey').value='xai-synthetic-test-key';
+ $('grokKey').value='';$('grokKey').oninput();$('grokKey').value='xai-synthetic-test-key';
  await run();assert.equal(calls.length,1);
  assert.match($('grokStatus').textContent,/paused/);
 });
@@ -138,7 +138,7 @@ test('account research uses only the saved flag and a session key overrides it',
 
 test('Grok status requires successful research and resets on credential changes',async()=>{
  const {helpers,run,$,state}=setup();
- await $('grokCheck').onclick();
+
  assert.equal(helpers.status(),'');
  await run();
  assert.equal(helpers.status(),'grok-4.3');

@@ -235,3 +235,6 @@ Settings → Grok can save, replace or forget the xAI key on eligible accounts w
 
 ### 2026-12-28 · Grok connection menu
 Configured keys remain unverified until successful research in this session. No extra provider calls. Off and unverified Grok states do not downgrade the existing overall status.
+
+### 2026-12-28 · Grok access verification
+The vault service handles grok-connect via an authenticated xAI model list GET. Saved keys check access on sign-in. Explicit session keys can be tested and saved with the checkbox. Disconnect preserves saved credentials. Model availability does not establish a credit balance or guarantee a successful report.

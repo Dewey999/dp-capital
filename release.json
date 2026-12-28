@@ -1,7 +1,7 @@
 {
-  "version": "20261228.014232.521",
+  "version": "20261228.014732.137",
   "notes": [
-    "Show Grok connection status alongside Claude in the provider menu."
+    "Test Grok model access and manage saved keys from API settings."
   ],
-  "fingerprint": "07a70fb18d2bbf25dfba0915162ed5c7746a4ffb3191ca92cd28073d8782d1c5"
+  "fingerprint": "0cf5e5adefe2cb9287172d85dd758107dda022c06c80f7add414885e3d2b6873"
 }

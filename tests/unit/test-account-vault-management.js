@@ -8,7 +8,7 @@ function build(j,m,{preview=true,status,saveResult={saved:true},forgetResult={sa
  if(begin<0||end<0||!section.includes('async function restoreDevice'))throw Error('Source anchors missing');
  return new Function('config', 'let authorized=true,activeUid="u1",auth={currentUser:{uid:"u1",getIdToken:async()=>"mock-token"}},location={search:config.preview?"":"?vault=device"},dpProductionApi="https://example.invalid/prod";class URLSearchParams{constructor(s){this.s=s}get(){return this.s?"device":null}};'+j.slice(begin,end)+
  'let calls=[],elements={},v105Tabs=["Finn","Alpaca","Claude"],vaultEpoch=0,v105VaultSession=0,vaultUid=null,grokBusy=false,arChecking=false,arCheckEpoch=0,arKey="",arVerifiedKey="",arVerifiedModel="",v105FinnEnabled=false,v105AlpacaEnabled=false,localLoads=0,localSaves=0,localForgets=0;'+
- 'function $(id){return elements[id]??=( {id,dataset:{},setAttribute(){},value:"",checked:false,disabled:false,hidden:false,placeholder:"",parentElement:{lastChild:{nodeType:3,nodeValue:""}},addEventListener(){},click(){calls.push(["test",id])}})};function txt(id,s){$(id).textContent=s}function sameUser(u){return authorized&&activeUid===u&&auth.currentUser.uid===u}function dpCredentials(){return {finnhubKey:$("paFinnKey").value,alpacaKey:$("paAlpacaKey").value,alpacaSecret:$("paAlpacaSecret").value,feed:$("dpFeed").value,environment:$("dpEnv").value}};function arModel(){return "model"}function arKeyStatus(){}function arRefresh(){}function arSyncOwner(){}function v105InvalidateFinn(){v105FinnEnabled=false}function v105InvalidateAlpaca(){v105AlpacaEnabled=false}const document={addEventListener(){}};function setInterval(){}function restoreLocalDevice(){localLoads++}function saveLocalDevice(){localSaves++}function forgetLocalDevice(){localForgets++}async function dpDialog(){return config.confirm}async function dpApi(path,opts){calls.push([path,JSON.parse(opts.body)]);let d=path==="vault-status"?config.status:path==="vault-save"?{ok:true,status:200,data:config.saveResult}:{ok:true,status:200,data:config.forgetResult};return {ok:d.ok,status:d.status,json:async()=>d.data}};'+section+
+ 'function $(id){return elements[id]??=( {id,dataset:{},setAttribute(){},value:"",checked:false,disabled:false,hidden:false,placeholder:"",parentElement:{lastChild:{nodeType:3,nodeValue:""}},addEventListener(){},click(){calls.push(["test",id])}})};function txt(id,s){$(id).textContent=s}function sameUser(u){return authorized&&activeUid===u&&auth.currentUser.uid===u}function dpCredentials(){return {finnhubKey:$("paFinnKey").value,alpacaKey:$("paAlpacaKey").value,alpacaSecret:$("paAlpacaSecret").value,feed:$("dpFeed").value,environment:$("dpEnv").value}};function arModel(){return "model"}function arKeyStatus(){}function arRefresh(){}function arSyncOwner(){}function v105InvalidateFinn(){v105FinnEnabled=false}function v105InvalidateAlpaca(){v105AlpacaEnabled=false}const document={addEventListener(){}};function setInterval(){}function restoreLocalDevice(){localLoads++}function saveLocalDevice(){localSaves++}function forgetLocalDevice(){localForgets++}async function dpDialog(){return config.confirm}async function dpApi(path,opts){calls.push([path,JSON.parse(opts.body)]);let d=path==="grok-connect"?{ok:true,data:{verified:true,model:JSON.parse(opts.body).model}}:path==="vault-status"?config.status:path==="vault-save"?{ok:true,status:200,data:config.saveResult}:{ok:true,status:200,data:config.forgetResult};return {ok:d.ok,status:d.status,json:async()=>d.data}};'+section+
  'return {$,calls,restoreDevice,saveDevice,dpVaultForget,dpVaultUsing,dpVaultDisconnect,dpVaultNormalize,dpVaultEligible,dpVaultActivate,localLoads:()=>localLoads,localSaves:()=>localSaves,localForgets:()=>localForgets,mode:()=>dpVaultMode,state:()=>dpVaultState,verifiedFinn(k){$("paFinnKey").value=k;v105FinnEnabled=true},switchUser(){activeUid="u2";auth.currentUser.uid="u2"}};')({preview,status,saveResult,forgetResult,confirm});
 }
 function assert(v,msg){if(!v)throw Error(msg);}
@@ -21,12 +21,16 @@ async function checks(j,m){
    const status={ok:true,data:{providers:{...empty.data.providers,grok:{saved:false}}}};
    const a=build(j,m,{status});await a.restoreDevice('u1');
    a.$('grokKey').value='xai-synthetic-example';
-   await a.$('grokSaveKey').onclick();
+   a.$('grokSaveKey').checked=true;await a.$('grokCheck').onclick();
    assert(a.dpVaultUsing('grok')&&!a.$('grokKey').value,'saved without browser key');
    assert(a.calls.at(-1)[1].provider==='grok','isolated');
    status.data.providers.grok.saved=true;
    const b=build(j,m,{status});await b.restoreDevice('u1');
    assert(b.dpVaultUsing('grok')&&!b.$('grokKey').value,'restored');
+   await new Promise(resolve=>setImmediate(resolve));
+   assert(b.calls.at(-1)[1].useSavedCredentials&&!('grokKey' in b.calls.at(-1)[1]),'no browser secret');
+   b.$('grokClear').onclick();
+   assert(!b.dpVaultUsing('grok')&&b.state().providers.grok.saved,'saved after disconnect');
    await b.$('dpForget').onclick();
    assert(!b.dpVaultUsing('grok')&&b.calls.at(-1)[1].provider==='grok','forget all');
   }],

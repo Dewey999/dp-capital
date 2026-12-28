@@ -93,7 +93,12 @@ def run_stream(data,uid,*,grok):
                 if provider=='grok':
                     continue
                 raise''')
-        files['account_vault.py'] = vault
+        files['account_vault.py'] = vault.replace("'grok-research': 'grok',", "'grok-research': 'grok', 'grok-connect': 'grok',")
+        main = main.replace("'grok-research') + account_vault", "'grok-research','grok-connect') + account_vault")
+        main = main.replace("        if path=='grok-research':", """        if path=='grok-connect':
+            import grok_research
+            return result(200,grok_research.check_access(account_vault.resolve(path,data,uid)))
+        if path=='grok-research':""")
         files['main.py'] = main.replace('            import grok_research', """            import grok_research
             if 'useSavedCredentials' in data:
                 if 'grokKey' in data or data.get('useSavedCredentials') is not True:

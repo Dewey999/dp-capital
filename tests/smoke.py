@@ -390,18 +390,19 @@ with sync_playwright() as pw:
    window.probeCalls=[];
    dpApi=async(path,options)=>{
      probeCalls.push([path,JSON.parse(options.body)]);
-     return Response.json({grokVersion:4,stream:true,billing:true,models:['grok-4.3','grok-4.7']});
+     return Response.json({verified:true,model:'grok-4.3'});
    };
  }""")
- page.locator('#grokCheck').click(timeout=3000)
- page.wait_for_function("document.querySelector('#grokKeyStatus').textContent.includes('backend ready')",timeout=3000)
- assert page.evaluate('probeCalls')==[['grok-research',{'checkOnly':True}]]
  assert page.locator('#dpGrokTop').get_attribute('data-state')=='off'
  page.fill('#grokKey','xai-synthetic-example')
  assert page.locator('#dpGrokTop').get_attribute('data-state')=='limited'
+ page.locator('#grokCheck').click(timeout=3000)
+ page.wait_for_function("document.querySelector('#grokKeyStatus').textContent.includes('Connected')",timeout=3000)
+ assert page.evaluate('probeCalls')==[['grok-connect',{'model':'grok-4.3','grokKey':'xai-synthetic-example'}]]
+ assert page.locator('#dpGrokTop').get_attribute('data-state')=='on'
  page.click('#grokClear')
  assert not errors,errors
- print('Unified research and keyless check passed')
+ print('Unified research and model check passed')
  page.keyboard.press('Escape')
  page.evaluate("""()=>{
    const quote={symbol:'ABC',price:100,asOf:'2026-12-14T15:00:00.000Z',source:'Finnhub stock quote',session:'regular'};

@@ -545,3 +545,6 @@ Baseline and frontend rollback b1a2639. Owner approved publication and a Cloud S
 
 ### 2026-12-28 · Provider menu release
 Baseline and rollback ca27cb5. Owner approved Grok status in production. Synthetic browser confirmed green on a validated stream. Credentials, routing and billing unchanged. Verify Pages files after push.
+
+### 2026-12-28 · Grok settings alignment
+Owner approved production and Cloud Shell package. Frontend rollback b112792. Claude-style settings, synchronized model selection, account check after restore, saved flag routing, session overrides. Mock model lookup, sign-in restoration, disconnect and browser smoke passed. Vault update remains pending owner execution. Verify Pages and then saved connection without inference.

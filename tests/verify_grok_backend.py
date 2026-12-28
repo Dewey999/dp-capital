@@ -139,6 +139,19 @@ if (root/'account_vault.py').exists():
     assert call(probe,'first')[0]==200
     assert call(probe,'second')[0]==400
     assert call({**probe,'claudeKey':'wrong'},'first')[0]==400
+    connection=Mock()
+    grok.HTTPSConnection=Mock(return_value=connection)
+    reply=connection.getresponse.return_value
+    reply.status=200
+    reply.read.return_value=b'{"data":[{"id":"other","aliases":["grok-4.3"]}]}'
+    test=dict(model='grok-4.3',useSavedCredentials=True)
+    assert call(test,'second','grok-connect')[0]==400
+    assert call(test,'first','grok-connect',signed=False)[0]==401
+    assert not connection.request.called
+    assert call(test,'first','grok-connect')==(200,{'verified':True,'model':'grok-4.3'})
+    assert connection.request.call_args.args==('GET','/v1/models')
+    reply.status=401
+    assert call(test,'first','grok-connect')==(200,{'verified':False,'reason':'access'})
     report['referencePrice']=100
     grok.send.side_effect=response
     saved={**xai,'useSavedCredentials':True}

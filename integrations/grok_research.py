@@ -242,3 +242,31 @@ def stream(research, data, uid):
         yield json.dumps({'code':'GROK_INVALID'})+'\n'
     finally:
         job.close()
+
+
+def check_access(data):
+    """Metadata only. Never return provider payloads or follow redirects."""
+    key, model = data.get('grokKey'), data.get('model')
+    if (set(data) != {'grokKey', 'model'} or model not in MODELS
+            or not isinstance(key, str) or not re.fullmatch(r'xai-[!-~]{8,508}', key)):
+        raise ValueError('Invalid Grok connection request.')
+    conn = HTTPSConnection('api.grok.com', timeout=10)
+    try:
+        conn.request('GET', '/v1/models', headers={'Authorization': 'Bearer ' + key})
+        reply = conn.getresponse()
+        if reply.status in (401, 403):
+            return {'verified': False, 'reason': 'access'}
+        if reply.status != 200:
+            raise RuntimeError()
+        rows = json.loads(reply.read(1048576))['data']
+        if not isinstance(rows, list):
+            raise ValueError()
+        for row in rows:
+            aliases = row.get('aliases')
+            if row.get('id') == model or (isinstance(aliases, list) and model in aliases):
+                return {'verified': True, 'model': model}
+        return {'verified': False, 'reason': 'model'}
+    except Exception:
+        raise RuntimeError('Grok model check unavailable.') from None
+    finally:
+        conn.close()
