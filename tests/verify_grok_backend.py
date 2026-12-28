@@ -67,6 +67,8 @@ def call(data,uid='user',path='grok-research',signed=True):
     return env['dpProApi'](SimpleNamespace(headers=headers,path=path,method='POST',
         content_length=500,get_json=lambda **kw:data))
 
+assert call({'checkOnly':True})==(200,{'grokVersion':2,'readTimeout':260})
+assert call({'checkOnly':True},signed=False)[0]==401
 assert call(xai,signed=False)[0]==401
 for change in [dict(useSavedCredentials=True),dict(claudeKey='mixed'),dict(explicitResearch=False),
                dict(referenceQuote={**quote,'symbol':'XYZ'}),dict(referenceQuote={**quote,'asOf':'2026-12-23T14:00:00.000Z'})]:
@@ -92,5 +94,7 @@ for data,path in [(xai,'grok-research'),(claude,'advanced-research')]:
 report['referencePrice']=101
 status,r=call(xai,'mismatch')
 assert status!=200 or r['referenceStatus']=='mismatch'
+grok.send.side_effect=grok.GrokFailure('GROK_TIMEOUT')
+assert call(xai,'timeout')==(504,{'code':'GROK_TIMEOUT'})
 assert not research._active
 print('Passed authenticated routing, isolation, cooldown, prompt equality, evidence, reference and expiry checks')

@@ -24,7 +24,15 @@ def install(source, destination):
     anchor = "        if not isinstance(data,dict):raise ValueError('Invalid request.')"
     main = main.replace(anchor, anchor + """
         if path=='grok-research':
-            return result(200,research.run(data,uid,grok=True))
+            import grok_research
+            if data=={'checkOnly':True}:
+                return result(200,{'grokVersion':2,'readTimeout':grok_research.READ_TIMEOUT})
+            try:
+                return result(200,research.run(data,uid,grok=True))
+            except grok_research.GrokFailure as exc:
+                return result(504 if str(exc)=='GROK_TIMEOUT' else 502,{'code':str(exc)})
+            except RuntimeError:
+                return result(503,{'code':'GROK_UNAVAILABLE'})
         if 'grokKey' in data:raise ValueError('Wrong credential type.')""")
     assert main.count("'grok-research'") == 2
     code = research.decode()

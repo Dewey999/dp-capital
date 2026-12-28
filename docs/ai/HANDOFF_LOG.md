@@ -518,3 +518,6 @@ Follow-up to eb07ff2, pre-feature rollback 13089f0. Added offline installer for 
 
 ### Grok production rollout · build 20261227.235410.133
 Owner approved deployment. Cloud Shell reported the session API active after the update. Both research paths returned HTTP 401 without credentials. The Vault API was left unchanged. Mock prompt parity passed again. A paid provider response remains unverified. Frontend rollback baseline 13089f0.
+
+### 2026-12-28 · Grok timeout correction
+Baseline 73a8e34. Owner approved corrective rollout after a billed request returned 503 after about 90.7 seconds. The old socket timeout was 90 seconds. This is consistent with a timeout, without proof of the upstream outcome. Build 20261228.000617.923 checks the authenticated backend before submitting a key and pauses repeat paid attempts in the same tab for five minutes on uncertain failures. Adapter uses 10s connection and 260s read timeout under the 300s function budget. No retries. Verified 245 JS tests, six mocked Python tests, route checks, Chromium smoke and release integrity. No paid calls. Roll out the client first to block outdated backends. Cloud Shell API upgrade and signed-in verification pending. Keep the guarded frontend if the API is reverted.

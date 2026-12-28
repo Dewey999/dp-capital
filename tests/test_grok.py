@@ -42,3 +42,31 @@ class GrokTests(unittest.TestCase):
     def test_reject_excess_searches(self):
         with self.assertRaises(ValueError):
             grok.normalize(self.response,1)
+
+    @patch.object(grok,'HTTPSConnection')
+    def test_slow_response_and_timeout_never_replay(self, connection):
+        import json
+        client=connection.return_value
+        reply=client.getresponse.return_value
+        reply.status=200
+        reply.read.return_value=json.dumps(self.response).encode()
+        def delayed():
+            if client.sock.settimeout.call_args.args[0] < 95:
+                raise TimeoutError()
+            return reply
+        client.getresponse.side_effect=delayed
+        grok.complete(self.data['grokKey'], self.body)
+        client.sock.settimeout.assert_called_once_with(260)
+        client.request.assert_called_once()
+        client.reset_mock()
+        client.getresponse.side_effect=TimeoutError()
+        with self.assertRaisesRegex(grok.GrokFailure,'GROK_TIMEOUT'):
+            grok.complete(self.data['grokKey'],self.body)
+        client.request.assert_called_once()
+        client.close.assert_called_once()
+
+    def test_optional_usage_detail(self):
+        usage=self.response['usage']
+        del usage['server_side_tool_usage_details']
+        usage['num_server_side_tools_used']=2
+        self.assertEqual(grok.normalize(self.response,3)['usage']['server_tool_use']['web_search_requests'],2)

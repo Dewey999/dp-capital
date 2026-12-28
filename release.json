@@ -1,7 +1,7 @@
 {
-  "version": "20261227.235410.133",
+  "version": "20261228.000617.923",
   "notes": [
-    "Run Grok separately with the same Advanced Research instructions as Claude"
+    "Check Grok compatibility before billing and pause repeat requests after a failure"
   ],
-  "fingerprint": "b26b7bac6d99e01c894a9bbb9243a2fb4ede42561aa3b90f9cec86ae1c99ae85"
+  "fingerprint": "8a0c1a5eca320d2a57352883c678c43918c91896c0d6010dd5a364c4ddaa4eaa"
 }

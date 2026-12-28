@@ -1299,6 +1299,17 @@ const arE=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.t
 const arLink=(url,label)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return arE('span','Source unavailable','pro-note');const a=arE('a',label||u.hostname);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return arE('span','Source unavailable','pro-note');}};
 // Session-only Grok research. Never share Claude credentials, results or history.
 let grokEpoch=0,grokSelection='',grokBusy=false;
+const grokHolds=new Map();
+function grokHold(uid,until){
+ const name='dp-grok-hold:'+uid;
+ if(until!==undefined){
+  grokHolds.set(uid,until);
+  try{sessionStorage.setItem(name,String(until));}catch{}
+ }
+ let value=grokHolds.get(uid)||0;
+ try{value=Math.max(value,Number(sessionStorage.getItem(name))||0);}catch{}
+ return Math.max(0,Math.ceil((value-Date.now())/1000));
+}
 function grokReset(clearKey){
  ++grokEpoch;
  grokBusy=false;
@@ -1331,30 +1342,59 @@ $('grokRun').onclick=async()=>{
   txt('grokStatus','Enter a valid xAI API key.');
   return;
  }
- if(!confirm('Run one paid '+model+' web research request for '+context.ticker+'? xAI charges for usage and searches.'))return;
+ const wait=grokHold(uid);
+ if(wait){
+  txt('grokStatus','A prior Grok request may still be billed. New requests paused for '+wait+' seconds. Check xAI usage first.');
+  return;
+ }
+ if(!confirm('Run one paid '+model+' web research request for '+context.ticker+'? xAI may charge even if no report is returned. Keep this selection open for up to five minutes.'))return;
  const epoch=++grokEpoch,selection=grokSelection,finn=dpCredentialGeneration,alpaca=dpAlpacaGeneration;
  const current=()=>sameUser(uid)&&epoch===grokEpoch;
  const active=()=>current()&&selection===JSON.stringify(arContext())&&finn===dpCredentialGeneration&&alpaca===dpAlpacaGeneration;
  grokBusy=true;
  grokRefresh(context);
- $('grokContent').replaceChildren();
+ let sent=false,reason='Grok backend update required or unavailable.';
  try{
+  txt('grokStatus','Checking Grok backend…');
+  const check=await dpApi('grok-research',{method:'POST',redirect:'error',body:'{"checkOnly":true}'},active);
+  if(!check.ok||!active())throw Error();
+  const capability=await check.json();
+  if(capability.grokVersion!==2||capability.readTimeout!==260||!active())throw Error();
+  reason='Market quote unavailable or selection changed.';
   txt('grokStatus','Checking latest market price…');
   const referenceQuote=await arAcquireReference(context.ticker,active);
-  if(!active())throw Error();
-  txt('grokStatus','Grok is researching '+context.ticker+'…');
+  if(!active()||grokHold(uid))throw Error();
+  txt('grokStatus','Grok is researching '+context.ticker+'… Keep this selection open. Any report below is from the previous request.');
+  reason='Connection interrupted.';
+  sent=true;
+  grokHold(uid,Date.now()+300000);
   const response=await dpApi('grok-research',{method:'POST',redirect:'error',body:JSON.stringify({
    grokKey,model,explicitResearch:true,context,referenceQuote
   })},active);
-  if(!response.ok)throw Error();
+  reason='Research service returned HTTP '+response.status+'.';
   const result=await response.json();
+  if(!response.ok){
+   if(response.status===504||result.code==='GROK_TIMEOUT')reason='Grok timed out before a report arrived.';
+   if(result.code==='GROK_INCOMPLETE')reason='Grok returned incomplete output or unverified search usage.';
+   if(response.status===400||response.status===401||response.status===403){
+    reason='Research request rejected. Check your session, quote, key and research cooldown.';
+    sent=false;grokHold(uid,0);
+   }
+   throw Error();
+  }
+  reason='Report identity or reference price could not be verified.';
   if(!active()||result.provider!=='grok'||result.model!==model||!result.report||!arReferenceMatches(result,referenceQuote))throw Error();
-  arRenderReport($('grokContent'),{snapshot:context,result},'Grok');
+  reason='Unable to display the returned report.';
+  const next=document.createElement('div');
+  arRenderReport(next,{snapshot:context,result},'Grok');
+  $('grokContent').replaceChildren(...next.childNodes);
+  grokHold(uid,0);
   txt('grokStatus',[model,context.ticker,new Date(result.asOf).toLocaleString(),money(referenceQuote.price)+' reference',result.report.partial?'Partial report':'Session only'].join(' · '));
  }catch{
+  if(sent)grokHold(uid,Date.now()+300000);
   if(current()){
-   $('grokContent').replaceChildren();
-   txt('grokStatus','Grok report unavailable or unverified. Check the backend, key and quote. No automatic retry.');
+   const previous=$('grokContent').childElementCount?' Previous report retained.':'';
+   txt('grokStatus',reason+(sent?' Charges may apply. No retry. Check xAI usage before running again.':' No paid request sent.')+previous);
   }
  }finally{
   if(current()){grokBusy=false;grokRefresh(arContext());}

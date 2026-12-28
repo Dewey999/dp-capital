@@ -208,3 +208,6 @@ Grok uses a separate session key, explicit confirmation and transient output. Th
 
 ### 2026-12-27 Grok backend follow-up
 Both reviewed private exports now pass offline route and prompt parity checks via integrations/prepare_grok.sh. No private source is stored in the repository. Live provider verification and release are pending.
+
+### 2026-12-28 Grok incident
+The dashboard requires grokVersion 2 via a checkOnly POST before submitting a paid request. This check must never access provider credentials or invoke a provider. A five-minute per-account tab hold mitigates accidental repeat charges. It is not a distributed billing lock. See the handoff for the pending backend step.

@@ -4,6 +4,12 @@ import json
 import re
 
 MODEL = 'grok-4.7'
+# The production function allows 300 seconds. Reserve time for validation and delivery.
+READ_TIMEOUT = 260
+
+
+class GrokFailure(RuntimeError):
+    pass
 
 
 def request_body(assembled):
@@ -29,16 +35,22 @@ def request_body(assembled):
 
 
 def send(key, body):
-    connection = HTTPSConnection('api.grok.com', timeout=90)
+    connection = HTTPSConnection('api.grok.com', timeout=10)
     try:
+        connection.connect()
+        connection.sock.settimeout(READ_TIMEOUT)
         connection.request('POST', '/v1/responses', json.dumps(body).encode(),
                            {'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
         response = connection.getresponse()
         if response.status != 200:
-            raise ValueError()
+            raise GrokFailure('GROK_HTTP_' + str(response.status))
         return json.loads(response.read(4_000_000))
+    except TimeoutError:
+        raise GrokFailure('GROK_TIMEOUT') from None
+    except GrokFailure:
+        raise
     except Exception:
-        raise ValueError('Grok request failed') from None
+        raise GrokFailure('GROK_TRANSPORT') from None
     finally:
         connection.close()
 
@@ -48,7 +60,10 @@ def normalize(response, limit):
     if response.get('status') != 'completed':
         raise ValueError('Incomplete Grok response')
     usage = response['usage']
-    count = usage['server_side_tool_usage_details']['web_search_calls']
+    count = (usage.get('server_side_tool_usage_details') or {}).get('web_search_calls')
+    if count is None:
+        # Web search is the only enabled server tool. Never infer usage from links.
+        count = usage.get('num_server_side_tools_used')
     if type(count) is not int or not 1 <= count <= limit:
         raise ValueError('Unverified search usage')
     sources, texts = {}, []
@@ -59,7 +74,7 @@ def normalize(response, limit):
             if block.get('type') != 'output_text':
                 continue
             texts.append(block['text'])
-            for citation in block.get('annotations', []):
+            for citation in block.get('annotations') or []:
                 url = citation.get('url', '')
                 if citation.get('type') == 'url_citation' and url.startswith('https://'):
                     sources[url] = dict(type='web_search_result', url=url,
@@ -86,5 +101,7 @@ def complete(key, assembled):
     body = request_body(assembled)
     try:
         return normalize(send(key, body), body['max_turns'])
+    except GrokFailure:
+        raise
     except Exception:
-        raise RuntimeError('Grok report unavailable or incomplete. No automatic retry.') from None
+        raise GrokFailure('GROK_INCOMPLETE') from None
