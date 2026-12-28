@@ -1,7 +1,7 @@
 {
-  "version": "20261228.073045.750",
+  "version": "20261228.073805.729",
   "notes": [
-    "Matched all Advanced Research controls to the dashboard navigation typography."
+    "Matched the Grok research sparkle and centered the Saved Reports chevron."
   ],
-  "fingerprint": "9f88e61886a557dd1a0b85caed0a4c659cc28df396d08c7c74614e21939e4d32"
+  "fingerprint": "9fcd3baea2e51a2c196aa4aee535ac7ba534f2e25d4691ecc22278b2fc6bc007"
 }

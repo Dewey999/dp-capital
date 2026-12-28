@@ -1651,7 +1651,7 @@ function grokRefresh(context){
   grokStorageUI();
  }
  $('grokRun').disabled=grokBusy||!valid;
- txt('grokRun',grokBusy?'Researching…':valid?'Research '+context.ticker:'Research');
+ txt('grokRunLabel',grokBusy?'Researching…':valid?'Research '+context.ticker:'Research');
  arHistoryUI();
 }
 function grokUseSaved(){return !$('grokKey').value.trim()&&dpVaultUsing('grok');}
