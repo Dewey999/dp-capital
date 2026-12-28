@@ -549,8 +549,14 @@ html[data-watch=off] .shell>#watchPanel{display:none!important}
 
 #dpSettings #v105PanelGrok{grid-column:1/-1}
 #dpSettings .v105-tabs{flex-wrap:wrap}
+/* Use the existing dashboard tab typography for every research toolbar control.
+   Mirror the tab breakpoints; do not enlarge the toolbar only on touch devices. */
+#proApp .v909-research-content{--dp-research-control-size:13px}
+@media(max-width:420px){#proApp .v909-research-content{--dp-research-control-size:11px}}
+@media(max-width:400px){#proApp .v909-research-content{--dp-research-control-size:12px}}
+@media(min-width:1000px){#proApp .v909-research-content{--dp-research-control-size:14px}}
 #arTools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:14px 0}
-#proApp #arTools :is(select,button):not(#arHistoryClose){box-sizing:border-box;width:auto;max-width:100%;height:36px;min-height:36px;margin:0;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer;font-family:inherit;font-size:13px;line-height:1.2}
+#proApp #arTools :is(select,button):not(#arHistoryClose){box-sizing:border-box;width:auto;max-width:100%;height:36px;min-height:36px;margin:0;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer;font-family:var(--sans);font-size:var(--dp-research-control-size,13px)!important;font-weight:600;line-height:1.35;letter-spacing:normal}
 /* The model label is a flex item, not a settings-form label with a top margin. */
 #proApp #arTools :is(#claudeModelLabel,#grokModelLabel){display:flex;align-items:center;margin:0;min-width:0;max-width:100%}
 /* Keep native select behavior, but align the decorative chevron consistently.
@@ -570,7 +576,6 @@ html[data-watch=off] .shell>#watchPanel{display:none!important}
  padding-right:50px!important;background-position:calc(100% - 32px) var(--ar-history-chevron-y)
 }
 @media(pointer:coarse){
- #proApp #arTools :is(select,button):not(#arHistoryClose){font-size:16px!important}
  #proApp #arTools select#arHistorySelect{--ar-history-chevron-y:calc(50% + 2px)}
 }
 @media(forced-colors:active){

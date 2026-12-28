@@ -53,6 +53,11 @@ with sync_playwright() as pw:
                 assert all(abs(b['height']-36)<.1 for b in boxes.values()),(width,mode,boxes)
                 assert boxes['arProvider']['width']<100,(width,mode,boxes)
                 assert boxes['arHistorySelect']['width']<170,(width,mode,boxes)
+                typography="""e=>{const s=getComputedStyle(e);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing]}"""
+                tab=page.locator('#v122ArTab').evaluate(typography)
+                for id in ids:
+                    actual=page.locator('#'+id).evaluate(typography)
+                    assert actual==tab,(width,mode,id,actual,tab)
                 if width==1440:
                     assert max(b['y'] for b in boxes.values())-min(b['y'] for b in boxes.values())<.1,(mode,boxes)
                 # Wrapped rows must not overlap; each control remains within its toolbar.
@@ -115,7 +120,7 @@ with sync_playwright() as pw:
             page.close()
     # Touch devices use a larger saved-report font; verify compact widths,
     # no overflow, and the independent close target with a long saved report.
-    for width,height in [(960,440),(390,844)]:
+    for width,height in [(960,440),(440,844),(410,844),(390,844)]:
         page=browser.new_page(viewport={'width':width,'height':height},has_touch=True,is_mobile=True,device_scale_factor=2)
         page.route('**/*',route)
         page.goto('https://dp.test/')
@@ -134,8 +139,11 @@ with sync_playwright() as pw:
             if width==960: page.locator('#arTools').evaluate("e=>e.style.maxWidth='540px'")
             sel=page.locator('#arHistorySelect')
             assert sel.bounding_box()['width']<170,(width,grok,sel.bounding_box())
-            fonts=page.locator('#arTools :is(select,button):visible').evaluate_all("els=>els.filter(e=>e.id!=='arHistoryClose').map(e=>[getComputedStyle(e).fontFamily,getComputedStyle(e).fontSize])")
-            assert len({tuple(f) for f in fonts})==1 and fonts[0][1]=='16px',(width,grok,fonts)
+            typography="""e=>{const s=getComputedStyle(e);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing]}"""
+            tab=page.locator('#v122ArTab').evaluate(typography)
+            for control in page.locator('#arTools :is(select,button):visible').all():
+                if control.get_attribute('id')!='arHistoryClose':
+                    assert control.evaluate(typography)==tab,(width,grok,control.get_attribute('id'),control.evaluate(typography),tab)
             assert styles(sel)['position']=='calc(100% - 6px) calc(50% + 2px)'
             assert abs(sel.bounding_box()['y']-page.locator('#arMore').bounding_box()['y'])<.1
             assert page.locator('#arTools').evaluate("e=>e.scrollWidth<=e.clientWidth+1")
@@ -147,4 +155,4 @@ with sync_playwright() as pw:
             page.locator('#arTools').screenshot(path=f"/tmp/dp-compact-touch-{width}-{'Grok' if grok else 'Claude'}.png")
         page.close()
     browser.close()
-    print(f'PASS {count} toolbar control hover/alignment checks, 18 provider/layout combinations and four touch layouts.')
+    print(f'PASS {count} toolbar control hover/alignment checks, 18 provider/layout combinations and eight touch layouts.')
