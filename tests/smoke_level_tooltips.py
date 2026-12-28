@@ -45,6 +45,7 @@ with sync_playwright() as pw:
             page.mouse.move(0,0)
             assert level.evaluate("e=>!e.closest('[title]') && e.getAttribute('aria-label').includes('confirmation unverified')")
             level.hover()
+            assert level.evaluate("e=>getComputedStyle(e).cursor")=="pointer",(mode,id)
             assert level.evaluate("e=>getComputedStyle(e,'::after').content")=='none',(mode,id)
             level.click()
             assert 'confirmation unverified' in level.evaluate("e=>getComputedStyle(e,'::after').content"),(mode,id)
