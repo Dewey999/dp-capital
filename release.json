@@ -1,7 +1,7 @@
 {
-  "version": "20261228.021443.272",
+  "version": "20261228.022441.891",
   "notes": [
-    "Grok research now opens a theme-matched in-app confirmation, with the same paid-request warning and explicit consent."
+    "Matched the Grok research dialog to Claude's layout, with model details and an optional per-model reminder preference."
   ],
-  "fingerprint": "040a53a832478bdb41cb801fa0374e70ce6cf7708b419fbe326aabc61010c220"
+  "fingerprint": "257623723429b9d65ebd9dfbe11c98373cd480769d175b0e1f88e6a5e5d23a2d"
 }
