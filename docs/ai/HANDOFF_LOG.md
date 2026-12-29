@@ -614,3 +614,6 @@ Rollback 0acbb099977b905fe4cb93045934b2553e210258. Prioritize quiet symbols by p
 
 ### 2026-12-29 Selected priority release
 Owner approved publication after testing. Baseline and rollback 266feaccaf579b155fb4b9f9e8a5bf03a79e12e4. Prioritized selected stock event dispatch, fallback and subscription repair. 273 Node tests, mock Chromium smoke and focus navigation checks, and release integrity passed. Verify Pages assets after merge. Provider timing unmeasured.
+
+### 2026-12-29 Approved dashboard synchronization
+Rollback f6dc9fe4fc0f733563ac71d01ac4a6dc9078d928. Synchronize the selected header during watchlist paint and use the same display quote on rerenders. Passed 274 unit tests, mocked Chromium smoke and a dual-feed same-frame price and valuation check. Owner authorized publication. Verify Pages delivery. No authenticated feed replay.

@@ -1,7 +1,7 @@
 {
-  "version": "20261229.172249.010",
+  "version": "20261229.172735.524",
   "notes": [
-    "Prioritize the selected stock for live price updates and fallback checks during trading."
+    "Keep the selected stock price, daily change and valuations in sync with the watchlist across all tickers."
   ],
-  "fingerprint": "f620da91c4193037b08a149ee222faaada67537c3978c0bc6f58ac9a6bd57612"
+  "fingerprint": "ada7cecb753f96603433f76d5abd9cb90dffaf9e7b123e3d8e30097213dcc20e"
 }
