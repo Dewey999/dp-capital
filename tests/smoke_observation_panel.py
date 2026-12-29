@@ -47,7 +47,7 @@ window.firebase={initializeApp(){},auth:()=>testAuth,database:()=>({ref(){return
   assert page.locator('#dpObservationOpen').count()==0
   assert page.evaluate("typeof window.dpObservationCompanyName")=='undefined'
   assert not requests
-  assert page.locator('#dpBacktestSummary').count()==1
+  assert page.locator('#dpBacktestSummary').count()==0
   assert page.locator('#arRun').count()==1
   assert page.locator('#dpStrikeLevels').count()==1
   assert not errors,errors

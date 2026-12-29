@@ -1,7 +1,7 @@
 {
-  "version": "20261229.051830.466",
+  "version": "20261229.053929.361",
   "notes": [
-    "Corrected half-move labels and restored eligible midpoint estimates at exact spacing boundaries."
+    "Simplified Technical Indicators to five cards with a data-quality warning when needed. Removed automatic historical validation from the dashboard."
   ],
-  "fingerprint": "e25edbec262b1ed579e049ab49b81d6d0f49a1ade9517ab37d64011cc81c7fde"
+  "fingerprint": "1b5a65c949802a0caefbd1daad537079ea91fba2208ec3917824cb7f751a8d50"
 }

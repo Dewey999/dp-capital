@@ -92,6 +92,9 @@ with sync_playwright() as pw:
  for viewport in ({'width':1920,'height':1080},{'width':390,'height':844}):
     page.set_viewport_size(viewport)
     page.wait_for_timeout(200)
+    assert page.locator('#dpLocalAnalysis .dp-ti-cell:visible').count()==5
+    assert page.locator('#dpLocalAnalysis summary, #dpBacktest').count()==0
+    assert page.locator('#dpTIRSI').text_content()!='—'
     assert page.locator('#dpPcCanvas').bounding_box()['width']>100
     assert 180 <= page.locator('#dpPcCanvas').bounding_box()['height'] <= 300, 'Compact canvas must not grow with grid or intrinsic bitmap size'
     if viewport['width']==1920:
@@ -352,6 +355,8 @@ with sync_playwright() as pw:
  for c in 'ABCDEFGHIJKLMNOPQRST':
     page.evaluate('t=>switchHeader(t)','Z'+c)
     page.wait_for_function("!document.getElementById('paFetch').disabled",timeout=2000)
+ page.locator('#dpQualityReasons').wait_for(state='visible',timeout=5000)
+ assert 'Historical close basis' in page.locator('#dpQualityReasons').text_content()
  for symbol,n in [('ZT',20),('ZA',1),('ZT',20)]:
     if symbol!=page.locator('#paTarget').input_value():
         page.evaluate('t=>switchHeader(t)',symbol)

@@ -590,3 +590,6 @@ Owner authorized deployment of both hover changes. Build 20261229.014034.156 res
 
 ## 2026-12-29 UTC — strike precision
 Baseline and rollback 73517f4. Fixed exact half-move warnings and minimum-gap midpoint omissions for both sides. Both new regressions failed before and passed after. Bundle and release checks passed, 263 unit tests passed, Chromium mock smoke passed on the rebuilt engine before cache URL updates. Local candidate only. Verify authenticated flows before owner release.
+
+## 2026-12-29 UTC — compact indicators
+Baseline and rollback 8f94bc8. Owner requested five fixed cards with conditional quality warnings. Removed detail controls, their handlers and dashboard backtest requests. No engine or worker source changes. All 264 unit tests passed including 30 synthetic parity cases. Chromium mock smoke passed for desktop/mobile, missing quotes and retired panel. Bundle and release checks passed. Local branch only. Authenticated verification and owner release pending.

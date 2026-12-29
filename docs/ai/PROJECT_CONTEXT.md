@@ -262,3 +262,6 @@ Market status omits the routine IEX history fallback notice across symbols. Data
 Company panel hover (2026-12-29, approved for release). Buttons, summaries and chart columns highlight on hover-capable devices. Reduced motion skips the fade.
 
 Price Chart (2026-12-29). Mouse and pen movement inspect the chart without clicking. Keep click, tap, drag and keyboard controls.
+
+## 2026-12-29 compact Technical Indicators
+The owner requested a fixed five-card summary and a compact warning for limited data. This supersedes prior guidance to retain the dashboard Historical Validation panel. Dashboard analysis explicitly disables backtests. The engine retains its standalone diagnostic API. Company earnings, calendar, price chart, Shelf Lean, strike selection and independent research remain separate.
