@@ -252,3 +252,13 @@ html[data-watch=on] body #proApp #v908MarketWatch #watchPanel{height:var(--dp-gr
 #earnBody .fi-notes small{font-size:inherit;line-height:1.45}
 #earnBody .fi-load .fi-notes{flex:1 1 160px}
 #earnBody #fiLoad{margin-left:auto}
+
+/* Company panel: keep selection borders visible while hovering. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ #earnBody :is(button,summary,.fi-chart .fi-hit){transition:background-color .14s ease,fill .14s ease}
+}
+@media (hover:hover){
+ #earnBody button:enabled:hover:not([aria-disabled=true]),
+ #earnBody summary:hover{background-color:color-mix(in srgb,var(--input) 80%,#508acb);color:var(--text)}
+ #earnBody .fi-chart g[tabindex]:hover .fi-hit{fill:#508acb22}
+}

@@ -581,3 +581,9 @@ From ff569c1, matched bold month and year and removed agenda border and row hove
 
 ### 2026-12-29 — Market status
 From da89a03, hide only the IEX fallback notice above all symbols. Keep provider warnings in memory and feed limits in quality details. JS syntax, 12 mocked status cases and Chromium tests/smoke.py passed. Release pending owner approval.
+
+### 2026-12-29 — Company hover feedback
+Baseline and rollback 963a7ea. Added hover highlights to Company controls and chart columns. Chromium smoke_fundamental.py and targeted hover, pointer exit and reduced motion checks passed with synthetic data. Owner approved release. Verify Pages after merge.
+
+### 2026-12-29 — Restore Price Chart hover
+Owner authorized deployment of both hover changes. Build 20261229.014034.156 restores pointer inspection in Line and Candles while preserving click and pan. Chromium chart checks and nine targeted unit tests passed. Baseline 963a7ea. Verify Pages after merge.

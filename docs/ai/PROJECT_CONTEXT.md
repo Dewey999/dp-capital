@@ -258,3 +258,7 @@ Use prior validated half-hour sessions from the weekly response for moving avera
 Supersedes chart overlay entries above. Restore pre-overlay chart layout and remove EMA/SMA controls. Keep existing technical summary. Use accessible descriptions for additional context, and explicit chart selection for details.
 
 Market status omits the routine IEX history fallback notice across symbols. Data quality details retain feed limitations.
+
+Company panel hover (2026-12-29, approved for release). Buttons, summaries and chart columns highlight on hover-capable devices. Reduced motion skips the fade.
+
+Price Chart (2026-12-29). Mouse and pen movement inspect the chart without clicking. Keep click, tap, drag and keyboard controls.
