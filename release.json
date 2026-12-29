@@ -1,7 +1,7 @@
 {
-  "version": "20261229.060921.017",
+  "version": "20261229.165838.322",
   "notes": [
-    "Reduced memory use for saved research labels and deferred loading older reports until needed."
+    "Market cap and trailing P/E follow stock quotes when matching Finnhub inputs are available."
   ],
-  "fingerprint": "919cb4dcac10aca62ff14807452576e9295629cc1c003fb40df90264ba9c04a0"
+  "fingerprint": "eb582ba00c990f7633acf37f9ccc796a5c6ca91a15f8ac2925ddf081d5df9939"
 }

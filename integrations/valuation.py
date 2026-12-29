@@ -78,6 +78,14 @@ def fundamentals(data, uid):
         # Only compare EPS with the USD selected-stock quote for US/USD profiles.
         # Estimates may not be included in the user's existing Finnhub plan.
         if usd and profile.get('country') == 'US':
+            # Profile shares are in millions. Keep the ratio and EPS definitions aligned.
+            shares = positive(profile.get('shareOutstanding'))
+            if shares is not None:
+                result['sharesOutstanding'] = positive(shares * 1_000_000)
+            eps_key = {'peTTM': 'epsTTM', 'peExclExtraTTM': 'epsExclExtraItemsTTM',
+                       'peBasicExclExtraTTM': 'epsBasicExclExtraItemsTTM'}.get(result['peBasis'])
+            if eps_key:
+                result['epsTtm'] = positive(metric.get(eps_key))
             raw = fetch('/stock/eps-estimate', {'symbol':ticker, 'freq':'quarterly'})
             result['forwardEps'] = forward_eps(raw, ticker, dt.datetime.now(dt.timezone.utc).date())
         # Keep partial snapshots out of the shared 30-minute success cache.
@@ -89,6 +97,6 @@ def fundamentals(data, uid):
         return result
 
     try:
-        return cached(scope+('valuation-v2',ticker), 1800, load)
+        return cached(scope+('valuation-v3',ticker), 1800, load)
     except Incomplete as partial:
         return dict(partial.args[0], retryable=True)

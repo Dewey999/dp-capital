@@ -277,3 +277,6 @@ Reuse fresh current-session 1D frames for unchanged chart inputs. Keep reference
 
 ## Phase 3 research cache
 The watchlist stores up to 50 report timestamps. Selected report bodies still belong to history. Pre-cloud local reports are parsed on first history response or save for the current owner. Owner changes discard both in-memory caches.
+
+### 2026-12-29 Quote-based valuation candidate
+The selected stock header and financial overview use the displayed quote with Finnhub US/USD profile shares and matching positive trailing EPS. Each metric independently falls back to the provider snapshot. Keep the 30-minute input cache. Release the valuation adapter and dashboard together after approval.
