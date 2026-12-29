@@ -587,3 +587,6 @@ Baseline and rollback 963a7ea. Added hover highlights to Company controls and ch
 
 ### 2026-12-29 — Restore Price Chart hover
 Owner authorized deployment of both hover changes. Build 20261229.014034.156 restores pointer inspection in Line and Candles while preserving click and pan. Chromium chart checks and nine targeted unit tests passed. Baseline 963a7ea. Verify Pages after merge.
+
+## 2026-12-29 UTC — strike precision
+Baseline and rollback 73517f4. Fixed exact half-move warnings and minimum-gap midpoint omissions for both sides. Both new regressions failed before and passed after. Bundle and release checks passed, 263 unit tests passed, Chromium mock smoke passed on the rebuilt engine before cache URL updates. Local candidate only. Verify authenticated flows before owner release.
