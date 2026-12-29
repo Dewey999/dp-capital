@@ -581,3 +581,6 @@ From ff569c1, matched bold month and year and removed agenda border and row hove
 
 ### 2026-12-29 — Market status
 From da89a03, hide only the IEX fallback notice above all symbols. Keep provider warnings in memory and feed limits in quality details. JS syntax, 12 mocked status cases and Chromium tests/smoke.py passed. Release pending owner approval.
+
+### 2026-12-29 — Company hover feedback
+Baseline and rollback 963a7ea. Added hover highlights to Company controls and chart columns. Chromium smoke_fundamental.py and targeted hover, pointer exit and reduced motion checks passed with synthetic data. Owner approved release. Verify Pages after merge.

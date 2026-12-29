@@ -1,7 +1,7 @@
 {
-  "version": "20261229.002228.478",
+  "version": "20261229.013911.494",
   "notes": [
-    "Bring dated wheel references closer to spot while preserving support and resistance. Closer references increase exposure to price moves."
+    "Highlight Company financial metrics, controls and chart columns on hover."
   ],
-  "fingerprint": "1c64b157d1f39b14db2a1f15d7b4d09c16786f6db33933bd1d8f56660f587da8"
+  "fingerprint": "f503e0a22c7ba630cbeeaa793da4f3525fd744fda178b114891798a96a1ed9da"
 }
