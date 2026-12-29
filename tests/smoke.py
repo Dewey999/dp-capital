@@ -356,7 +356,8 @@ with sync_playwright() as pw:
     page.evaluate('t=>switchHeader(t)','Z'+c)
     page.wait_for_function("!document.getElementById('paFetch').disabled",timeout=2000)
  page.locator('#dpQualityReasons').wait_for(state='visible',timeout=5000)
- assert 'Historical close basis' in page.locator('#dpQualityReasons').text_content()
+ assert page.locator('#dpQualityReasons').text_content()=='Last close only · Live price unverified'
+ assert 'Historical close basis' in page.locator('#dpQualityQuick').evaluate('el=>el.ariaDescription')
  for symbol,n in [('ZT',20),('ZA',1),('ZT',20)]:
     if symbol!=page.locator('#paTarget').input_value():
         page.evaluate('t=>switchHeader(t)',symbol)

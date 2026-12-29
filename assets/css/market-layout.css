@@ -59,7 +59,8 @@ html body #watchPanel .watch-table.v910-editing .watch-remove:hover:not(:disable
 #proApp #dpStrikeLevels #dpSLCalendar{border:0;border-left:1px solid var(--border);border-radius:0;background:transparent;color:var(--text);padding:4px 7px;gap:6px;white-space:nowrap}
 #proApp #dpStrikeLevels #dpSLCalendar[aria-pressed=true]{background:transparent;color:var(--text)}
 #proApp .v905-options #dpLocalAnalysis{border:1px solid var(--border);border-radius:9px;padding:10px 12px!important;margin:0}
-#proApp #dpLocalAnalysis #dpQualityReasons:not([hidden]){margin-top:8px;color:var(--text);font-size:12px}
+#proApp #dpLocalAnalysis #dpQualityReasons:not([hidden]){display:flex;align-items:baseline;gap:7px;margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+#proApp #dpLocalAnalysis #dpQualityReasons::before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:var(--amber,#d49a26);align-self:flex-start;margin-top:6px}
 #proApp #dpLocalAnalysis .dp-ti-heading{display:block;font-size:13px;font-weight:650;color:var(--text);padding:0 20px 8px 0}
 #proApp #dpLocalAnalysis .dp-ti-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid var(--border);padding-top:10px}
 #proApp #dpLocalAnalysis .dp-ti-cell{display:flex;align-items:flex-start;gap:8px;padding:2px 12px;min-width:0}

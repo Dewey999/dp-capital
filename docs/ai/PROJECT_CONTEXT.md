@@ -265,3 +265,6 @@ Price Chart (2026-12-29). Mouse and pen movement inspect the chart without click
 
 ## 2026-12-29 compact Technical Indicators
 The owner requested a fixed five-card summary and a compact warning for limited data. This supersedes prior guidance to retain the dashboard Historical Validation panel. Dashboard analysis explicitly disables backtests. The engine retains its standalone diagnostic API. Company earnings, calendar, price chart, Shelf Lean, strike selection and independent research remain separate.
+
+## 2026-12-29 indicator warning
+The compact last-close note retains the detailed quote explanation on the accessible quality badge. Other quality warnings retain their text.
