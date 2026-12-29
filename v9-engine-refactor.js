@@ -924,6 +924,9 @@ function dpStrikeCandidates(s,poolBySide=null){
  const completed=s.strikeBasis==='completed-close'&&s.canEvaluate===true&&Number.isInteger(s.horizon?.modelDays)&&s.horizon.modelDays>=1&&s.horizon.modelDays<=90;
  if(dte&&((!s.quote&&!completed)||!valid(move)))return empty('Expiration estimates unavailable; clear DTE for structural levels.');
 
+ // Subtracting nearby prices can put an exact threshold just below it.
+ const meetsGap=(a,b,gap)=>Math.abs(a-b)+4*Number.EPSILON*Math.max(a,b)>=gap;
+ const insideHalfMove=price=>!meetsGap(price,spot,.5*move);
  const ranked=Number.isInteger(dte)&&dte>=1&&dte<=90;
  // Only dated references use the narrower V5.2 edge cushion.
  const buffer=ranked?Math.max(.10*atr,move/15):Math.max(.15*atr,dte?.10*move:0);
@@ -937,9 +940,9 @@ function dpStrikeCandidates(s,poolBySide=null){
    const fallback=z.kind==='candidate'&&z.levelType==='role-reversal'&&!!z.evidence.breakoutDate;
    if(!primary&&!fallback)continue;
    const edge=put?z.low:z.high,price=round(edge+direction*buffer),distance=direction*(price-spot);
-   if(!valid(price)||!valid(distance)||(dte&&!ranked&&distance<.5*move))continue;
+   if(!valid(price)||!valid(distance)||(dte&&!ranked&&insideHalfMove(price)))continue;
    const item={price,pct:(price/spot-1)*100,edge,low:z.low,high:z.high,tier:z.tier,kind:z.kind,strength:Number.isFinite(z.strength)?z.strength:0,stage:primary&&(!ranked||z.kind!=='tentative')?1:2};
-   if(ranked&&distance<.5*move)item.insideHalfMove=true;
+   if(ranked&&insideHalfMove(price))item.insideHalfMove=true;
    (primary?strict:secondary).push(item);
   }
   const byDistance=(a,b)=>Math.abs(a.pct)-Math.abs(b.pct);
@@ -956,7 +959,7 @@ function dpStrikeCandidates(s,poolBySide=null){
    const structural=distinct([...primary,...secondary]);
    const estimates=targets.map(multiplier=>{
     const price=round(spot+direction*move*multiplier);
-    return {price,pct:(price/spot-1)*100,kind:'volatility-estimate',tier:'Historical volatility target',stage:4,multiplier,...(Math.abs(price-spot)<.5*move?{insideHalfMove:true}:{})};
+    return {price,pct:(price/spot-1)*100,kind:'volatility-estimate',tier:'Historical volatility target',stage:4,multiplier,...(insideHalfMove(price)?{insideHalfMove:true}:{})};
    }).filter(x=>valid(x.price)&&valid(dist(x)));
    const options=distinct([...structural,...estimates].map(x=>({...x,strength:x.strength??0})));
    const eligible=(x,i)=>{const ratio=dist(x)/move;return ratio>=bands[i][0]-1e-8&&ratio<=bands[i][1]+.01/move+1e-8;};
@@ -994,7 +997,7 @@ function dpStrikeCandidates(s,poolBySide=null){
    return [far,inner[0],near];
   }
   const midpoint=round((near.price+far.price)/2),minGap=Math.max(.01,.1*atr);
-  const estimate=valid(midpoint)&&Math.abs(midpoint-near.price)>=minGap&&Math.abs(midpoint-far.price)>=minGap&&(!dte||Math.abs(midpoint-spot)>=.5*move)
+  const estimate=valid(midpoint)&&meetsGap(midpoint,near.price,minGap)&&meetsGap(midpoint,far.price,minGap)&&(!dte||!insideHalfMove(midpoint))
    ?{price:midpoint,pct:(midpoint/spot-1)*100,kind:'estimated',tier:'Interpolated target',stage:3,anchors:[near.price,far.price]}:null;
   return [far,estimate,near];
  };

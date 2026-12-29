@@ -1,8 +1,7 @@
 {
-  "version": "20261229.014034.156",
+  "version": "20261229.051830.466",
   "notes": [
-    "Restore price, time and volume on chart hover. Click and tap still work.",
-    "Highlight Company financial metrics, controls and chart columns on hover."
+    "Corrected half-move labels and restored eligible midpoint estimates at exact spacing boundaries."
   ],
-  "fingerprint": "a8c42dae2ec7dd43444c6ce0a638beed24155a9dd538e89d6e891d238e9257d5"
+  "fingerprint": "e25edbec262b1ed579e049ab49b81d6d0f49a1ade9517ab37d64011cc81c7fde"
 }

@@ -44,3 +44,6 @@ ATR and RSI share a scan. Return calculations cover the final 30 changes. MACD, 
 
 ## Volatility profile, 2026-12-27
 History7 computes window variances by index over the last 60 returns. Historical and current ATR share one implementation. Historical calculations continue to use uncached inputs. Compare with 69f794d using tests/benchmark_summaries.cjs.
+
+## 2026-12-29 strike precision
+The selector allows four machine epsilons scaled by the larger price when comparing half-move and undated midpoint spacing boundaries. Exact equality satisfies minimum spacing and falls outside the strict inside-half-move warning. Targets, evidence ranking and outward cent rounding are unchanged.
