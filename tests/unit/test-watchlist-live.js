@@ -185,3 +185,23 @@ test('focus does not starve peers during a five minute outage',()=>{
  }
  assert.equal(seen.size,25);
 });
+test('watchlist stops additions at 20 and preserves legacy lists',()=>{
+ let list=fixture(19).symbols,message='';
+ const add=new Function('getWatchSymbols','persistWatchlist','toast',section(source,'function addWatchSymbol(','function removeWatchSymbol(')+'return addWatchSymbol')(()=>list,next=>{list=next;return true},m=>message=m);
+ assert.equal(add('NEW'),true);
+ assert.equal(add('EXTRA'),false);
+ assert.match(message,/20 symbols/);
+ assert.equal(list.length,20);
+ const clean=new Function(section(source,'function cleanSymbols(','function tradeSymbols(')+'return cleanSymbols')();
+ list=clean(fixture(25).symbols);
+ assert.equal(add('EXTRA'),false);
+ assert.deepEqual(list,fixture(25).symbols);
+});
+test('quiet stocks qualify after 12 seconds and catch up at 30 without exceeding remaining slots',()=>{
+ const {symbols,quotes,last}=fixture(20);
+ const next=(dt,budget)=>plan.liveQuotePlan(symbols,quotes,last,origin+dt,day,true,budget);
+ assert.equal(next(11999,30).length,0);
+ assert.equal(next(12000,30).length,2);
+ assert.equal(next(30000,7).length,7);
+ assert.equal(next(30000,0).length,0);
+});

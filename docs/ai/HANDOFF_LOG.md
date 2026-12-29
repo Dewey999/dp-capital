@@ -626,3 +626,12 @@ Baseline 77844ff. Removed visible provider and Last reported prefixes from the s
 
 ### 2026-12-29 — Header recovery candidate
 Baseline and rollback 1e2bc0c. Unified valuation rendering, removed header countdowns and reduced background polling during recovery. Passed 281 Node tests, simulated Chromium recovery for three symbols, engine and release checks. Live provider cause unconfirmed. Owner approved release. Verify Pages delivery after push.
+
+### 2026-12-29 — Watchlist candidate
+Baseline ab700a9. Limit additions to 20 and accelerate quiet quote checks. 283 unit tests and release check passed. Five-minute silent replay with a 30-symbol rolling budget saw median gaps of 60 seconds at 25 and 45 seconds at 20. Pending owner approval and deployment.
+
+### 2026-12-29 — Faster fallback candidate
+Baseline ab700a9. Shared estimated ceiling 55 per rolling minute with background thresholds 40 and 20. Five-minute 20-symbol replay median fell from 45s to 30s. All 284 unit tests and release check passed. Mock Chromium rapid switching assertion failed twice under concurrent test load and passed alone with four expected calls. Pending release approval and real traffic verification.
+
+### 2026-12-29 — Approved watchlist release
+Owner selected 44 normal, 24 recovery and 57 total estimated units per page per rolling minute, plus 20-symbol addition cap. Rollback ab700a9. 284 unit tests, standalone mocked Chromium smoke, engine and release checks passed. Five-minute 20-symbol fallback replay improved median gap from 45 to 30 seconds and maximum from 60 to 42. Verify Pages assets. Actual Finnhub use unmeasured.

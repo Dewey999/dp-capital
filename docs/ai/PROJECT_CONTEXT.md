@@ -298,3 +298,9 @@ The selected stock header displays only the quote time beside the price change. 
 
 ### 2026-12-29 — Stock details recovery candidate
 Use the cached valuation status for both price and detail updates. During short retries retain valid partial values and show loading for missing fields. After a failed or partial detail response reduce the background polling ceiling from 30 to 12 for 65 seconds. Streaming stays active.
+
+### 2026-12-29 — Watchlist candidate
+New additions stop at 20. Preserve legacy lists up to 25. Quiet symbols qualify after at most 12 seconds and receive catch-up priority after 30 seconds, subject to remaining budget.
+
+### 2026-12-29 — Shared Finnhub budget release
+Per page, reserve estimated costs in a rolling minute before dispatch, including verification and three units per valuation. Stop background polling at 44 total units or 24 during recovery. Interactive searches stop at 53 and selected requests at 57. Other tabs and external traffic remain unmeasured.

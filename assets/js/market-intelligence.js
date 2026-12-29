@@ -239,8 +239,8 @@ async function retrieveMarket(target,signal){
    // An old trade timestamp does not mean a closed-market REST check is old.
    if(typeof dpClosedQuoteChecked==='function'&&dpClosedQuoteChecked(quotes[t],sent))return;
    if(q?.previousClose&&sent>=finnPollAt.get(t)&&sent-finnPollAt.get(t)<180000&&!v105Regular(sent))return;
-   if(sent<quoteRetryAt||v106PollSpend.length>=42){
-    const ready=Math.max(quoteRetryAt,v106PollSpend.length>=42?Math.min(...v106PollSpend)+60000:sent);
+   if(sent<quoteRetryAt||v106PollSpend.length>=57){
+    const ready=Math.max(quoteRetryAt,v106PollSpend.length>=57?Math.min(...v106PollSpend)+60000:sent);
     return Math.max(1,ready-sent);
    }
    v106PollSpend.push(sent); // A selected symbol consumes the same budget as a watchlist symbol.
@@ -670,8 +670,14 @@ $('dpFinnTest').onclick=async()=>{const uid=activeUid,gen=dpCredentialGeneration
  // For saved-account cold starts, isolate the mandatory SPY verification
  // from slower sibling tickers.
  const isolated=dpVaultUsing('finnhub')&&!v105FinnEnabled;
+ // Reserve before parallel verification so pending and failed checks count.
+ const sent=Date.now();
+ v106PollSpend=v106PollSpend.filter(at=>sent-at<60000);
+ if((quoteRetryAt&&sent<quoteRetryAt)||v106PollSpend.length>=57)throw Error('Finnhub busy. Try again shortly.');
+ symbols.splice(Math.min(symbols.length,Math.max(1,44-v106PollSpend.length)));
+ v106PollSpend.push(...Array(symbols.length).fill(sent));
  if(isolated)batches.push(symbols.slice(0,1));
- for(let i=isolated?1:0;i<symbols.length;i+=12)batches.push(symbols.slice(i,i+12));const sent=Date.now(),[first,...rest]=batches.map(batch=>dpMarket('finn-quotes',{symbols:batch}));
+ for(let i=isolated?1:0;i<symbols.length;i+=12)batches.push(symbols.slice(i,i+12));const [first,...rest]=batches.map(batch=>dpMarket('finn-quotes',{symbols:batch}));
  // Saved credentials stay server-side. Start the existing authenticated relay
  // concurrently with REST, without enabling quotes until the REST test passes.
  if(dpVaultUsing('finnhub')&&!v105FinnEnabled){finnVerifying=true;dpStreamTick();}
@@ -682,7 +688,7 @@ for(const r of rest)r.catch(()=>{});const d=await first;if(uid!==activeUid||gen!
  // Only a newly advanced timestamp is owned by this pending startup sibling.
  const pending=new Set(batches.slice(1).flat()),claim={},relevant=new Set([...pending,...dpPollingSymbols()]);
  for(const t of dpFinnStartupClaims.keys())if(!relevant.has(t))dpFinnStartupClaims.delete(t);
- for(const t of symbols){const previous=finnPollAt.get(t);if(!finnPollAt.has(t)||previous<sent){finnPollAt.set(t,sent);if(pending.has(t))dpFinnStartupClaims.set(t,claim);else dpFinnStartupClaims.delete(t);}else dpFinnStartupClaims.delete(t);v106PollSpend.push(sent);}
+ for(const t of symbols){const previous=finnPollAt.get(t);if(!finnPollAt.has(t)||previous<sent){finnPollAt.set(t,sent);if(pending.has(t))dpFinnStartupClaims.set(t,claim);else dpFinnStartupClaims.delete(t);}else dpFinnStartupClaims.delete(t);}
  const settle=(batch,failed)=>{for(const t of batch)if(dpFinnStartupClaims.get(t)===claim){dpFinnStartupClaims.delete(t);if(failed&&finnPollAt.get(t)===sent)finnPollAt.delete(t);}};
  dpPublishQuotes(d.quotes);dpWatchCacheSave();rest.forEach((r,i)=>r.then(x=>{if(uid!==activeUid||gen!==dpCredentialGeneration||!v105FinnEnabled)return;settle(batches[i+1],false);if(x.rateLimited)quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);dpPublishQuotes(x.quotes);dpWatchCacheSave();},()=>{if(uid!==activeUid||gen!==dpCredentialGeneration||!v105FinnEnabled)return;settle(batches[i+1],true);}));finnState('limited','Finnhub REST verified; connecting stream');syncWatchlistStream();saveDevice('Finn');
  // A selection made while credentials were being verified may still be

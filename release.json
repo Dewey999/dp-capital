@@ -1,7 +1,7 @@
 {
-  "version": "20261229.175113.742",
+  "version": "20261229.180813.583",
   "notes": [
-    "Keep stock details steady during retries and reduce background polling during recovery."
+    "Speed up fallback quotes with a shared 57-unit rolling budget and limit new watchlist additions to 20 symbols."
   ],
-  "fingerprint": "cfd6ecc35707bbbfea4500833be60f77d75b66bee87a33033dd7c51076964d22"
+  "fingerprint": "58988b0c3dedf8b19cc051dad3137389441900154e31239138128c4d67ec2f54"
 }

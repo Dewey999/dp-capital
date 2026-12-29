@@ -149,17 +149,18 @@ test('selected earnings retry without a workspace refresh and cancel on switch',
 });
 test('rolling Finnhub budget reserves selected capacity and expires costs in order',()=>{
  const journal=fs.readFileSync('assets/js/journal.js','utf8');
- const make=new Function('v106PollSpend','quoteRetryAt',journal.slice(journal.indexOf('let dpFinnForeground='),journal.indexOf('async function dpMarket('))+'return dpFinnReserve');
- const reserve=make(Array(30).fill(1000),0);
+ const make=new Function('v106PollSpend','quoteRetryAt',journal.slice(journal.indexOf('let dpFinnConservativeUntil='),journal.indexOf('async function dpMarket('))+'return dpFinnReserve');
+ const reserve=make(Array(44).fill(1000),0);
  assert.equal(reserve('finn-crypto',false,2000),59000);
  assert.equal(reserve('finn-earnings',false,2000),59000);
+ for(let i=0;i<3;i++){
+  assert.equal(reserve('finn-earnings',true,2000),0);
+  assert.equal(reserve('finn-valuation',true,2000),0);
+ }
+ assert.equal(reserve('finn-search',false,2000),59000);
  assert.equal(reserve('finn-earnings',true,2000),0);
- for(let i=0;i<35;i++)assert.equal(reserve('finn-valuation',true,2000),0);
- for(let i=0;i<21;i++)assert.equal(reserve('finn-valuation',true,2000),0);
- assert.equal(reserve('finn-valuation',true,2000),59000);
- assert.equal(reserve('finn-search',true,2000),59000);
- assert.equal(reserve('finn-search',false,2000),0);
- assert.equal(reserve('finn-valuation',true,61000),0);
+ assert.equal(reserve('finn-earnings',true,2000),59000);
+ assert.equal(reserve('finn-earnings',true,61000),0);
  assert.equal(make([],5000)('finn-earnings',true,3000),2000);
 });
 test('autocomplete resumes after local cooldown and cancels superseded input',async()=>{
@@ -188,26 +189,26 @@ test('funds skip upcoming and calendar requests; ordinary stocks still load',asy
 });
 test('partial valuation feedback temporarily reserves all three provider calls',()=>{
  const journal=fs.readFileSync('assets/js/journal.js','utf8');
- const run=new Function('v106PollSpend','quoteRetryAt','Date',journal.slice(journal.indexOf('let dpFinnForeground='),journal.indexOf('async function dpMarket('))+
+ const run=new Function('v106PollSpend','quoteRetryAt','Date',journal.slice(journal.indexOf('let dpFinnConservativeUntil='),journal.indexOf('async function dpMarket('))+
  'dpFinnFeedback("finn-valuation",true);return dpFinnReserve');
- const reserve=run(Array(39).fill(1000),0,{now:()=>1000});
+ const reserve=run(Array(45).fill(1000),0,{now:()=>1000});
  for(let i=0;i<4;i++)assert.equal(reserve('finn-valuation',true,1000),0);
  assert.equal(reserve('finn-valuation',true,1000),60000);
  assert.equal(reserve('finn-valuation',true,61000),0);
 });
-test('a healthy cached relay can serve a watchlist and six searches while quote capacity stays bounded',()=>{
+test('metadata, searches and quotes share 57 slots even when the relay may cache',()=>{
  const journal=fs.readFileSync('assets/js/journal.js','utf8');
- const quotes=Array(22).fill(1000);
- const run=new Function('v106PollSpend','quoteRetryAt',journal.slice(journal.indexOf('let dpFinnForeground='),journal.indexOf('async function dpMarket('))+
- 'return {reserve:dpFinnReserve,quote:at=>v106PollSpend.push(at),used:()=>v106PollSpend.length}');
- const h=run(quotes,0);
- for(let i=0;i<24;i++){
-  const now=1000+i*1200;
-  if(i>=18){assert.equal(h.reserve('finn-search',false,now),0);h.quote(now)}
-  assert.equal(h.reserve('finn-earnings',true,now),0);
-  assert.equal(h.reserve('finn-valuation',true,now),0);
-  assert.ok(h.used()<=42);
- }
+ const run=new Function('v106PollSpend','quoteRetryAt',journal.slice(journal.indexOf('let dpFinnConservativeUntil='),journal.indexOf('async function dpMarket('))+
+ 'return {reserve:dpFinnReserve,used:()=>v106PollSpend.length}');
+ const h=run(Array(44).fill(1000),0);
+ for(let i=0;i<9;i++)assert.equal(h.reserve('finn-search',false,2000),0);
+ assert.equal(h.reserve('finn-search',false,2000),59000);
+ assert.equal(h.reserve('finn-earnings',true,3000),0);
+ assert.equal(h.reserve('finn-valuation',true,3000),0);
+ assert.equal(h.used(),57);
+ assert.equal(h.reserve('finn-valuation',true,3001),57999);
+ assert.equal(h.reserve('finn-valuation',true,61000),0);
+ assert.equal(h.used(),16);
 });
 test('server search budget retries only the active query and clears the retry status',async()=>{
  const make=new Function('env',`
@@ -231,9 +232,9 @@ test('server search budget retries only the active query and clears the retry st
 });
 test('full polling pool still allows reserved selected requests after provider failure',()=>{
  const journal=fs.readFileSync('assets/js/journal.js','utf8');
- const make=new Function('v106PollSpend','quoteRetryAt','Date',journal.slice(journal.indexOf('let dpFinnForeground='),journal.indexOf('async function dpMarket('))+
+ const make=new Function('v106PollSpend','quoteRetryAt','Date',journal.slice(journal.indexOf('let dpFinnConservativeUntil='),journal.indexOf('async function dpMarket('))+
  'dpFinnFeedback("finn-valuation",true);return dpFinnReserve');
- const reserve=make(Array(42).fill(1000),2000,{now:()=>1000});
+ const reserve=make(Array(45).fill(1000),2000,{now:()=>1000});
  assert.equal(reserve('finn-valuation',true,1000),1000);
  for(let i=0;i<3;i++){
   assert.equal(reserve('finn-valuation',true,2000),0);

@@ -1783,6 +1783,7 @@ function cleanSymbols(list) {
     s = String(s).trim().toUpperCase().replace(/^.*:/, "");
     if (/^[A-Z0-9.\-]{1,16}$/.test(s) && !out.includes(s)) out.push(s);
   });
+  // Preserve legacy lists during load, removal and reordering. New additions stop at 20.
   return out.slice(0, 25);
 }
 
@@ -1845,7 +1846,7 @@ function persistWatchlist(list, refresh=true){
  dataRef.child('watchlist').set(next.length?next:{empty:true}).catch(err=>{setStatus('Error saving');toast('Watchlist could not be saved.');console.error(err);});
  renderWatchlist(); syncWatchlistStream(); if(refresh)refreshQuotes(true); return true;
 }
-function addWatchSymbol(sym){const list=getWatchSymbols();if(list.includes(sym))return false;if(list.length>=25){toast('Watchlist limit: 25 symbols.');return false;}return persistWatchlist([...list,sym]);}
+function addWatchSymbol(sym){const list=getWatchSymbols();if(list.includes(sym))return false;if(list.length>=20){toast('Watchlist limit: 20 symbols. Remove stocks until fewer than 20 remain to add another.');return false;}return persistWatchlist([...list,sym]);}
 function removeWatchSymbol(sym){persistWatchlist(getWatchSymbols().filter(s=>s!==sym));}
 async function resetWatchlist(){if(await dpDialog('Replace your watchlist with tickers from your trades?')){persistWatchlist(tradeSymbols());search.oninput();}}
 function moveWatchSymbol(sym,target,after=false){const list=getWatchSymbols();if(sym===target||!list.includes(sym)||!list.includes(target))return;const next=list.filter(s=>s!==sym);next.splice(next.indexOf(target)+(after?1:0),0,sym);persistWatchlist(next,false);}
@@ -1886,42 +1887,22 @@ function dpProviderToken(user){
 }
 async function dpApi(path,options={},admit=null){const u=auth.currentUser;if(!authorized||!u||u.uid!==activeUid)throw Error('Sign in to your account first.');const token=await dpProviderToken(u);if(!authorized||auth.currentUser?.uid!==u.uid||activeUid!==u.uid)throw Error('Account changed.');if(admit&&!admit())throw Error('Account or credentials changed.');const body=typeof options.body==='string'?JSON.parse(options.body):null;const saved=body?.useSavedCredentials===true;if(saved&&!dpVaultUsing(dpVaultProvider(path)))throw Error('Saved connection unavailable for this account.');const vaultRoute=['vault-status','vault-save','vault-forget'].includes(path);if(vaultRoute&&path!=='vault-status'&&!dpVaultEligible())throw Error('Account storage unavailable.');const endpoint=(path==='grok-connect'||saved||(dpVaultPreview&&vaultRoute))?dpVaultApi:dpProductionApi;return fetch(endpoint+'/'+path,{...options,cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});}
 // Keep capacity for interactive requests. A local delay is not a provider failure.
-// Keep the 42-symbol REST ceiling intact. Search and foreground metadata
-// share twelve extra slots. Cached relay lookups are tracked separately.
-let dpFinnForeground=[],dpFinnConservativeUntil=0,dpFinnSnapshots=[];
-// The authenticated valuation relay has its own scoped 30-minute cache and
-// provider budget. Charge one relay lookup for a selected snapshot, and
-// restore worst-case accounting after a partial response or provider failure.
+// Share one rolling estimate across quote symbols and metadata in this page.
+// Reserve 13 of 57 for user actions, including uncached selected details.
+let dpFinnConservativeUntil=0;
 function dpFinnFeedback(path,failed){
  if(failed&&['finn-valuation','finn-earnings'].includes(path))dpFinnConservativeUntil=Date.now()+60000;
 }
 function dpFinnReserve(path,selected,now){
- dpFinnForeground=dpFinnForeground.filter(at=>at<=now&&now-at<60000);
- v106PollSpend=v106PollSpend.filter(at=>at<=now&&now-at<60000);
- // Selected lookups can hit the server cache even when the polling
- // allocation is exhausted. Bound probes independently, never prefetch,
- // and fall back to full accounting on any incomplete provider response.
- dpFinnSnapshots=dpFinnSnapshots.filter(at=>at<=now&&now-at<60000);
- if(selected&&now>=dpFinnConservativeUntil&&now>=quoteRetryAt&&
-    (path==='finn-valuation'||path==='finn-earnings')&&dpFinnSnapshots.length<36){
-  dpFinnSnapshots.push(now);
-  return 0;
- }
- const cost=path==='finn-valuation'&&(!selected||now<dpFinnConservativeUntil)?3:1;
- // A resolved symbol search only supplies an optional display label.
- const limit=path==='finn-search'?(selected?30:41):selected?39:30;
- const interactive=limit>30;
- const extra=interactive?Math.min(cost,12-dpFinnForeground.length):0;
- // Polling can already exceed the shared admission threshold. A fully
- // reserved foreground request adds nothing to that pool.
- const excess=cost===extra?0:v106PollSpend.length+cost-extra-limit;
+ v106PollSpend=v106PollSpend.filter(at=>now-at<60000);
+ // Cache hits are not known before dispatch. Reserve the full valuation cost.
+ const cost=path==='finn-valuation'?3:1;
+ const limit=path==='finn-search'?(selected?44:53):selected?57:44;
+ const excess=v106PollSpend.length+cost-limit;
  const ready=excess>0?[...v106PollSpend].sort((a,b)=>a-b)[excess-1]+60000:now;
- const needed=Math.min(cost-extra,excess);
- const freed=interactive&&needed>0&&needed<=dpFinnForeground.length?dpFinnForeground[needed-1]+60000:Infinity;
- const delay=Math.max(Math.min(ready,freed),quoteRetryAt)-now;
+ const delay=Math.max(ready,quoteRetryAt)-now;
  if(delay>0)return delay;
- dpFinnForeground.push(...Array(extra).fill(now));
- v106PollSpend.push(...Array(cost-extra).fill(now));
+ v106PollSpend.push(...Array(cost).fill(now));
  return 0;
 }
 async function dpMarket(path,data,signal){const generation=dpCredentialGeneration,alpacaGeneration=dpAlpacaGeneration,isFinn=path.startsWith('finn-'),uid=activeUid;const current=()=>authorized&&auth.currentUser?.uid===uid&&uid===activeUid&&generation===dpCredentialGeneration&&(isFinn||alpacaGeneration===dpAlpacaGeneration);
@@ -2162,7 +2143,7 @@ function finnClearTradeBatch(){
 }
 
 function finnClose(retry=false){finnRelayReady=false;finnClearTradeBatch();if(finnSocket){const w=finnSocket;finnSocket=null;w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch{}}finnSubs.clear();finnLastTrade.clear();finnSubscribedAt.clear();finnRepairAt.clear();finnLastEvent=0;finnSocketOpenedAt=0;if(retry){finnFailures=Math.min(5,finnFailures+1);finnRetry=Date.now()+Math.min(30000,1000*2**finnFailures)+Math.random()*500;}}
-function dpStopStreams(){stopWatchAlpaca();finnVerifying=false;++finnEpoch;finnClose();clearInterval(dpStreamTimer);dpStreamTimer=null;clearTimeout(dpMarketQuoteTimer);dpMarketQuoteTimer=null;dpMarketQuoteLastAt=0;dpMarketQuoteSymbols.clear();finnCryptoSymbol={};finnCryptoFlight={};finnCryptoAt={};finnBtcBaseline={};finnBtcBaselineAt={};finnPollAt.clear();dpFinnStartupClaims.clear();finnRetry=0;finnFailures=0;finnLastREST=0;v106PollSpend=[];dpFinnForeground=[];dpFinnConservativeUntil=0;dpFinnSnapshots=[];v106SevereSince=0;finnState('off','Finnhub disconnected');}
+function dpStopStreams(){stopWatchAlpaca();finnVerifying=false;++finnEpoch;finnClose();clearInterval(dpStreamTimer);dpStreamTimer=null;clearTimeout(dpMarketQuoteTimer);dpMarketQuoteTimer=null;dpMarketQuoteLastAt=0;dpMarketQuoteSymbols.clear();finnCryptoSymbol={};finnCryptoFlight={};finnCryptoAt={};finnBtcBaseline={};finnBtcBaselineAt={};finnPollAt.clear();dpFinnStartupClaims.clear();finnRetry=0;finnFailures=0;finnLastREST=0;dpFinnConservativeUntil=0;v106SevereSince=0;finnState('off','Finnhub disconnected');}
 function dpInvalidateTrade(sym,time){const prev=quotes[sym];if(prev&&prev.updatedAt>time)return;dpInvalidTrades.set(sym,time);delete quotes[sym];dpWatchCacheRemove(sym);document.dispatchEvent(new CustomEvent('dpTradeInvalidated',{detail:sym}));renderWatchlist();}
 function finnPublishCrypto(pair,q){if(!q)return;const prev=quotes[pair];if(q.previousClose>0){finnBtcBaseline[pair]=q.previousClose;finnBtcBaselineAt[pair]=Date.now();}if(prev&&Date.parse(q.asOf)<prev.updatedAt){if(finnBtcBaseline[pair]>0)document.dispatchEvent(new CustomEvent('dpCryptoTrade',{detail:{pair,...prev,previousClose:finnBtcBaseline[pair]}}));return;}const pc=Date.now()-finnBtcBaselineAt[pair]<300000?finnBtcBaseline[pair]:null;quotes[pair]={...q,previousClose:pc,updatedAt:Date.parse(q.asOf)};document.dispatchEvent(new CustomEvent('dpCryptoTrade',{detail:{pair,...quotes[pair]}}));}
 async function finnCryptoPair(pair,manual=false){if(!authorized||!dpHasFinn()||document.hidden||document.getElementById('proApp').hidden||document.querySelector('#proApp [data-page=market]')?.hidden)return;if(finnCryptoFlight[pair])return finnCryptoFlight[pair];const now=Date.now(),q=quotes[pair],fresh=q&&now-q.updatedAt<15000;if(!manual&&now-(finnCryptoAt[pair]||0)<(fresh?120000:20000))return;const epoch=finnEpoch,uid=activeUid;finnCryptoAt[pair]=now;const p=(async()=>{try{const r=await dpMarket('finn-crypto',{snapshot:true,pair});if(epoch!==finnEpoch||uid!==activeUid)return;finnCryptoSymbol[pair]=r.symbol||'';if(r.quote){const live=quotes[pair];if(live&&live.source?.endsWith('trade')&&Date.now()-live.updatedAt<20000){if(r.quote.previousClose>0){finnBtcBaseline[pair]=r.quote.previousClose;finnBtcBaselineAt[pair]=Date.now();finnPublishCrypto(pair,{...live,previousClose:finnBtcBaseline[pair]});}}else finnPublishCrypto(pair,r.quote);}if(r.warning){document.getElementById('dpOverview').ariaDescription=r.warning;finnCryptoAt[pair]=Date.now()+240000;}}catch{}})();finnCryptoFlight[pair]=p;try{await p}finally{if(finnCryptoFlight[pair]===p)finnCryptoFlight[pair]=null;}}
@@ -2176,7 +2157,7 @@ let dpQuoteWarmupAt=-Infinity;
 function dpBackgroundCapacity(now,spent,conservativeUntil=0){
  // Leave room for selected details through the first minute-long retry.
  // Existing socket subscriptions and the provider-wide cooldown are unchanged.
- const remaining=(conservativeUntil&&now<conservativeUntil+5000?12:30)-spent;
+ const remaining=(conservativeUntil&&now<conservativeUntil+5000?24:44)-spent;
  const elapsed=now-dpQuoteWarmupAt;
  // Verification starts six symbols. Only admit six more per three-second
  // tick, including forced refreshes, until normal polling takes over.
@@ -2205,7 +2186,7 @@ async function refreshQuotes(force=false){
  const now=Date.now();if(now-lastQuoteSync<2000)return;
  v106PollSpend=v106PollSpend.filter(t=>now-t<60000);
  const batches=[],attempted=new Set(),day=dpQuoteDay(),regular=v105Regular(now);
- // Leave twelve calls for selection, search and cold stock details.
+ // Leave thirteen calls for selection, search and cold stock details.
  let remaining=dpBackgroundCapacity(now,v106PollSpend.length,dpFinnConservativeUntil);
  // Preallocate the shared rolling request budget before starting any parallel work.
  // The existing planner still enforces its twelve-symbol batch cap and per-symbol cooldowns.

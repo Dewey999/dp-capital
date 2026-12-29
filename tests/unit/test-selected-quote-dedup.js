@@ -111,8 +111,8 @@ test('selected requests respect provider rate limit responses, HTTP errors and t
   await s;const blocked=h.select();assert.equal(h.called.length,1);await blocked;await h.poll();
   assert.equal(h.called.length,1);assert.equal(h.budget(),1);assert.equal(h.backoff(),base+30000);
  }
- const h=harness();h.setBudget(41);const s=h.select();h.pending[0].resolve({quotes:{}});await s;const blocked=h.select();assert.equal(h.called.length,1);await blocked;await h.poll(true);
- assert.equal(h.budget(),42);assert.equal(h.called.length,1);
+ const h=harness();h.setBudget(56);const s=h.select();h.pending[0].resolve({quotes:{}});await s;const blocked=h.select();assert.equal(h.called.length,1);await blocked;await h.poll(true);
+ assert.equal(h.budget(),57);assert.equal(h.called.length,1);
 });
 
 
@@ -133,11 +133,11 @@ test('actual fallback dispatch and accepted selected quote release startup sibli
  h=harness();h.claim('WXYZ');const failed=h.select();h.pending[0].reject(Error('no valid response'));await failed;assert.equal(h.claimed('WXYZ'),true);
 });
 test('background polling yields to selected quote and returns exact delay at capacity',async()=>{
- const h=harness();h.setBudget(30);
+ const h=harness();h.setBudget(44);
  await h.poll(true);assert.equal(h.called.length,0);
  const selected=h.select();assert.equal(h.called.length,1);
  h.finish(h.pending[0]);await selected;assert.equal(h.getQuote().price,107);
- const full=harness();full.setBudget(42);
+ const full=harness();full.setBudget(57);
  assert.equal(await full.select(),60000);assert.equal(full.called.length,0);
 });
 

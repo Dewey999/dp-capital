@@ -56,7 +56,7 @@ function startup(at=Date.parse('2026-12-24T15:00Z')){
  const Date={now:()=>api.at},finnPollAt=api.lastPoll,dpFinnStartupClaims=new Map(),dpVaultUsing=()=>true,watchIsOn=()=>true,getWatchSymbols=()=>api.state.symbols,dpPollingSymbols=()=>api.state.symbols;
  const finnState=(state)=>api.events.push(state),dpMarket=(route,data)=>api.call(route,data),dpStreamTick=()=>{},dpPublishQuotes=()=>{},dpWatchCacheSave=()=>{},syncWatchlistStream=()=>{},saveDevice=()=>{},dpStopStreams=()=>{},val=()=>'',marketBusy=false,el={},$=()=>el;
  `+section(market,"$('dpFinnTest').onclick=", "$('dpAlpacaTest').onclick=")+`
- return {start:el.onclick,rotate(){dpCredentialGeneration++;finnPollAt.clear();dpFinnStartupClaims.clear();},changeUser(){activeUid='other';finnPollAt.clear();dpFinnStartupClaims.clear();},claims:()=>dpFinnStartupClaims.size,budget:()=>v106PollSpend.length};`)({lastPoll,at,events,state,call:(route,data)=>{calls.push({route,symbols:data.symbols});const d=defer();pending.push(d);return d.promise;}});
+ return {start:el.onclick,advance(ms){api.at+=ms},rotate(){dpCredentialGeneration++;finnPollAt.clear();dpFinnStartupClaims.clear();},changeUser(){activeUid='other';finnPollAt.clear();dpFinnStartupClaims.clear();},claims:()=>dpFinnStartupClaims.size,budget:()=>v106PollSpend.length};`)({lastPoll,at,events,state,call:(route,data)=>{calls.push({route,symbols:data.symbols});const d=defer();pending.push(d);return d.promise;}});
  const normal=()=>({quotes:{SPY:{price:100}}});
  return {...scopes,calls,events,lastPoll,pending,at,normal,setSymbols:s=>{state.symbols=s;}};
 }
@@ -93,6 +93,20 @@ test('current transport outcomes preserve shared token flight, typed errors and 
 });
 test('pending startup cleanup remains bounded; a still-relevant older genuine failure retains its retry ownership',async()=>{
  const fillers=Array.from({length:11},(_,i)=>'F'+i),h=startup(),a=h.start();h.pending[0].resolve(h.normal());await a;h.setSymbols(['SPY',...fillers,'NVDA']);const b=h.start();h.setSymbols(['SPY',...fillers,'QQQ','NVDA']);h.pending[2].resolve(h.normal());await b;assert.equal(h.claims(),2);h.pending[1].reject(Error('older still-relevant sibling failure'));await new Promise(r=>setImmediate(r));assert.equal(h.lastPoll.has('QQQ'),false);assert.equal(h.claims(),1);h.pending[3].resolve({quotes:{NVDA:{price:112}}});await new Promise(r=>setImmediate(r));assert.equal(h.claims(),0);
- const long=startup();for(let i=0;i<120;i++){long.setSymbols(['SPY',...fillers,'T'+i]);const p=long.start();long.pending[i*2].resolve(long.normal());await p;assert.ok(long.claims()<=12);}
+ const long=startup();for(let i=0;i<120;i++){long.advance(60000);long.setSymbols(['SPY',...fillers,'T'+i]);const p=long.start();long.pending[i*2].resolve(long.normal());await p;assert.ok(long.claims()<=12);}
  for(let i=0;i<120;i++)long.pending[i*2+1].reject(Error('synthetic pending sibling completed'));await new Promise(r=>setImmediate(r));assert.equal(long.claims(),0);assert.equal(long.lastPoll.has('T119'),false);
+});
+test('pending verification counts immediately and cannot cross the shared ceiling',async()=>{
+ const h=startup();
+ const tasks=Array.from({length:40},()=>h.start());
+ assert.equal(h.budget(),57);
+ assert.equal(h.calls.length,57);
+ for(const d of h.pending)d.resolve(h.normal());
+ await Promise.all(tasks);
+ assert.equal(h.budget(),57);
+ h.advance(60000);
+ const next=h.start();
+ assert.equal(h.budget(),2);
+ for(const d of h.pending.slice(57))d.resolve(h.normal());
+ await next;
 });
