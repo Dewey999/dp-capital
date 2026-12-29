@@ -1,6 +1,6 @@
 # DP Capital V5
 
-A single stock-history structural engine supplies Support & Resistance, indicators and expiration-adjusted structural Strike Levels. The 1/4/7/14/30-day presets and custom dates use the same selector. Closed exchange dates are unavailable. No separate forecasting model or benchmark request. Historical validation is computed only when Technical Indicators is expanded. Prices are advisory references, not listed strikes or calibrated probabilities.
+A single stock-history structural engine supplies Support & Resistance, indicators and expiration-adjusted structural Strike Levels. The 1/4/7/14/30-day presets and custom dates use the same selector. Closed exchange dates are unavailable. No separate forecasting model or benchmark request. Technical Indicators displays five summary cards and a conditional data-quality warning. Dashboard snapshots skip descriptive historical validation. Prices are advisory references, not listed strikes or calibrated probabilities.
 
 ## Verification
 

@@ -9,7 +9,10 @@ test('retired prospective panel has no active frontend asset or company-name hoo
  assert.equal(fs.existsSync(path.join(root,'assets/js/observation-panel.js')),false);
  assert.equal((html.match(/account-and-watchlist\.js\?v=google-login-1/g)||[]).length,2);
 });
-test('ordinary technical historical validation, strike levels and independent research remain present',()=>{
+test('compact indicators retain strike levels and independent research without requesting backtests',()=>{
  const html=read('index.html');
- for(const id of ['dpBacktestSummary','dpBacktest','dpStrikeLevels','arRun','dpPcCanvas'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.doesNotMatch(html,/dpBacktest|dpLocalMetrics|v121Intraday|dpAutoEvents|dpQuantMetrics/);
+ assert.equal((html.match(/class="dp-ti-cell"/g)||[]).length,5);
+ assert.match(read('assets/js/market-intelligence.js'),/includeBacktest:false/);
+ for(const id of ['dpQualityReasons','dpQualityQuick','dpStrikeLevels','arRun','dpPcCanvas'])assert.match(html,new RegExp('id="'+id+'"'));
 });
