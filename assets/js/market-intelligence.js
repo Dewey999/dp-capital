@@ -538,7 +538,7 @@ function dpPaintHeaderQuote(headerTarget){
  priceEl.classList.toggle('v904-price-unavailable',!validPrice);
  txt('dpStockPrice',!headerTarget?'':validPrice?money(q.price):'Price unavailable');
  dpSetUI(priceEl,'ariaDescription',validPrice?quoteText(q):'Price unavailable');
- txt('v104StockAge',validPrice?(Date.now()-Date.parse(q.asOf)>120000?'Last reported · ':(q.source?.startsWith('Alpaca')?q.source.split(' · ')[0]:'Finnhub')+' · ')+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'):'');
+ txt('v104StockAge',validPrice?dpStockTime.format(new Date(q.asOf)):'');
  dpAnimateQuote(priceEl,headerTarget,validPrice?q.price:NaN,Date.parse(q?.asOf),Date.now()-Date.parse(q?.asOf)<60000);
  const ch=validPrice&&q.previousClose>0?(q.price/q.previousClose-1):NaN;
  txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');

@@ -292,3 +292,6 @@ The selected header and valuation displays follow the same accepted watchPrice t
 
 ### 2026-12-29 Cold connection pacing
 Verify up to six quote symbols initially, including SPY. Keep all live subscriptions and fill missing quotes with the existing scheduler in groups of up to six per three-second interval during the first 15 seconds. Wake selected earnings and valuation on successful verification even when history is busy. Respect provider cooldowns.
+
+### 2026-12-29 — Selected stock quote time
+The selected stock header displays only the quote time beside the price change. The accessible price description retains source and age details.

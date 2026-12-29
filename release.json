@@ -1,7 +1,7 @@
 {
-  "version": "20261229.173434.080",
+  "version": "20261229.174406.171",
   "notes": [
-    "Prioritize earnings, market cap and P/E while the watchlist connects."
+    "The stock header shows only the quote time to keep the layout steady when providers switch."
   ],
-  "fingerprint": "436105e9a12e17680360549bd361a8114a69416b7b27bbbf7d37a840c42e46bb"
+  "fingerprint": "79d5ee2d37eb1efc0b42a3ce8e718f5c57306d41fe75a8d1e6e26d19c46c23ae"
 }
