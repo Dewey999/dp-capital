@@ -1,7 +1,7 @@
 {
-  "version": "20261229.060506.447",
+  "version": "20261229.060921.017",
   "notes": [
-    "Reduced chart redraws and repeated stock header updates when displayed values stay the same."
+    "Reduced memory use for saved research labels and deferred loading older reports until needed."
   ],
-  "fingerprint": "923925ee0039cfee1e6756f5bbfa47c36de1c4e3d9ad2769c73ef43b1b18e6ae"
+  "fingerprint": "919cb4dcac10aca62ff14807452576e9295629cc1c003fb40df90264ba9c04a0"
 }

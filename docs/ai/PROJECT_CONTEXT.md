@@ -274,3 +274,6 @@ Removed unused selectors from earlier dashboard, chart and indicator layouts, in
 
 ## Phase 2 chart rendering
 Reuse fresh current-session 1D frames for unchanged chart inputs. Keep reference updates, loading and session checks running. A stationary crosshair within the same bar can skip repaint. Click, drag, price movement, expired quotes and appearance changes still invalidate. Stock header writes compare existing values. Run the optional chart-hotpath replay with probe=true to cover these interactions.
+
+## Phase 3 research cache
+The watchlist stores up to 50 report timestamps. Selected report bodies still belong to history. Pre-cloud local reports are parsed on first history response or save for the current owner. Owner changes discard both in-memory caches.

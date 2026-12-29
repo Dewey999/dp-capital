@@ -1346,14 +1346,38 @@ for(const [i,[id,mode]] of v122ResearchTabs.entries()){$(id).onclick=()=>v122Tab
  };
 let arReferenceReady=false;
 let arOwner=null,arKey='',arVerifiedKey='',arBusy=false,arGeneration=0,arReport=null,arRequest=null;
-let arCache=new Map(),arRenderedTicker=null,arHistoryRows=[],arHistoryRef=null,arHistoryListener=null,arHistoryEpoch=0,arHistorySelection=null,arHistoryReady=false,arHistoryBusy=false,arLegacy=new Map(),arHistoryTicker=null,arHistoryRenderKey=null;
-const arCacheKey=uid=>`dp-research-v21:${uid}`;window.dpSavedResearchInfo=t=>{const p=arOwner===activeUid&&authorized?arCache.get(t):null;return p?'Saved research · '+new Date(p.result.asOf).toLocaleString():'';};
+let arCache=new Map(),arRenderedTicker=null,arHistoryRows=[],arHistoryRef=null,arHistoryListener=null,arHistoryEpoch=0,arHistorySelection=null,arHistoryReady=false,arHistoryBusy=false,arLegacy=null,arHistoryTicker=null,arHistoryRenderKey=null;
+const arCacheKey=uid=>`dp-research-v21:${uid}`;
+window.dpSavedResearchInfo=t=>{
+ const time=arOwner===activeUid&&authorized?arCache.get(t):null;
+ return Number.isFinite(time)?'Saved research · '+new Date(time).toLocaleString():'';
+};
 const arHistoryKey=t=>t.replace(/\./g,'%2E');
 function arValidSaved(p,t){const r=p?.result?.report;return /^[A-Z][A-Z0-9.\-]{0,14}$/.test(t)&&p?.snapshot?.ticker===t&&r&&typeof r==='object'&&!Array.isArray(r)&&Number.isFinite(Date.parse(p.result.asOf))&&['levels','news','catalysts','sources'].every(k=>r[k]==null||(Array.isArray(r[k])&&r[k].every(x=>x&&typeof x==='object'&&!Array.isArray(x))))&&(!r.news||r.news.every(n=>n.headline==null||typeof n.headline==='string'));}
-function arRememberReport(t,p){arCache.delete(t);if(p)arCache.set(t,p);while(arCache.size>50)arCache.delete(arCache.keys().next().value);}
+// Watchlist labels need only the date. History owns the selected ticker's reports.
+function arRememberReport(t,p){
+ arCache.delete(t);
+ const time=Date.parse(p?.result?.asOf);
+ if(Number.isFinite(time))arCache.set(t,time);
+ while(arCache.size>50)arCache.delete(arCache.keys().next().value);
+}
 function arHistoryEntries(node,t){return Object.entries(node?.reports||{}).filter(([id,p])=>arValidSaved(p,t)).sort((a,b)=>Date.parse(b[1].result.asOf)-Date.parse(a[1].result.asOf)||b[0].localeCompare(a[0])).slice(0,20);}
-function arLoadCache(uid){arCache=new Map();arLegacy=new Map();if(!uid)return;try{const rows=JSON.parse(localStorage.getItem(arCacheKey(uid))||'[]');for(const p of Array.isArray(rows)?rows.slice(0,20):[]){const t=p?.snapshot?.ticker;if(typeof t==='string'&&arValidSaved(p,t)){arLegacy.set(t,p);}}}catch{}}
-function arForgetLegacy(t){if(!arLegacy.has(t))return;arLegacy.delete(t);try{localStorage.setItem(arCacheKey(arOwner),JSON.stringify([...arLegacy.values()]));}catch{}}
+function arResetCache(){arCache.clear();arLegacy=null;}
+// Parse pre-cloud reports once, only when a history read or save needs migration.
+function arLegacyReports(uid){
+ if(!uid||uid!==arOwner||!sameUser(uid))return null;
+ if(arLegacy)return arLegacy;
+ arLegacy=new Map();
+ try{
+  const rows=JSON.parse(localStorage.getItem(arCacheKey(uid))||'[]');
+  for(const p of Array.isArray(rows)?rows.slice(0,20):[]){
+   const t=p?.snapshot?.ticker;
+   if(typeof t==='string'&&arValidSaved(p,t))arLegacy.set(t,p);
+  }
+ }catch{}
+ return arLegacy;
+}
+function arForgetLegacy(t){if(!arLegacy?.has(t))return;arLegacy.delete(t);try{localStorage.setItem(arCacheKey(arOwner),JSON.stringify([...arLegacy.values()]));}catch{}}
 function arHistoryStop(){++arHistoryEpoch;if(arHistoryRef&&arHistoryListener)arHistoryRef.off('value',arHistoryListener);arHistoryRef=null;arHistoryListener=null;arHistoryTicker=null;arHistoryRenderKey=null;arHistoryRows=[];arHistoryReady=false;arHistoryBusy=false;arHistorySelection=null;txt('arHistoryStatus','');$('arHistory').hidden=true;}
 function dpSetUI(el,prop,value){if(el[prop]!==value)el[prop]=value;}
 function arUsesGrok(){return $('arProvider').value==='grok';}
@@ -1402,8 +1426,8 @@ function arHistoryUI(){
  $('arHistoryClear').disabled=busy||!arHistoryReady||!h?.ready||!rows.length;
 }
 function arHistoryApply(node,t){arHistoryRows=arHistoryEntries(node,t);const newest=arHistoryRows[0];arRememberReport(t,newest?.[1]);const selected=arHistoryRows.find(([id])=>id===arHistorySelection);arHistorySelection=selected?.[0]||null;const next=selected?.[1]||null;const renderKey=JSON.stringify([arHistorySelection,next]);const changed=renderKey!==arHistoryRenderKey;arHistoryRenderKey=renderKey;arReport=next;if(changed){$('arContent').replaceChildren();txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;if(arReport)arDraw();}if(changed)arRefresh();else arHistoryUI();if(changed){document.dispatchEvent(new CustomEvent('dpResearchSaved'));renderWatchlist();}}
-function arHistoryWatch(uid,t){if(t===arHistoryTicker)return;arHistoryStop();arHistoryTicker=t;if(!sameUser(uid)||!dataRef||!/^[A-Z][A-Z0-9.\-]{0,14}$/.test(t))return;const epoch=arHistoryEpoch,ref=dataRef.child('researchHistory').child(arHistoryKey(t));arHistoryRef=ref;const valid=()=>sameUser(uid)&&epoch===arHistoryEpoch;txt('arHistoryStatus','Loading saved research…');let migrating=false;arHistoryListener=snap=>{if(!valid())return;const node=snap.val();if(!node?.initialized&&arLegacy.has(t)&&!migrating){migrating=true;const p=arLegacy.get(t);ref.transaction(cur=>!valid()?undefined:cur?.initialized?cur:{initialized:true,reports:{legacy:p}},undefined,false).then(write=>{if(valid()){migrating=false;if(write.committed&&write.snapshot.val()?.initialized)arForgetLegacy(t);txt('arHistoryStatus','');}}).catch(()=>{if(valid()){migrating=false;txt('arHistoryStatus','Unable to sync older saved report.');}});return;}arHistoryReady=true;if(node?.initialized&&!migrating)arForgetLegacy(t);txt('arHistoryStatus','');arHistoryApply(node,t);};ref.on('value',arHistoryListener,()=>{if(valid()){arHistoryReady=false;txt('arHistoryStatus','Research history unavailable — check database access.');arHistoryUI();}});}
-async function arStore(uid,p){if(!sameUser(uid)||!dataRef)return false;const t=p.snapshot.ticker,ref=dataRef.child('researchHistory').child(arHistoryKey(t)),id='r'+Date.now()+'_'+Math.random().toString(36).slice(2),legacy=arLegacy.get(t);if(arHistoryTicker===t)arHistorySelection=id;try{const write=await ref.transaction(cur=>{if(!sameUser(uid))return undefined;const reports={...(cur?.reports||{})};if(!cur?.initialized&&legacy)reports.legacy=legacy;reports[id]=p;return {initialized:true,reports:Object.fromEntries(arHistoryEntries({reports},t))};},undefined,false);return write.committed===true;}catch{if(sameUser(uid)&&arHistoryTicker===t){txt('arHistoryStatus','Report generated but history could not be saved.');}return false;}}
+function arHistoryWatch(uid,t){if(t===arHistoryTicker)return;arHistoryStop();arHistoryTicker=t;if(!sameUser(uid)||!dataRef||!/^[A-Z][A-Z0-9.\-]{0,14}$/.test(t))return;const epoch=arHistoryEpoch,ref=dataRef.child('researchHistory').child(arHistoryKey(t));arHistoryRef=ref;const valid=()=>sameUser(uid)&&epoch===arHistoryEpoch;txt('arHistoryStatus','Loading saved research…');let migrating=false;arHistoryListener=snap=>{if(!valid())return;const node=snap.val(),legacy=arLegacyReports(uid);if(!node?.initialized&&legacy?.has(t)&&!migrating){migrating=true;const p=legacy.get(t);ref.transaction(cur=>!valid()?undefined:cur?.initialized?cur:{initialized:true,reports:{legacy:p}},undefined,false).then(write=>{if(valid()){migrating=false;if(write.committed&&write.snapshot.val()?.initialized)arForgetLegacy(t);txt('arHistoryStatus','');}}).catch(()=>{if(valid()){migrating=false;txt('arHistoryStatus','Unable to sync older saved report.');}});return;}arHistoryReady=true;if(node?.initialized&&!migrating)arForgetLegacy(t);txt('arHistoryStatus','');arHistoryApply(node,t);};ref.on('value',arHistoryListener,()=>{if(valid()){arHistoryReady=false;txt('arHistoryStatus','Research history unavailable — check database access.');arHistoryUI();}});}
+async function arStore(uid,p){if(!sameUser(uid)||!dataRef)return false;const t=p.snapshot.ticker,ref=dataRef.child('researchHistory').child(arHistoryKey(t)),id='r'+Date.now()+'_'+Math.random().toString(36).slice(2),legacy=arLegacyReports(uid)?.get(t);if(arHistoryTicker===t)arHistorySelection=id;try{const write=await ref.transaction(cur=>{if(!sameUser(uid))return undefined;const reports={...(cur?.reports||{})};if(!cur?.initialized&&legacy)reports.legacy=legacy;reports[id]=p;return {initialized:true,reports:Object.fromEntries(arHistoryEntries({reports},t))};},undefined,false);return write.committed===true;}catch{if(sameUser(uid)&&arHistoryTicker===t){txt('arHistoryStatus','Report generated but history could not be saved.');}return false;}}
 $('arHistoryClose').onclick=()=>{
  if(arBusy||grokBusy||arHistoryBusy)return;
  if(arUsesGrok())grokReset(false);
@@ -1755,7 +1779,7 @@ $('grokRun').onclick=async()=>{
   if(current()){grokBusy=false;grokRefresh(arContext());}
  }
 };
-function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){$('arProvider').value='claude';$('grokModel').value='grok-4.3';grokStopHistory();grokReset(true);arOwner=uid;arReferenceReady=false;$('v122Model').value=arLoadModel(uid);dpSetUI($('claudeModel'),'value',arModel());arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arLoadCache(uid);arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
+function arSyncOwner(){const uid=authorized?activeUid:null;if(uid!==arOwner){$('arProvider').value='claude';$('grokModel').value='grok-4.3';grokStopHistory();grokReset(true);arOwner=uid;arReferenceReady=false;$('v122Model').value=arLoadModel(uid);dpSetUI($('claudeModel'),'value',arModel());arVerifiedModel='';arModelCost();v122Tab('tech');arHistoryStop();arResetCache();arRenderedTicker=null;arChecking=false;++arCheckEpoch;arKey='';arVerifiedKey='';arBusy=false;arGeneration++;arReport=null;arRequest=null;$('paClaudeKey').value='';$('v105RememberClaude').checked=false;arKeyStatus();$('arPanel').hidden=true;$('arContent').replaceChildren();txt('arMessage','');txt('arStamp','');txt('arUsage','');$('arSummary').hidden=true;$('arRun').disabled=false;$('arRun').removeAttribute('aria-busy');}return uid;}
 window.dpResearchReset=arSyncOwner;
 function arKeyStatus(){const verified=!!arKey&&arVerifiedKey===arKey&&arVerifiedModel===arModel();const message=arChecking?'Checking Claude model access…':verified?'Connected · '+arModelName(arModel())+' verified.':arKey?'Key configured · connect to verify model access.':'Not configured.';txt('dpClaudeStatus',message);const top=$('dpClaudeTop');top.dataset.state=arChecking?'busy':verified?'on':arKey?'configured':'off';$('dpClaudeConnect').disabled=arChecking||dpVaultBusy||dpVaultMode==='checking';$('v122Model').disabled=arBusy;top.ariaDescription='Claude: '+message;top.setAttribute('aria-label',top.ariaDescription);}
 function arContext(){const ticker=val('paTarget').trim().toUpperCase(),{dte,expiration}=optionInputs();return {ticker,dte,expiration};}
