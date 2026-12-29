@@ -602,3 +602,6 @@ Baseline and rollback a5a010d. Removed obsolete CSS, unused history helper/cache
 
 ## Phase 2 candidate
 Baseline and rollback 1b216da. Chart frame reuse and stock header write guards only. All 265 unit tests, mock dashboard smoke, release and bundle checks passed. All 13 replay state hashes matched baseline. Chromium threadTicks medians of three synthetic 60-event batches, baseline to candidate in ms: horizontal pointer 177.7 to 91.4, diagonal 306.2 to 308.2, repeated unchanged timer callback at fixed time 298.4 to 232.3, forced visibilitychange 471.1 to 502.4. No general CPU claim. Local only, pending release approval and authenticated verification.
+
+## Phase 2 release and Phase 3 candidate
+PR 121 merged as f78f9bb. Verified all four changed Pages files against Phase 2. This is the Phase 3 baseline and rollback. Phase 3 defers legacy report parsing and stores only timestamps for watchlist labels. Chromium mock after GC, median of three runs with 20 synthetic 50k-character legacy reports: startup heap 3,125,844 to 2,146,884 bytes. Injecting 50 synthetic 50k-character reports into the watchlist cache grew heap by 2,534,572 vs 29,320 bytes. Results depend on saved data. 267 unit tests passed plus a separate first-save migration test, mock dashboard smoke and release checks. Local only pending approval. Live authenticated checks outstanding.
