@@ -1,7 +1,7 @@
 {
-  "version": "20261229.171342.338",
+  "version": "20261229.172249.010",
   "notes": [
-    "Watchlist prioritizes quiet stocks, reconnects sooner and shows aging quotes during trading."
+    "Prioritize the selected stock for live price updates and fallback checks during trading."
   ],
-  "fingerprint": "77e4f8082cfb4f04a2e307f9a6d284a9aacf30bcb6016eb2c7bd241d5bc83b5e"
+  "fingerprint": "f620da91c4193037b08a149ee222faaada67537c3978c0bc6f58ac9a6bd57612"
 }

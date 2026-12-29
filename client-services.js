@@ -61,9 +61,19 @@ Object.assign(root.DPV9,{seal,open});
  // suppress polling for two minutes while a symbol has no active trade feed.
  // Keep the existing rolling 30-symbol/minute budget; pace routine fallback
  // at two symbols per three-second tick, with the original startup/force cap.
- E.liveQuotePlan=function(symbols,quotes,lastPoll,now,day,regular,remaining,force=false,trades=null){
+ E.liveQuotePlan=function(symbols,quotes,lastPoll,now,day,regular,remaining,force=false,trades=null,focused=null){
   if(!regular||force)return E.quotePlan(symbols,quotes,lastPoll,now,day,regular,remaining,force);
   const unique=[...new Set(symbols)],missing=unique.filter(s=>!Number.isFinite(quotes[s]?.price));
+  // Spend at most one accelerated slot per tick. Keep the last ten
+  // background slots on the ordinary fair schedule, even across switches.
+  if(focused&&unique.includes(focused)&&remaining>10&&
+     now-(lastPoll.get(focused)??-Infinity)>=3000&&
+     now-(trades?.get(focused)??-Infinity)>=3000&&
+     now-(quotes[focused]?.updatedAt??-Infinity)>=3000){
+   const peers=unique.filter(s=>s!==focused);
+   const rest=E.liveQuotePlan(peers,quotes,lastPoll,now,day,regular,remaining-1,false,trades);
+   return [focused,...rest.slice(0,rest.length>2?11:1)];
+  }
   const initial=E.quotePlan(missing,quotes,lastPoll,now,day,regular,remaining);
   if(initial.length)return initial;
   const streamed=s=>{const t=trades?.get(s);return Number.isFinite(t)&&now-t>=-1000&&now-t<6000;};

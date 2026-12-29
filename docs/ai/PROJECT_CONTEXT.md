@@ -283,3 +283,6 @@ The selected stock header and financial overview use the displayed quote with Fi
 
 ### 2026-12-29 Watchlist recovery
 During regular hours, recheck silent subscriptions after nine seconds with newer Finnhub REST evidence and a 90-second cooldown. Reconnect after 60 seconds without socket messages. Quote age labels start at 15 seconds and do not imply a connection failure. Preserve the 30-symbol rolling background budget.
+
+### 2026-12-29 Selected stock priority
+Only the visible market page's resolved ticker accelerates quote events to a 24 ms target. During regular hours a silent selection may use one fallback slot per three-second tick with more than ten slots remaining. Normal scheduling handles the remaining slots. Repair after six seconds requires newer REST evidence. Other subscriptions retain nine seconds and all keep the 90-second repair cooldown.

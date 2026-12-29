@@ -53,7 +53,7 @@ function socketHarness(source){
  let dpStreamTimer=null,dpStreamFrame=null,dpStreamBatch={},finnSocket=null,finnSubs=new Set(),finnRetry=0,finnFailures=0,finnLastEvent=0,finnLastTrade=new Map(),finnSubscribedAt=new Map(),finnCryptoSymbol={},finnPollAt=new Map(),finnLastREST=0,finnSocketOpenedAt=0,v106PollSpend=[],v106SevereSince=0,finnEpoch=0;
  let finnCryptoFlight={},finnCryptoAt={},finnBtcBaseline={},finnBtcBaselineAt={};
  const auth={currentUser:{uid:'u'}},dpVaultUsing=()=>false,dpCredentials=()=>({finnhubKey:'synthetic'}),dpHasFinn=()=>true,dpPollingSymbols=()=>api.symbols,getWatchSymbols=()=>api.symbols,dpOverviewCryptoPairs=()=>[],dpQuoteDay=()=> '2026-12-16',v105Regular=()=>true;
- const document={hidden:false,getElementById:()=>({hidden:false}),querySelector:()=>({hidden:false}),dispatchEvent:api.event},CustomEvent=class{constructor(type,o){this.type=type;this.detail=o.detail}};
+ const document={hidden:false,getElementById:id=>({hidden:false,dataset:{resolved:id==="paTarget"?api.focus:null}}),querySelector:()=>({hidden:!!api.hidden}),dispatchEvent:api.event},CustomEvent=class{constructor(type,o){this.type=type;this.detail=o.detail}};
  const DPV9={watchHealth:()=>({fresh:0,recent:0,severe:false,mode:'stream',label:'Live'})};
  const renderWatchlist=api.paint,fmtPrice=p=>p.toFixed(2),dpPriceFlash=()=>{},finnState=()=>{},setLiveBadge=()=>{},finnCrypto=()=>{},finnPublishCrypto=()=>{},WebSocket=api.Socket,setTimeout=api.set,clearTimeout=api.clear,clearInterval=()=>{};
  `+section(source,'function dpSharedQuote(','// Finnhub owns')+section(source,'let finnRelayReady=false','function dpInvalidateTrade(')+section(source,'function dpStreamTick(){','function syncWatchlistStream()')+'return {tick:dpStreamTick,publish:dpPublishQuotes,close:finnClose,stop:dpStopStreams};')(api);
@@ -61,7 +61,7 @@ function socketHarness(source){
  runtime.tick();const ws=sockets[0];ws.readyState=1;ws.onopen();writes.length=0;
  function trade(p,t=now,s='T0'){ws.onmessage?.({data:JSON.stringify({type:'trade',data:[{s,p,t}]})});}
  function rest(p,t=now,pc=99,s='T0'){runtime.publish({[s]:{price:p,asOf:new Date(t).toISOString(),previousClose:pc,source:'Finnhub stock quote'}});}
- return {runtime,ws,trade,rest,advance,writes,notifications,quotes,rows,now:()=>now,symbols};
+ return {focus:(s,hidden=false)=>{api.focus=s;api.hidden=hidden},runtime,ws,trade,rest,advance,writes,notifications,quotes,rows,now:()=>now,symbols};
 }
 const source=read('assets/js/journal.js');
 test('actual socket-to-watchlist scheduling baseline versus candidate; chart notification remains coalesced',()=>{
@@ -144,6 +144,43 @@ test('rolling 30-symbol budget covers every silent stock even when one never tra
    seen.add(s);last.set(s,now);spent.push(now);
    if(s!=='T0')quotes[s].updatedAt=now;
   }
+  assert.ok(spent.length<=30);
+ }
+ assert.equal(seen.size,25);
+});
+test('selected trade expedites an already queued update and follows navigation',()=>{
+ const h=socketHarness(source);
+ h.focus('T1');h.trade(101);h.advance(5);h.trade(102,h.now(),'T1');h.advance(30);
+ assert.equal(h.notifications.length,1);
+ assert.equal(h.notifications[0].detail.T1.price,102);
+ assert.equal(h.notifications[0].detail.T0.price,101);
+ h.focus('T0',true);h.trade(103);h.advance(35);assert.equal(h.notifications.length,1);
+ h.focus('T0');h.trade(104);h.advance(30);assert.equal(h.notifications.length,2);
+});
+test('only the selected symbol repairs at six seconds with REST evidence',()=>{
+ const h=socketHarness(source);h.focus('T1');h.advance(6000);
+ for(const s of h.symbols)h.rest(101,h.now(),99,s);
+ h.runtime.tick();
+ assert.deepEqual(h.rows.filter(x=>x.type==='unsubscribe').map(x=>x.symbol),['T1']);
+});
+test('selected fallback respects trade freshness, switching, sessions and quota',()=>{
+ const {symbols,quotes,last}=fixture(5),trades=new Map();
+ const poll=(s,dt,budget=30,regular=true)=>Array.from(plan.liveQuotePlan(symbols,quotes,last,origin+dt,day,regular,budget,false,trades,s));
+ assert.deepEqual(poll('T4',2999),[]);
+ assert.deepEqual(poll('T4',3000),['T4']);
+ assert.deepEqual(poll('T2',3000),['T2']);
+ assert.deepEqual(poll('T2',3000,10),[]);
+ assert.deepEqual(poll('T2',3000,30,false),[]);
+ trades.set('T2',origin+2500);assert.deepEqual(poll('T2',3000),[]);
+ assert.deepEqual(poll('T4',6000,0),[]);
+});
+test('focus does not starve peers during a five minute outage',()=>{
+ const {symbols,quotes,last}=fixture(25),spent=[],seen=new Set();
+ for(let now=origin+3000;now<=origin+300000;now+=3000){
+  while(spent.length&&spent[0]<=now-60000)spent.shift();
+  const batch=plan.liveQuotePlan(symbols,quotes,last,now,day,true,30-spent.length,false,null,'T24');
+  assert.equal(new Set(batch).size,batch.length);
+  for(const s of batch){seen.add(s);last.set(s,now);spent.push(now);}
   assert.ok(spent.length<=30);
  }
  assert.equal(seen.size,25);

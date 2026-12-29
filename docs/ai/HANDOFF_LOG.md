@@ -611,3 +611,6 @@ Baseline and rollback ea0b156147ca336f79dbf6de05953c007253ccd4. Reprice market c
 
 ### 2026-12-29 Approved watchlist release
 Rollback 0acbb099977b905fe4cb93045934b2553e210258. Prioritize quiet symbols by poll interval then trade age, shorten evidenced repair and dead socket timeouts, show quote ages. Removed native valuation popups while retaining accessible descriptions. 269 Node tests passed. Mock Chromium confirmed the age label clears with a new quote. Smoke rerun passed after one transient quality message assertion. Owner approved Pages release after testing. Verify served assets after merge. Real feed latency remains unmeasured.
+
+### 2026-12-29 Selected priority release
+Owner approved publication after testing. Baseline and rollback 266feaccaf579b155fb4b9f9e8a5bf03a79e12e4. Prioritized selected stock event dispatch, fallback and subscription repair. 273 Node tests, mock Chromium smoke and focus navigation checks, and release integrity passed. Verify Pages assets after merge. Provider timing unmeasured.
