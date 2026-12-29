@@ -112,9 +112,6 @@ with sync_playwright() as pw:
  box=page.locator('#dpPcCanvas').bounding_box()
  assert page.locator('body [title]:not([title=""]),svg title,#dpMaButton').count()==0
  page.locator('#dpPcCanvas').hover(position={'x':84,'y':box['height']*.3})
- page.wait_for_timeout(120)
- assert all(page.locator('#dpPcHover'+part).is_hidden() for part in ['Time','Price','Readout','Volume'])
- page.locator('#dpPcCanvas').click(position={'x':84,'y':box['height']*.3})
  page.locator('#dpPcHoverPrice').wait_for(state='visible')
  page.locator('#dpPcHoverTime').wait_for(state='visible')
  assert page.locator('#dpPcReset').is_disabled()
@@ -128,19 +125,22 @@ with sync_playwright() as pw:
  assert readout.bounding_box()['y']+readout.bounding_box()['height']<=box['y']
  assert page.locator('#dpPcCanvas').bounding_box()==box
  first=page.locator('#dpPcHoverPrice').text_content()
- page.locator('#dpPcCanvas').click(position={'x':84,'y':box['height']*.5})
+ page.locator('#dpPcCanvas').hover(position={'x':84,'y':box['height']*.5})
  page.wait_for_function('(first)=>document.querySelector("#dpPcHoverPrice").textContent!==first',arg=first)
- page.locator('#dpPcCanvas').click(position={'x':84,'y':(box['height']-22)*.9})
+ page.locator('#dpPcCanvas').hover(position={'x':84,'y':(box['height']-22)*.9})
  page.locator('#dpPcHoverVolume').wait_for(state='visible')
  assert page.locator('#dpPcHoverVolume').text_content()=='Volume: 1,000'
  # Beyond the six mock bars, only the horizontal price guide should remain.
  for mode in ('Candles','Line'):
     page.locator('[data-pc-type]',has_text=mode).click()
+    page.locator("#dpPcCanvas").hover(position={"x":84,"y":box["height"]*.3})
+    page.locator("#dpPcHoverTime").wait_for(state="visible",timeout=2000)
+    assert page.locator("#dpPcHoverPrice").text_content()==first
     for horizontal,fraction in ((.75,.3),(.75,.5),(.99,.3),(.99,.5)):
-       page.locator('#dpPcCanvas').click(position={'x':box['width']*horizontal,'y':box['height']*fraction})
+       page.locator('#dpPcCanvas').hover(position={'x':box['width']*horizontal,'y':box['height']*fraction})
        page.wait_for_function('''first=>{
          const tag=document.querySelector('#dpPcHoverPrice');
-         return !tag.hidden && (tag.textContent===first.value)===first.same;
+         return document.querySelector("#dpPcHoverTime").hidden && !tag.hidden && (tag.textContent===first.value)===first.same;
        }''',arg={'value':first,'same':fraction==.3})
        assert readout.is_hidden() and page.locator('#dpPcHoverTime').is_hidden()
        assert page.locator('#dpPcHoverVolume').is_hidden()

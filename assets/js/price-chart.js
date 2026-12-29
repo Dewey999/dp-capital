@@ -424,11 +424,17 @@ $('dpPcExpand').onclick=()=>{if(host.classList.contains('dp-pc-expanded'))collap
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){collapse();paint();}});
 $('dpPcSR').onchange=paint;$('dpPcVolume').onchange=paint;$('dpPcReset').onclick=resetView;
 c.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag={x:e.clientX,offset};c.setPointerCapture(e.pointerId);});
-c.addEventListener('pointermove',e=>{if(!geometry||!drag)return;offset=Math.max(0,Math.min(Math.max(0,all().length-shown.length),drag.offset+Math.round((e.clientX-drag.x)/geometry.step)));hover=-1;hoverY=NaN;hideHover();paint();});
-c.addEventListener('click',e=>{if(!geometry)return;const rect=c.getBoundingClientRect(),x=(e.clientX-rect.left)*c.clientWidth/rect.width,yy=(e.clientY-rect.top)*c.clientHeight/rect.height;
+c.addEventListener('pointermove',e=>{if(!geometry)return;
+ if(!drag){
+  if(e.pointerType!=='touch')inspectChart(e);
+  return;
+ }
+ offset=Math.max(0,Math.min(Math.max(0,all().length-shown.length),drag.offset+Math.round((e.clientX-drag.x)/geometry.step)));hover=-1;hoverY=NaN;hideHover();paint();});
+c.addEventListener('click',inspectChart);
+function inspectChart(e){if(!geometry)return;const rect=c.getBoundingClientRect(),x=(e.clientX-rect.left)*c.clientWidth/rect.width,yy=(e.clientY-rect.top)*c.clientHeight/rect.height;
  const inside=x>=0&&x<=c.clientWidth&&yy>=0&&yy<=geometry.ph;
  hover=inside&&x<=geometry.pw?slotAt(x,geometry):-1;
- hoverY=inside?yy:NaN;paint();});
+ hoverY=inside?yy:NaN;paint();}
 for(const event of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(event,()=>{drag=null;});c.addEventListener('pointerleave',()=>{if(!drag){hover=-1;hoverY=NaN;hideHover();paint();}});
 c.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.deltaY>0?1.25:.8);},{passive:false});
 c.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();zoom(.8);}else if(e.key==='-'){e.preventDefault();zoom(1.25);}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();hoverY=NaN;hover=Math.max(0,Math.min(shown.length-1,(hover<0?shown.length-1:hover)+(e.key==='ArrowLeft'?-1:1)));paint();}});
