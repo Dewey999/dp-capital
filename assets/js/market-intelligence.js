@@ -296,7 +296,9 @@ async function retrieveMarket(target,signal){
  if(historyAudit?.ordinary==='passed'&&hist!==initial)dpRememberDaily(scope,hist,feed,received);
  dpVisibleDaily={scope,rows:hist.bars,at:received};
  bars=Array.isArray(hist.bars)?hist.bars:[];historyTicker=bars.length?t:'';dataLabel=bars.length?t+' · '+hist.historySource:'';marketContext={...marketContext,company:company||null,quote:dpSharedQuote(t)||marketContext.quote,historySource:hist.historySource,provenance:hist.provenance??null,fetchedAt:hist.fetchedAt,warnings:hist.warnings||[],historyAudit,shadowHistoryResponse};setAlpaca(bars.length?'on':'error',bars.length?'Historical research data loaded':'No validated historical data');}catch(e){if(!active())throw e;bars=[];historyTicker='';dataLabel='';marketContext.historyAudit=historyAudit;marketContext.warnings=['Historical research unavailable.'+(Number.isInteger(e?.httpStatus)?' HTTP '+e.httpStatus+'.':'')];setAlpaca('error','Historical research unavailable');}}else{bars=[];historyTicker='';dataLabel='';marketContext.warnings=['Connect Alpaca for historical research.'];}
- txt('paMarketStatus',marketContext.warnings.join(' · '));return marketContext;
+ const iexNotice='Consolidated history not available for this key; using IEX single-exchange history.';
+ txt('paMarketStatus',marketContext.warnings.filter(warning=>warning!==iexNotice).join(' · '));
+ return marketContext;
  }finally{marketBusy=false;$('paFetch').disabled=false;renderWorkspace();}
 }
 

@@ -256,3 +256,5 @@ Use prior validated half-hour sessions from the weekly response for moving avera
 
 ## 2026-12-29 hover removal and chart rollback
 Supersedes chart overlay entries above. Restore pre-overlay chart layout and remove EMA/SMA controls. Keep existing technical summary. Use accessible descriptions for additional context, and explicit chart selection for details.
+
+Market status omits the routine IEX history fallback notice across symbols. Data quality details retain feed limitations.

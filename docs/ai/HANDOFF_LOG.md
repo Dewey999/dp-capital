@@ -578,3 +578,6 @@ Based on 231c865. Aligned controls, filter boxes, date cells and agenda edges. C
 
 ### 2026-12-28 Market Calendar heading and agenda
 From ff569c1, matched bold month and year and removed agenda border and row hover. Chromium mock smoke passed in both themes. Checked all 12 months at 1024 and 390px. Owner approved release. Verify Pages after push.
+
+### 2026-12-29 — Market status
+From da89a03, hide only the IEX fallback notice above all symbols. Keep provider warnings in memory and feed limits in quality details. JS syntax, 12 mocked status cases and Chromium tests/smoke.py passed. Release pending owner approval.
