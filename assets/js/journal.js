@@ -2237,7 +2237,7 @@ function dpStreamTick(){const verified=dpHasFinn(),warming=finnVerifying&&dpVaul
  const gen=dpCredentialGeneration,uid=activeUid,epoch=finnEpoch,active=()=>authorized&&activeUid===uid&&auth.currentUser?.uid===uid&&gen===dpCredentialGeneration&&epoch===finnEpoch;
  const syms=dpPollingSymbols(),want=new Set([...syms,...(!document.getElementById('proApp').hidden&&!document.querySelector('#proApp [data-page=market]')?.hidden?dpOverviewCryptoPairs().map(pair=>finnCryptoSymbol[pair]).filter(Boolean):[])]),now=Date.now();
  if(!want.size){finnClose();return;}
- if(finnSocket&&((!finnRelayReady&&now-finnLastEvent>30000)||finnSocket.readyState>=2||(finnSocket.readyState===1&&now-finnLastEvent>180000)))finnClose(true);
+ if(finnSocket&&((!finnRelayReady&&now-finnLastEvent>30000)||finnSocket.readyState>=2||(finnSocket.readyState===1&&now-finnLastEvent>(v105Regular(now)?60000:180000))))finnClose(true);
  if(!finnSocket&&now>=finnRetry){try{const relay=dpVaultUsing('finnhub'),w=new WebSocket(relay?dpVaultRelay:'wss://ws.finnhub.io?token='+encodeURIComponent(dpCredentials().finnhubKey));finnSocket=w;finnRelayReady=false;finnLastEvent=now;w.onopen=async()=>{if(!active()||w!==finnSocket)return;finnLastEvent=Date.now();if(relay){try{const token=await dpProviderToken(auth.currentUser);if(!active()||w!==finnSocket||!dpVaultUsing('finnhub')||w.readyState!==1)return;w.send(JSON.stringify({type:'auth',token}));}catch{if(active()&&w===finnSocket)finnClose(true);}return;}finnRelayReady=true;finnSocketOpenedAt=finnLastEvent;dpStreamTick();};w.onmessage=e=>{if(!active()||w!==finnSocket)return;let d;try{d=JSON.parse(e.data)}catch{return;}finnLastEvent=Date.now();if(d.type==='error'){finnClose(true);return;}if(relay&&!finnRelayReady){if(d.type==='ready'){finnRelayReady=true;finnSocketOpenedAt=finnLastEvent;dpStreamTick();}return;}if(finnSocketOpenedAt&&finnLastEvent-finnSocketOpenedAt>=30000)finnFailures=0;if(d.type!=='trade'||!Array.isArray(d.data))return;for(const r of d.data){if(!r||!finnSubs.has(r.s)||!Number.isFinite(r.p)||r.p<=0||!Number.isFinite(r.t)||r.t>Date.now()+1000||Date.now()-r.t>120000)continue;if(r.t<(finnLastTrade.get(r.s)||0))continue;finnLastTrade.set(r.s,r.t);const pair=Object.keys(finnCryptoSymbol).find(p=>finnCryptoSymbol[p]===r.s),sym=pair||r.s;const q={price:r.p,asOf:new Date(r.t).toISOString(),source:pair?'Finnhub Coinbase '+pair+' · trade':'Finnhub stock trade',previousClose:null};const pending=pair?dpCryptoStreamBatch:dpStreamBatch,prev=pending[sym];if(!prev||Date.parse(q.asOf)>=Date.parse(prev.asOf))pending[sym]=q;}if(dpStreamFrame===null&&Object.keys(dpStreamBatch).length)dpStreamFrame=setTimeout(()=>{dpStreamFrame=null;const batch=dpStreamBatch;dpStreamBatch={};if(active()&&w===finnSocket)dpPublishQuotes(batch,true);},1);if(dpCryptoStreamFrame===null&&Object.keys(dpCryptoStreamBatch).length)dpCryptoStreamFrame=setTimeout(()=>{dpCryptoStreamFrame=null;const batch=dpCryptoStreamBatch;dpCryptoStreamBatch={};if(active()&&w===finnSocket)for(const [pair,q] of Object.entries(batch))finnPublishCrypto(pair,q);},80);};w.onerror=w.onclose=()=>{if(w===finnSocket&&active())finnClose(true);};}catch{finnClose(true);}}
  // The relay handshake may overlap verification, but subscriptions and live state remain gated by a verified REST quote.
  if(!verified)return;
@@ -2250,7 +2250,7 @@ function dpStreamTick(){const verified=dpHasFinn(),warming=finnVerifying&&dpVaul
     // Repair individual quiet subscriptions only if recent REST data actually
     // proves the stock traded; no repeated reconnects for inactive tickers.
     const since=finnSubscribedAt.get(sym)??now;
-    const repair=subscribed&&v105Regular(now)&&now-Math.max(since,last)>=15000&&
+    const repair=subscribed&&v105Regular(now)&&now-Math.max(since,last)>=9000&&
      now-(finnRepairAt.get(sym)??-Infinity)>=90000&&q?.source==='Finnhub stock quote'&&
      q.updatedAt>Math.max(since,last)&&now-q.updatedAt>=-1000&&now-q.updatedAt<15000;
     if(!subscribed||repair){
@@ -2329,7 +2329,7 @@ function createWatchRow(symbol) {
   ticker.textContent = symbol;
   ticker.before(dpLogo(symbol));
   row.querySelector('.watch-grip').setAttribute('aria-label','Reorder '+symbol+' with arrow keys');
-  return {row, price:row.querySelector('.q-price'), change:row.querySelector('.q-chg'), delta:row.querySelector('.q-sub')};
+  return {row, ticker, price:row.querySelector('.q-price'), change:row.querySelector('.q-chg'), delta:row.querySelector('.q-sub')};
 }
 
 function syncWatchRows(host, symbols, editing) {
@@ -2402,7 +2402,7 @@ function paintWatchlist() {
     syncWatchRows(host,symbols,editing);
     host._watchKey = key;
   }
-  const now = Date.now(), cachedQuotes=dpWatchCacheRead();
+  const now = Date.now(), cachedQuotes=dpWatchCacheRead(), regular=v105Regular(now);
   watchNeedsPrices = false;
   for (const symbol of symbols) {
     const nodes = watchRows.get(symbol);
@@ -2412,17 +2412,21 @@ function paintWatchlist() {
     if (!actual) watchNeedsPrices = true;
     const stale = !hasPrice || !!q.cached || !v105Fresh(q,now);
     const minutes = hasPrice ? Math.max(0,Math.floor((now-q.updatedAt)/60000)) : null;
+    const seconds=hasPrice?Math.max(0,Math.floor((now-q.updatedAt)/1000)):0;
+    const ageLabel=!hasPrice?'':q.cached?'Cached':!regular||seconds<15?'':minutes>=60?Math.floor(minutes/60)+'h old':minutes?minutes+'m old':Math.floor(seconds/5)*5+'s+';
     const saved = window.dpSavedResearchInfo?.(symbol) || '';
     const alpacaNote=watchSession?.notes.get(symbol)||'';
     // REST may fill in previous close on the existing quote object after a stream tick.
     if (nodes.alpacaNote===alpacaNote && nodes.quote === q && nodes.previousClose === q?.prevClose && nodes.flash === flash &&
-        nodes.stale === stale && nodes.minutes === minutes && nodes.saved === saved) continue;
+        nodes.stale === stale && nodes.minutes === minutes && nodes.ageText === ageLabel && nodes.saved === saved) continue;
     if(actual&&(nodes.quote!==q||nodes.previousClose!==q.prevClose))window.dpSyncOverviewRow?.(symbol);
     nodes.alpacaNote=alpacaNote;
     nodes.quote = q;
     nodes.previousClose = q?.prevClose;
     nodes.stale = stale;
     nodes.minutes = minutes;
+    if(nodes.ageText!==ageLabel)nodes.ticker.dataset.age=ageLabel;
+    nodes.ageText = ageLabel;
     nodes.saved = saved;
     nodes.flash = flash;
 
@@ -2436,7 +2440,7 @@ function paintWatchlist() {
       nodes.stampText=v106WatchStamp.format(q.updatedAt);
     }
     const title = (saved ? saved+' · ' : '')+(hasPrice ?
-      `${q.cached?'Cached last-reported price · ':''}${q.source} · ${nodes.stampText} · ${minutes} min old${q.prevClose?` · Prev $${q.prevClose.toFixed(2)}`:''}` : 'Waiting for quote')+(alpacaNote?' · '+alpacaNote:'');
+      `${q.cached?'Cached last-reported price · ':''}${q.source} · ${nodes.stampText} · ${minutes?minutes+" min old":ageLabel||"under 1 min old"}${q.prevClose?` · Prev $${q.prevClose.toFixed(2)}`:''}` : 'Waiting for quote')+(alpacaNote?' · '+alpacaNote:'');
     const priceText = hasPrice ? fmtPrice(q.price) : '--';
     const changeText = Number.isFinite(pct) ? (pct >= 0 ? '+' : '')+pct.toFixed(2)+'%' : '—';
     const deltaText = Number.isFinite(change) ? (change >= 0 ? '+' : '')+change.toFixed(2) : '';

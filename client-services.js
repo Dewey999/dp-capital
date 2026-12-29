@@ -59,7 +59,7 @@ Object.assign(root.DPV9,{seal,open});
  };
  // REST is a fallback, not proof of streaming. A recent REST quote must not
  // suppress polling for two minutes while a symbol has no active trade feed.
- // Keep the existing rolling 42-symbol/minute budget; pace routine fallback
+ // Keep the existing rolling 30-symbol/minute budget; pace routine fallback
  // at two symbols per three-second tick, with the original startup/force cap.
  E.liveQuotePlan=function(symbols,quotes,lastPoll,now,day,regular,remaining,force=false,trades=null){
   if(!regular||force)return E.quotePlan(symbols,quotes,lastPoll,now,day,regular,remaining,force);
@@ -71,9 +71,14 @@ Object.assign(root.DPV9,{seal,open});
   // Share fallback slots among quiet symbols. Leave headroom for baselines
   // and preserve the existing pacing for widespread stream outages.
   const quiet=unique.filter(s=>!streamed(s)).length;
-  const interval=Math.min(15000,Math.max(6000,3000*Math.ceil(quiet/2)));
+  const interval=Math.min(15000,Math.max(6000,3000*Math.floor(quiet/2)));
   const due=unique.filter(s=>!missing.includes(s)&&now-(lastPoll.get(s)||0)>=(streamed(s)?(baseline(s)?120000:30000):interval));
-  due.sort((a,b)=>(Number(baseline(a))-Number(baseline(b)))||(lastPoll.get(a)||0)-(lastPoll.get(b)||0));
+  // Check silent symbols first. Group poll times so older trades win within
+  // each interval, while a permanently idle stock still yields its turn.
+  const priority=s=>Math.floor((lastPoll.get(s)||0)/interval);
+  due.sort((a,b)=>Number(streamed(a))-Number(streamed(b))||
+   priority(a)-priority(b)||(quotes[a]?.updatedAt||0)-(quotes[b]?.updatedAt||0)||
+   Number(baseline(a))-Number(baseline(b))||(lastPoll.get(a)||0)-(lastPoll.get(b)||0));
   // Spend newly freed budget on overdue symbols before resuming paced polling.
   const overdue=due.filter(s=>!streamed(s)&&now-(lastPoll.get(s)||0)>=45000);
   const chosen=overdue.length?overdue:due;

@@ -608,3 +608,6 @@ PR 121 merged as f78f9bb. Verified all four changed Pages files against Phase 2.
 
 ### 2026-12-29 Quote valuation
 Baseline and rollback ea0b156147ca336f79dbf6de05953c007253ccd4. Reprice market cap and trailing P/E on selected quotes. No extra provider calls. Passed 265 Node tests, six Python valuation tests, release integrity and a targeted mocked Chromium quote replay. Production pending owner approval. Verify actual Finnhub EPS and share availability and units on authenticated quotes before release.
+
+### 2026-12-29 Approved watchlist release
+Rollback 0acbb099977b905fe4cb93045934b2553e210258. Prioritize quiet symbols by poll interval then trade age, shorten evidenced repair and dead socket timeouts, show quote ages. Removed native valuation popups while retaining accessible descriptions. 269 Node tests passed. Mock Chromium confirmed the age label clears with a new quote. Smoke rerun passed after one transient quality message assertion. Owner approved Pages release after testing. Verify served assets after merge. Real feed latency remains unmeasured.
