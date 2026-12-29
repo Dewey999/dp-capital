@@ -596,3 +596,6 @@ Baseline and rollback 8f94bc8. Owner requested five fixed cards with conditional
 
 ## 2026-12-29 indicator note
 Baseline and rollback 54e4282. Shortened last-close copy and added an amber marker. 264 unit tests, mock Chromium smoke and release check passed. Local only, pending owner release.
+
+## 2026-12-29 Phase 1
+Baseline and rollback a5a010d. Removed obsolete CSS, unused history helper/cache and unused logo. Dashboard HTML, JS and CSS shrank 20,723 bytes combined (3,640 bytes using local gzip). No CPU claim. Bundle and release checks, 264 unit tests and 14 mock smoke scripts passed after updating stale provider test expectations. Owner approved deployment. Verify Pages files after merge. Authenticated provider checks remain outstanding.

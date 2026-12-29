@@ -268,3 +268,6 @@ The owner requested a fixed five-card summary and a compact warning for limited 
 
 ## 2026-12-29 indicator warning
 The compact last-close note retains the detailed quote explanation on the accessible quality badge. Other quality warnings retain their text.
+
+## Phase 1 cleanup — 2026-12-29
+Removed unused selectors from earlier dashboard, chart and indicator layouts, including obsolete expansion controls. The former panel-only dpCompletedHistory helper and its WeakMap are gone. The worker still validates history. The unused login WebP was unreferenced before removal. Keep symbol-specific SEC assets, which load dynamically. The vault smoke test now checks accessible descriptions and all four providers.
