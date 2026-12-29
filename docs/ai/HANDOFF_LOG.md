@@ -575,3 +575,6 @@ Branch research/strike-v52 from 8b11d42. Frozen protocol and results in strike-v
 
 ### 2026-12-28 Market Calendar hover and navigation
 Based on 231c865. Aligned controls, filter boxes, date cells and agenda edges. Centered larger chevrons in equal buttons and highlighted calendar controls, dates, chips and agenda on hover. Adjacent months remain disabled. Chromium mock calendar smoke passed in both modes at 390, 1024 and 1920px. Owner approved release. Verify GitHub Pages after push.
+
+### 2026-12-28 Market Calendar heading and agenda
+From ff569c1, matched bold month and year and removed agenda border and row hover. Chromium mock smoke passed in both themes. Checked all 12 months at 1024 and 390px. Owner approved release. Verify Pages after push.

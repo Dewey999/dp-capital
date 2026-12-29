@@ -1,7 +1,8 @@
 #dpMarketCalendar{padding:12px 0;color:var(--text);min-width:0;container-type:inline-size}
 #dpMarketCalendar .mc-top,#dpMarketCalendar .mc-controls,#dpMarketCalendar .mc-filters,#dpMarketCalendar .mc-agenda-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #dpMarketCalendar .mc-top,#dpMarketCalendar .mc-agenda-head{justify-content:space-between}
-#dpMarketCalendar .mc-controls h2{font-size:16px;margin:0;min-width:145px;text-align:center}
+#dpMarketCalendar .mc-controls h2{margin:0;min-width:155px;text-align:center;white-space:nowrap;
+  font-size:18px;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.2;letter-spacing:-.025em}
 #dpMarketCalendar .mc-zone,#dpMarketCalendar .mc-status,#dpMarketCalendar .mc-sources{color:var(--muted);font-size:11px}
 #dpMarketCalendar .mc-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:520px;margin:8px 0}
 #dpMarketCalendar .mc-controls button,#dpMarketCalendar .mc-filter,#dpMarketCalendar [data-clear]{box-sizing:border-box;height:32px;font-size:12px;padding:5px 9px}
@@ -42,7 +43,7 @@
   #dpMarketCalendar .mc-filter:nth-child(n+4){grid-column:span 3}
 }
 @container(max-width:760px){#dpMarketCalendar .mc-layout{grid-template-columns:minmax(0,1fr)}#dpMarketCalendar .mc-list{max-height:320px}}
-@container(max-width:430px){#dpMarketCalendar .mc-day{min-height:62px;padding:3px}#dpMarketCalendar .mc-chip{font-size:9px}#dpMarketCalendar .mc-controls h2{min-width:110px;font-size:14px}}
+@container(max-width:430px){#dpMarketCalendar .mc-day{min-height:62px;padding:3px}#dpMarketCalendar .mc-chip{font-size:9px}#dpMarketCalendar .mc-controls h2{min-width:126px;font-size:15px}}
 
 #dpMarketCalendar .mc-controls button[data-move]{
   position:relative;width:32px;height:32px;padding:0;font-size:0
@@ -54,10 +55,10 @@
 }
 #dpMarketCalendar [data-move="-1"]::before{transform:translateX(2px) rotate(-135deg)}
 @media (hover:hover){
-  #dpMarketCalendar :is(.mc-controls button,.mc-filter,[data-clear],.mc-agenda):hover{
+  #dpMarketCalendar :is(.mc-controls button,.mc-filter,[data-clear]):hover{
     border-color:var(--accent)
   }
-  #dpMarketCalendar :is(button:enabled,.mc-event,.mc-weekday):hover{
+  #dpMarketCalendar :is(button:enabled,.mc-weekday):hover{
     background-color:color-mix(in srgb,var(--accent) 10%,var(--card))
   }
   #dpMarketCalendar .mc-day:disabled:hover{opacity:.7}

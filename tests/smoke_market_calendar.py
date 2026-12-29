@@ -47,6 +47,12 @@ with sync_playwright() as pw:
     page.locator('#dpMarketCalendar .mc-filter[data-category="all"]').click()
     for mode in ['light','dark']:
         page.evaluate("(mode)=>document.documentElement.dataset.mode=mode",mode)
+        page.mouse.move(0,0)
+        agenda_style='''()=>[getComputedStyle(document.querySelector('#dpMarketCalendar .mc-agenda')).borderColor,
+                           getComputedStyle(document.querySelector('#dpMarketCalendar .mc-event')).backgroundColor]'''
+        before=page.evaluate(agenda_style)
+        page.locator('#dpMarketCalendar .mc-event').first.hover()
+        assert page.evaluate(agenda_style)==before
         for width in [1920,1024,390]:
             page.set_viewport_size({'width':width,'height':900})
             assert page.locator('#dpMarketCalendar .mc-grid').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
