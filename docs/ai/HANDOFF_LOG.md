@@ -599,3 +599,6 @@ Baseline and rollback 54e4282. Shortened last-close copy and added an amber mark
 
 ## 2026-12-29 Phase 1
 Baseline and rollback a5a010d. Removed obsolete CSS, unused history helper/cache and unused logo. Dashboard HTML, JS and CSS shrank 20,723 bytes combined (3,640 bytes using local gzip). No CPU claim. Bundle and release checks, 264 unit tests and 14 mock smoke scripts passed after updating stale provider test expectations. Owner approved deployment. Verify Pages files after merge. Authenticated provider checks remain outstanding.
+
+## Phase 2 candidate
+Baseline and rollback 1b216da. Chart frame reuse and stock header write guards only. All 265 unit tests, mock dashboard smoke, release and bundle checks passed. All 13 replay state hashes matched baseline. Chromium threadTicks medians of three synthetic 60-event batches, baseline to candidate in ms: horizontal pointer 177.7 to 91.4, diagonal 306.2 to 308.2, repeated unchanged timer callback at fixed time 298.4 to 232.3, forced visibilitychange 471.1 to 502.4. No general CPU claim. Local only, pending release approval and authenticated verification.
