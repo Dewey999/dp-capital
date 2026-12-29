@@ -1,7 +1,8 @@
 {
-  "version": "20261229.183318.209",
+  "version": "20261229.184409.297",
   "notes": [
-    "Narrower Support and Resistance cards give the price chart more room on wide screens."
+    "Align the current price marker and extend it to 1W through MAX.",
+    "Separate crowded support and resistance labels and show boundary prices on wide charts."
   ],
-  "fingerprint": "c473429da38ac4bf2e10cb1e4bf7db84673ee61ec909731d4f35e0d4e231336b"
+  "fingerprint": "198263f932829a83cb27fc059e13c80360f0206e8cfc898bbe2af0c50ac7ee83"
 }

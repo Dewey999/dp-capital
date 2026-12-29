@@ -638,3 +638,6 @@ Owner selected 44 normal, 24 recovery and 57 total estimated units per page per 
 
 ### 2026-12-29 Compact price chart side cards
 From 1417357, cap each desktop level card at 200 CSS pixels and reduce padding. The chart takes remaining width. Price chart and valuation tests passed (42), isolated Chromium grid checked at 390–1800px. Owner approved publication of build 20261229.183318.209 after release checks. Previous live build 20261229.180813.583.
+
+### 2026-12-29 Current price and long-range chart labels
+From a959d3c, show eligible session quotes on 1W through MAX and center marker, guide and tag on the same price. Space S/R captions with connectors. Changed quotes repaint the plot while retaining cached historical ranges. All 32 chart tests and release check passed. Chromium synthetic desktop and mobile checks passed. Approved for build 20261229.184409.297. Mobile hover stays separate from the axis. All 285 unit tests passed. Browser chart checks passed before the known baseline headerCalls failure at smoke.py line 377.

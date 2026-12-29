@@ -163,6 +163,26 @@ function chartZones(levels,lo,hi){
  }
  return zones;
 }
+// Fan out clustered labels in price order. Only the text moves.
+function spreadLevels(zones,y,height){
+ const rows=zones.filter(z=>z.boundary!==null).sort((a,b)=>b.boundary-a.boundary);
+ if(!rows.length)return [];
+ const gap=Math.min(16,height/rows.length);
+ if(gap<12)return chartLabelRows(rows,y,height).map(z=>({...z,center:z.bottom-5}));
+ const groups=[];
+ rows.forEach((z,i)=>{
+  let g={start:i,count:1,mean:y(z.boundary)-i*gap};
+  while(groups.length&&groups.at(-1).mean>g.mean){
+   const prev=groups.pop();
+   g={start:prev.start,count:prev.count+g.count,mean:(prev.mean*prev.count+g.mean*g.count)/(prev.count+g.count)};
+  }
+  groups.push(g);
+ });
+ return groups.flatMap(g=>{
+  const base=Math.max(gap/2,Math.min(g.mean,height-(rows.length-.5)*gap));
+  return rows.slice(g.start,g.start+g.count).map((z,i)=>({...z,center:base+(g.start+i)*gap}));
+ });
+}
 function chartLabelRows(zones,y,priceH){
  const occupied=[],labels=[];
  for(const z of [...zones].sort((a,b)=>Number(!!a.estimated)-Number(!!b.estimated)||a.rank-b.rank||b.boundary-a.boundary)){
@@ -190,7 +210,7 @@ function developingQuote(bars,observed,q,hours,now){
  if(!last||!observed||!hours||now<hours.open||now>=hours.close||t!==observed.asOf||q?.price!==observed.close||now-t>QUOTE_FRESH||t>now||observed.t<last.t+QUOTE_INTERVAL||last.t<hours.open||last.t>=hours.close)return null;
  return observed;
 }
-if(typeof module==='object'&&module.exports){module.exports={loadSession,weekRows,intraday,dailyRows,range,select,cursorPrice,rangeMarker,viewWindow,axisPrice,priceTicks,priceRails,compactLevelCaption,timeTag,candleWidth,plotSlots,intradaySlots,slotAt,zoneDistance,fullVolume,structuralBounds,chartZones,chartLabelRows,observedQuote,developingQuote};return;}
+if(typeof module==='object'&&module.exports){module.exports={loadSession,weekRows,intraday,dailyRows,range,select,cursorPrice,rangeMarker,viewWindow,axisPrice,priceTicks,priceRails,compactLevelCaption,timeTag,candleWidth,plotSlots,intradaySlots,slotAt,zoneDistance,fullVolume,structuralBounds,chartZones,chartLabelRows,spreadLevels,observedQuote,developingQuote};return;}
 const $=id=>document.getElementById(id),c=$('dpPcCanvas');if(!c)return;
 const host=$('dpPriceChart'),ctx=c.getContext('2d'),fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}),tf=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
 const money=v=>Number.isFinite(v)&&v>0?fmt.format(v):'—',vol=v=>Number.isFinite(v)&&v>=0?compact.format(v):'—',set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v;};
@@ -264,12 +284,11 @@ function sameLiveFrame(next,now){
   q.previousClose===last.previousClose&&next.canLoad===last.canLoad;
 }
 function sync(next){
- // A quote cannot change a daily candle. Keep reference fields current,
- // including previous close, without rasterizing unchanged historical data.
+ // The quote overlay changes independently of completed candles.
  const changed=s.scope!==next.scope;
  if(changed)reset();
  const now=Date.now(),cal=root.dpExchange;
- const dirty=changed||(period==='1D'&&!sameLiveFrame(next,now))||hist!==next.history||!sameChartLevels(s.levels,next.levels)||
+ const dirty=changed||(period==='1D'?!sameLiveFrame(next,now):offset===0&&(s.quote?.price!==next.quote?.price||s.quote?.asOf!==next.quote?.asOf))||hist!==next.history||!sameChartLevels(s.levels,next.levels)||
    s.quote?.previousClose!==next.quote?.previousClose||!geometry;
  s=next;observed=observedQuote(observed,s.quote,cal.hours(cal.state(now).day),now);updateDistances();if(hist!==s.history){hist=s.history;daily=dailyRows(hist);selectedDays=null;statsDay='';}const dayChanged=statsDay!==cal.state(now).day;refs();if(dirty||dayChanged)paint();load();}
 function updateDistances(){const p=s.quote?.price;for(const side of ['support','resistance']){const name=side==='support'?'Support':'Resistance';for(const [tier,id] of [['Immediate','v113'+name],['Intermediate','v114'+name+'Secondary'],['Intermediate 2','v116'+name+'Mid'],['Major structural','v115'+name+'Major']]){const z=s.levels?.[side]?.find(x=>x.tier===tier),d=zoneDistance(z,p),e=$(id+'Distance');if(!e)continue;const missing=!!s.levels&&!z;const distance=missing?'No eligible level':d===null?'—':d===0?'Inside zone':(d>0?'+':'−')+Math.abs(d).toFixed(2)+'%';const value=distance+(z?.estimated?' · Vol. ref':z?.recovered?(z.kind==='tentative'?' · Tent. ref':' · Hist. ref'):'');if(e.textContent!==value)e.textContent=value;assign(e.dataset,'unavailable',String(d===null));assign(e,'ariaDescription',z?.estimated?'Estimated spacing reference · not observed structure or price forecast · excluded from strikes':z?.recovered?'Historical reference only · '+(z.kind==='tentative'?'tentative evidence':'multiple mature events')+' · predictive confirmation unverified · excluded from strikes':missing?'No separate eligible structural zone':d===null?'Current quote or structural level unavailable':'Distance from latest quote to nearest zone boundary');}}}
@@ -317,10 +336,13 @@ function draw(){if(!visible())return;const w=c.clientWidth,h=c.clientHeight;if(w
  assign($('dpPcEmpty'),'hidden',!!rows.length);set('dpPcSource',period==='1D'?(waiting?'Current session':source||'Alpaca intraday'):multi?'30m ET · completed regular-session bars · split basis':'Daily history · split basis');assign($('dpPcStamp'),'ariaDescription',$('dpPcSource').textContent);set('dpPcStamp',period==='1D'?(waiting?(preview?'Quote only · No completed bars':'') :day?day+' ET · completed '+(halfHourly?'30m ':'')+'bars'+(rows.at(-1)?.quoteOnly?' + quote-only':'')+(failed?' · refresh unavailable':''):''):(rows.length?rows[0].date+' – '+rows.at(-1).date:''));if(!rows.length){set('dpPcEmpty',period==='1D'?(opening&&s.canLoad?'First 5-minute bar closes at 9:35 ET':flight?'Loading session bars…':s.canLoad?'Intraday bars unavailable':'Connect Alpaca'):'Historical bars unavailable');set('dpPcReadout','');geometry=null;hideHover();assign($('dpPcLivePrice'),'hidden',true);return;}
 const st=getComputedStyle(host),color=(k,f)=>st.getPropertyValue(k).trim()||f,muted=color('--muted','#888'),border=color('--border','#888'),text=color('--text','#888'),green=color('--green','#008c55'),red=color('--red','#d22');
 const ph=h-22,v=$('dpPcVolume').checked,priceH=v?ph*.79:ph,r=data.range,pad=Math.max((r.high-r.low)*.09,r.high*.0005,.01);let lo=r.low-pad,hi=r.high+pad;
-const q=s.quote,cal=root.dpExchange,session=cal.state(Date.now()),hours=cal.hours(session.day),qt=Date.parse(q?.asOf),live=period==='1D'&&(preview||day===session.day)&&hours&&qt>=hours.open&&qt<hours.close&&qt<=Date.now()&&Number.isFinite(q?.price)&&q.price>0&&offset===0;
+const q=s.quote,cal=root.dpExchange,session=cal.state(Date.now()),hours=cal.hours(session.day),qt=Date.parse(q?.asOf),live=(period==='1D'?(preview||day===session.day):
+  rows.at(-1).date<=session.day&&(!multi||qt>=rows.at(-1).t+1800000))&&hours&&qt>=hours.open&&qt<hours.close&&qt<=Date.now()&&Number.isFinite(q?.price)&&q.price>0&&offset===0;
 if(live){lo=Math.min(lo,q.price-pad);hi=Math.max(hi,q.price+pad);}for(const b of rows)if(b.quoteOnly){lo=Math.min(lo,b.low-pad);hi=Math.max(hi,b.high+pad);}const showSR=$('dpPcSR').checked;if(showSR&&offset===0)({lo,hi}=structuralBounds(lo,hi,s.levels,pad));const zones=showSR?chartZones(s.levels,lo,hi):[];
 const y=p=>PRICE_PAD+(hi-p)/(hi-lo)*(priceH-2*PRICE_PAD),ticks=priceTicks(lo,hi,priceH-2*PRICE_PAD);
-const labels=chartLabelRows(zones,y,priceH).map(z=>({...z,caption:compactLevelCaption(z)}));
+const longer=period!=='1D',leader=longer?18:0;
+const labels=(longer?spreadLevels:chartLabelRows)(zones,y,priceH).map(z=>({...z,
+ caption:compactLevelCaption(z)+(longer&&w>=760?'  '+axisPrice(z.boundary):'')}));
 // Size each column from its actual text, not three fixed-width columns.
 // Keep these dimensions independent of the hovered value.
 const axisFont=st.fontFamily||"system-ui";
@@ -328,12 +350,17 @@ const widthOf=(font,items,pad,min)=>{ctx.font=font;return Math.max(min,Math.ceil
 const gridWidth=widthOf('11px '+axisFont,ticks.map(t=>t.label),12,28);
 const markerPrices=[lo,hi,...[.9999,9.999].filter(p=>p>=lo&&p<=hi),...(live?[q.price]:[])];
 const markerWidth=widthOf('600 11px '+axisFont,markerPrices.map(axisPrice),14,44);
-const levelWidth=labels.length?widthOf('10px '+axisFont,labels.map(z=>z.caption),8,0):0;
-const {gutter,pw,tagLeft,tagWidth}=priceRails(w,{axisWidth:gridWidth,tagWidth:markerWidth,gutterWidth:levelWidth});
-const weekly=isWeek&&!multi&&!line,{step,left,width:cw,positions}=period==='1D'?intradaySlots(pw,rows,halfHourly?1800000:QUOTE_INTERVAL):plotSlots(pw,rows.length,weekly);
+const levelFont=(longer?'600 11px ':'10px ')+axisFont;
+const levelWidth=labels.length?widthOf(levelFont,labels.map(z=>z.caption),8+leader,0):0;
+const rails=priceRails(w,{axisWidth:w<500?Math.max(gridWidth,markerWidth):gridWidth,tagWidth:markerWidth,gutterWidth:levelWidth});
+const {gutter,pw,tagWidth}=rails,tagLeft=w<500?w-tagWidth:rails.tagLeft;
+const separateQuote=live&&(longer||!rows.at(-1).quoteOnly);
+const plotWidth=separateQuote&&pw>40?pw-14:pw;
+const weekly=isWeek&&!multi&&!line,{step,left,width:cw,positions}=period==='1D'?intradaySlots(plotWidth,rows,halfHourly?1800000:QUOTE_INTERVAL):plotSlots(plotWidth,rows.length,weekly);
 const x=i=>left+((positions?.[i]??i)+.5)*step;const i=hover<0?rows.length-1:Math.min(hover,rows.length-1),b=rows[i],hy=Number.isFinite(hoverY)?hoverY:hover>=0?y(b.close):NaN,hp=cursorPrice(hy,lo,hi,priceH),ly=live?y(q.price):NaN,showLive=live&&(hp===null||Math.abs(hy-ly)>=TAG_H+2),volumeHover=v&&hover>=0&&Number.isFinite(hoverY)&&hoverY>=priceH&&hoverY<=ph;ctx.font='11px '+axisFont;ctx.textBaseline='middle';
-for(const {price:p,label} of ticks){const yy=y(p);ctx.strokeStyle=border;ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=muted;ctx.textAlign='right';ctx.fillText(label,w-6,yy);ctx.textAlign='left';}
-for(const z of zones){const top=y(z.high),bottom=y(z.low);ctx.fillStyle=z.side==='support'?red:green;ctx.globalAlpha=z.recovered?.035:.06;if(!z.estimated)ctx.fillRect(0,top,pw,Math.max(1,bottom-top));if(z.boundary!==null){const yy=y(z.boundary);ctx.lineWidth=.75;ctx.globalAlpha=z.estimated?.45:z.recovered?.36:.55;ctx.strokeStyle=z.estimated?muted:z.side==='support'?red:green;ctx.setLineDash(z.estimated?[2,5]:[4,4]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;}ctx.globalAlpha=1;}
+for(const {price:p,label} of ticks){const yy=y(p);ctx.strokeStyle=border;ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=muted;ctx.textAlign='right';if(!(w<500&&live&&Math.abs(ly-yy)<TAG_H))ctx.fillText(label,w-6,yy);ctx.textAlign='left';}
+for(const z of zones){const top=y(z.high),bottom=y(z.low);ctx.fillStyle=z.side==='support'?red:green;ctx.globalAlpha=z.recovered?.035:.06;if(!z.estimated)ctx.fillRect(0,top,pw,Math.max(1,bottom-top));if(z.boundary!==null){const yy=y(z.boundary);ctx.lineWidth=longer?(z.rank===0?1.6:1.1):.75;
+ctx.globalAlpha=longer?(z.estimated?.65:z.recovered?.58:z.rank===0?.95:.76):(z.estimated?.45:z.recovered?.36:.55);ctx.strokeStyle=z.estimated?muted:z.side==='support'?red:green;ctx.setLineDash(z.estimated?[2,5]:[4,4]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;}ctx.globalAlpha=1;}
 const maxV=data.maxV;if(line){
  ctx.strokeStyle=text;ctx.lineWidth=1.5;ctx.beginPath();
  const connected=i=>i>0&&i<rows.length&&(!positions||positions[i]===positions[i-1]+1);
@@ -346,16 +373,29 @@ const maxV=data.maxV;if(line){
 }
 rows.forEach((b,i)=>{const xx=x(i),cc=b.close>=b.open?green:red;ctx.fillStyle=cc;ctx.strokeStyle=cc;if(!line){ctx.globalAlpha=b.quoteOnly?.65:1;ctx.beginPath();ctx.moveTo(xx,y(b.high));ctx.lineTo(xx,y(b.low));ctx.stroke();ctx.fillRect(xx-cw/2,Math.min(y(b.open),y(b.close)),cw,Math.max(1,Math.abs(y(b.open)-y(b.close))));ctx.globalAlpha=1;}if(v&&!b.quoteOnly){const vh=b.volume/maxV*(ph-priceH-3);ctx.globalAlpha=volumeHover&&i===hover?.95:.40;ctx.fillRect(xx-cw/2,ph-vh,cw,vh);ctx.globalAlpha=1;}});
 // Keep level identifiers in a dedicated gutter between the candles and price axis.
-ctx.font='10px '+axisFont;ctx.textAlign='left';ctx.textBaseline='bottom';
+ctx.font=levelFont;ctx.textAlign='left';ctx.textBaseline=longer?'middle':'bottom';
 for(const z of labels){
- const id=z.label.split(' · ')[0],label=z.caption;
- const caption=ctx.measureText(label).width+8<=gutter?label:(z.estimated?id+' · Vol':z.recovered?id+(z.label.includes('Tent.')?' · Tent':' · Hist'):id); if(ctx.measureText(caption).width+8>gutter)continue;
+ const id=z.label.split(' · ')[0],short=z.estimated?id+' · Vol':z.recovered?id+(z.label.includes('Tent.')?' · Tent':' · Hist'):id;
+ const caption=[z.caption,compactLevelCaption(z),short].find(t=>ctx.measureText(t).width+8+leader<=gutter);
+ if(!caption)continue;
  ctx.fillStyle=z.estimated?muted:z.side==='support'?red:green;
- ctx.fillText(caption,pw+4,z.bottom);
+ if(longer){
+  ctx.strokeStyle=ctx.fillStyle;ctx.globalAlpha=.8;ctx.beginPath();
+  ctx.moveTo(pw,y(z.boundary));ctx.lineTo(pw+leader,z.center);ctx.stroke();ctx.globalAlpha=1;
+ }
+ ctx.fillText(caption,pw+leader+4,longer?z.center:z.bottom);
 }
 ctx.font='11px '+axisFont;ctx.textBaseline='middle';
-if(live){ctx.strokeStyle=muted;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(pw+1,ly);ctx.stroke();ctx.setLineDash([]);}
-const placePrice=(id,p,yy,show)=>{const e=$(id);assign(e,'hidden',!show);if(show){set(id,axisPrice(p));e.style.left=tagLeft+'px';e.style.width=tagWidth+'px';e.style.top=yy+'px';}};
+if(live){
+ const lastIndex=rows.length-1,endX=x(lastIndex);
+ const quoteX=separateQuote?Math.min(pw-4,endX+Math.max(11,step)):endX;
+ if(line&&separateQuote&&period!=='1D'){
+  ctx.strokeStyle=text;ctx.setLineDash([3,3]);ctx.beginPath();
+  ctx.moveTo(endX,y(rows[lastIndex].close));ctx.lineTo(quoteX,ly);ctx.stroke();
+ }
+ if(separateQuote){ctx.fillStyle=text;ctx.beginPath();ctx.arc(quoteX,ly,3,0,Math.PI*2);ctx.fill();}
+ ctx.strokeStyle=muted;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(pw+1,ly);ctx.stroke();ctx.setLineDash([]);}
+const placePrice=(id,p,yy,show)=>{const e=$(id);assign(e,'hidden',!show);if(show){set(id,axisPrice(p));e.style.left=(id==='dpPcLivePrice'?tagLeft:rails.tagLeft)+'px';e.style.width=tagWidth+'px';e.style.top=yy+'px';}};
 placePrice('dpPcLivePrice',q?.price,ly,showLive);assign($('dpPcLivePrice').dataset,'direction',Number.isFinite(q?.previousClose)&&q.previousClose>0?q.price<q.previousClose?'down':q.price>q.previousClose?'up':'flat':'flat');
 const label=b=>period==='1D'?barTime(b):multi?b.date.slice(5)+' '+barTime(b)+' ET':b.date,first=label(rows[0]),last=label(rows.at(-1)),timeY=h-11;
 let tag=null;
@@ -410,7 +450,7 @@ if(positions){
 if(!tag||tag.left>=fw+5)ctx.fillText(first,1,timeY);
 if(rows.length>1&&pw>=fw+lw+12&&(!tag||tag.left+tag.width<=pw-lw-5)){ctx.textAlign='right';ctx.fillText(last,pw-1,timeY);ctx.textAlign='left';}
 }
-set('dpPcReadout',label(b)+(b.quoteOnly?' · Developing quote-only · observed O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' · V unavailable':' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume))+(live?' · Quote '+axisPrice(q.price)+' · '+tf.format(new Date(qt))+' ET'+(Date.now()-qt>120000?' (last reported)':''):''));const readout=$('dpPcHoverReadout');assign(readout,'hidden',hover<0);if(hover>=0)set('dpPcHoverReadout',label(b)+(b.quoteOnly?' · Developing':'')+' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume));const liveFrame=live&&!waiting&&now>=hours.open&&now<hours.close&&qt<=now&&now-qt<=QUOTE_FRESH?
+set('dpPcReadout',label(b)+(b.quoteOnly?' · Developing quote-only · observed O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' · V unavailable':' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume))+(live?' · Quote '+axisPrice(q.price)+' · '+tf.format(new Date(qt))+' ET'+(Date.now()-qt>120000?' (last reported)':''):''));const readout=$('dpPcHoverReadout');assign(readout,'hidden',hover<0);if(hover>=0)set('dpPcHoverReadout',label(b)+(b.quoteOnly?' · Developing':'')+' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume));const liveFrame=period==='1D'&&live&&!waiting&&now>=hours.open&&now<hours.close&&qt<=now&&now-qt<=QUOTE_FRESH?
  {day,now,close:hours.close,stamp:qt,asOf:q.asOf,price:q.price,previousClose:q.previousClose,canLoad:s.canLoad}:null;
 geometry={pw,step,ph,left,positions,count:rows.length,liveFrame};}
 function zoom(f){const n=all().length;if(!n)return;const viewWidth=period==='1W'?Math.max(c.clientWidth,AXIS+3*n):c.clientWidth,v=viewWindow(n,viewWidth,limit,offset),current=v.count;let next=Math.min(n,Math.max(Math.min(8,n),Math.round(current*f)));if(next===current)return;offset=Math.min(offset,Math.max(0,n-next));limit=next===v.normal?Infinity:next;hover=-1;hoverY=NaN;hideHover();assign($('dpPcReset'),'disabled',!viewWindow(n,viewWidth,limit,offset).changed);paint();}
