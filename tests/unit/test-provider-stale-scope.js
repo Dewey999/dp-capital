@@ -52,7 +52,7 @@ test('account switch, signout and already-dispatched response retain existing is
 function startup(at=Date.parse('2026-12-24T15:00Z')){
  const calls=[],events=[],lastPoll=new Map(),pending=[],state={symbols:['SPY','QQQ']};
  const scopes=new Function('api',`
- let activeUid='fixture',dpCredentialGeneration=1,v105FinnEnabled=false,finnVerifying=false,finnLastREST=0,quoteRetryAt=0,v106PollSpend=[];
+ let dpQuoteWarmupAt=-Infinity,activeUid='fixture',dpCredentialGeneration=1,v105FinnEnabled=false,finnVerifying=false,finnLastREST=0,quoteRetryAt=0,v106PollSpend=[];
  const Date={now:()=>api.at},finnPollAt=api.lastPoll,dpFinnStartupClaims=new Map(),dpVaultUsing=()=>true,watchIsOn=()=>true,getWatchSymbols=()=>api.state.symbols,dpPollingSymbols=()=>api.state.symbols;
  const finnState=(state)=>api.events.push(state),dpMarket=(route,data)=>api.call(route,data),dpStreamTick=()=>{},dpPublishQuotes=()=>{},dpWatchCacheSave=()=>{},syncWatchlistStream=()=>{},saveDevice=()=>{},dpStopStreams=()=>{},val=()=>'',marketBusy=false,el={},$=()=>el;
  `+section(market,"$('dpFinnTest').onclick=", "$('dpAlpacaTest').onclick=")+`

@@ -666,24 +666,36 @@ for(const id of ['paAlpacaKey','paAlpacaSecret'])$(id).addEventListener('input',
 for(const id of ['dpFeed','dpEnv'])$(id).addEventListener('change',v105InvalidateAlpaca);
 $('v105FinnDisconnect').onclick=()=>{if(dpVaultEligible())return dpVaultDisconnect('Finn');$('paFinnKey').value='';v105InvalidateFinn();saveDevice('Finn');};
 $('v105AlpacaDisconnect').onclick=()=>{if(dpVaultEligible())return dpVaultDisconnect('Alpaca');$('paAlpacaKey').value='';$('paAlpacaSecret').value='';v105InvalidateAlpaca();saveDevice('Alpaca');};
-$('dpFinnTest').onclick=async()=>{const uid=activeUid,gen=dpCredentialGeneration;finnState('busy','Checking Finnhub…');try{const symbols=[...new Set(['SPY',...(watchIsOn()?getWatchSymbols():[]),...dpPollingSymbols()])].filter(t=>/^[A-Z][A-Z0-9.\-]{0,15}$/.test(t)).slice(0,30),batches=[];
+$('dpFinnTest').onclick=async()=>{const uid=activeUid,gen=dpCredentialGeneration;finnState('busy','Checking Finnhub…');try{const cold=!v105FinnEnabled;
+ // Subscribe the full list on verification, but pace the remaining snapshots
+ // through refreshQuotes so the first selection can load its fundamentals.
+ const symbols=[...new Set(['SPY',...dpPollingSymbols(),...(watchIsOn()?getWatchSymbols():[])])].filter(t=>/^[A-Z][A-Z0-9.\-]{0,15}$/.test(t)).slice(0,cold?6:30),batches=[];
  // For saved-account cold starts, isolate the mandatory SPY verification
- // from slower sibling tickers. Fetch every remaining symbol exactly once,
- // in parallel, with the existing twelve-symbol cap.
+ // from slower sibling tickers.
  const isolated=dpVaultUsing('finnhub')&&!v105FinnEnabled;
  if(isolated)batches.push(symbols.slice(0,1));
  for(let i=isolated?1:0;i<symbols.length;i+=12)batches.push(symbols.slice(i,i+12));const sent=Date.now(),[first,...rest]=batches.map(batch=>dpMarket('finn-quotes',{symbols:batch}));
  // Saved credentials stay server-side. Start the existing authenticated relay
  // concurrently with REST, without enabling quotes until the REST test passes.
  if(dpVaultUsing('finnhub')&&!v105FinnEnabled){finnVerifying=true;dpStreamTick();}
-for(const r of rest)r.catch(()=>{});const d=await first;if(uid!==activeUid||gen!==dpCredentialGeneration)return;if(!d.quotes?.SPY)throw Error('No valid Finnhub quote returned.');v105FinnEnabled=true;finnVerifying=false;finnLastREST=Date.now();if(d.rateLimited)quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);
+for(const r of rest)r.catch(()=>{});const d=await first;if(uid!==activeUid||gen!==dpCredentialGeneration)return;if(!d.quotes?.SPY)throw Error('No valid Finnhub quote returned.');v105FinnEnabled=true;finnVerifying=false;finnLastREST=Date.now();
+ if(cold)dpQuoteWarmupAt=finnLastREST;
+ if(d.rateLimited)quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);
  // A delayed or same-millisecond verification must not overwrite another poll's cooldown.
  // Only a newly advanced timestamp is owned by this pending startup sibling.
  const pending=new Set(batches.slice(1).flat()),claim={},relevant=new Set([...pending,...dpPollingSymbols()]);
  for(const t of dpFinnStartupClaims.keys())if(!relevant.has(t))dpFinnStartupClaims.delete(t);
  for(const t of symbols){const previous=finnPollAt.get(t);if(!finnPollAt.has(t)||previous<sent){finnPollAt.set(t,sent);if(pending.has(t))dpFinnStartupClaims.set(t,claim);else dpFinnStartupClaims.delete(t);}else dpFinnStartupClaims.delete(t);v106PollSpend.push(sent);}
  const settle=(batch,failed)=>{for(const t of batch)if(dpFinnStartupClaims.get(t)===claim){dpFinnStartupClaims.delete(t);if(failed&&finnPollAt.get(t)===sent)finnPollAt.delete(t);}};
- dpPublishQuotes(d.quotes);dpWatchCacheSave();rest.forEach((r,i)=>r.then(x=>{if(uid!==activeUid||gen!==dpCredentialGeneration||!v105FinnEnabled)return;settle(batches[i+1],false);if(x.rateLimited)quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);dpPublishQuotes(x.quotes);dpWatchCacheSave();},()=>{if(uid!==activeUid||gen!==dpCredentialGeneration||!v105FinnEnabled)return;settle(batches[i+1],true);}));finnState('limited','Finnhub REST verified; connecting stream');syncWatchlistStream();saveDevice('Finn');if(val('paTarget')&&!marketBusy)$('paFetch').click();}catch(e){if(uid===activeUid&&gen===dpCredentialGeneration){if(finnVerifying)dpStopStreams();finnState('error',e.message);}}};
+ dpPublishQuotes(d.quotes);dpWatchCacheSave();rest.forEach((r,i)=>r.then(x=>{if(uid!==activeUid||gen!==dpCredentialGeneration||!v105FinnEnabled)return;settle(batches[i+1],false);if(x.rateLimited)quoteRetryAt=Math.max(quoteRetryAt,Date.now()+30000);dpPublishQuotes(x.quotes);dpWatchCacheSave();},()=>{if(uid!==activeUid||gen!==dpCredentialGeneration||!v105FinnEnabled)return;settle(batches[i+1],true);}));finnState('limited','Finnhub REST verified; connecting stream');syncWatchlistStream();saveDevice('Finn');
+ // A selection made while credentials were being verified may still be
+ // waiting on history. Start its independent lookups as soon as auth succeeds.
+ const target=val('paTarget').toUpperCase();
+ if(target&&marketContext?.ticker===target){
+  dpRenderHeaderEarnings(target);
+  dpRenderValuation(target);
+ }
+ if(target&&!marketBusy)$('paFetch').click();}catch(e){if(uid===activeUid&&gen===dpCredentialGeneration){if(finnVerifying)dpStopStreams();finnState('error',e.message);}}};
 $('dpAlpacaTest').onclick=async()=>{const uid=activeUid,gen=dpAlpacaGeneration;setAlpaca('busy','Checking Alpaca…');try{const d=await dpMarket('market',{target:'SPY',historyOnly:true});if(uid!==activeUid||gen!==dpAlpacaGeneration)return;const ok=!!d.bars?.length;v105AlpacaEnabled=ok;setAlpaca(ok?'on':'error',ok?'Historical data verified':'No historical bars returned.');if(ok){
  // Finnhub already verified? Start the existing gated snapshot scheduler now,
  // rather than waiting up to one full three-second stream tick.
