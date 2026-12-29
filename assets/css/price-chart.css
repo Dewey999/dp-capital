@@ -139,4 +139,9 @@
 #dpMaMenu input:not([type=checkbox]),#dpMaMenu select{width:100%;min-width:0;box-sizing:border-box;height:28px;border:1px solid var(--border);background:transparent;color:inherit;border-radius:5px;padding:2px}
 #dpMaLegend{font-size:10px;font-variant-numeric:tabular-nums;color:var(--muted)}
 #proApp #dpPriceChart #dpMaButton[hidden]{display:none}
-#dpMaLegend span:not(:empty){display:inline-block;padding-left:4px;margin:2px 5px;white-space:nowrap}
+#proApp #dpPriceChart #dpMaLegend button{gap:5px;font:inherit;color:var(--text);padding:2px 5px;white-space:nowrap}
+#proApp #dpPriceChart #dpMaLegend button:empty{display:none}
+#dpMaLegend button::before{content:"";width:21px;border-top:2px solid var(--ma-color)}
+#dpMaLegend button[data-ma="SMA"]::before{border-top-style:dashed}
+#dpMaLegend button[aria-pressed=true]{outline:1px solid var(--ma-color)}
+#proApp #dpPriceChart:not(.dp-pc-expanded) .dp-pc-plot{height:clamp(240px,29vh,300px)}

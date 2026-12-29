@@ -1,7 +1,7 @@
 {
-  "version": "20261228.235542.081",
+  "version": "20261229.000324.647",
   "notes": [
-    "Add customizable EMA and SMA overlays and optional crossover markers to the price chart."
+    "Improve chart spacing, distinguish EMA and SMA lines and highlight individual averages."
   ],
-  "fingerprint": "03271c258f65b56c2789396cf6bc7eda9a0e6f435b6c2f7ae894a128e5c8aee9"
+  "fingerprint": "cb82b51bae3f0fd4a0c98c9ee3d70a971716a757d8d384694e801ddbe4df4eac"
 }

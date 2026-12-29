@@ -563,3 +563,6 @@ Baseline and rollback f445257. Reduced clock spacing and matched Notes button he
 
 ## 2026-12-28 price chart moving averages
 Local chart-averages branch from a8c9a38. Added configurable EMA/SMA overlays, hover values and optional crossing markers. Refreshed asset versions and release metadata. Full-history node --test tests/unit/*.js passed 262/262. Engine build check and mocked Chromium tests/smoke.py passed. Isolated chart check at 375 and 1100 px verified settings persistence and daily values. No live provider verification or deployment. Review before release. Roll back by reverting the feature commit.
+
+## 2026-12-29 chart clarity
+From e304dad, branch chart-clarity. Taller plot, price-focused scale, selectable legend and earlier weekly history. No backend changes. All 263 unit tests and mocked Chromium dashboard smoke passed. Isolated 375 and 1100 px six-series chart checks passed. Pending owner release approval. Rollback baseline e304dad.

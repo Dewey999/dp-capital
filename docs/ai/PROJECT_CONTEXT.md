@@ -250,3 +250,6 @@ Clock digits use intrinsic width. Notes actions share typography and height, wit
 
 ## 2026-12-28 chart overlays
 Indicators uses browser-local preferences for six optional moving averages. Periods count completed bars at the chart resolution. Daily overlays use loaded pre-window history. Intraday overlays use only available session or week bars. Crossings compare the first two enabled lines in menu order. No engine or provider changes.
+
+## 2026-12-29 chart readability
+Use prior validated half-hour sessions from the weekly response for moving averages. Price scale excludes distant overlays unless selected or Fit all is enabled. Legend buttons highlight one average. Solid EMA, dashed SMA. One-day history remains session-only.
