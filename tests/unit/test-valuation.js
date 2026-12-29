@@ -185,3 +185,18 @@ test('new quotes reprice both fields without fetching fundamentals again',async(
  }
  assert.equal(f.requests.length,1);
 });
+test('header and valuation use the newest eligible watch trade without changing analytical quotes',()=>{
+ const helper=js.slice(js.indexOf('function dpDisplayQuote('),js.indexOf('function dpValPaint('));
+ const read=new Function('marketContext','watchPrice','getWatchSymbols','watchIsOn','dpValPositive',helper+';return t=>[dpDisplayQuote(t),dpQuoteValuation({ticker:t,sharesOutstanding:1e9,epsTtm:2})]');
+ for(const t of ['AAA','ZZZZ','BRK.B']){
+  const now=Date.now(),quote={price:110,asOf:new Date(now-1000).toISOString()};
+  const row={price:108,updatedAt:now,prevClose:100,source:'Alpaca SIP · stream'};
+  const view=read({ticker:t,quote},()=>row,()=>[t],()=>true,n=>Number.isFinite(n)&&n>0);
+  const [q,v]=view(t);
+  assert.equal(q.price,108);assert.equal(q.previousClose,100);assert.equal(q.source,row.source);
+  assert.equal(v.marketCapUsd,108e9);assert.equal(v.peTtm,54);
+  assert.equal(quote.price,110);assert.equal(view('OTHER')[0],null);
+  row.cached=true;assert.equal(view(t)[0],quote);
+  row.cached=false;row.updatedAt-=2000;assert.equal(view(t)[0],quote);
+ }
+});

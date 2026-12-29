@@ -286,3 +286,6 @@ During regular hours, recheck silent subscriptions after nine seconds with newer
 
 ### 2026-12-29 Selected stock priority
 Only the visible market page's resolved ticker accelerates quote events to a 24 ms target. During regular hours a silent selection may use one fallback slot per three-second tick with more than ten slots remaining. Normal scheduling handles the remaining slots. Repair after six seconds requires newer REST evidence. Other subscriptions retain nine seconds and all keep the 90-second repair cooldown.
+
+### 2026-12-29 Dashboard quote consistency
+The selected header and valuation displays follow the same accepted watchPrice trade as a visible watchlist row. Display-only cached prices and supplemental Alpaca trades stay outside the analytical market context. Keep the source and daily change tied to the displayed trade.
