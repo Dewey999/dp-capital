@@ -1,7 +1,7 @@
 {
-  "version": "20261229.180813.583",
+  "version": "20261229.183318.209",
   "notes": [
-    "Speed up fallback quotes with a shared 57-unit rolling budget and limit new watchlist additions to 20 symbols."
+    "Narrower Support and Resistance cards give the price chart more room on wide screens."
   ],
-  "fingerprint": "58988b0c3dedf8b19cc051dad3137389441900154e31239138128c4d67ec2f54"
+  "fingerprint": "c473429da38ac4bf2e10cb1e4bf7db84673ee61ec909731d4f35e0d4e231336b"
 }
