@@ -28,3 +28,13 @@ test('display-only chart hot-path preserves the exact generated canvas trace acr
  };
  assert.deepEqual(states,references);
 });
+
+test('unchanged intraday inputs and crosshair skip redraws but quote expiry repaints',async()=>{
+ const {groups}=await replay(undefined,true);
+ for(const key of ['same-live-inputs','same-crosshair']){
+  assert.equal(groups[key].draws,0);
+  assert.equal(groups[key].providerCalls,0);
+ }
+ assert.equal(groups['live-price-change'].draws,1);
+ assert.equal(groups['freshness-boundary'].draws,1);
+});

@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const sha=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const names=['selectVisits','viewSlices','plotScans','clockLabels','draws','providerCalls'];
-async function replay(root=path.resolve(__dirname,'..')){
+async function replay(root=path.resolve(__dirname,'..'),probe=false){
  const read=name=>fs.readFileSync(path.join(root,'assets/js',name+'.js'),'utf8');
  const chart=read('price-chart');
  const counts=Object.fromEntries(names.map(x=>[x,0])),groups={},states={};
@@ -90,6 +90,29 @@ async function replay(root=path.resolve(__dirname,'..')){
   for(let i=0;i<180;i++){now+=10;quote={...q(),price:108+(Math.sin(i/9)/2)};sync();move(25+(i*3)%650, i%2?50:210);out.push(frame());}
   // No new quotes, repeated hover: quote-only candle can be reused while it is fresh.
   for(let i=0;i<60;i++){move(25+(i*7)%650,90);out.push(frame());}
+  if(probe){
+   const before=frame();
+   await group('same-live-inputs',async()=>Array.from({length:60},()=>{
+    quote={...quote};sync();const after=frame();assert.deepEqual(after,before);return after;
+   }));
+   canvas.call('pointermove',{...pointer,clientX:30,clientY:70});const fixed=frame();
+   await group('same-crosshair',async()=>Array.from({length:60},(_,i)=>{
+    canvas.call('pointermove',{...pointer,clientX:30+i%2,clientY:70});
+    const after=frame();assert.deepEqual(after,fixed);return after;
+   }));
+   await group('live-price-change',async()=>{
+    quote={...quote,price:quote.price+1};sync();const updated=frame();
+    assert.notDeepEqual(updated,fixed);return [updated];
+   });
+   await group('freshness-boundary',async()=>{
+    now+=120000;sync();frame();
+    assert.doesNotMatch($('dpPcReadout').textContent,/last reported/);
+    now+=1;sync();const stale=frame();
+    assert.match($('dpPcReadout').textContent,/last reported/);
+    assert.doesNotMatch($('dpPcStamp').textContent,/quote-only/);
+    return [stale];
+   });
+  }
   now+=120001;globalEvents.get('visibilitychange')();await next();out.push(frame()); // developing quote expiry still computed
   return out;
  });

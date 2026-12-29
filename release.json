@@ -1,7 +1,7 @@
 {
-  "version": "20261229.055818.535",
+  "version": "20261229.060506.447",
   "notes": [
-    "Removed obsolete dashboard styles and unused code while keeping indicators and strike calculations unchanged."
+    "Reduced chart redraws and repeated stock header updates when displayed values stay the same."
   ],
-  "fingerprint": "57aac6567069006511458fdb11cca295cf286cd7d07a11bd116ca5f79da8ccd9"
+  "fingerprint": "923925ee0039cfee1e6756f5bbfa47c36de1c4e3d9ad2769c73ef43b1b18e6ae"
 }

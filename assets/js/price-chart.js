@@ -255,14 +255,23 @@ function load(){loadWeek();if(!s.canLoad||flight||!visible())return;const now=Da
   bars=result.rows;barRange=range(bars);day=result.day;
   source=String(result.source);halfHourly=!!result.halfHourly;
  }).catch(()=>{if(flight===f&&!f.signal.aborted)failed=true;}).finally(()=>{if(flight===f){flight=null;refs();paint();}});}
+// Only reuse a completed current-session frame. Opening previews and
+// transitions across the quote cutoff must always be reevaluated.
+function sameLiveFrame(next,now){
+ const last=geometry?.liveFrame,q=next.quote;
+ return !!last&&day===last.day&&now>=last.now&&now<last.close&&
+  now-last.stamp<=QUOTE_FRESH&&q?.asOf===last.asOf&&q.price===last.price&&
+  q.previousClose===last.previousClose&&next.canLoad===last.canLoad;
+}
 function sync(next){
  // A quote cannot change a daily candle. Keep reference fields current,
  // including previous close, without rasterizing unchanged historical data.
  const changed=s.scope!==next.scope;
  if(changed)reset();
- const dirty=changed||period==='1D'||hist!==next.history||!sameChartLevels(s.levels,next.levels)||
+ const now=Date.now(),cal=root.dpExchange;
+ const dirty=changed||(period==='1D'&&!sameLiveFrame(next,now))||hist!==next.history||!sameChartLevels(s.levels,next.levels)||
    s.quote?.previousClose!==next.quote?.previousClose||!geometry;
- s=next;const now=Date.now(),cal=root.dpExchange;observed=observedQuote(observed,s.quote,cal.hours(cal.state(now).day),now);updateDistances();if(hist!==s.history){hist=s.history;daily=dailyRows(hist);selectedDays=null;statsDay='';}const dayChanged=statsDay!==cal.state(now).day;refs();if(dirty||dayChanged)paint();load();}
+ s=next;observed=observedQuote(observed,s.quote,cal.hours(cal.state(now).day),now);updateDistances();if(hist!==s.history){hist=s.history;daily=dailyRows(hist);selectedDays=null;statsDay='';}const dayChanged=statsDay!==cal.state(now).day;refs();if(dirty||dayChanged)paint();load();}
 function updateDistances(){const p=s.quote?.price;for(const side of ['support','resistance']){const name=side==='support'?'Support':'Resistance';for(const [tier,id] of [['Immediate','v113'+name],['Intermediate','v114'+name+'Secondary'],['Intermediate 2','v116'+name+'Mid'],['Major structural','v115'+name+'Major']]){const z=s.levels?.[side]?.find(x=>x.tier===tier),d=zoneDistance(z,p),e=$(id+'Distance');if(!e)continue;const missing=!!s.levels&&!z;const distance=missing?'No eligible level':d===null?'—':d===0?'Inside zone':(d>0?'+':'−')+Math.abs(d).toFixed(2)+'%';const value=distance+(z?.estimated?' · Vol. ref':z?.recovered?(z.kind==='tentative'?' · Tent. ref':' · Hist. ref'):'');if(e.textContent!==value)e.textContent=value;assign(e.dataset,'unavailable',String(d===null));assign(e,'ariaDescription',z?.estimated?'Estimated spacing reference · not observed structure or price forecast · excluded from strikes':z?.recovered?'Historical reference only · '+(z.kind==='tentative'?'tentative evidence':'multiple mature events')+' · predictive confirmation unverified · excluded from strikes':missing?'No separate eligible structural zone':d===null?'Current quote or structural level unavailable':'Distance from latest quote to nearest zone boundary');}}}
 function all(){
  const now=Date.now(),cal=root.dpExchange,{day:today,market}=cal.state(now);
@@ -401,7 +410,9 @@ if(positions){
 if(!tag||tag.left>=fw+5)ctx.fillText(first,1,timeY);
 if(rows.length>1&&pw>=fw+lw+12&&(!tag||tag.left+tag.width<=pw-lw-5)){ctx.textAlign='right';ctx.fillText(last,pw-1,timeY);ctx.textAlign='left';}
 }
-set('dpPcReadout',label(b)+(b.quoteOnly?' · Developing quote-only · observed O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' · V unavailable':' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume))+(live?' · Quote '+axisPrice(q.price)+' · '+tf.format(new Date(qt))+' ET'+(Date.now()-qt>120000?' (last reported)':''):''));const readout=$('dpPcHoverReadout');assign(readout,'hidden',hover<0);if(hover>=0)set('dpPcHoverReadout',label(b)+(b.quoteOnly?' · Developing':'')+' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume));geometry={pw,step,ph,left,positions,count:rows.length};}
+set('dpPcReadout',label(b)+(b.quoteOnly?' · Developing quote-only · observed O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' · V unavailable':' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume))+(live?' · Quote '+axisPrice(q.price)+' · '+tf.format(new Date(qt))+' ET'+(Date.now()-qt>120000?' (last reported)':''):''));const readout=$('dpPcHoverReadout');assign(readout,'hidden',hover<0);if(hover>=0)set('dpPcHoverReadout',label(b)+(b.quoteOnly?' · Developing':'')+' · O '+money(b.open)+' H '+money(b.high)+' L '+money(b.low)+' C '+money(b.close)+' V '+vol(b.volume));const liveFrame=live&&!waiting&&now>=hours.open&&now<hours.close&&qt<=now&&now-qt<=QUOTE_FRESH?
+ {day,now,close:hours.close,stamp:qt,asOf:q.asOf,price:q.price,previousClose:q.previousClose,canLoad:s.canLoad}:null;
+geometry={pw,step,ph,left,positions,count:rows.length,liveFrame};}
 function zoom(f){const n=all().length;if(!n)return;const viewWidth=period==='1W'?Math.max(c.clientWidth,AXIS+3*n):c.clientWidth,v=viewWindow(n,viewWidth,limit,offset),current=v.count;let next=Math.min(n,Math.max(Math.min(8,n),Math.round(current*f)));if(next===current)return;offset=Math.min(offset,Math.max(0,n-next));limit=next===v.normal?Infinity:next;hover=-1;hoverY=NaN;hideHover();assign($('dpPcReset'),'disabled',!viewWindow(n,viewWidth,limit,offset).changed);paint();}
 host.querySelectorAll('[data-pc-period]').forEach(b=>b.onclick=()=>{
  period=b.dataset.pcPeriod;
@@ -426,15 +437,17 @@ $('dpPcSR').onchange=paint;$('dpPcVolume').onchange=paint;$('dpPcReset').onclick
 c.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag={x:e.clientX,offset};c.setPointerCapture(e.pointerId);});
 c.addEventListener('pointermove',e=>{if(!geometry)return;
  if(!drag){
-  if(e.pointerType!=='touch')inspectChart(e);
+  if(e.pointerType!=='touch')inspectChart(e,true);
   return;
  }
  offset=Math.max(0,Math.min(Math.max(0,all().length-shown.length),drag.offset+Math.round((e.clientX-drag.x)/geometry.step)));hover=-1;hoverY=NaN;hideHover();paint();});
 c.addEventListener('click',inspectChart);
-function inspectChart(e){if(!geometry)return;const rect=c.getBoundingClientRect(),x=(e.clientX-rect.left)*c.clientWidth/rect.width,yy=(e.clientY-rect.top)*c.clientHeight/rect.height;
+function inspectChart(e,moving=false){if(!geometry)return;const rect=c.getBoundingClientRect(),x=(e.clientX-rect.left)*c.clientWidth/rect.width,yy=(e.clientY-rect.top)*c.clientHeight/rect.height;
  const inside=x>=0&&x<=c.clientWidth&&yy>=0&&yy<=geometry.ph;
- hover=inside&&x<=geometry.pw?slotAt(x,geometry):-1;
- hoverY=inside?yy:NaN;paint();}
+ const slot=inside&&x<=geometry.pw?slotAt(x,geometry):-1,nextY=inside?yy:NaN;
+ // Horizontal motion within one bar leaves both crosshair coordinates unchanged.
+ if(moving&&slot===hover&&Object.is(nextY,hoverY)&&(period!=='1D'||sameLiveFrame(s,Date.now())))return;
+ hover=slot;hoverY=nextY;paint();}
 for(const event of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(event,()=>{drag=null;});c.addEventListener('pointerleave',()=>{if(!drag){hover=-1;hoverY=NaN;hideHover();paint();}});
 c.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.deltaY>0?1.25:.8);},{passive:false});
 c.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();zoom(.8);}else if(e.key==='-'){e.preventDefault();zoom(1.25);}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();hoverY=NaN;hover=Math.max(0,Math.min(shown.length-1,(hover<0?shown.length-1:hover)+(e.key==='ArrowLeft'?-1:1)));paint();}});

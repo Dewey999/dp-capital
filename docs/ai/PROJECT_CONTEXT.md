@@ -271,3 +271,6 @@ The compact last-close note retains the detailed quote explanation on the access
 
 ## Phase 1 cleanup — 2026-12-29
 Removed unused selectors from earlier dashboard, chart and indicator layouts, including obsolete expansion controls. The former panel-only dpCompletedHistory helper and its WeakMap are gone. The worker still validates history. The unused login WebP was unreferenced before removal. Keep symbol-specific SEC assets, which load dynamically. The vault smoke test now checks accessible descriptions and all four providers.
+
+## Phase 2 chart rendering
+Reuse fresh current-session 1D frames for unchanged chart inputs. Keep reference updates, loading and session checks running. A stationary crosshair within the same bar can skip repaint. Click, drag, price movement, expired quotes and appearance changes still invalidate. Stock header writes compare existing values. Run the optional chart-hotpath replay with probe=true to cover these interactions.
