@@ -1,7 +1,7 @@
 {
-  "version": "20261229.172735.524",
+  "version": "20261229.173434.080",
   "notes": [
-    "Keep the selected stock price, daily change and valuations in sync with the watchlist across all tickers."
+    "Prioritize earnings, market cap and P/E while the watchlist connects."
   ],
-  "fingerprint": "ada7cecb753f96603433f76d5abd9cb90dffaf9e7b123e3d8e30097213dcc20e"
+  "fingerprint": "436105e9a12e17680360549bd361a8114a69416b7b27bbbf7d37a840c42e46bb"
 }

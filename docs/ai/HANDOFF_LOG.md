@@ -617,3 +617,6 @@ Owner approved publication after testing. Baseline and rollback 266feaccaf579b15
 
 ### 2026-12-29 Approved dashboard synchronization
 Rollback f6dc9fe4fc0f733563ac71d01ac4a6dc9078d928. Synchronize the selected header during watchlist paint and use the same display quote on rerenders. Passed 274 unit tests, mocked Chromium smoke and a dual-feed same-frame price and valuation check. Owner authorized publication. Verify Pages delivery. No authenticated feed replay.
+
+### 2026-12-29 Approved cold connection fix
+Rollback 807543a1ae0bf9a5aef95a41348522cd22cef7c1. Limit the startup burst and start selected details on verification. 276 Node tests and Chromium smoke passed. Mock cold browser with 25 watch symbols and simulated limit above ten initial quote symbols saw 27 before (30s retry), seven after selection with pacing (all three fields populated at 1.1s check with a future event). Real provider limits remain unverified. Owner approved publication. Check Pages assets.

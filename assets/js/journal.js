@@ -2172,6 +2172,15 @@ function v105Regular(now=Date.now()){const a=Object.fromEntries(v105SessionForma
 function v105Fresh(q,now=Date.now()){return !!q&&Number.isFinite(q.updatedAt)&&now-q.updatedAt>=-1000&&now-q.updatedAt<60000;}
 // Selection and fallback share a symbol while either quote request is in flight.
 let dpSelectionFinnFlight=null,dpQuoteRefreshSymbols=null;
+let dpQuoteWarmupAt=-Infinity;
+function dpBackgroundCapacity(now,spent){
+ const remaining=30-spent;
+ const elapsed=now-dpQuoteWarmupAt;
+ // Verification starts six symbols. Only admit six more per three-second
+ // tick, including forced refreshes, until normal polling takes over.
+ if(elapsed<0||elapsed>=15000)return remaining;
+ return Math.min(6,6*(1+Math.floor(elapsed/3000))-spent,remaining);
+}
 // A failed background batch should pause polling, not unrelated selections.
 // Provider-wide rate limits still apply to every caller through quoteRetryAt.
 let pollRetryAt=0;
@@ -2195,7 +2204,7 @@ async function refreshQuotes(force=false){
  v106PollSpend=v106PollSpend.filter(t=>now-t<60000);
  const batches=[],attempted=new Set(),day=dpQuoteDay(),regular=v105Regular(now);
  // Leave twelve calls for selection, search and cold stock details.
- let remaining=30-v106PollSpend.length;
+ let remaining=dpBackgroundCapacity(now,v106PollSpend.length);
  // Preallocate the shared rolling request budget before starting any parallel work.
  // The existing planner still enforces its twelve-symbol batch cap and per-symbol cooldowns.
  for(let i=0;i<3&&remaining>0;i++){
@@ -2296,7 +2305,7 @@ function dpStreamTick(){const verified=dpHasFinn(),warming=finnVerifying&&dpVaul
 }
 function syncWatchlistStream(){if(authorized&&finnVerifying&&dpVaultUsing('finnhub')&&!dpHasFinn()){dpStreamTick();return;}if(!authorized||!dpHasFinn()||(!dpPollingSymbols().length&&document.getElementById('proApp').hidden)){clearInterval(pollTimer);pollTimer=null;quoteController?.abort();quotePending=false;dpStopStreams();return;}if(document.hidden)return;if(pollTimer===null){pollTimer=setInterval(()=>refreshQuotes(),3000);refreshQuotes(true);}dpStreamTick();if(dpStreamTimer===null)dpStreamTimer=setInterval(dpStreamTick,3000);}
 
-function dpKeysChanged(){dpStopStreams();dpInvalidTrades.clear();++dpCredentialGeneration;quoteController?.abort();symbolSearchController?.abort();++searchSeq;quotes={};lastQuoteSync=0;quoteRetryAt=0;pollRetryAt=0;dpBackoff=0;renderWatchlist();syncWatchlistStream();if(dpHasFinn())refreshQuotes(true);else setLiveBadge('disconnected','Finnhub key required');}
+function dpKeysChanged(){dpQuoteWarmupAt=-Infinity;dpStopStreams();dpInvalidTrades.clear();++dpCredentialGeneration;quoteController?.abort();symbolSearchController?.abort();++searchSeq;quotes={};lastQuoteSync=0;quoteRetryAt=0;pollRetryAt=0;dpBackoff=0;renderWatchlist();syncWatchlistStream();if(dpHasFinn())refreshQuotes(true);else setLiveBadge('disconnected','Finnhub key required');}
 let dragSymbol = null;
 let watchFrame = 0;
 const dpLogoCache=new Map();

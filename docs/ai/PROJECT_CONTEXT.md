@@ -289,3 +289,6 @@ Only the visible market page's resolved ticker accelerates quote events to a 24 
 
 ### 2026-12-29 Dashboard quote consistency
 The selected header and valuation displays follow the same accepted watchPrice trade as a visible watchlist row. Display-only cached prices and supplemental Alpaca trades stay outside the analytical market context. Keep the source and daily change tied to the displayed trade.
+
+### 2026-12-29 Cold connection pacing
+Verify up to six quote symbols initially, including SPY. Keep all live subscriptions and fill missing quotes with the existing scheduler in groups of up to six per three-second interval during the first 15 seconds. Wake selected earnings and valuation on successful verification even when history is busy. Respect provider cooldowns.
