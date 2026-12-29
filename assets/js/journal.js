@@ -2173,8 +2173,10 @@ function v105Fresh(q,now=Date.now()){return !!q&&Number.isFinite(q.updatedAt)&&n
 // Selection and fallback share a symbol while either quote request is in flight.
 let dpSelectionFinnFlight=null,dpQuoteRefreshSymbols=null;
 let dpQuoteWarmupAt=-Infinity;
-function dpBackgroundCapacity(now,spent){
- const remaining=30-spent;
+function dpBackgroundCapacity(now,spent,conservativeUntil=0){
+ // Leave room for selected details through the first minute-long retry.
+ // Existing socket subscriptions and the provider-wide cooldown are unchanged.
+ const remaining=(conservativeUntil&&now<conservativeUntil+5000?12:30)-spent;
  const elapsed=now-dpQuoteWarmupAt;
  // Verification starts six symbols. Only admit six more per three-second
  // tick, including forced refreshes, until normal polling takes over.
@@ -2204,7 +2206,7 @@ async function refreshQuotes(force=false){
  v106PollSpend=v106PollSpend.filter(t=>now-t<60000);
  const batches=[],attempted=new Set(),day=dpQuoteDay(),regular=v105Regular(now);
  // Leave twelve calls for selection, search and cold stock details.
- let remaining=dpBackgroundCapacity(now,v106PollSpend.length);
+ let remaining=dpBackgroundCapacity(now,v106PollSpend.length,dpFinnConservativeUntil);
  // Preallocate the shared rolling request budget before starting any parallel work.
  // The existing planner still enforces its twelve-symbol batch cap and per-symbol cooldowns.
  for(let i=0;i<3&&remaining>0;i++){

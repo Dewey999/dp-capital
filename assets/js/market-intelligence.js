@@ -389,8 +389,8 @@ function dpRenderHeaderEarnings(ticker,settled=false){
   if(entry.status==='loading')show('—','Checking date…');
   else if(entry.status==='error'){
    const delay=Math.max(0,entry.at+entry.retryMs-Date.now());
-   const retry='Retry in '+Math.ceil(delay/1000)+'s';
-   show('Date unavailable',entry.retryMs>=300000&&!entry.recoverable?'Lookup failed':entry.limited?'Rate limited · '+retry:retry);
+   if(entry.retryMs<300000)show('—','Checking date…');
+   else show('Date unavailable',entry.recoverable?'':'Lookup failed');
    if(entry.retryMs<300000||entry.recoverable)host._earnTimer=setTimeout(()=>{
     host._earnTimer=null;
     if(host._earnKey===key&&host._earnEntry===entry&&!host.hidden&&!app.hidden&&!document.hidden&&
@@ -465,9 +465,6 @@ function dpValVisible(entry,now){
  const age=now-entry.at;
  return age>=0&&age<(entry.visibleMs??entry.ttl)?entry.data:null;
 }
-function dpValRetryLabel(entry,now){
- return 'Retry in '+Math.ceil((entry.at+entry.ttl-now)/1000)+'s';
-}
 function dpValSchedule(ticker,entry,now){
  if(!entry.retry||entry.timer!=null)return;
  entry.timer=setTimeout(()=>{
@@ -486,7 +483,7 @@ function dpRenderValuation(ticker){
  }
  if(dpValFlight&&dpValFlight.ticker!==ticker)dpValCancel();
  const old=dpValCache.get(ticker),now=Date.now();
- if(old&&now>=old.at&&now-old.at<old.ttl){dpValSchedule(ticker,old,now);dpValPaint(dpValVisible(old,now),old.retry?dpValRetryLabel(old,now):old.state);return;}
+ if(old&&now>=old.at&&now-old.at<old.ttl){dpValSchedule(ticker,old,now);dpValPaint(dpValVisible(old,now),old.state);return;}
  const retry=old?.retry && now>=old.at;
  dpValPaint(old?dpValVisible(old,now):null,'Loading…');
  if(dpValFlight||app.hidden)return;
@@ -520,12 +517,12 @@ function dpRenderValuation(ticker){
   }
   if(failed)ttl=schedule?Math.min(visibleMs,localDelay||(failures>2?300000:temporary&&failures===1?5000:60000)):visibleMs;
   dpValFlight=null;dpValCache.delete(ticker);
-  const state=failed?'Unavailable':'N/A';
+  const state=schedule&&ttl<300000?'Loading…':failed?'Unavailable':'N/A';
   const entry={data,ttl,at,visibleMs,failures,state,retry:schedule};
   dpValCache.set(ticker,entry);
   dpValSchedule(ticker,entry,at);
   while(dpValCache.size>32)dpValCache.delete(dpValCache.keys().next().value);
-  dpValPaint(data,schedule?dpValRetryLabel(entry,at):state);
+  dpValPaint(data,state);
   if(typeof fiReady!=='undefined'&&fiReady)fiPaintOverview();
  },retry?0:dpHeaderDelayMs);
 }

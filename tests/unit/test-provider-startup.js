@@ -143,4 +143,7 @@ test('startup force polls cannot spend the whole minute in one burst',()=>{
  }
  assert.equal(spent,30);
  assert.equal(capacity(16000,30),0);
+ assert.equal(capacity(16000,12,61000),0);
+ assert.equal(capacity(61000,12,61000),0);
+ assert.equal(capacity(66000,12,61000),18);
 });

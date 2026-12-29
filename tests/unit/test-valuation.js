@@ -84,7 +84,7 @@ test('late retry cannot revive an expired partial valuation',async()=>{
  f.advance(310000);f.select('AAA');f.flush();
  assert.equal(f.el('dpValCap').textContent,'Loading…');
  f.requests[1].reject(Error('offline'));await tick();
- assert.equal(f.el('dpValCap').textContent,'Retry in 60s');
+ assert.equal(f.el('dpValCap').textContent,'Loading…');
 });
 test('earnings panel follows the current header entry across refresh and day rollover',()=>{
  const body=js.slice(js.indexOf('function earnPaintUpcoming('),js.indexOf("  txt('earnQuarter'"));
@@ -118,7 +118,7 @@ test('partial valuations recover after two failures without borrowing another st
  assert.equal(f.delay(),60000);
  f.advance(60000);f.flush();f.flush();
  f.requests[1].resolve({...data('WMT'),peTtm:null,retryable:true});await tick();
- assert.equal(f.el('dpValTrailing').textContent,'Retry in 60s');
+ assert.equal(f.el('dpValTrailing').textContent,'Loading…');
  f.select('AAPL');f.flush();f.requests[2].resolve({...data('AAPL'),peTtm:22});await tick();
  f.advance(60000);f.flush();assert.equal(f.requests.length,3);
  f.select('WMT');f.flush();assert.equal(f.requests[3].data.target,'WMT');
@@ -199,4 +199,18 @@ test('header and valuation use the newest eligible watch trade without changing 
   row.cached=true;assert.equal(view(t)[0],quote);
   row.cached=false;row.updatedAt-=2000;assert.equal(view(t)[0],quote);
  }
+});
+test('a selected symbol keeps one stable status through a rate limit and recovers automatically',async()=>{
+ const f=fixture();f.select('AAA');f.flush();
+ f.requests[0].reject({httpStatus:429});await tick();
+ for(let i=0;i<4;i++){
+  f.advance(15000-1);f.select('AAA');
+  assert.equal(f.el('dpValCap').textContent,'Loading…');
+  assert.equal(f.el('dpValTrailing').textContent,'Loading…');
+  assert.equal(f.requests.length,1);
+ }
+ f.advance(4);f.flush();f.flush();assert.equal(f.requests.length,2);
+ f.requests[1].resolve(data());await tick();
+ assert.equal(f.el('dpValCap').textContent,'$3.47T');
+ assert.equal(f.el('dpValTrailing').textContent,'32.5×');
 });

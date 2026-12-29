@@ -295,3 +295,6 @@ Verify up to six quote symbols initially, including SPY. Keep all live subscript
 
 ### 2026-12-29 — Selected stock quote time
 The selected stock header displays only the quote time beside the price change. The accessible price description retains source and age details.
+
+### 2026-12-29 — Stock details recovery candidate
+Use the cached valuation status for both price and detail updates. During short retries retain valid partial values and show loading for missing fields. After a failed or partial detail response reduce the background polling ceiling from 30 to 12 for 65 seconds. Streaming stays active.

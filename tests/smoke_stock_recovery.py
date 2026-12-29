@@ -51,7 +51,9 @@ with sync_playwright() as pw:
  }""")
  for t in ['COST','NVDA','XYZ']:
     page.evaluate('t=>dpResearchSelect(t)',t)
-    page.wait_for_function("document.querySelector('#dpValCap').textContent.includes('Retry')",timeout=3000)
+    page.wait_for_function("t=>calls[t+'finn-valuation']===1 && calls[t+'finn-earnings']===1",arg=t,timeout=3000)
+    assert page.locator("#dpValCap").text_content()=="Loading…"
+    assert page.locator("#dpHeaderEarnNoteText").text_content()=="Checking date…"
     page.wait_for_function("""()=>
       document.querySelector('#dpStockPrice').textContent==='$100.00' &&
       document.querySelector('#dpValCap').textContent==='$5B' &&

@@ -623,3 +623,6 @@ Rollback 807543a1ae0bf9a5aef95a41348522cd22cef7c1. Limit the startup burst and s
 
 ### 2026-12-29 — Quote time only
 Baseline 77844ff. Removed visible provider and Last reported prefixes from the selected stock timestamp. Quote selection and freshness checks remain unchanged. JS syntax, eight selected quote tests and isolated rendering checks for Finnhub, Alpaca IEX/SIP and missing quotes passed. Owner approved publication. Updated cache URLs and release metadata. Chromium smoke passed. All 280 unit cases passed across runs after metadata regeneration. Verify GitHub Pages after push.
+
+### 2026-12-29 — Header recovery candidate
+Baseline and rollback 1e2bc0c. Unified valuation rendering, removed header countdowns and reduced background polling during recovery. Passed 281 Node tests, simulated Chromium recovery for three symbols, engine and release checks. Live provider cause unconfirmed. Owner approved release. Verify Pages delivery after push.

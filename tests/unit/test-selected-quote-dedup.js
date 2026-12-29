@@ -20,7 +20,7 @@ function harness(stale=false,symbols=['WXYZ','SPY','QQQ']){
  let authorized=true,quoteRetryAt=0,quoteRefresh=null,lastQuoteSync=0,quoteController=null;
  const auth={currentUser:{uid:'u'}},DPV9=planner;let activeUid='u',dpCredentialGeneration=1,finnEpoch=1;
  const {quotes,lastPoll: finnPollAt}=api,dpFinnStartupClaims=new Map();
- let v106PollSpend=[],finnLastREST=0,dpBackoff=0;
+ let dpFinnConservativeUntil=0,v106PollSpend=[],finnLastREST=0,dpBackoff=0;
  const dpHasFinn=()=>true,dpPollingSymbols=()=>[...api.symbols],dpQuoteDay=()=>day,v105Regular=()=>true;
  const finnSocket={readyState:1},finnRelayReady=true,finnLastTrade=new Map();
  const document={hidden:false,dispatchEvent(){},getElementById:id=>({hidden:false,dataset:{resolved:id==='paTarget'?'WXYZ':''}}),querySelector:()=>({hidden:false})},dpMarket=api.market,dpWatchCacheSave=()=>{},finnState=()=>{};
