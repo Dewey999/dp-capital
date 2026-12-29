@@ -280,3 +280,6 @@ The watchlist stores up to 50 report timestamps. Selected report bodies still be
 
 ### 2026-12-29 Quote-based valuation candidate
 The selected stock header and financial overview use the displayed quote with Finnhub US/USD profile shares and matching positive trailing EPS. Each metric independently falls back to the provider snapshot. Keep the 30-minute input cache. Release the valuation adapter and dashboard together after approval.
+
+### 2026-12-29 Watchlist recovery
+During regular hours, recheck silent subscriptions after nine seconds with newer Finnhub REST evidence and a 90-second cooldown. Reconnect after 60 seconds without socket messages. Quote age labels start at 15 seconds and do not imply a connection failure. Preserve the 30-symbol rolling background budget.

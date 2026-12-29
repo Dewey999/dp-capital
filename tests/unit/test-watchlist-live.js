@@ -88,7 +88,7 @@ test('queued trades from disconnected sockets cannot publish, and removed symbol
  const j=socketHarness(source);j.trade(103);j.symbols.shift();j.runtime.tick();j.advance(100);assert.equal(j.quotes.T0,undefined);
 });
 test('subscription repair requires recent REST evidence, only affects stale symbol, and is bounded',()=>{
- const h=socketHarness(source);h.advance(90000);h.rest(102);h.runtime.tick();
+ const h=socketHarness(source);h.advance(45000);h.ws.onmessage({data:'{"type":"ping"}'});h.advance(45000);h.rest(102);h.runtime.tick();
  assert.deepEqual(h.rows.slice(-2),[{type:'unsubscribe',symbol:'T0'},{type:'subscribe',symbol:'T0'}]);
  const count=h.rows.length;h.advance(3000);h.runtime.tick();assert.equal(h.rows.length,count);
  assert.equal(h.rows.filter(x=>x.type==='subscribe'&&x.symbol==='T1').length,1);
@@ -109,7 +109,7 @@ test('early repair requires trading after subscription and respects 90s cooldown
  h.rest(101);h.advance(15000);h.runtime.tick();assert.equal(count(),0);
  h.rest(102);h.runtime.tick();assert.equal(count(),1);
  h.advance(18000);h.rest(103);h.runtime.tick();assert.equal(count(),1);
- h.advance(72000);h.rest(104);h.runtime.tick();assert.equal(count(),2);
+ h.advance(36000);h.ws.onmessage({data:'{"type":"ping"}'});h.advance(36000);h.rest(104);h.runtime.tick();assert.equal(count(),2);
 });
 test('skip only verified last-session quotes on closed dates',()=>{
  const js=read('assets/js/journal.js');
@@ -118,4 +118,33 @@ test('skip only verified last-session quotes on closed dates',()=>{
  assert.ok(checked(q,now));
  for(const change of [{prevClose:null},{baselineDay:'2026-12-24'},{updatedAt:q.updatedAt-86400000}])assert.ok(!checked({...q,...change},now));
  assert.ok(!checked({...q,baselineDay:'2026-12-28'},Date.parse('2026-12-28T15:00Z')));
+});
+test('five quiet stocks start at six seconds, oldest first, without starvation',()=>{
+ const {symbols,quotes,last}=fixture(5);
+ quotes.T2.updatedAt-=60000;
+ const next=t=>Array.from(plan.liveQuotePlan(symbols,quotes,last,origin+t,day,true,1));
+ assert.deepEqual(next(6000),['T2']);
+ last.set('T2',origin+6000);
+ assert.deepEqual(next(12000),['T0']);
+});
+test('new REST trade repairs a silent subscription at nine seconds',()=>{
+ const h=socketHarness(source);
+ h.advance(9000);h.rest(105);h.runtime.tick();
+ assert.deepEqual(h.rows.slice(-2),[{type:'unsubscribe',symbol:'T0'},{type:'subscribe',symbol:'T0'}]);
+});
+test('silent socket closes after a minute during trading',()=>{
+ const h=socketHarness(source);h.advance(59000);h.runtime.tick();assert.ok(h.ws.onmessage);
+ h.advance(3000);h.runtime.tick();assert.equal(h.ws.onmessage,null);
+});
+test('rolling 30-symbol budget covers every silent stock even when one never trades',()=>{
+ const {symbols,quotes,last}=fixture(25),seen=new Set(),spent=[];
+ for(let now=origin+3000;now<=origin+300000;now+=3000){
+  while(spent.length&&spent[0]<=now-60000)spent.shift();
+  for(const s of plan.liveQuotePlan(symbols,quotes,last,now,day,true,30-spent.length)){
+   seen.add(s);last.set(s,now);spent.push(now);
+   if(s!=='T0')quotes[s].updatedAt=now;
+  }
+  assert.ok(spent.length<=30);
+ }
+ assert.equal(seen.size,25);
 });

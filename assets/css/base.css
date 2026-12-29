@@ -740,3 +740,8 @@ html[data-privacy=on] .dp-trades-actions{visibility:hidden!important}
 }
 #openPositionsContainer > .position-card > summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
 
+
+#watchPanel .v910-ticker[data-age]:not([data-age=""])::after {
+  content:attr(data-age);display:block;font:500 10px/1.1 system-ui;
+  color:var(--muted);letter-spacing:0;text-transform:none;
+}

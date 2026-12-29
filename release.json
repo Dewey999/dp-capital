@@ -1,7 +1,7 @@
 {
-  "version": "20261229.165838.322",
+  "version": "20261229.171342.338",
   "notes": [
-    "Market cap and trailing P/E follow stock quotes when matching Finnhub inputs are available."
+    "Watchlist prioritizes quiet stocks, reconnects sooner and shows aging quotes during trading."
   ],
-  "fingerprint": "eb582ba00c990f7633acf37f9ccc796a5c6ca91a15f8ac2925ddf081d5df9939"
+  "fingerprint": "77e4f8082cfb4f04a2e307f9a6d284a9aacf30bcb6016eb2c7bd241d5bc83b5e"
 }

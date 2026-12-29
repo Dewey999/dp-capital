@@ -445,8 +445,8 @@ function dpValPaint(data,state='N/A'){
  const basis={peTTM:'Trailing 12-month P/E',peExclExtraTTM:'Trailing P/E excluding extraordinary items',peBasicExclExtraTTM:'Basic trailing P/E excluding extraordinary items'}[data?.peBasis];
  const trailing=basis&&dpValPositive(v.peTtm)?dpValNumbers.pe.format(v.peTtm)+'×':state;
  txt('dpValCap',cap);txt('dpValTrailing',trailing);
- $('dpValCap').title=$('dpValCap').ariaDescription=cap===state?'Finnhub market capitalization unavailable':v.capNote;
- $('dpValTrailing').title=$('dpValTrailing').ariaDescription=trailing===state?'Positive trailing P/E unavailable':basis+' · '+v.peNote;
+ $('dpValCap').ariaDescription=cap===state?'Finnhub market capitalization unavailable':v.capNote;
+ $('dpValTrailing').ariaDescription=trailing===state?'Positive trailing P/E unavailable':basis+' · '+v.peNote;
 }
 // Both surfaces retain a partial snapshot only during its bounded retry window.
 function dpValVisible(entry,now){
