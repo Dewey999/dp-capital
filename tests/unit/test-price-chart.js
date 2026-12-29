@@ -222,3 +222,13 @@ test('intraday axes keep comparable density and uniform precision across symbols
  }
  assert.equal(priceTicks(392.6,399.9,160).length,5);
 });
+
+test('long-range level captions fan out without changing the eight boundaries',()=>{
+ const {spreadLevels}=require('../../assets/js/price-chart.js');
+ const prices=[174.36,167.07,160.65,158.13,153.5,151.36,149.93,147.11];
+ for(const origin of [0,65,123]){
+  const labels=spreadLevels(prices.map(boundary=>({boundary})),p=>origin+(175-p)/10,128);
+  assert.deepEqual(labels.map(z=>z.boundary),prices);
+  assert.ok(labels.every((z,i)=>z.center>=6&&z.center<=122&&(!i||z.center-labels[i-1].center>=12)));
+ }
+});

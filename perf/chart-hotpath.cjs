@@ -58,6 +58,13 @@ async function replay(root=path.resolve(__dirname,'..'),probe=false){
     loadWeek:async()=>{counts.providerCalls++;const hh=env.dpExchange.expectedCompleted(now,5);const bars=Array.from(hh).flatMap((d,i)=>Array.from({length:13},(_,j)=>({...fixture(d,i*13+j),time:env.dpExchange.hours(d).open+j*1800000,...(weeklyFlag&&i===4&&j===12?{quoteOnly:true,asOf:env.dpExchange.hours(d).open}: {})})));
       return {ticker,chartVersion:'week-v1',intervalMinutes:30,adjustment:'split',feed:'iex',bars}}});
  }
+ function checkQuote(){
+  const tag=$('dpPcLivePrice'),top=parseFloat(tag.style.top);
+  assert.equal(tag.hidden,false);
+  assert.equal(tag.textContent,'$'+quote.price.toFixed(2));
+  assert.ok(trace.some(([op,args])=>op==='arc'&&args[1]===top),'quote dot aligned with tag');
+  assert.ok(trace.some(([op,args])=>op==='moveTo'&&args[0]===0&&args[1]===top),'guide aligned with tag');
+ }
  const ctl=p=>periods.find(b=>b.dataset.pcPeriod===p).onclick();
  const canvas=$('dpPcCanvas'),pointer={pointerType:'mouse',pointerId:1,clientX:0,clientY:0};
  const move=(x,y)=>canvas.call('click',{...pointer,clientX:x,clientY:y});
@@ -76,7 +83,7 @@ async function replay(root=path.resolve(__dirname,'..'),probe=false){
  });
  await group('historical-change-view',async()=>{
   // All visual controls must continue invalidating without a quote or history replacement.
-  const out=[];for(const k of ['1M','3M','6M','MAX','1Y','YTD']){ctl(k);out.push(frame())}
+  const out=[];for(const k of ['1M','3M','6M','MAX','1Y','YTD']){ctl(k);out.push(frame());checkQuote()}
   buttons[0].onclick();out.push(frame());buttons[1].onclick();out.push(frame());
   $('dpPcSR').checked=false;$('dpPcSR').onchange();out.push(frame());$('dpPcSR').checked=true;$('dpPcSR').onchange();out.push(frame());
   $('dpPcVolume').checked=false;$('dpPcVolume').onchange();out.push(frame());$('dpPcVolume').checked=true;$('dpPcVolume').onchange();out.push(frame());
@@ -117,7 +124,7 @@ async function replay(root=path.resolve(__dirname,'..'),probe=false){
   return out;
  });
  await group('weekly-provider-and-hover',async()=>{
-  ctl('1W');await next();const out=[frame()];assert.match($('dpPcSource').textContent,/30m ET/,'valid mock weekly response required');
+  ctl('1W');await next();const out=[frame()];checkQuote();assert.match($('dpPcSource').textContent,/30m ET/,'valid mock weekly response required');
   for(let i=0;i<80;i++){move(25+i*6,80);out.push(frame())}
   return out;
  });
