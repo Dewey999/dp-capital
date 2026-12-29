@@ -7,7 +7,7 @@ const journal=read('assets/js/journal.js'),market=read('assets/js/market-intelli
 const plannerScope={DPV9:{}};vm.createContext(plannerScope);vm.runInContext(part(services,'/* V1.0.6: bounded quote scheduling','})(globalThis.DPV9);')+'})(globalThis.DPV9);',plannerScope);
 const planner=plannerScope.DPV9;
 const base=Date.parse('2026-12-14T15:00:00Z');
-const source=part(journal,'let dpSelectionFinnFlight=null,dpQuoteRefreshSymbols=null;','window.addEventListener(\'pagehide\'');
+const source=part(journal,'function dpFocusedTicker()', 'let dpMarketQuoteDue=')+part(journal,'let dpSelectionFinnFlight=null,dpQuoteRefreshSymbols=null;','window.addEventListener(\'pagehide\'');
 const selectCode=part(market,' const quoteForSelection=async()=>{',' void quoteForSelection().catch');
 const waitCode=part(market,'async function waitForSelectionQuotes(refresh,signal)','let marketQuoteAbort=');
 const price=107,day='2026-12-14';
@@ -23,7 +23,7 @@ function harness(stale=false,symbols=['WXYZ','SPY','QQQ']){
  let v106PollSpend=[],finnLastREST=0,dpBackoff=0;
  const dpHasFinn=()=>true,dpPollingSymbols=()=>[...api.symbols],dpQuoteDay=()=>day,v105Regular=()=>true;
  const finnSocket={readyState:1},finnRelayReady=true,finnLastTrade=new Map();
- const document={hidden:false,dispatchEvent(){}},dpMarket=api.market,dpWatchCacheSave=()=>{},finnState=()=>{};
+ const document={hidden:false,dispatchEvent(){},getElementById:id=>({hidden:false,dataset:{resolved:id==='paTarget'?'WXYZ':''}}),querySelector:()=>({hidden:false})},dpMarket=api.market,dpWatchCacheSave=()=>{},finnState=()=>{};
  const t='WXYZ',active=()=>api.active()&&!api.controller.signal.aborted,quoteSignal=api.controller.signal;
  let marketContext={ticker:t,quote:null};
  const renderWorkspace=()=>{}, watchPrice=()=>null,renderWatchlist=()=>{},dpInvalidTrades=new Map(),CustomEvent=class {};

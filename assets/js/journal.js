@@ -2129,19 +2129,31 @@ function syncWatchAlpaca(){
  });
 }
 const finnRepairAt=new Map(),dpFinnStartupClaims=new Map();
-// Preserve the existing 80 ms selected-stock/overview update cadence while letting
-// the watchlist paint the latest accepted trade on the next animation frame.
+// Resolve priority at dispatch time so navigation and ticker edits clear it.
+function dpFocusedTicker(){
+ if(document.hidden||document.getElementById('proApp')?.hidden||
+    document.querySelector('#proApp [data-page=market]')?.hidden!==false)return '';
+ return document.getElementById('paTarget')?.dataset?.resolved||'';
+}
+let dpMarketQuoteDue=0;
 let dpMarketQuoteTimer=null,dpMarketQuoteLastAt=0,dpMarketQuoteSymbols=new Set();
 function dpQueueMarketQuotes(accepted){
  for(const sym of Object.keys(accepted))dpMarketQuoteSymbols.add(sym);
- if(dpMarketQuoteTimer!==null)return;
+ const now=Date.now(),focused=dpFocusedTicker();
+ const cadence=focused&&dpMarketQuoteSymbols.has(focused)?24:80;
+ const due=Math.max(now+cadence-1,dpMarketQuoteLastAt+cadence);
+ if(dpMarketQuoteTimer!==null){
+  if(dpMarketQuoteDue<=due)return;
+  clearTimeout(dpMarketQuoteTimer);
+ }
+ dpMarketQuoteDue=due;
  const epoch=finnEpoch;
  dpMarketQuoteTimer=setTimeout(()=>{
   dpMarketQuoteTimer=null;const symbols=dpMarketQuoteSymbols;dpMarketQuoteSymbols=new Set();
   if(epoch!==finnEpoch||!authorized)return;
   const detail={};for(const sym of symbols){const q=dpSharedQuote(sym);if(q)detail[sym]=q;}
   if(Object.keys(detail).length){dpMarketQuoteLastAt=Date.now();document.dispatchEvent(new CustomEvent('dpMarketQuotes',{detail}));}
- },Math.max(79,dpMarketQuoteLastAt+80-Date.now()));
+ },due-now);
 }
 let dpCryptoStreamFrame=null,dpCryptoStreamBatch={};
 function finnClearTradeBatch(){
@@ -2188,7 +2200,7 @@ async function refreshQuotes(force=false){
  // The existing planner still enforces its twelve-symbol batch cap and per-symbol cooldowns.
  for(let i=0;i<3&&remaining>0;i++){
   const candidates=all.filter(sym=>!attempted.has(sym)&&(force||!dpClosedQuoteChecked(quotes[sym],now))&&(i===0||force||!Number.isFinite(quotes[sym]?.price)));
-  const batch=DPV9.liveQuotePlan(candidates,quotes,finnPollAt,now,day,regular,remaining,force,finnSocket?.readyState===1&&finnRelayReady?finnLastTrade:null);
+  const batch=DPV9.liveQuotePlan(candidates,quotes,finnPollAt,now,day,regular,remaining,force,finnSocket?.readyState===1&&finnRelayReady?finnLastTrade:null,i===0?dpFocusedTicker():null);
   if(!batch.length)break;
   batches.push(batch);remaining-=batch.length;for(const sym of batch)attempted.add(sym);
  }
@@ -2245,12 +2257,13 @@ function dpStreamTick(){const verified=dpHasFinn(),warming=finnVerifying&&dpVaul
  if(finnSocket?.readyState===1&&finnRelayReady){
   try{
    for(const sym of finnSubs)if(!want.has(sym)){finnSocket.send(JSON.stringify({type:'unsubscribe',symbol:sym}));finnSubs.delete(sym);finnSubscribedAt.delete(sym);finnRepairAt.delete(sym);finnLastTrade.delete(sym);}
+   const focused=dpFocusedTicker();
    for(const sym of want){
     const subscribed=finnSubs.has(sym),last=finnLastTrade.get(sym)||0,q=quotes[sym];
     // Repair individual quiet subscriptions only if recent REST data actually
     // proves the stock traded; no repeated reconnects for inactive tickers.
     const since=finnSubscribedAt.get(sym)??now;
-    const repair=subscribed&&v105Regular(now)&&now-Math.max(since,last)>=9000&&
+    const repair=subscribed&&v105Regular(now)&&now-Math.max(since,last)>=(sym===focused?6000:9000)&&
      now-(finnRepairAt.get(sym)??-Infinity)>=90000&&q?.source==='Finnhub stock quote'&&
      q.updatedAt>Math.max(since,last)&&now-q.updatedAt>=-1000&&now-q.updatedAt<15000;
     if(!subscribed||repair){
