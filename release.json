@@ -1,7 +1,7 @@
 {
-  "version": "20261229.053929.361",
+  "version": "20261229.055150.963",
   "notes": [
-    "Simplified Technical Indicators to five cards with a data-quality warning when needed. Removed automatic historical validation from the dashboard."
+    "Shortened the last-close warning under Technical Indicators."
   ],
-  "fingerprint": "1b5a65c949802a0caefbd1daad537079ea91fba2208ec3917824cb7f751a8d50"
+  "fingerprint": "3a3bc7294878995def9935271d6e92f9df298c883bffc3138e2dda765b238e52"
 }

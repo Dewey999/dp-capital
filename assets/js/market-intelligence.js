@@ -722,7 +722,10 @@ function renderLocalAnalysis(s){
  const show=!!s.ticker&&(q.status!=='Good'||!!s.strikeRecovery);
  const summary=s.strikeRecovery?'Strike references use only the latest '+s.strikeRecovery.sessions+' verified sessions.':
   /IEX/i.test(s.technical.historySource)&&s.quote&&!s.historyFallback?'IEX single-exchange history.':s.reason;
- dpSetUI(warning,'textContent',show?q.status+' data · '+(summary||reason||'Check price and history availability.'):'');
+ const closeOnly=q.status==='Limited'&&s.matched&&!s.quote&&!s.historyFallback&&!s.strikeRecovery;
+ const message=closeOnly?'Last close only · Live price unverified':
+  q.status+' data · '+(summary||reason||'Check price and history availability.');
+ dpSetUI(warning,'textContent',show?message:'');
  dpSetUI(warning,'hidden',!show);
 }
 function dpStrikeCandidates(s){return s.strikes??DPV9.strikeCandidates(s);}

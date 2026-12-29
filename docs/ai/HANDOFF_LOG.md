@@ -593,3 +593,6 @@ Baseline and rollback 73517f4. Fixed exact half-move warnings and minimum-gap mi
 
 ## 2026-12-29 UTC — compact indicators
 Baseline and rollback 8f94bc8. Owner requested five fixed cards with conditional quality warnings. Removed detail controls, their handlers and dashboard backtest requests. No engine or worker source changes. All 264 unit tests passed including 30 synthetic parity cases. Chromium mock smoke passed for desktop/mobile, missing quotes and retired panel. Bundle and release checks passed. Local branch only. Authenticated verification and owner release pending.
+
+## 2026-12-29 indicator note
+Baseline and rollback 54e4282. Shortened last-close copy and added an amber marker. 264 unit tests, mock Chromium smoke and release check passed. Local only, pending owner release.
