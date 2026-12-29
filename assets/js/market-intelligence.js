@@ -665,19 +665,6 @@ function dpRegularQuote(q,now){
  const stamp=Date.parse(q.asOf);
  return stamp>=dpExchange.hours(session.day).open&&stamp<=now&&now-stamp<=120000?{...q}:null;
 }
-const dpSessionChecks=new WeakMap();
-function dpCompletedHistory(history,now){
- const calendar=globalThis.dpExchange,last=calendar?.expectedCompleted(now,1)?.[0];
- if(!last||history.at(-1)?.date!==last)return false;
- const cached=dpSessionChecks.get(history);
- if(cached?.last===last)return cached.ok;
- // Preserve shorter listing histories. Verify every available session in
- // the structural lookback plus initialization and SMA200 window.
- const count=history.length;
- const ok=count>=60&&calendar.inspectRecent(history.slice(-count),now,count).ok;
- dpSessionChecks.set(history,{last,ok});
- return ok;
-}
 function dpAnalysisInput(t=val('paTarget').toUpperCase(),inputs=optionInputs()){
  const current=t&&marketContext?.ticker===t?marketContext:null,matched=!!current&&t===val('paTarget').toUpperCase()&&authorized&&researchUid===activeUid;
  const now=Date.now(),history=matched&&historyTicker===t?dpHistoryWindow(bars):[];

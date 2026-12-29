@@ -97,11 +97,11 @@ with sync_playwright() as pw:
     page.evaluate("""()=>dpPublishQuotes({SPY:{price:104,previousClose:99,asOf:new Date(Date.now()).toISOString(),source:'Finnhub stock trade'}},true)""")
     page.wait_for_function("watchRows.get('SPY').row.getAttribute('aria-description').includes('Finnhub stock trade') && watchPrice('QQQ').price===103",timeout=3000)
     page.evaluate('dpStreamTick()')
-    page.wait_for_function("document.getElementById('dpAlpacaTop').title.includes('1/2 rows on SIP')",timeout=3000)
+    page.wait_for_function("document.getElementById('dpAlpacaTop').ariaDescription?.includes('1/2 rows on SIP')",timeout=3000)
     def check_header(symbol,source):
         page.wait_for_function("""([s,source])=>{
             const row=watchRows.get(s),card=document.querySelector('#dpOverview [data-symbol="'+s+'"]');
-            return row&&card&&card.title.includes(source)&&card.querySelector('strong').textContent===row.price.textContent&&
+            return row&&card&&card.ariaDescription?.includes(source)&&card.querySelector('strong').textContent===row.price.textContent&&
                 card.querySelector('.v902-change').textContent===row.change.textContent+' · Day';
         }""",arg=[symbol,source],timeout=3500)
     check_header('SPY','Finnhub')
@@ -123,7 +123,7 @@ with sync_playwright() as pw:
     check_header('SPY','Alpaca IEX')
     assert page.evaluate("watchPrice('SPY').change===12 && dpSharedQuote('SPY').price===104 && watchPrice('QQQ').price===110")
     page.evaluate('dpStreamTick()')
-    page.wait_for_function("document.getElementById('dpAlpacaTop').title.includes('2/3 rows on IEX')",timeout=3000)
+    page.wait_for_function("document.getElementById('dpAlpacaTop').ariaDescription?.includes('2/3 rows on IEX')",timeout=3000)
     page.evaluate("""()=>dpPublishQuotes({SPY:{price:112,previousClose:99,asOf:new Date(Date.now()).toISOString(),source:'Finnhub stock trade'}},true)""")
     check_header('SPY','Finnhub')
     page.evaluate('''()=>{
@@ -159,7 +159,7 @@ with sync_playwright() as pw:
     for width in (1440, 768, 390):
         page.set_viewport_size({'width':width,'height':900})
         page.evaluate("document.getElementById('dpConnectionMenu').open=true")
-        page.wait_for_function("document.querySelectorAll('.dp-provider-description').length===3 && [...document.querySelectorAll('.dp-provider-description')].every(e=>e.textContent.length>0)")
+        page.wait_for_function("document.querySelectorAll('.dp-provider-description').length===4 && [...document.querySelectorAll('.dp-provider-description')].every(e=>e.textContent.length>0)")
         page.wait_for_timeout(100)
         layout=page.locator('.dp-connection-list').evaluate('''el=>{
             const box=el.getBoundingClientRect();

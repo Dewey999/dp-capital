@@ -1,7 +1,7 @@
 {
-  "version": "20261229.055150.963",
+  "version": "20261229.055818.535",
   "notes": [
-    "Shortened the last-close warning under Technical Indicators."
+    "Removed obsolete dashboard styles and unused code while keeping indicators and strike calculations unchanged."
   ],
-  "fingerprint": "3a3bc7294878995def9935271d6e92f9df298c883bffc3138e2dda765b238e52"
+  "fingerprint": "57aac6567069006511458fdb11cca295cf286cd7d07a11bd116ca5f79da8ccd9"
 }
