@@ -569,3 +569,6 @@ From e304dad, branch chart-clarity. Taller plot, price-focused scale, selectable
 
 ## 2026-12-29 remove-hover
 Baseline 9d6de2f. Reverted overlay and clarity changes to a8c9a38 chart design. Removed native and custom hover text across dashboard, research, journal and notes. Click or keyboard selects price details. All 261 unit tests passed. Mock Chromium smoke passed in isolation after concurrent runs stopped at range label and header request timing assertions. Release pending owner approval. Revert feature commit to roll back.
+
+## 2026-12-29 V5.2 dated strike research
+Branch research/strike-v52 from 8b11d42. Frozen protocol and results in strike-v52.md. Changed dated selector targets, bounds, edge buffer and half-move ranking. Preserved V5.1 structural engine, data gates, undated selection and spacing. Mean distance 5.19% to 3.39%, closes beyond 18.7% to 27.3%, structural share 70.7% to 62.6%. Engine and release checks passed, 261 unit tests passed, mock Chromium smoke passed. No deployment. Review increased exposure before owner release decision. Rollback baseline 8b11d42.

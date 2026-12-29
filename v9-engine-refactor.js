@@ -923,8 +923,10 @@ function dpStrikeCandidates(s,poolBySide=null){
  const move=s.quantitative?.expectedMove;
  const completed=s.strikeBasis==='completed-close'&&s.canEvaluate===true&&Number.isInteger(s.horizon?.modelDays)&&s.horizon.modelDays>=1&&s.horizon.modelDays<=90;
  if(dte&&((!s.quote&&!completed)||!valid(move)))return empty('Expiration estimates unavailable; clear DTE for structural levels.');
- const buffer=Math.max(.15*atr,dte?.10*move:0);
+
  const ranked=Number.isInteger(dte)&&dte>=1&&dte<=90;
+ // Only dated references use the narrower V5.2 edge cushion.
+ const buffer=ranked?Math.max(.10*atr,move/15):Math.max(.15*atr,dte?.10*move:0);
  const get=side=>{
   const put=side==='support',direction=put?-1:1,zones=poolBySide?.[side]||s.technical.rankedLevels?.[side]||[];
   const strict=[],secondary=[];
@@ -948,13 +950,13 @@ function dpStrikeCandidates(s,poolBySide=null){
   if(ranked){
    // DTE relevance bands are expected-move heuristics, NOT calibrated
    // probability constraints. Keep matched structure first within each band.
-   // Preserve the existing volatility targets and outward cent rounding.
-   const targets=[1.5,1,.5],bands=[[1.15,2.1],[.75,1.35],[.35,.85]];
+   // V5.2 keeps structural evidence first and rounds outward to cents.
+   const targets=[1,.65,.35],bands=[[.8,1.3],[.5,.85],[.25,.5]];
    const minGap=Math.max(.01,.1*atr,.1*move),dist=x=>direction*(x.price-spot);
    const structural=distinct([...primary,...secondary]);
    const estimates=targets.map(multiplier=>{
     const price=round(spot+direction*move*multiplier);
-    return {price,pct:(price/spot-1)*100,kind:'volatility-estimate',tier:'Historical volatility target',stage:4,multiplier};
+    return {price,pct:(price/spot-1)*100,kind:'volatility-estimate',tier:'Historical volatility target',stage:4,multiplier,...(Math.abs(price-spot)<.5*move?{insideHalfMove:true}:{})};
    }).filter(x=>valid(x.price)&&valid(dist(x)));
    const options=distinct([...structural,...estimates].map(x=>({...x,strength:x.strength??0})));
    const eligible=(x,i)=>{const ratio=dist(x)/move;return ratio>=bands[i][0]-1e-8&&ratio<=bands[i][1]+.01/move+1e-8;};
@@ -968,7 +970,7 @@ function dpStrikeCandidates(s,poolBySide=null){
     if(i===3){
      const filled=selected.filter(Boolean);
      const score=[filled.filter(x=>x.stage===1).length,filled.length,filled.filter(x=>x.stage<=2).length,
-      -filled.filter(x=>x.stage<=2&&x.insideHalfMove).length,
+      // Half-move exposure is disclosed, not penalized in aggressive ranking.
       -selected.reduce((n,x,j)=>n+(x?Math.abs(dist(x)/move-targets[j]):0),0),filled.reduce((n,x)=>n+(x.strength||0),0)];
      if(better(score,bestScore)){bestScore=score;best=selected.slice();}return;
     }

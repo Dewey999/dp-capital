@@ -14,7 +14,12 @@ test('Shelf Lean preserves frozen structural selections and V5 nonstructural cal
    const input={ticker:'TEST',bars,historySource:'Alpaca SIP daily',inputs:{dte},quote:{symbol:'TEST',price:bars.at(-1).close,previousClose:bars.at(-1).close,source:'Finnhub stock quote',asOf:new Date(now).toISOString()},includeBacktest:false};
    const a=old.DPV9.technicalSnapshot(input,now),f=lean.DPV9.technicalSnapshot(input,now),b=next.DPV9.technicalSnapshot(input,now);
    for(const key of ['spot','quote','quantitative','horizon','canEvaluate','priceBasis'])assert.equal(encode(a[key]),encode(b[key]),key);
-   for(const key of ['ranges','strikes','technical','relevance'])assert.equal(encode(f[key]),encode(b[key]),key);
+   for(const key of ['ranges','technical','relevance'])assert.equal(encode(f[key]),encode(b[key]),key);
+   if(!dte||!b.canEvaluate)assert.equal(encode(f.strikes),encode(b.strikes));
+   else {
+    const pool=next.DPV9.structuralMap(next.DPV9.indicators(bars,now),bars,b.spot,now).pool;
+    assert.equal(encode(b.strikes),encode(next.DPV9.strikeCandidates(b,pool)));
+   }
    const metric=m=>{const {support,resistance,...rest}=m;return rest;};
    assert.equal(encode(metric(a.technical.metrics)),encode(metric(b.technical.metrics)));
    for(const side of ['support','resistance'])for(const z of b.technical.rankedLevels[side]||[])assert.equal(z.major,z.tier==='Major structural');

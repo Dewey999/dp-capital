@@ -1,7 +1,7 @@
 {
-  "version": "20261229.001005.276",
+  "version": "20261229.002228.478",
   "notes": [
-    "Remove hover text across the dashboard and restore the original price chart. Click or use the arrow keys to inspect prices."
+    "Bring dated wheel references closer to spot while preserving support and resistance. Closer references increase exposure to price moves."
   ],
-  "fingerprint": "0f6aadcef094dc1342df7c85f6251452f8e659268939417d2c64108fb3b70df6"
+  "fingerprint": "1c64b157d1f39b14db2a1f15d7b4d09c16786f6db33933bd1d8f56660f587da8"
 }
