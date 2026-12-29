@@ -427,17 +427,26 @@ function dpValCancel(){
  if(dpValFlight){clearTimeout(dpValFlight.timer);dpValFlight.controller.abort();dpValFlight=null;}
 }
 // Cached snapshots are immutable. Workspace renders already refresh the overview.
-let dpValLastPaint,dpValLastState;
+function dpQuoteValuation(data){
+ const q=data&&marketContext?.ticker===data.ticker?marketContext.quote:null;
+ const age=Date.now()-Date.parse(q?.asOf);
+ const price=dpValPositive(q?.price)&&(!q.symbol||q.symbol===data.ticker)&&
+  (!q.currency||q.currency==='USD')&&age>=-60000&&age<=7*86400000?q.price:null;
+ const cap=price&&dpValPositive(data.sharesOutstanding)?price*data.sharesOutstanding:null;
+ const pe=price&&dpValPositive(data.epsTtm)?price/data.epsTtm:null;
+ return {marketCapUsd:dpValPositive(cap)?cap:data?.marketCapUsd,
+  peTtm:dpValPositive(pe)?pe:data?.peTtm,
+  capNote:dpValPositive(cap)?'Latest quote × Finnhub shares outstanding':'Finnhub USD market capitalization · cached provider snapshot',
+  peNote:dpValPositive(pe)?'Latest quote ÷ Finnhub trailing EPS':'Finnhub · cached provider snapshot'};
+}
 function dpValPaint(data,state='N/A'){
- if(dpValLastPaint===data&&dpValLastState===state)return;
- dpValLastState=state;
- dpValLastPaint=data;
- const cap=dpValPositive(data?.marketCapUsd)?dpValNumbers.cap.format(data.marketCapUsd):state;
+ const v=dpQuoteValuation(data);
+ const cap=dpValPositive(v.marketCapUsd)?dpValNumbers.cap.format(v.marketCapUsd):state;
  const basis={peTTM:'Trailing 12-month P/E',peExclExtraTTM:'Trailing P/E excluding extraordinary items',peBasicExclExtraTTM:'Basic trailing P/E excluding extraordinary items'}[data?.peBasis];
- const trailing=basis&&dpValPositive(data?.peTtm)?dpValNumbers.pe.format(data.peTtm)+'×':state;
+ const trailing=basis&&dpValPositive(v.peTtm)?dpValNumbers.pe.format(v.peTtm)+'×':state;
  txt('dpValCap',cap);txt('dpValTrailing',trailing);
- $('dpValCap').ariaDescription=cap===state?'Finnhub market capitalization unavailable':'Finnhub USD market capitalization · cached provider snapshot';
- $('dpValTrailing').ariaDescription=trailing===state?'Positive trailing P/E unavailable':'Finnhub · '+basis+' · cached provider snapshot';
+ $('dpValCap').title=$('dpValCap').ariaDescription=cap===state?'Finnhub market capitalization unavailable':v.capNote;
+ $('dpValTrailing').title=$('dpValTrailing').ariaDescription=trailing===state?'Positive trailing P/E unavailable':basis+' · '+v.peNote;
 }
 // Both surfaces retain a partial snapshot only during its bounded retry window.
 function dpValVisible(entry,now){
@@ -612,7 +621,7 @@ $('dpSettingsOpen').onclick=()=>{document.getElementById('profileMenu').open=fal
 if(shell){let priorAccount=typeof currentAccount==='undefined'?'':currentAccount;syncResearchIdentity=function syncResearchIdentity(){const uid=typeof activeUid==='undefined'?null:activeUid,account=typeof currentAccount==='undefined'?'':currentAccount;if(uid!==researchUid||account!==priorAccount){const identityChanged=uid!==researchUid;researchUid=uid;priorAccount=account;dpResetDaily();dpAnalysisStop();if(identityChanged)setAlpaca('off','Alpaca disconnected');resetOptions();marketContext=null;lastTarget='';bars=[];historyTicker='';dataLabel='';++quoteSeq;txt('paMarketStatus','');clearOverview();renderWorkspace();if($('dpSettings').open)$('dpSettings').close()}};document.addEventListener('dpAuthAccountChanged',syncResearchIdentity);document.addEventListener('dpJournalPortfolioChanged',syncResearchPortfolio);setInterval(syncResearchIdentity,300);}
 if(shell){let previousUid=null;setInterval(()=>{const uid=typeof activeUid==='undefined'?null:activeUid;if(uid!==previousUid){if(previousUid!==null){bars=[];historyTicker='';dataLabel='';++quoteSeq;app.querySelectorAll('input:not([type=checkbox]),textarea').forEach(i=>i.value='');app.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);v109PrefsUid=undefined;optionInputs();renderWorkspace();if(authorized)window.dpRestoreWorkspace();else page('market',false)}previousUid=uid}},500)}
 let v106OptionPaint=null;function v106ScheduleOptionPaint(){if(v106OptionPaint!==null)return;v106OptionPaint=setTimeout(()=>{v106OptionPaint=null;if(authorized&&!app.hidden&&!document.hidden)renderOptions();},750);}
-document.addEventListener('dpMarketQuotes',e=>{if(app.hidden)return;const target=val('paTarget').toUpperCase(),q=e.detail[target];if(q&&marketContext?.ticker===target&&Date.parse(q.asOf)>=Date.parse(marketContext.quote?.asOf||'1970-01-01')){const old=marketContext.quote;marketContext={...marketContext,quote:q};if(!old||old.asOf!==q.asOf||old.price!==q.price||old.previousClose!==q.previousClose){const el=$('dpStockPrice');txt('dpStockPrice',money(q.price));el.hidden=false;el.classList.remove('v904-price-unavailable');el.ariaDescription=quoteText(q);txt('v104StockAge','Finnhub · '+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'));dpAnimateQuote(el,target,q.price,Date.parse(q.asOf),Date.now()-Date.parse(q.asOf)<60000);const ch=q.previousClose>0?q.price/q.previousClose-1:NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpSyncPriceChart();v106ScheduleOptionPaint();}}if(overviewCredential!==dpCredentialGeneration){clearOverview();overviewCredential=dpCredentialGeneration;}for(const [t] of overviewSymbols)if(e.detail[t])paintOverview(t,e.detail[t]);});
+document.addEventListener('dpMarketQuotes',e=>{if(app.hidden)return;const target=val('paTarget').toUpperCase(),q=e.detail[target];if(q&&marketContext?.ticker===target&&Date.parse(q.asOf)>=Date.parse(marketContext.quote?.asOf||'1970-01-01')){const old=marketContext.quote;marketContext={...marketContext,quote:q};if(!old||old.asOf!==q.asOf||old.price!==q.price||old.previousClose!==q.previousClose){const el=$('dpStockPrice');txt('dpStockPrice',money(q.price));el.hidden=false;el.classList.remove('v904-price-unavailable');el.ariaDescription=quoteText(q);txt('v104StockAge','Finnhub · '+(Number.isFinite(Date.parse(q.asOf))?dpStockTime.format(new Date(q.asOf)):'Invalid Date'));dpAnimateQuote(el,target,q.price,Date.parse(q.asOf),Date.now()-Date.parse(q.asOf)<60000);const ch=q.previousClose>0?q.price/q.previousClose-1:NaN;txt('dpStockChange',Number.isFinite(ch)?(ch>=0?'+':'−')+money(Math.abs(q.price-q.previousClose))+' ('+(ch>=0?'+':'')+pct(ch)+')':'');$('dpStockChange').hidden=!Number.isFinite(ch);$('dpStockChange').className=Number.isFinite(ch)?ch>=0?'pro-pos':'pro-neg':'';dpRenderValuation(target);fiPaintOverview();dpSyncPriceChart();v106ScheduleOptionPaint();}}if(overviewCredential!==dpCredentialGeneration){clearOverview();overviewCredential=dpCredentialGeneration;}for(const [t] of overviewSymbols)if(e.detail[t])paintOverview(t,e.detail[t]);});
 function v105InvalidateAlpaca(){v105AlpacaEnabled=false;++dpAlpacaGeneration;++quoteSeq;bars=[];historyTicker='';dataLabel='';if(marketContext)marketContext={...marketContext,historySource:null,fetchedAt:null,warnings:[],shadowHistoryResponse:null,historyAudit:null};resetOptions();setAlpaca('off','Credentials changed; connect Alpaca.');renderWorkspace();}
 function v105InvalidateFinn(keepCache){if(keepCache!==true)dpWatchCacheClear();v105FinnEnabled=false;dpKeysChanged();++quoteSeq;marketContext=null;bars=[];historyTicker='';dataLabel='';resetOptions();clearOverview();renderWorkspace();}
 $('paFinnKey').addEventListener('input',v105InvalidateFinn);
@@ -2175,13 +2184,14 @@ function fiPaintOverview(){
  txt('fiQuoteStamp',qok?'Last reported quote · '+new Date(q.asOf).toLocaleString()+(age>7*86400000?' · stale for valuation':''):'Price unavailable');
  const cache=dpValCache.get(t);
  const v=dpHasFinn()&&dpValScope===JSON.stringify([activeUid,dpCredentialGeneration])&&cache?.data?.ticker===t&&cache.data.source==='Finnhub'?dpValVisible(cache,Date.now()):null;
- const cap=fiNum(v?.marketCapUsd)&&v.marketCapUsd>0?v.marketCapUsd:null;
+ const current=dpQuoteValuation(v);
+ const cap=dpValPositive(current.marketCapUsd)?current.marketCapUsd:null;
  const peBasis={peTTM:'P/E (TTM)',peExclExtraTTM:'P/E (TTM, excl. extra.)',peBasicExclExtraTTM:'Basic P/E (TTM, excl. extra.)'}[v?.peBasis];
- const pe=fiNum(v?.peTtm)&&v.peTtm>0&&peBasis?v.peTtm:null;
+ const pe=dpValPositive(current.peTtm)&&peBasis?current.peTtm:null;
  const fwdRaw=valuationQuoteOK&&fiNum(v?.forwardEps)&&v.forwardEps>0?q.price/v.forwardEps:null;
  const fwd=fiNum(fwdRaw)&&fwdRaw>0?fwdRaw:null;
  const ttm=fiData?.ttm||{};
- fiMetricSet('pe',fiFmt(pe,'ratio'),peBasis?'Latest provider · '+peBasis:'Latest provider · N/A',peBasis?'Finnhub · '+peBasis:'No verified provider valuation',peBasis==='P/E (TTM)');
+ fiMetricSet('pe',fiFmt(pe,'ratio'),peBasis?current.peNote:'Latest provider · N/A',peBasis?current.peNote+' · '+peBasis:'No verified provider valuation',peBasis==='P/E (TTM)');
  txt('fiTtmPeriod',ttm.end?'TTM reporting period ending '+ttm.end+fiPeriodNote('ttm'):'TTM reporting period unavailable');
  const freshness=fiData?.statementFreshness,latest=freshness?.latestPeriodicFiling;
  const older=Object.values(freshness?.sections||{}).some(e=>e?.status==='older_than_latest_periodic_filing');
@@ -2192,7 +2202,7 @@ function fiPaintOverview(){
  txt('fiSector',fiData?.identityVerified===false?'SEC issuer identity not verified':fiData?.profile?.accountingStandard==='IFRS'?'IFRS filing · verified native values shown separately':fiData?.profile?.sector||(fiData?.profile?.industry?'SEC industry · '+fiData.profile.industry:'Sector: N/A'));
  const host=$('fiOverview');
  const netRevenue=fiData?.profile?.revenueBasis==='Net interest + noninterest income';
- const cells=[['Market Cap',fiFmt(cap),'Finnhub · USD'],[peBasis||'P/E (TTM)',fiFmt(pe,'ratio'),'Finnhub · '+(peBasis||'Unavailable')],['Forward P/E',fiFmt(fwd,'ratio'),'Calculated · matching quote ÷ four future Finnhub EPS periods; fiscal labels, split basis and analyst update time not independently verified; stale or future quote withheld'],[netRevenue?'Net revenue (TTM)':'Revenue (TTM)',fiFmt(ttm.revenue),'SEC · '+(fiData?.profile?.revenueBasis||'reported revenue')+' · '+(ttm.end||'period unavailable')],['Net income (TTM)',fiFmt(ttm.netIncome),'SEC · '+(ttm.end||'period unavailable')],['Free cash flow (TTM)',fiFmt(ttm.fcf),'SEC · calculated operating cash flow less reported capex · '+(ttm.end||'period unavailable')]];
+ const cells=[['Market Cap',fiFmt(cap),current.capNote],[peBasis||'P/E (TTM)',fiFmt(pe,'ratio'),current.peNote+' · '+(peBasis||'Unavailable')],['Forward P/E',fiFmt(fwd,'ratio'),'Calculated · matching quote ÷ four future Finnhub EPS periods; fiscal labels, split basis and analyst update time not independently verified; stale or future quote withheld'],[netRevenue?'Net revenue (TTM)':'Revenue (TTM)',fiFmt(ttm.revenue),'SEC · '+(fiData?.profile?.revenueBasis||'reported revenue')+' · '+(ttm.end||'period unavailable')],['Net income (TTM)',fiFmt(ttm.netIncome),'SEC · '+(ttm.end||'period unavailable')],['Free cash flow (TTM)',fiFmt(ttm.fcf),'SEC · calculated operating cash flow less reported capex · '+(ttm.end||'period unavailable')]];
  const signature=JSON.stringify(cells);if(host._fiSignature!==signature){host._fiSignature=signature;host.replaceChildren(...cells.map(x=>fiKpi(...x)));}fiEvidence($('fiTtmSources'),ttm.provenance);
 }
 function fiQ4Missing(core){
@@ -2377,7 +2387,7 @@ function fiHistoricalText(r,k,h){
  const v=fiHistoricalValue(r,k,h);
  const p=r.provenance?.[k],base=(r.start&&k!=='cash'&&k!=='debt'?r.start+' – ':'')+r.end+(r.filed?' · statement filed '+r.filed:'')+(typeof r.historicalBasis==='string'&&r.historicalBasis.trim()?' · '+r.historicalBasis.trim().slice(0,240):'');
  let note='';
- if(k==='pe')note=' · Historical valuation unavailable; the current provider ratio is not backdated.';
+ if(k==='pe')note=' · Historical valuation unavailable. Current P/E is not backdated.';
  else if(k==='cash'||k==='debt')note=h?.end===r.end&&fiNum(v)?' · '+(k==='cash'?h.cashBasis:h.debtBasis||'Reported debt'):' · Historical balance not present in verified data.';
  else if(k==='netMargin')note=fiNum(v)?' · Calculated from same-period reported net income and positive reported revenue'+fiPeriodMarginGrowth(r):' · Comparable revenue and net income unavailable.';
  else if(fiNum(v))note=(p?.method==='reported_earnings_exhibit'?' · reported earnings exhibit'+(p.facts?.[0]?.filed?' filed '+p.facts[0].filed:'')+' (as reported)'+(fiNum(p.originalCalculated)&&p.originalCalculated!==v?' · original derived '+fiExactFor(k,p.originalCalculated):''):p?.method&&p.method!=='reported'?' · calculated':'')+(p?.displayScope===fiQ4CommonScope?' · '+fiQ4CommonScope:'')+fiYoyText(r,k);
@@ -2397,7 +2407,7 @@ function fiDraw(){
  }
  for(const field of ['cash','debt'])fiMetricSet(field,fiFmt(h?.[field]),h?'As of · '+h.end:'Balance unavailable',field==='cash'?h?.cashBasis||'':h?.debtBasis||'',!!h&&h.end===latest?.end);
  txt('fiChartTitle',fiKeys[k]+' history');
- const basis=k==='pe'?'Latest provider valuation only · no verified historical series':k==='cash'||k==='debt'?'Latest verified balance only · gaps are N/A':k==='netMargin'?'Calculated from matched fiscal-period reported values · %':(fiData?.profile?.revenueBasis||(Array.isArray(fiData?.quarterly)?'Reported fiscal periods · USD':earnScopedData().sec?.quarterly?'Legacy SEC summary · period normalization not verified':'Reported financial periods · USD'))+fiPeriodNote(fiPeriod);
+ const basis=k==='pe'?'Current valuation only · no verified historical series':k==='cash'||k==='debt'?'Latest verified balance only · gaps are N/A':k==='netMargin'?'Calculated from matched fiscal-period reported values · %':(fiData?.profile?.revenueBasis||(Array.isArray(fiData?.quarterly)?'Reported fiscal periods · USD':earnScopedData().sec?.quarterly?'Legacy SEC summary · period normalization not verified':'Reported financial periods · USD'))+fiPeriodNote(fiPeriod);
  txt('fiRevenueBasis',basis);
  if(fiSameRender(host,[fiCurrent(),fiPeriod,k,fiData?.identityVerified,fiData?.reviewHistory,fiData?.quarterly,fiData?.annual,fiData?.reportedQuarterlyEps?.length?fiData.reportedQuarterlyEps:null,fiData?.reportedQuarterlyFinancials,earnScopedData().sec?.quarterly,...(k==='cash'||k==='debt'?[h]:[])]))return;
  host.replaceChildren();fiChartSelection='';txt('fiChartDetail','');fiEvidence($('fiChartSources'),null);

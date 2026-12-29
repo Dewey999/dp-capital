@@ -39,6 +39,17 @@ class TestValuation(unittest.TestCase):
         valuation.provider=provider
         valuation.cached=cached
 
+    def test_quote_inputs(self):
+        self.profile["shareOutstanding"]=1250
+        self.metrics["metric"]["epsTTM"]=4
+        r=valuation.fundamentals({"target":"TEST"},"one")
+        self.assertEqual(r["sharesOutstanding"],1250000000)
+        self.assertEqual(r["epsTtm"],4)
+        self.profile["currency"]="EUR"
+        r=valuation.fundamentals({"target":"TEST"},"two")
+        self.assertNotIn("sharesOutstanding",r)
+        self.assertNotIn("epsTtm",r)
+
     def test_scope_and_partial(self):
         d={'target':'TEST','finnhubKey':'fake'}
         r=valuation.fundamentals(d,'one')

@@ -605,3 +605,6 @@ Baseline and rollback 1b216da. Chart frame reuse and stock header write guards o
 
 ## Phase 2 release and Phase 3 candidate
 PR 121 merged as f78f9bb. Verified all four changed Pages files against Phase 2. This is the Phase 3 baseline and rollback. Phase 3 defers legacy report parsing and stores only timestamps for watchlist labels. Chromium mock after GC, median of three runs with 20 synthetic 50k-character legacy reports: startup heap 3,125,844 to 2,146,884 bytes. Injecting 50 synthetic 50k-character reports into the watchlist cache grew heap by 2,534,572 vs 29,320 bytes. Results depend on saved data. 267 unit tests passed plus a separate first-save migration test, mock dashboard smoke and release checks. Local only pending approval. Live authenticated checks outstanding.
+
+### 2026-12-29 Quote valuation
+Baseline and rollback ea0b156147ca336f79dbf6de05953c007253ccd4. Reprice market cap and trailing P/E on selected quotes. No extra provider calls. Passed 265 Node tests, six Python valuation tests, release integrity and a targeted mocked Chromium quote replay. Production pending owner approval. Verify actual Finnhub EPS and share availability and units on authenticated quotes before release.

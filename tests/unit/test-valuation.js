@@ -168,3 +168,20 @@ test('empty snapshots recover after a prolonged outage for each selected stock',
   assert.equal(f.el('dpValTrailing').textContent,'32.5×');
  }
 });
+test('new quotes reprice both fields without fetching fundamentals again',async()=>{
+ const f=fixture();
+ f.advance(Date.parse(f.quote().asOf)-1000);
+ f.select('AAA');f.flush();
+ f.requests[0].resolve({...data(),sharesOutstanding:1e9,epsTtm:4});await tick();
+ assert.equal(f.el('dpValCap').textContent,'$120B');
+ assert.equal(f.el('dpValTrailing').textContent,'30×');
+ f.select('AAA',f.quote('AAA',140));
+ assert.equal(f.el('dpValCap').textContent,'$140B');
+ assert.equal(f.el('dpValTrailing').textContent,'35×');
+ for(const q of [f.quote('BBB'),{...f.quote(),asOf:'2020-01-01'},f.quote('AAA',0)]){
+  f.select('AAA',q);
+  assert.equal(f.el('dpValCap').textContent,'$3.47T');
+  assert.equal(f.el('dpValTrailing').textContent,'32.5×');
+ }
+ assert.equal(f.requests.length,1);
+});
