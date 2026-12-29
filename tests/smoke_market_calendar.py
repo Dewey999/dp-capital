@@ -50,6 +50,21 @@ with sync_playwright() as pw:
         for width in [1920,1024,390]:
             page.set_viewport_size({'width':width,'height':900})
             assert page.locator('#dpMarketCalendar .mc-grid').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+            calendar=page.locator('#dpMarketCalendar')
+            grid=calendar.locator('.mc-grid').bounding_box()
+            agenda=calendar.locator('.mc-agenda').bounding_box()
+            for key in (['y','height'] if width>760 else ['x','width']):
+                assert abs(grid[key]-agenda[key])<1,(width,grid,agenda)
+            def assert_uniform(selector, dimension):
+                sizes=calendar.locator(selector).evaluate_all(
+                    '(els,key)=>els.map(e=>e.getBoundingClientRect()[key])',dimension)
+                assert max(sizes)-min(sizes)<=1,(width,selector,dimension,sizes)
+            assert_uniform('.mc-day','height')
+            assert_uniform('.mc-day','width')
+            assert_uniform('.mc-controls button, .mc-filter','height')
+            assert calendar.locator('.mc-filter').evaluate_all('els=>els.every(e=>e.scrollWidth<=e.clientWidth && e.scrollHeight<=e.clientHeight)')
+            if width>510:
+                assert_uniform('.mc-filter','width')
     page.locator('#v122TechTab').click()
     assert page.locator('#dpMarketCalendar').is_hidden()
     page.locator('#v122CalendarTab').click()

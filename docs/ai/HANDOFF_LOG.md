@@ -572,3 +572,6 @@ Baseline 9d6de2f. Reverted overlay and clarity changes to a8c9a38 chart design. 
 
 ## 2026-12-29 V5.2 dated strike research
 Branch research/strike-v52 from 8b11d42. Frozen protocol and results in strike-v52.md. Changed dated selector targets, bounds, edge buffer and half-move ranking. Preserved V5.1 structural engine, data gates, undated selection and spacing. Mean distance 5.19% to 3.39%, closes beyond 18.7% to 27.3%, structural share 70.7% to 62.6%. Engine and release checks passed, 261 unit tests passed, mock Chromium smoke passed. No deployment. Review increased exposure before owner release decision. Rollback baseline 8b11d42.
+
+### 2026-12-28 Market Calendar hover and navigation
+Based on 231c865. Aligned controls, filter boxes, date cells and agenda edges. Centered larger chevrons in equal buttons and highlighted calendar controls, dates, chips and agenda on hover. Adjacent months remain disabled. Chromium mock calendar smoke passed in both modes at 390, 1024 and 1920px. Owner approved release. Verify GitHub Pages after push.

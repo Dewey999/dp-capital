@@ -3,13 +3,14 @@
 #dpMarketCalendar .mc-top,#dpMarketCalendar .mc-agenda-head{justify-content:space-between}
 #dpMarketCalendar .mc-controls h2{font-size:16px;margin:0;min-width:145px;text-align:center}
 #dpMarketCalendar .mc-zone,#dpMarketCalendar .mc-status,#dpMarketCalendar .mc-sources{color:var(--muted);font-size:11px}
-#dpMarketCalendar .mc-filters{margin:10px 0}
-#dpMarketCalendar .mc-controls button,#dpMarketCalendar .mc-filter,#dpMarketCalendar [data-clear]{font-size:12px;padding:5px 9px}
+#dpMarketCalendar .mc-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:520px;margin:8px 0}
+#dpMarketCalendar .mc-controls button,#dpMarketCalendar .mc-filter,#dpMarketCalendar [data-clear]{box-sizing:border-box;height:32px;font-size:12px;padding:5px 9px}
+#dpMarketCalendar .mc-filter{padding-inline:3px;white-space:nowrap}
 #dpMarketCalendar .mc-filter[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
-#dpMarketCalendar .mc-layout{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(210px,1fr);gap:10px;align-items:start}
-#dpMarketCalendar .mc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+#dpMarketCalendar .mc-layout{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(210px,1fr);gap:10px;align-items:stretch}
+#dpMarketCalendar .mc-grid{display:grid;grid-template-rows:auto;grid-auto-rows:1fr;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:9px;overflow:hidden}
 #dpMarketCalendar .mc-weekday{background:var(--card);text-align:center;font-size:11px;color:var(--muted);padding:6px 0}
-#dpMarketCalendar .mc-day{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;min-height:86px;padding:5px;border:0;border-radius:0;background:var(--card);color:var(--text);text-align:left;font-size:12px;box-shadow:none}
+#dpMarketCalendar .mc-day{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:3px;min-width:0;min-height:86px;padding:5px;border:0;border-radius:0;background:var(--card);color:var(--text);text-align:left;font-size:12px;box-shadow:none}
 #dpMarketCalendar .mc-day:disabled{opacity:.55;background:var(--input)}
 #dpMarketCalendar .mc-day[aria-current=date] .mc-date{color:var(--accent);font-weight:750}
 #dpMarketCalendar .mc-day[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
@@ -31,5 +32,39 @@
 #dpMarketCalendar .mc-detail a,#dpMarketCalendar .mc-sources a{color:var(--accent)}
 #dpMarketCalendar .mc-status{margin:10px 0 5px}
 #dpMarketCalendar .mc-sources{display:flex;flex-wrap:wrap;gap:8px}
+@container(width > 760px){
+  #dpMarketCalendar .mc-agenda{contain:size;display:flex;flex-direction:column}
+  #dpMarketCalendar .mc-list{max-height:none;min-height:0}
+}
+@container(max-width:510px){
+  #dpMarketCalendar .mc-filters{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #dpMarketCalendar .mc-filter{grid-column:span 2;padding-inline:2px}
+  #dpMarketCalendar .mc-filter:nth-child(n+4){grid-column:span 3}
+}
 @container(max-width:760px){#dpMarketCalendar .mc-layout{grid-template-columns:minmax(0,1fr)}#dpMarketCalendar .mc-list{max-height:320px}}
 @container(max-width:430px){#dpMarketCalendar .mc-day{min-height:62px;padding:3px}#dpMarketCalendar .mc-chip{font-size:9px}#dpMarketCalendar .mc-controls h2{min-width:110px;font-size:14px}}
+
+#dpMarketCalendar .mc-controls button[data-move]{
+  position:relative;width:32px;height:32px;padding:0;font-size:0
+}
+#dpMarketCalendar [data-move]::before{
+  content:"";position:absolute;inset:0;margin:auto;width:9px;height:9px;box-sizing:content-box;
+  border:solid currentColor;border-width:2px 2px 0 0;
+  transform:translateX(-2px) rotate(45deg)
+}
+#dpMarketCalendar [data-move="-1"]::before{transform:translateX(2px) rotate(-135deg)}
+@media (hover:hover){
+  #dpMarketCalendar :is(.mc-controls button,.mc-filter,[data-clear],.mc-agenda):hover{
+    border-color:var(--accent)
+  }
+  #dpMarketCalendar :is(button:enabled,.mc-event,.mc-weekday):hover{
+    background-color:color-mix(in srgb,var(--accent) 10%,var(--card))
+  }
+  #dpMarketCalendar .mc-day:disabled:hover{opacity:.7}
+  #dpMarketCalendar .mc-day:enabled:hover:not([aria-pressed=true]){
+    box-shadow:inset 0 0 0 1px var(--accent)
+  }
+  #dpMarketCalendar .mc-day:enabled:hover .mc-date{color:var(--accent);font-weight:750}
+  #dpMarketCalendar .mc-chip:hover{background:color-mix(in srgb,var(--mc-tone) 22%,var(--card))}
+  #dpMarketCalendar .mc-filters .mc-filter[aria-pressed=true]:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+}

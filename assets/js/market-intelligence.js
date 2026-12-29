@@ -1363,7 +1363,7 @@ function syncCalendar(){
  host.textContent='Loading Market Calendar…';
  calendarFlight=Promise.all([
   import('./market-calendar.mjs?v=1'),
-  new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href='assets/css/market-calendar.css?v=1';link.onload=resolve;link.onerror=()=>{link.remove();reject(Error('Styles unavailable'));};document.head.append(link);})
+  new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href='assets/css/market-calendar.css?v=2';link.onload=resolve;link.onerror=()=>{link.remove();reject(Error('Styles unavailable'));};document.head.append(link);})
  ]).then(([mod])=>{
   calendarView=mod.mount(host,{exchange:dpExchange,today:v909NYDay,context:calendarContext,upcoming:dpUpcomingFor});
   if(calendarContext().active)calendarView.show();
