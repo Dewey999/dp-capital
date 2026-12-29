@@ -10,7 +10,7 @@
   $('dpUpdateCurrent').textContent = date && Number.isFinite(date.getTime())
     ? date.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'})
     : current;
-  $('dpUpdateCurrent').title = current;
+  $('dpUpdateCurrent').ariaDescription = current;
   const profile = $('profileMenu'), summary = profile.querySelector('summary'), dialog = $('dpUpdateDialog');
   const checkButton = $('dpUpdateCheck'), applyButton = $('dpUpdateApply');
   let release = null, state = 'checking', busy = false, applying = false, sequence = 0;

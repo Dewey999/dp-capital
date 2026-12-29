@@ -253,3 +253,6 @@ Indicators uses browser-local preferences for six optional moving averages. Peri
 
 ## 2026-12-29 chart readability
 Use prior validated half-hour sessions from the weekly response for moving averages. Price scale excludes distant overlays unless selected or Fit all is enabled. Legend buttons highlight one average. Solid EMA, dashed SMA. One-day history remains session-only.
+
+## 2026-12-29 hover removal and chart rollback
+Supersedes chart overlay entries above. Restore pre-overlay chart layout and remove EMA/SMA controls. Keep existing technical summary. Use accessible descriptions for additional context, and explicit chart selection for details.

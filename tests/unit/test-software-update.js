@@ -64,7 +64,7 @@ test('short build date keeps same-day updates detectable',async()=>{
  const h=harness();await h.flush();
  const day=metadata.version.slice(0,8);
  const label=h.get('dpUpdateCurrent');
- assert.equal(label.title,metadata.version);
+ assert.equal(label.ariaDescription,metadata.version);
  assert.equal(label.textContent,new Date(day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6)).toLocaleDateString('en-US',{dateStyle:'medium',timeZone:'UTC'}));
  h.respond({version:day+'.235959.001',notes:['Fix']});
  h.get('dpUpdateCheck').events.click();await h.flush();

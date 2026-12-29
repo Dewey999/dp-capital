@@ -60,7 +60,7 @@ async function replay(root=path.resolve(__dirname,'..')){
  }
  const ctl=p=>periods.find(b=>b.dataset.pcPeriod===p).onclick();
  const canvas=$('dpPcCanvas'),pointer={pointerType:'mouse',pointerId:1,clientX:0,clientY:0};
- const move=(x,y)=>canvas.call('pointermove',{...pointer,clientX:x,clientY:y});
+ const move=(x,y)=>canvas.call('click',{...pointer,clientX:x,clientY:y});
  const wheel=y=>canvas.call('wheel',{ctrlKey:true,deltaY:y,preventDefault(){}});
  const group=async(name,fn)=>{const start={...counts};const samples=await fn();groups[name]=Object.fromEntries(names.map(k=>[k,counts[k]-start[k]]));states[name]=sha(samples);};
  await group('daily-first',async()=>{ctl('1Y');sync();await next();return [frame()]});
@@ -71,7 +71,7 @@ async function replay(root=path.resolve(__dirname,'..')){
  }));
  await group('geometry-zoom-and-pan',async()=>{
   const out=[];for(let i=0;i<20;i++){wheel(i%2?1:-1);out.push(frame());}
-  canvas.call('pointerdown',{...pointer,clientX:250});for(let i=0;i<20;i++){move(250+i*4,75);out.push(frame())}
+  canvas.call('pointerdown',{...pointer,clientX:250});for(let i=0;i<20;i++){canvas.call('pointermove',{...pointer,clientX:250+i*4,clientY:75});move(250+i*4,75);out.push(frame())}
   canvas.call('pointerup');return out;
  });
  await group('historical-change-view',async()=>{

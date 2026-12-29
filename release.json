@@ -1,7 +1,7 @@
 {
-  "version": "20261229.000324.647",
+  "version": "20261229.001005.276",
   "notes": [
-    "Improve chart spacing, distinguish EMA and SMA lines and highlight individual averages."
+    "Remove hover text across the dashboard and restore the original price chart. Click or use the arrow keys to inspect prices."
   ],
-  "fingerprint": "cb82b51bae3f0fd4a0c98c9ee3d70a971716a757d8d384694e801ddbe4df4eac"
+  "fingerprint": "0f6aadcef094dc1342df7c85f6251452f8e659268939417d2c64108fb3b70df6"
 }

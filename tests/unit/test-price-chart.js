@@ -222,16 +222,3 @@ test('intraday axes keep comparable density and uniform precision across symbols
  }
  assert.equal(priceTicks(392.6,399.9,160).length,5);
 });
-test('weekly history seeds averages before the five displayed sessions',()=>{
- const {weeklyHistory,averageSeries}=require('../../assets/js/price-chart.js');
- const now=Date.parse('2026-12-11T23:00Z'),r=weeklyFixture(now);
- const prior=exchange.expectedCompleted(now,6)[0];
- const open=exchange.hours(prior).open;
- for(let i=0;i<13;i++)r.bars.push({...b,date:new Date(open+i*1800000).toISOString()});
- const history=weeklyHistory(r,'TEST','iex',exchange,now);
- const visible=weekRows(r,'TEST','iex',exchange,now);
- assert.equal(history.length,visible.length+13);
- assert.equal(history[13].t,visible[0].t);
- assert.ok(Number.isFinite(averageSeries(history,'EMA',9)[13]));
- assert.equal(averageSeries(history,'SMA',200)[13],null);
-});

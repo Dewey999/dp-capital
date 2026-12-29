@@ -566,3 +566,6 @@ Local chart-averages branch from a8c9a38. Added configurable EMA/SMA overlays, h
 
 ## 2026-12-29 chart clarity
 From e304dad, branch chart-clarity. Taller plot, price-focused scale, selectable legend and earlier weekly history. No backend changes. All 263 unit tests and mocked Chromium dashboard smoke passed. Isolated 375 and 1100 px six-series chart checks passed. Pending owner release approval. Rollback baseline e304dad.
+
+## 2026-12-29 remove-hover
+Baseline 9d6de2f. Reverted overlay and clarity changes to a8c9a38 chart design. Removed native and custom hover text across dashboard, research, journal and notes. Click or keyboard selects price details. All 261 unit tests passed. Mock Chromium smoke passed in isolation after concurrent runs stopped at range label and header request timing assertions. Release pending owner approval. Revert feature commit to roll back.

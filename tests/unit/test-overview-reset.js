@@ -8,13 +8,13 @@ function harness(){
  let now=Date.parse('2026-12-24T15:31Z'),created=0,logos=0,cacheReads=0;
  const matches=(el,s)=>s[0]==='.'?el.className.split(' ').includes(s.slice(1)):el.tag===s;
  class El{
-  constructor(tag='div'){this.tag=tag;this.children=[];this.parent=null;this.dataset={};this.className='';this.textContent='';this.title='';this.hidden=false;created++;this.classList={add:(...c)=>this.className=[...new Set([...this.className.split(' ').filter(Boolean),...c])].join(' '),remove:(...c)=>this.className=this.className.split(' ').filter(x=>!c.includes(x)).join(' '),toggle:c=>this.className.split(' ').includes(c)?this.classList.remove(c):this.classList.add(c)};}
+  constructor(tag='div'){this.tag=tag;this.children=[];this.parent=null;this.dataset={};this.className='';this.textContent='';this.ariaDescription='';this.hidden=false;created++;this.classList={add:(...c)=>this.className=[...new Set([...this.className.split(' ').filter(Boolean),...c])].join(' '),remove:(...c)=>this.className=this.className.split(' ').filter(x=>!c.includes(x)).join(' '),toggle:c=>this.className.split(' ').includes(c)?this.classList.remove(c):this.classList.add(c)};}
   get firstChild(){return this.children[0]||null;}
   append(...rows){for(const r of rows){r.parent=this;this.children.push(r);}}
   replaceChildren(...rows){this.children=[];this.append(...rows);}
   replaceWith(el){this.parent.children[this.parent.children.indexOf(this)]=el;el.parent=this.parent;}
   querySelector(s){if(s.includes(',')){for(const x of s.split(',')){const found=this.querySelector(x);if(found)return found;}return null;}if(s.includes('>')){const [a,b]=s.split('>');return this.querySelector(a)?.children.find(c=>matches(c,b))||null;}for(const c of this.children){if(matches(c,s))return c;const found=c.querySelector(s);if(found)return found;}return null;}
-  removeAttribute(s){if(s==='data-stale')delete this.dataset.stale;else if(s==='class')this.className='';else if(s==='title')this.title='';else throw Error('Unknown attribute '+s);}
+  removeAttribute(s){if(s==='data-stale')delete this.dataset.stale;else if(s==='class')this.className='';else if(s==='aria-description')this.ariaDescription='';else throw Error('Unknown attribute '+s);}
  }
  const host=new El(), latest=new El(),cache={},logoCache=new Map(),elements={dpOverview:host,dpOverviewLatest:latest};
  const api={host,latest,cache,logoCache,stamp:()=>new Date(now).toISOString(),clock:()=>now,advance:ms=>now+=ms,counts:()=>({created,logos}),readCache:()=>{cacheReads++;return cache},cacheReads:()=>cacheReads,$(id){return elements[id];},createElement:t=>new El(t),logo(t){logos++;const el=new El('span');el.className='v908-logo';const failed=logoCache.get(t);if(failed?.url!==null||now-failed.at>=600000){const img=new El(t==='ETH/USD'?'svg':'img');el.append(img);}return el;}};
@@ -31,7 +31,7 @@ function harness(){
  return {...api,reset:clearOverview,paint:paintOverview,setAuthorized(v){authorized=v;},layout(rows){overviewSymbols=rows;},state:()=>({quotes:Object.assign({},overviewQuotes),times:Object.assign({},overviewTimes),gen:overviewGen})};`)(api);
 }
 const quote=(h,price=121,pc=100)=>({price,previousClose:pc,source:'Finnhub stock quote',asOf:h.stamp()});
-function readout(h){return h.host.children.map(d=>({symbol:d.dataset.symbol,name:d.querySelector('.v904-market-label>small').textContent,price:d.querySelector('strong').textContent,priceClass:d.querySelector('strong').className,change:d.querySelector('.v902-change').textContent,changeClass:d.querySelector('.v902-change').className,hidden:d.querySelector('.v902-change').hidden,meta:d.querySelector('.dp-quote-meta').textContent,metaTitle:d.querySelector('.dp-quote-meta').title,cardTitle:d.title,stale:d.dataset.stale}));}
+function readout(h){return h.host.children.map(d=>({symbol:d.dataset.symbol,name:d.querySelector('.v904-market-label>small').textContent,price:d.querySelector('strong').textContent,priceClass:d.querySelector('strong').className,change:d.querySelector('.v902-change').textContent,changeClass:d.querySelector('.v902-change').className,hidden:d.querySelector('.v902-change').hidden,meta:d.querySelector('.dp-quote-meta').textContent,metaTitle:d.querySelector('.dp-quote-meta').ariaDescription,cardTitle:d.ariaDescription,stale:d.dataset.stale}));}
 test('preserve overview nodes and images on identical layout across resets; reconstruct on actual change',()=>{
  const h=harness();h.reset();const cards=[...h.host.children],counts=h.counts();
  h.paint('SPY',quote(h)); h.advance(5);h.paint('SPY',quote(h,122));h.paint('BTC/USD',quote(h,20,null));
@@ -61,7 +61,7 @@ test('signed-out bootstrap and logout construct no quote cards or read the accou
  const h=harness();h.setAuthorized(false);const counts=h.counts();h.cache.SPY={price:99,prevClose:98,source:'Finnhub stock quote',updatedAt:h.clock()};h.reset();assert.equal(h.host.children.length,0);assert.equal(h.cacheReads(),0);assert.deepEqual(h.counts(),counts);
  h.setAuthorized(true);h.reset();assert.equal(readout(h)[0].price,'99.00');assert.equal(h.counts().logos,4);assert.equal(h.cacheReads(),1);
  h.paint('SPY',quote(h,123));h.setAuthorized(false);h.reset();assert.equal(h.host.children.length,0);assert.equal(h.latest.textContent,'Quotes unavailable');assert.deepEqual(h.state().quotes,{});assert.equal(h.cacheReads(),1);
- h.setAuthorized(true);delete h.cache.SPY;h.reset();assert.ok(readout(h).every(c=>c.price==='—'&&!c.title));assert.equal(h.counts().logos,8);
+ h.setAuthorized(true);delete h.cache.SPY;h.reset();assert.ok(readout(h).every(c=>c.price==='—'&&!c.cardTitle));assert.equal(h.counts().logos,8);
 });
 
 test('minute labels preserve tick precision, ignore older quotes and roll forward',()=>{

@@ -17,7 +17,7 @@
   const identity=()=>JSON.stringify([activeUid,currentAccount]);
   const rows=()=>Object.entries(dpNotesByAccount[currentAccount]||{}).filter(([id,n])=>n&&typeof n.title==='string'&&typeof n.body==='string'&&Number.isFinite(n.updatedAt)).map(([id,n])=>({...n,id}));
   const toolbar=node('div','dp-notes-toolbar'), heading=node('h2','','Notes');
-  const compose=btn('',()=>openEditor(null),'icon-btn');compose.innerHTML=svg('M12 5v14M5 12h14');compose.title='New Note';compose.setAttribute('aria-label','New Note');
+  const compose=btn('',()=>openEditor(null),'icon-btn');compose.innerHTML=svg('M12 5v14M5 12h14');compose.ariaDescription='New Note';compose.setAttribute('aria-label','New Note');
   const months=node('select','dp-notes-month'),years=node('select','dp-notes-year');months.setAttribute('aria-label','Notes month');years.setAttribute('aria-label','Notes year');
   months.append(new Option('All months','all'));for(let m=1;m<=12;m++)months.append(new Option(monthFmt.format(new Date(2020,m-1,1)),String(m)));
   const list=node('div','dp-notes-list');list.tabIndex=0;list.setAttribute('aria-label','Notes list');
@@ -109,7 +109,7 @@
     if(n.body.length>100||n.body.split('\n').length>3)c.append(btn(expanded.has(n.id)?'Show less':'Read more',()=>{expanded.has(n.id)?expanded.delete(n.id):expanded.add(n.id);refresh()},'secondary dp-note-expand'));
     const tools=node('div','dp-note-tools'),del=btn('',()=>deleteNote(n),'icon-btn danger dp-note-delete');
     del.innerHTML=TRASH_ICON;
-    del.title=del.ariaLabel='Delete note';
+    del.ariaDescription=del.ariaLabel='Delete note';
     tools.append(del);top.append(tools);return c;
   }
   // Use the existing account transaction boundary so account rename/delete and

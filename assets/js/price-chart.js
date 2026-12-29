@@ -27,14 +27,6 @@ function weekRows(r,ticker,feed,cal,now,count=5){
  if(selected.some(d=>!d.size))return [];
  return selected.flatMap(d=>[...d.values()].sort((a,b)=>a.t-b.t));
 }
-function weeklyHistory(r,ticker,feed,cal,now){
- // Reuse earlier completed sessions in the response without widening the chart.
- for(let count=10;count>=5;count--){
-  const rows=weekRows(r,ticker,feed,cal,now,count);
-  if(rows.length&&new Set(rows.map(b=>b.date)).size>=5)return rows;
- }
- return [];
-}
 async function loadSession(client,cal,signal,retainedDay,clock=Date.now){
  let r;
  try{r=await client.load(signal);}catch(error){if(signal.aborted)throw error;}
@@ -198,80 +190,11 @@ function developingQuote(bars,observed,q,hours,now){
  if(!last||!observed||!hours||now<hours.open||now>=hours.close||t!==observed.asOf||q?.price!==observed.close||now-t>QUOTE_FRESH||t>now||observed.t<last.t+QUOTE_INTERVAL||last.t<hours.open||last.t>=hours.close)return null;
  return observed;
 }
-function averageSeries(rows,type,n){
- let sum=0,previous;
- return rows.map((bar,i)=>{
-  if(bar.quoteOnly)return null; // Only the final bar can be developing.
-  if(i<n)sum+=bar.close;
-  if(i<n-1)return null;
-  if(i===n-1)return previous=sum/n;
-  if(type==='EMA')return previous=previous+(bar.close-previous)*2/(n+1);
-  sum+=bar.close-rows[i-n].close;
-  return sum/n;
- });
-}
-if(typeof module==='object'&&module.exports){module.exports={weeklyHistory,averageSeries,loadSession,weekRows,intraday,dailyRows,range,select,cursorPrice,rangeMarker,viewWindow,axisPrice,priceTicks,priceRails,compactLevelCaption,timeTag,candleWidth,plotSlots,intradaySlots,slotAt,zoneDistance,fullVolume,structuralBounds,chartZones,chartLabelRows,observedQuote,developingQuote};return;}
+if(typeof module==='object'&&module.exports){module.exports={loadSession,weekRows,intraday,dailyRows,range,select,cursorPrice,rangeMarker,viewWindow,axisPrice,priceTicks,priceRails,compactLevelCaption,timeTag,candleWidth,plotSlots,intradaySlots,slotAt,zoneDistance,fullVolume,structuralBounds,chartZones,chartLabelRows,observedQuote,developingQuote};return;}
 const $=id=>document.getElementById(id),c=$('dpPcCanvas');if(!c)return;
 const host=$('dpPriceChart'),ctx=c.getContext('2d'),fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}),tf=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
 const money=v=>Number.isFinite(v)&&v>0?fmt.format(v):'—',vol=v=>Number.isFinite(v)&&v>=0?compact.format(v):'—',set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v;};
 let s={},daily=[],hist=null,bars=[],barRange=null,day='',source='',attempt=0,flight=null,failed=false,period='1D',line=false,frame=0,hover=-1,hoverY=NaN,limit=Infinity,offset=0,drag=null,shown=[],geometry=null,stats=null,statsDay='',observed=null;
-const presets=[['EMA',9,'#eab308'],['EMA',21,'#f97316'],['EMA',50,'#a78bfa'],['SMA',20,'#488cff'],['SMA',50,'#06b6d4'],['SMA',200,'#ec4899']];
-const menu=$('dpMaMenu'),prefKey='dp.chart.averages.v1';
-let highlight=null,overlays=[],maSource,series=[];
-if(menu?.showPopover){
- let saved;
- try{saved=JSON.parse(root.localStorage.getItem(prefKey));}catch{}
- menu.innerHTML='<strong>Moving averages</strong><p>Solid EMA · Dashed SMA. Select a legend entry to highlight it. Counts show completed bars available / required. Arrows mark values beyond the price scale.</p>'+presets.map(([type,n],i)=>
-  '<div class="ma-row"><label><input type="checkbox"> '+type+'</label><input type="number" min="1" max="500" required aria-label="'+type+' '+(i+1)+' period"><input type="color" aria-label="'+type+' '+(i+1)+' color"><select aria-label="'+type+' '+(i+1)+' width"><option value="1">1 px</option><option value="2">2 px</option><option value="3">3 px</option></select></div>').join('')+
-  '<label><input type="checkbox" id="dpFitMA"> Fit all averages to the price scale</label><br><label><input type="checkbox" id="dpCross"> Mark crossings of the first two enabled averages</label>';
- const controls=Array.from(menu.querySelectorAll('.ma-row'),(row,i)=>{
-  const [on,num,color,width]=row.querySelectorAll('input,select'),[type,n,tint]=presets[i],p=saved?.items?.[i];
-  on.checked=typeof p?.on==='boolean'?p.on:[0,1,4].includes(i);
-  num.value=Number.isInteger(p?.n)&&p.n>=1&&p.n<=500?p.n:n;
-  color.value=/^#[0-9a-f]{6}$/i.test(p?.color)?p.color:tint;
-  width.value=[1,2,3].includes(p?.width)?p.width:1;
-  return ()=>({type,on:on.checked,n:num.valueAsNumber,color:color.value,width:+width.value});
- });
- $('dpFitMA').checked=saved?.fit===true;
- $('dpCross').checked=saved?.cross===true;
- function apply(save){
-  const items=controls.map(read=>read());
-  highlight=null;
-  overlays=items.filter(p=>p.on);
-  $('dpMaLegend').replaceChildren(...overlays.map(p=>{
-   const item=document.createElement('button');
-   item.type='button';
-   item.title='Highlight '+p.type+' '+p.n+' · Select again to restore all lines';
-   item.style.setProperty('--ma-color',p.color);
-   item.dataset.ma=p.type;
-   item.setAttribute('aria-pressed','false');
-   item.onclick=()=>{
-    highlight=highlight===item?null:item;
-    for(const o of overlays)o.label.setAttribute('aria-pressed',String(highlight===o.label));
-    paint();
-   };
-   p.label=item;
-   return item;
-  }));
-  maSource=null;
-  if(save){
-   try{root.localStorage.setItem(prefKey,JSON.stringify({items,fit:$('dpFitMA').checked,cross:$('dpCross').checked}));}catch{}
-   paint();
-  }
- }
- apply(false);
- menu.onchange=e=>{
-  if(!e.target.reportValidity()){e.target.valueAsNumber=Math.max(1,Math.min(500,Math.round(+e.target.value)||1));}
-  apply(true);
- };
- $('dpMaButton').hidden=false;
- menu.ontoggle=()=>{
-  if(!menu.matches(':popover-open'))return;
-  const r=$('dpMaButton').getBoundingClientRect();
-  menu.style.left=Math.max(6,Math.min(r.left,root.innerWidth-menu.offsetWidth-6))+'px';
-  menu.style.top=Math.max(6,Math.min(r.bottom+5,root.innerHeight-menu.offsetHeight-6))+'px';
- };
-}
 let selectedDays=null,developingRows=null,viewportData=null,timeLabels=new WeakMap();
 // These are one-entry render caches scoped to the current chart. All source
 // arrays are replaced (never updated in place) by the validated loaders.
@@ -299,7 +222,7 @@ function collapse(){host.classList.remove('dp-pc-expanded');$('dpPcExpand').setA
 function assign(node,key,value){if(node[key]!==value)node[key]=value;}
 function hideHover(){ assign($('dpPcHoverPrice'),'hidden',true);assign($('dpPcHoverTime'),'hidden',true);assign($('dpPcHoverVolume'),'hidden',true); assign($('dpPcHoverReadout'),'hidden',true); }
 function resetView(){hover=-1;hoverY=NaN;drag=null;hideHover();limit=Infinity;offset=0;assign($('dpPcReset'),'disabled',true);paint();}
-let weekHistory=[],week=[],weekFlight=null,weekAttempt=0,weekKey='';
+let week=[],weekFlight=null,weekAttempt=0,weekKey='';
 function loadWeek(){
  if(period!=='1W'||!s.canLoad||!s.loadWeek||weekFlight||!visible())return;
  const now=Date.now(),key=root.dpExchange.state(now).day+'|'+Math.floor(now/1800000);
@@ -308,10 +231,7 @@ function loadWeek(){
  const f=weekFlight=new AbortController(),{scope,ticker,feed,loadWeek:request}=s;
  const current=()=>weekFlight===f&&scope===s.scope;
  Promise.resolve().then(()=>request(f.signal)).then(r=>{
-  if(!current())return;
-  const time=Date.now();
-  weekHistory=weeklyHistory(r,ticker,feed,root.dpExchange,time);
-  week=weekRows(r,ticker,feed,root.dpExchange,time);
+  if(current())week=weekRows(r,ticker,feed,root.dpExchange,Date.now());
  }).catch(()=>{if(current())week=[];}).finally(()=>{
   if(!current())return;
   weekFlight=null;
@@ -320,14 +240,14 @@ function loadWeek(){
  paint();
 }
 let halfHourly=false;
-function reset(){halfHourly=false;clearTimeout(openingTimer);weekFlight?.abort();weekFlight=null;week=[];weekHistory=[];weekAttempt=0;weekKey='';observed=null;assign($('dpPcLivePrice'),'hidden',true);flight?.abort();flight=null;daily=[];hist=null;bars=[];barRange=null;shown=[];geometry=null;selectedDays=developingRows=viewportData=null;timeLabels=new WeakMap();day='';source='';attempt=0;failed=false;stats=null;statsDay='';collapse();resetView();}
-function bar(id,r,p,label){const e=$(id+'Track'),m=rangeMarker(r,p),outside=m?.status==='below'||m?.status==='above';assign(e,'hidden',!m);assign(e.dataset,'marker',m?.status||'unavailable');if(m?.position!=null)e.style.setProperty('--pos',m.position+'%');else e.style.removeProperty('--pos');const status=outside?' · '+m.status+' range':'';set(id+'Label',label+status);assign(e,'title',m?(m.position==null?'Current reference price unavailable':money(p)+(outside?' — '+m.status+' observed range':' — within observed range')):'Range unavailable');const aria=label+': '+money(r?.low)+' to '+money(r?.high)+(m?.position!=null?'; current '+e.title:'; current price unavailable');if(e.getAttribute?.('aria-label')!==aria)e.setAttribute('aria-label',aria);set(id+'Low',money(r?.low));set(id+'High',money(r?.high));}
+function reset(){halfHourly=false;clearTimeout(openingTimer);weekFlight?.abort();weekFlight=null;week=[];weekAttempt=0;weekKey='';observed=null;assign($('dpPcLivePrice'),'hidden',true);flight?.abort();flight=null;daily=[];hist=null;bars=[];barRange=null;shown=[];geometry=null;selectedDays=developingRows=viewportData=null;timeLabels=new WeakMap();day='';source='';attempt=0;failed=false;stats=null;statsDay='';collapse();resetView();}
+function bar(id,r,p,label){const e=$(id+'Track'),m=rangeMarker(r,p),outside=m?.status==='below'||m?.status==='above';assign(e,'hidden',!m);assign(e.dataset,'marker',m?.status||'unavailable');if(m?.position!=null)e.style.setProperty('--pos',m.position+'%');else e.style.removeProperty('--pos');const status=outside?' · '+m.status+' range':'';set(id+'Label',label+status);assign(e,'ariaDescription',m?(m.position==null?'Current reference price unavailable':money(p)+(outside?' — '+m.status+' observed range':' — within observed range')):'Range unavailable');const aria=label+': '+money(r?.low)+' to '+money(r?.high)+(m?.position!=null?'; current '+e.ariaDescription:'; current price unavailable');if(e.getAttribute?.('aria-label')!==aria)e.setAttribute('aria-label',aria);set(id+'Low',money(r?.low));set(id+'High',money(r?.high));}
 function refs(){const cal=root.dpExchange,today=cal.state(Date.now()).day;if(!today)return;const q=s.quote,h=cal.hours(today),t=Date.parse(q?.asOf),regular=h&&t>=h.open&&t<h.close&&t<=Date.now();if(statsDay!==today){statsDay=today;const start=cutoff(today,365),yr=daily.filter(b=>b.date>=start&&b.date<=today);stats={yr:range(yr),complete:daily.length>0&&daily[0].date<=cutoff(today,358),avg:daily.length>=20?range(daily.slice(-20)).volume/20:null};}
  const state=cal.state(Date.now());
  const session=state.market==='regular'?today:cal.expectedCompleted(Date.now(),1)?.[0];
  const rows=session&&day===session?bars:[],r=rows.length?barRange:null;
  const prior=rows.length&&day!==today;
- set('dpPrPrev',money(q?.previousClose));set('dpPrOpen',money(rows.length&&rows[0].t===cal.hours(day)?.open?rows[0].open:null));bar('dpPrDay',r,!prior&&regular?q?.price:NaN,prior?day+' · completed bars':'Day range · completed bars');bar('dpPrYear',stats.yr,q?.price,stats.complete?'52-week range':'Available range (≤52W)');set('dpPrVol',vol(r?.volume));set('dpPrAvg',vol(stats.avg));assign($('dpPrVol'),'title','Available completed regular-session bars; not a consolidated live total');assign($('dpPrYearLabel'),'title','Available split-adjusted daily bars through the last completed session. The current quote may be outside these observed bounds.');}
+ set('dpPrPrev',money(q?.previousClose));set('dpPrOpen',money(rows.length&&rows[0].t===cal.hours(day)?.open?rows[0].open:null));bar('dpPrDay',r,!prior&&regular?q?.price:NaN,prior?day+' · completed bars':'Day range · completed bars');bar('dpPrYear',stats.yr,q?.price,stats.complete?'52-week range':'Available range (≤52W)');set('dpPrVol',vol(r?.volume));set('dpPrAvg',vol(stats.avg));assign($('dpPrVol'),'ariaDescription','Available completed regular-session bars; not a consolidated live total');assign($('dpPrYearLabel'),'ariaDescription','Available split-adjusted daily bars through the last completed session. The current quote may be outside these observed bounds.');}
 function load(){loadWeek();if(!s.canLoad||flight||!visible())return;const now=Date.now(),delay=root.dpExchange.state(now).market==='regular'?60000:300000;if(attempt&&now-attempt<delay)return;attempt=now;const scope=s.scope,f=new AbortController();flight=f;failed=false;
  loadSession(s,root.dpExchange,f.signal,day).then(result=>{
   if(flight!==f||scope!==s.scope)return;
@@ -343,7 +263,7 @@ function sync(next){
  const dirty=changed||period==='1D'||hist!==next.history||!sameChartLevels(s.levels,next.levels)||
    s.quote?.previousClose!==next.quote?.previousClose||!geometry;
  s=next;const now=Date.now(),cal=root.dpExchange;observed=observedQuote(observed,s.quote,cal.hours(cal.state(now).day),now);updateDistances();if(hist!==s.history){hist=s.history;daily=dailyRows(hist);selectedDays=null;statsDay='';}const dayChanged=statsDay!==cal.state(now).day;refs();if(dirty||dayChanged)paint();load();}
-function updateDistances(){const p=s.quote?.price;for(const side of ['support','resistance']){const name=side==='support'?'Support':'Resistance';for(const [tier,id] of [['Immediate','v113'+name],['Intermediate','v114'+name+'Secondary'],['Intermediate 2','v116'+name+'Mid'],['Major structural','v115'+name+'Major']]){const z=s.levels?.[side]?.find(x=>x.tier===tier),d=zoneDistance(z,p),e=$(id+'Distance');if(!e)continue;const missing=!!s.levels&&!z;const distance=missing?'No eligible level':d===null?'—':d===0?'Inside zone':(d>0?'+':'−')+Math.abs(d).toFixed(2)+'%';const value=distance+(z?.estimated?' · Vol. ref':z?.recovered?(z.kind==='tentative'?' · Tent. ref':' · Hist. ref'):'');if(e.textContent!==value)e.textContent=value;assign(e.dataset,'unavailable',String(d===null));assign(e,'title',z?.estimated?'Estimated spacing reference · not observed structure or price forecast · excluded from strikes':z?.recovered?'Historical reference only · '+(z.kind==='tentative'?'tentative evidence':'multiple mature events')+' · predictive confirmation unverified · excluded from strikes':missing?'No separate eligible structural zone':d===null?'Current quote or structural level unavailable':'Distance from latest quote to nearest zone boundary');}}}
+function updateDistances(){const p=s.quote?.price;for(const side of ['support','resistance']){const name=side==='support'?'Support':'Resistance';for(const [tier,id] of [['Immediate','v113'+name],['Intermediate','v114'+name+'Secondary'],['Intermediate 2','v116'+name+'Mid'],['Major structural','v115'+name+'Major']]){const z=s.levels?.[side]?.find(x=>x.tier===tier),d=zoneDistance(z,p),e=$(id+'Distance');if(!e)continue;const missing=!!s.levels&&!z;const distance=missing?'No eligible level':d===null?'—':d===0?'Inside zone':(d>0?'+':'−')+Math.abs(d).toFixed(2)+'%';const value=distance+(z?.estimated?' · Vol. ref':z?.recovered?(z.kind==='tentative'?' · Tent. ref':' · Hist. ref'):'');if(e.textContent!==value)e.textContent=value;assign(e.dataset,'unavailable',String(d===null));assign(e,'ariaDescription',z?.estimated?'Estimated spacing reference · not observed structure or price forecast · excluded from strikes':z?.recovered?'Historical reference only · '+(z.kind==='tentative'?'tentative evidence':'multiple mature events')+' · predictive confirmation unverified · excluded from strikes':missing?'No separate eligible structural zone':d===null?'Current quote or structural level unavailable':'Distance from latest quote to nearest zone boundary');}}}
 function all(){
  const now=Date.now(),cal=root.dpExchange,{day:today,market}=cal.state(now);
  if(period==='1W'&&week.length)return week;
@@ -385,25 +305,9 @@ function draw(){if(!visible())return;const w=c.clientWidth,h=c.clientHeight;if(w
  if(waiting&&(s.canLoad||preview))checkOpening(now,hToday,preview?rows[0]:null);
  assign($('dpPcDeveloping'),'hidden',!isWeek&&!rows.at(-1)?.quoteOnly);
  set('dpPcDeveloping',isWeek?(multi?'30m ET':weekFlight?'Loading 30m…':rows.length?'Daily fallback':'Unavailable'):preview?(opening?'Quote only · First bar at 9:35 ET':'Quote only · Waiting for bars'):'Developing');
- assign($('dpPcEmpty'),'hidden',!!rows.length);set('dpPcSource',period==='1D'?(waiting?'Current session':source||'Alpaca intraday'):multi?'30m ET · completed regular-session bars · split basis':'Daily history · split basis');assign($('dpPcStamp'),'title',$('dpPcSource').textContent);set('dpPcStamp',period==='1D'?(waiting?(preview?'Quote only · No completed bars':'') :day?day+' ET · completed '+(halfHourly?'30m ':'')+'bars'+(rows.at(-1)?.quoteOnly?' + quote-only':'')+(failed?' · refresh unavailable':''):''):(rows.length?rows[0].date+' – '+rows.at(-1).date:''));if(!rows.length){for(const p of overlays)assign(p.label,'textContent','');set('dpPcEmpty',period==='1D'?(opening&&s.canLoad?'First 5-minute bar closes at 9:35 ET':flight?'Loading session bars…':s.canLoad?'Intraday bars unavailable':'Connect Alpaca'):'Historical bars unavailable');set('dpPcReadout','');geometry=null;hideHover();assign($('dpPcLivePrice'),'hidden',true);return;}
+ assign($('dpPcEmpty'),'hidden',!!rows.length);set('dpPcSource',period==='1D'?(waiting?'Current session':source||'Alpaca intraday'):multi?'30m ET · completed regular-session bars · split basis':'Daily history · split basis');assign($('dpPcStamp'),'ariaDescription',$('dpPcSource').textContent);set('dpPcStamp',period==='1D'?(waiting?(preview?'Quote only · No completed bars':'') :day?day+' ET · completed '+(halfHourly?'30m ':'')+'bars'+(rows.at(-1)?.quoteOnly?' + quote-only':'')+(failed?' · refresh unavailable':''):''):(rows.length?rows[0].date+' – '+rows.at(-1).date:''));if(!rows.length){set('dpPcEmpty',period==='1D'?(opening&&s.canLoad?'First 5-minute bar closes at 9:35 ET':flight?'Loading session bars…':s.canLoad?'Intraday bars unavailable':'Connect Alpaca'):'Historical bars unavailable');set('dpPcReadout','');geometry=null;hideHover();assign($('dpPcLivePrice'),'hidden',true);return;}
 const st=getComputedStyle(host),color=(k,f)=>st.getPropertyValue(k).trim()||f,muted=color('--muted','#888'),border=color('--border','#888'),text=color('--text','#888'),green=color('--green','#008c55'),red=color('--red','#d22');
 const ph=h-22,v=$('dpPcVolume').checked,priceH=v?ph*.79:ph,r=data.range,pad=Math.max((r.high-r.low)*.09,r.high*.0005,.01);let lo=r.low-pad,hi=r.high+pad;
-const basis=multi?weekHistory:period==='1D'?a:daily;
-if(maSource!==basis){
- maSource=basis;
- series=overlays.map(p=>({...p,values:averageSeries(basis,p.type,p.n)}));
- if(!series.length&&menu?.showPopover)set('dpMaLegend','');
-}
-if(data.maBasis!==basis){
- data.maBasis=basis;
- data.maStart=basis===a||multi?basis.length-offset-rows.length:basis.indexOf(rows[0]);
-}
-const startMA=data.maStart;
-if(series.length&&($('dpFitMA').checked||highlight))for(const {values,label} of series)for(let j=startMA;j<startMA+rows.length;j++){
- if(highlight&&label!==highlight)continue;
- const p=values[j];
- if(p!=null){lo=Math.min(lo,p-pad);hi=Math.max(hi,p+pad);}
-}
 const q=s.quote,cal=root.dpExchange,session=cal.state(Date.now()),hours=cal.hours(session.day),qt=Date.parse(q?.asOf),live=period==='1D'&&(preview||day===session.day)&&hours&&qt>=hours.open&&qt<hours.close&&qt<=Date.now()&&Number.isFinite(q?.price)&&q.price>0&&offset===0;
 if(live){lo=Math.min(lo,q.price-pad);hi=Math.max(hi,q.price+pad);}for(const b of rows)if(b.quoteOnly){lo=Math.min(lo,b.low-pad);hi=Math.max(hi,b.high+pad);}const showSR=$('dpPcSR').checked;if(showSR&&offset===0)({lo,hi}=structuralBounds(lo,hi,s.levels,pad));const zones=showSR?chartZones(s.levels,lo,hi):[];
 const y=p=>PRICE_PAD+(hi-p)/(hi-lo)*(priceH-2*PRICE_PAD),ticks=priceTicks(lo,hi,priceH-2*PRICE_PAD);
@@ -432,40 +336,6 @@ const maxV=data.maxV;if(line){
  });
 }
 rows.forEach((b,i)=>{const xx=x(i),cc=b.close>=b.open?green:red;ctx.fillStyle=cc;ctx.strokeStyle=cc;if(!line){ctx.globalAlpha=b.quoteOnly?.65:1;ctx.beginPath();ctx.moveTo(xx,y(b.high));ctx.lineTo(xx,y(b.low));ctx.stroke();ctx.fillRect(xx-cw/2,Math.min(y(b.open),y(b.close)),cw,Math.max(1,Math.abs(y(b.open)-y(b.close))));ctx.globalAlpha=1;}if(v&&!b.quoteOnly){const vh=b.volume/maxV*(ph-priceH-3);ctx.globalAlpha=volumeHover&&i===hover?.95:.40;ctx.fillRect(xx-cw/2,ph-vh,cw,vh);ctx.globalAlpha=1;}});
-if(series.length){
-ctx.save();ctx.beginPath();ctx.rect(0,PRICE_PAD,pw,priceH-2*PRICE_PAD);ctx.clip();
-for(const {values,color,width,type,label} of series){
- ctx.globalAlpha=highlight&&highlight!==label?.18:1;
- ctx.setLineDash(type==='SMA'?[7,4]:[]);
- ctx.strokeStyle=color;ctx.lineWidth=highlight===label?width+1:width;ctx.beginPath();
- rows.forEach((bar,j)=>{
-  const k=startMA+j,p=values[k];
-  if(p==null)return;
-  if(j&&values[k-1]!=null&&(!positions||positions[j]===positions[j-1]+1))ctx.lineTo(x(j),y(p));
-  else ctx.moveTo(x(j),y(p));
- });
- ctx.stroke();ctx.lineWidth=1;
-}
-ctx.globalAlpha=1;ctx.setLineDash([]);
-if(!highlight&&series.length>=2&&$('dpCross').checked){
- const [fast,slow]=series.map(s=>s.values);
- rows.forEach((bar,j)=>{
-  const k=startMA+j;
-  if([fast[k],slow[k],fast[k-1],slow[k-1]].some(p=>p==null))return;
-  const before=fast[k-1]-slow[k-1],after=fast[k]-slow[k];
-  if((before<=0&&after>0)||(before>=0&&after<0)){
-   ctx.fillStyle=after>0?green:red;ctx.beginPath();ctx.arc(x(j),y(fast[k]),3,0,Math.PI*2);ctx.fill();
-  }
- });
-}
-ctx.restore();
-for(const s of series){
- const k=startMA+i,value=s.values[k];
- const display=value==null?(b.quoteOnly?'—':(k+1)+'/'+s.n+' bars'):
-  (value>hi?'↑ ':value<lo?'↓ ':'')+axisPrice(value);
- assign(s.label,'textContent',s.type+' '+s.n+' '+display);
-}
-}
 // Keep level identifiers in a dedicated gutter between the candles and price axis.
 ctx.font='10px '+axisFont;ctx.textAlign='left';ctx.textBaseline='bottom';
 for(const z of labels){
@@ -551,10 +421,11 @@ host.querySelectorAll('[data-pc-type]').forEach(b=>b.onclick=()=>{
  if(setType(value)&&typeof authorized!=='undefined'&&authorized&&typeof savePref==='function')savePref('priceChartType',value);
 });
 $('dpPcExpand').onclick=()=>{if(host.classList.contains('dp-pc-expanded'))collapse();else{host.classList.add('dp-pc-expanded');$('dpPcExpand').setAttribute('aria-label','Collapse chart');}paint();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu?.matches?.(':popover-open')){collapse();paint();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){collapse();paint();}});
 $('dpPcSR').onchange=paint;$('dpPcVolume').onchange=paint;$('dpPcReset').onclick=resetView;
 c.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag={x:e.clientX,offset};c.setPointerCapture(e.pointerId);});
-c.addEventListener('pointermove',e=>{if(!geometry)return;if(drag)offset=Math.max(0,Math.min(Math.max(0,all().length-shown.length),drag.offset+Math.round((e.clientX-drag.x)/geometry.step)));const rect=c.getBoundingClientRect(),x=(e.clientX-rect.left)*c.clientWidth/rect.width,yy=(e.clientY-rect.top)*c.clientHeight/rect.height;
+c.addEventListener('pointermove',e=>{if(!geometry||!drag)return;offset=Math.max(0,Math.min(Math.max(0,all().length-shown.length),drag.offset+Math.round((e.clientX-drag.x)/geometry.step)));hover=-1;hoverY=NaN;hideHover();paint();});
+c.addEventListener('click',e=>{if(!geometry)return;const rect=c.getBoundingClientRect(),x=(e.clientX-rect.left)*c.clientWidth/rect.width,yy=(e.clientY-rect.top)*c.clientHeight/rect.height;
  const inside=x>=0&&x<=c.clientWidth&&yy>=0&&yy<=geometry.ph;
  hover=inside&&x<=geometry.pw?slotAt(x,geometry):-1;
  hoverY=inside?yy:NaN;paint();});

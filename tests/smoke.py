@@ -110,7 +110,11 @@ with sync_playwright() as pw:
  page.set_viewport_size({'width':1920,'height':1080})
  page.wait_for_timeout(200)
  box=page.locator('#dpPcCanvas').bounding_box()
+ assert page.locator('body [title]:not([title=""]),svg title,#dpMaButton').count()==0
  page.locator('#dpPcCanvas').hover(position={'x':84,'y':box['height']*.3})
+ page.wait_for_timeout(120)
+ assert all(page.locator('#dpPcHover'+part).is_hidden() for part in ['Time','Price','Readout','Volume'])
+ page.locator('#dpPcCanvas').click(position={'x':84,'y':box['height']*.3})
  page.locator('#dpPcHoverPrice').wait_for(state='visible')
  page.locator('#dpPcHoverTime').wait_for(state='visible')
  assert page.locator('#dpPcReset').is_disabled()
@@ -124,16 +128,16 @@ with sync_playwright() as pw:
  assert readout.bounding_box()['y']+readout.bounding_box()['height']<=box['y']
  assert page.locator('#dpPcCanvas').bounding_box()==box
  first=page.locator('#dpPcHoverPrice').text_content()
- page.locator('#dpPcCanvas').hover(position={'x':84,'y':box['height']*.5})
+ page.locator('#dpPcCanvas').click(position={'x':84,'y':box['height']*.5})
  page.wait_for_function('(first)=>document.querySelector("#dpPcHoverPrice").textContent!==first',arg=first)
- page.locator('#dpPcCanvas').hover(position={'x':84,'y':(box['height']-22)*.9})
+ page.locator('#dpPcCanvas').click(position={'x':84,'y':(box['height']-22)*.9})
  page.locator('#dpPcHoverVolume').wait_for(state='visible')
  assert page.locator('#dpPcHoverVolume').text_content()=='Volume: 1,000'
  # Beyond the six mock bars, only the horizontal price guide should remain.
  for mode in ('Candles','Line'):
     page.locator('[data-pc-type]',has_text=mode).click()
     for horizontal,fraction in ((.75,.3),(.75,.5),(.99,.3),(.99,.5)):
-       page.locator('#dpPcCanvas').hover(position={'x':box['width']*horizontal,'y':box['height']*fraction})
+       page.locator('#dpPcCanvas').click(position={'x':box['width']*horizontal,'y':box['height']*fraction})
        page.wait_for_function('''first=>{
          const tag=document.querySelector('#dpPcHoverPrice');
          return !tag.hidden && (tag.textContent===first.value)===first.same;
@@ -305,11 +309,11 @@ with sync_playwright() as pw:
         labels=page.evaluate('axisLabels')
         assert 4<=len(labels)<=6,(width,period,labels)
         assert all(b['y']-a['y']>=17.9 for a,b in zip(labels,labels[1:])),labels
-    # Hover at a static tick's vertical coordinate. Static grid labels must stay.
+    # Click at a static tick's vertical coordinate. Static grid labels must stay.
     before=page.evaluate('axisLabels')
     previous=page.evaluate('axisFrame.id')
     box=page.locator('#dpPcCanvas').bounding_box()
-    page.locator('#dpPcCanvas').hover(position={'x':box['width']*.3,'y':before[1]['y']})
+    page.locator('#dpPcCanvas').click(position={'x':box['width']*.3,'y':before[1]['y']})
     page.locator('#dpPcHoverPrice').wait_for(state='visible')
     wait_axis(previous,width,'MAX')
     assert page.evaluate('axisLabels')==before

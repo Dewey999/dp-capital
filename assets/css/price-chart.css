@@ -134,14 +134,3 @@
 @container dp-chart-header (max-width:600px) {
   #proApp #dpPriceChart #dpLevelBasis {grid-column:1/-1;grid-row:2;padding-inline-start:0}
 }
-#dpMaMenu{position:fixed;inset:auto;margin:0;width:min(320px,95vw);max-height:90vh;overflow:auto;box-sizing:border-box;padding:14px;background:var(--card,#25292f);color:var(--text,#eee);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 32px #0004;font:12px/1.4 system-ui}
-#dpMaMenu .ma-row{display:grid;grid-template-columns:1fr 60px 38px 58px;align-items:center;gap:6px;margin:8px 0}
-#dpMaMenu input:not([type=checkbox]),#dpMaMenu select{width:100%;min-width:0;box-sizing:border-box;height:28px;border:1px solid var(--border);background:transparent;color:inherit;border-radius:5px;padding:2px}
-#dpMaLegend{font-size:10px;font-variant-numeric:tabular-nums;color:var(--muted)}
-#proApp #dpPriceChart #dpMaButton[hidden]{display:none}
-#proApp #dpPriceChart #dpMaLegend button{gap:5px;font:inherit;color:var(--text);padding:2px 5px;white-space:nowrap}
-#proApp #dpPriceChart #dpMaLegend button:empty{display:none}
-#dpMaLegend button::before{content:"";width:21px;border-top:2px solid var(--ma-color)}
-#dpMaLegend button[data-ma="SMA"]::before{border-top-style:dashed}
-#dpMaLegend button[aria-pressed=true]{outline:1px solid var(--ma-color)}
-#proApp #dpPriceChart:not(.dp-pc-expanded) .dp-pc-plot{height:clamp(240px,29vh,300px)}

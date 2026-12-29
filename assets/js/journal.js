@@ -1033,7 +1033,6 @@ function attachChartEvents() {
     let frame=0, clientX=null;
     const enqueue=x=>{clientX=x;if(frame)return;frame=requestAnimationFrame(()=>{frame=0;if(!authorized||document.hidden||!document.getElementById('pnlAnalytics').open||document.documentElement.dataset.privacy==='on')return;fn(clientX===null?null:clientX-canvas.getBoundingClientRect().left);});};
     const handler=e=>enqueue(e.clientX);
-    canvas.addEventListener("pointermove", handler, {passive:true});
     canvas.addEventListener("pointerdown", handler, {passive:true});
     canvas.addEventListener("pointerleave", () => enqueue(null));
     canvas.addEventListener("pointercancel", () => enqueue(null));
@@ -1158,7 +1157,7 @@ function renderTradingCalendar(){
   const key=prefix+String(d).padStart(2,'0'), g=days.get(key), total=g?.sum||0;
   monthTotal+=total;
   const b=document.createElement('button');b.type='button';b.className='dp-cal-cell';b.dataset.result=g?(total>0?'profit':total<0?'loss':'even'):'none';b.textContent=d;
-  b.title=key+' · '+(g?dpCalendarMoney(total)+' · '+g.rows.length+' closed trade(s)':'No closed trades');b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(st.day===key));
+  b.ariaDescription=key+' · '+(g?dpCalendarMoney(total)+' · '+g.rows.length+' closed trade(s)':'No closed trades');b.setAttribute('aria-label',b.ariaDescription);b.setAttribute('aria-pressed',String(st.day===key));
   b.onclick=()=>{st.day=key;for(const cell of grid.querySelectorAll('button'))cell.setAttribute('aria-pressed',String(cell===b));dpRenderCalendarDay(st.day,days.get(st.day));};grid.append(b);
  }
  const totalEl=document.getElementById('dpCalTotal');totalEl.textContent=dpCalendarMoney(monthTotal);totalEl.className=monthTotal>0?'positive':monthTotal<0?'negative':'';
@@ -1200,7 +1199,7 @@ function renderClosedTrades() {
           <div class="tr-id"><span class="ticker">${esc(t.ticker || "-")}</span><span class="badge ${badgeClass}">${esc(t.type || "-")}</span></div>
           <div class="tr-card-result"><div class="tr-pnl ${pnl >= 0 ? "positive" : "negative"}">${fmtMoney(pnl)}</div>${stock ? "" : `<span class="tr-card-pct ${pct >= 0 ? "positive" : "negative"}">${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%</span>`}</div>
         </div>
-        <div class="tr-meta">${meta}<button class="icon-btn danger tr-card-delete" title="Delete trade" aria-label="Delete trade" onclick="deleteTrade('${esc(t.id)}')">${TRASH_ICON}</button></div>
+        <div class="tr-meta">${meta}<button class="icon-btn danger tr-card-delete" aria-description="Delete trade" aria-label="Delete trade" onclick="deleteTrade('${esc(t.id)}')">${TRASH_ICON}</button></div>
       </div>`;
     }).join("");
 
@@ -1263,7 +1262,7 @@ function render() {
     const irows = interest.map(i => `
       <div class="trade-row expense-record">
         <div class="tr-top"><strong>${esc(i.month || "-")}</strong><span class="tr-id"></span><span class="tr-pnl negative">−$${priceFormatter.format(Math.abs(Number(i.amount)||0))}</span></div>
-        <div class="expense-record-bottom"><span class="muted">${esc(i.notes || "No notes")}</span><div class="oj-actions"><button class="icon-btn record-edit" title="Edit interest payment" aria-label="Edit interest payment" onclick="editInterest('${esc(i.id)}')">${EDIT_ICON}</button><button class="icon-btn danger" title="Delete interest payment" aria-label="Delete interest payment" onclick="deleteInterest('${esc(i.id)}')">${TRASH_ICON}</button></div></div>
+        <div class="expense-record-bottom"><span class="muted">${esc(i.notes || "No notes")}</span><div class="oj-actions"><button class="icon-btn record-edit" aria-description="Edit interest payment" aria-label="Edit interest payment" onclick="editInterest('${esc(i.id)}')">${EDIT_ICON}</button><button class="icon-btn danger" aria-description="Delete interest payment" aria-label="Delete interest payment" onclick="deleteInterest('${esc(i.id)}')">${TRASH_ICON}</button></div></div>
       </div>`).join("");
     setMarkupIfChanged("interestContainer", `<div class="trade-list">${irows}</div>`);
   }
@@ -1709,7 +1708,7 @@ function renderOpenPositions() {
     return `<details class="position-card" data-position-id="${esc(p.id)}" ${expanded.has(String(p.id)) ? 'open' : ''}>
       <summary><span class="position-head-row"><span class="ticker">${esc(p.ticker || "-")}</span><span class="badge ${badgeClass}">${esc(p.type || "Call")}</span><span class="position-status">$${priceFormatter.format(totalPrem)}</span><span class="position-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span><span class="position-meta">Strike ${p.strike != null ? esc(p.strike) : "—"} · Expires ${esc(p.expiration || "—")}</span></summary>
       <div class="position-fields"><div><label>Recorded premium / share</label><strong>$${Number(p.premium || 0).toFixed(2)}</strong></div><div><label>Opened</label>${esc(p.openDate || "—")}</div><div><label>Contracts</label>${esc(p.contracts || 1)}</div><div><label>Total recorded premium</label>$${priceFormatter.format(totalPrem)}</div></div>
-      <div class="oj-actions position-record-actions"><button type="button" class="oj-close-btn" title="Record an existing close" onclick="togglePositionClose(this,true)">Close</button><button type="button" class="icon-btn record-edit" title="Edit position" aria-label="Edit position" onclick="editOpenPosition(this.closest('.position-card').dataset.positionId)">${EDIT_ICON}</button><button type="button" class="icon-btn danger" title="Delete journal record" aria-label="Delete journal record" onclick="deleteOpenPosition('${esc(p.id)}')">${TRASH_ICON}</button></div>
+      <div class="oj-actions position-record-actions"><button type="button" class="oj-close-btn" aria-description="Record an existing close" onclick="togglePositionClose(this,true)">Close</button><button type="button" class="icon-btn record-edit" aria-description="Edit position" aria-label="Edit position" onclick="editOpenPosition(this.closest('.position-card').dataset.positionId)">${EDIT_ICON}</button><button type="button" class="icon-btn danger" aria-description="Delete journal record" aria-label="Delete journal record" onclick="deleteOpenPosition('${esc(p.id)}')">${TRASH_ICON}</button></div>
       <form class="position-close-form" autocomplete="off" hidden onsubmit="event.preventDefault();closeOpenPositionToTrades(this)">
         <h3><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>Close Position</h3>
         <div class="row"><div><label>Closing premium ($/share)<input name="closePremium" autocomplete="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-protonpass-ignore="true" type="number" min="0" step="any" placeholder="0.00" oninput="updateCloseRecordPreview(this.form)"></label></div><div><label>Closing date<input name="closeDate" autocomplete="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-protonpass-ignore="true" type="date" required></label></div></div>
@@ -1809,7 +1808,7 @@ function setLiveBadge(mode, label) {
   const text = document.getElementById("dpLiveText");
   if (text && text.textContent !== label) text.textContent = label;
   const nextClass = "live-pill" + (mode ? " " + mode : "") + (mode==="poll"&&label==="Alpaca quotes"?" v908-fresh":"");
-  if (el.className !== nextClass) { el.className = nextClass; el.title = label; }
+  if (el.className !== nextClass) { el.className = nextClass; el.ariaDescription = label; }
 }
 
 function setWatch(on) {
@@ -1973,7 +1972,7 @@ function dpPublishQuotes(incoming,stream=false){const accepted={},symbols=new Se
  if(Object.keys(accepted).length){renderWatchlist();if(stream)dpQueueMarketQuotes(accepted);else document.dispatchEvent(new CustomEvent('dpMarketQuotes',{detail:accepted}));}}
 // Finnhub owns analytical quotes. A connected socket is not a freshness guarantee.
 let dpStreamTimer=null,dpStreamFrame=null,dpStreamBatch={},finnSocket=null,finnSubs=new Set(),finnRetry=0,finnFailures=0,finnLastEvent=0,finnLastTrade=new Map(),finnSubscribedAt=new Map(),finnCryptoSymbol={},finnCryptoFlight={},finnCryptoAt={},finnPollAt=new Map(),finnBtcBaseline={},finnBtcBaselineAt={},finnEpoch=0,finnLastREST=0,finnSocketOpenedAt=0;let v106PollSpend=[],v106SevereSince=0;
-function finnState(state,msg){const top=document.getElementById('dpFinnTop'),detail=document.getElementById('dpFinnStatus');if(top){top.dataset.state=state;top.title=msg;}if(detail)detail.textContent=msg;}
+function finnState(state,msg){const top=document.getElementById('dpFinnTop'),detail=document.getElementById('dpFinnStatus');if(top){top.dataset.state=state;top.ariaDescription=msg;}if(detail)detail.textContent=msg;}
 let finnRelayReady=false,finnVerifying=false;
 // Watchlist only. Keep the Finnhub quote contract for analysis and charts.
 // The vault can request snapshots without exposing credentials to the browser.
@@ -2154,7 +2153,7 @@ function finnClose(retry=false){finnRelayReady=false;finnClearTradeBatch();if(fi
 function dpStopStreams(){stopWatchAlpaca();finnVerifying=false;++finnEpoch;finnClose();clearInterval(dpStreamTimer);dpStreamTimer=null;clearTimeout(dpMarketQuoteTimer);dpMarketQuoteTimer=null;dpMarketQuoteLastAt=0;dpMarketQuoteSymbols.clear();finnCryptoSymbol={};finnCryptoFlight={};finnCryptoAt={};finnBtcBaseline={};finnBtcBaselineAt={};finnPollAt.clear();dpFinnStartupClaims.clear();finnRetry=0;finnFailures=0;finnLastREST=0;v106PollSpend=[];dpFinnForeground=[];dpFinnConservativeUntil=0;dpFinnSnapshots=[];v106SevereSince=0;finnState('off','Finnhub disconnected');}
 function dpInvalidateTrade(sym,time){const prev=quotes[sym];if(prev&&prev.updatedAt>time)return;dpInvalidTrades.set(sym,time);delete quotes[sym];dpWatchCacheRemove(sym);document.dispatchEvent(new CustomEvent('dpTradeInvalidated',{detail:sym}));renderWatchlist();}
 function finnPublishCrypto(pair,q){if(!q)return;const prev=quotes[pair];if(q.previousClose>0){finnBtcBaseline[pair]=q.previousClose;finnBtcBaselineAt[pair]=Date.now();}if(prev&&Date.parse(q.asOf)<prev.updatedAt){if(finnBtcBaseline[pair]>0)document.dispatchEvent(new CustomEvent('dpCryptoTrade',{detail:{pair,...prev,previousClose:finnBtcBaseline[pair]}}));return;}const pc=Date.now()-finnBtcBaselineAt[pair]<300000?finnBtcBaseline[pair]:null;quotes[pair]={...q,previousClose:pc,updatedAt:Date.parse(q.asOf)};document.dispatchEvent(new CustomEvent('dpCryptoTrade',{detail:{pair,...quotes[pair]}}));}
-async function finnCryptoPair(pair,manual=false){if(!authorized||!dpHasFinn()||document.hidden||document.getElementById('proApp').hidden||document.querySelector('#proApp [data-page=market]')?.hidden)return;if(finnCryptoFlight[pair])return finnCryptoFlight[pair];const now=Date.now(),q=quotes[pair],fresh=q&&now-q.updatedAt<15000;if(!manual&&now-(finnCryptoAt[pair]||0)<(fresh?120000:20000))return;const epoch=finnEpoch,uid=activeUid;finnCryptoAt[pair]=now;const p=(async()=>{try{const r=await dpMarket('finn-crypto',{snapshot:true,pair});if(epoch!==finnEpoch||uid!==activeUid)return;finnCryptoSymbol[pair]=r.symbol||'';if(r.quote){const live=quotes[pair];if(live&&live.source?.endsWith('trade')&&Date.now()-live.updatedAt<20000){if(r.quote.previousClose>0){finnBtcBaseline[pair]=r.quote.previousClose;finnBtcBaselineAt[pair]=Date.now();finnPublishCrypto(pair,{...live,previousClose:finnBtcBaseline[pair]});}}else finnPublishCrypto(pair,r.quote);}if(r.warning){document.getElementById('dpOverview').title=r.warning;finnCryptoAt[pair]=Date.now()+240000;}}catch{}})();finnCryptoFlight[pair]=p;try{await p}finally{if(finnCryptoFlight[pair]===p)finnCryptoFlight[pair]=null;}}
+async function finnCryptoPair(pair,manual=false){if(!authorized||!dpHasFinn()||document.hidden||document.getElementById('proApp').hidden||document.querySelector('#proApp [data-page=market]')?.hidden)return;if(finnCryptoFlight[pair])return finnCryptoFlight[pair];const now=Date.now(),q=quotes[pair],fresh=q&&now-q.updatedAt<15000;if(!manual&&now-(finnCryptoAt[pair]||0)<(fresh?120000:20000))return;const epoch=finnEpoch,uid=activeUid;finnCryptoAt[pair]=now;const p=(async()=>{try{const r=await dpMarket('finn-crypto',{snapshot:true,pair});if(epoch!==finnEpoch||uid!==activeUid)return;finnCryptoSymbol[pair]=r.symbol||'';if(r.quote){const live=quotes[pair];if(live&&live.source?.endsWith('trade')&&Date.now()-live.updatedAt<20000){if(r.quote.previousClose>0){finnBtcBaseline[pair]=r.quote.previousClose;finnBtcBaselineAt[pair]=Date.now();finnPublishCrypto(pair,{...live,previousClose:finnBtcBaseline[pair]});}}else finnPublishCrypto(pair,r.quote);}if(r.warning){document.getElementById('dpOverview').ariaDescription=r.warning;finnCryptoAt[pair]=Date.now()+240000;}}catch{}})();finnCryptoFlight[pair]=p;try{await p}finally{if(finnCryptoFlight[pair]===p)finnCryptoFlight[pair]=null;}}
 function finnCrypto(manual=false){return Promise.all(dpOverviewCryptoPairs().map(pair=>finnCryptoPair(pair,manual)));}
 const v105SessionFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function v105Regular(now=Date.now()){const a=Object.fromEntries(v105SessionFormat.formatToParts(now).map(x=>[x.type,x.value]));const m=Number(a.hour)*60+Number(a.minute);return !['Sat','Sun'].includes(a.weekday)&&m>=570&&m<960;}
@@ -2275,11 +2274,11 @@ function dpStreamTick(){const verified=dpHasFinn(),warming=finnVerifying&&dpVaul
  const alpacaStatus=!watchSession?feedName+' inactive':
   watchSession.stream?.ready?'SIP stream connected':watchSession.status||'No snapshot needed';
  const alpaca=document.getElementById('dpAlpacaTop');
- if(alpaca?.dataset?.state==='on'&&alpaca.title.startsWith('Historical data verified')){
+ if(alpaca?.dataset?.state==='on'&&alpaca.ariaDescription?.startsWith('Historical data verified')){
   const title='Historical data verified · '+alpacaStatus+(watchSession?' · '+alpacaCount+'/'+watched.length+' rows on '+feedName:'');
-  if(alpaca.title!==title)alpaca.title=title;
+  if(alpaca.ariaDescription!==title)alpaca.ariaDescription=title;
  }
- setLiveBadge(mode,label);const b=document.getElementById('liveBadge');if(b)b.title=`${alpacaStatus} · ${health.fresh}/${watched.length} fresh prices · ${alpacaCount} via Alpaca ${feedName} · ${streamed}/${watched.length} Finnhub streamed trades updated within 60 seconds. ${open?'Connected; individual freshness tracked.':'Socket unavailable.'} ${regular?'':'Outside usual regular hours; last-reported prices.'}`;
+ setLiveBadge(mode,label);const b=document.getElementById('liveBadge');if(b)b.ariaDescription=`${alpacaStatus} · ${health.fresh}/${watched.length} fresh prices · ${alpacaCount} via Alpaca ${feedName} · ${streamed}/${watched.length} Finnhub streamed trades updated within 60 seconds. ${open?'Connected; individual freshness tracked.':'Socket unavailable.'} ${regular?'':'Outside usual regular hours; last-reported prices.'}`;
  renderWatchlist();if(open)finnState('on','Finnhub WebSocket connected · individual quote freshness tracked separately');else if(restOK)finnState('limited','Finnhub REST fallback; streaming reconnecting');else finnState(finnRetry>now||finnSocket?'busy':'off','Finnhub streaming unavailable; reconnecting when permitted');finnCrypto();
 }
 function syncWatchlistStream(){if(authorized&&finnVerifying&&dpVaultUsing('finnhub')&&!dpHasFinn()){dpStreamTick();return;}if(!authorized||!dpHasFinn()||(!dpPollingSymbols().length&&document.getElementById('proApp').hidden)){clearInterval(pollTimer);pollTimer=null;quoteController?.abort();quotePending=false;dpStopStreams();return;}if(document.hidden)return;if(pollTimer===null){pollTimer=setInterval(()=>refreshQuotes(),3000);refreshQuotes(true);}dpStreamTick();if(dpStreamTimer===null)dpStreamTimer=setInterval(dpStreamTick,3000);}
@@ -2315,7 +2314,7 @@ function dpStartPriceFlash(el,cls){
 const watchRows = new Map();
 const watchRowTemplate = document.createElement('template');
 watchRowTemplate.innerHTML = `<div class="quote-row" tabindex="0" data-stale="true">
-  <div class="q-sym"><span class="watch-grip" draggable="true" tabindex="0" role="button" title="Drag to reorder">⠿</span><span class="v910-ticker"></span></div>
+  <div class="q-sym"><span class="watch-grip" draggable="true" tabindex="0" role="button" aria-description="Drag to reorder">⠿</span><span class="v910-ticker"></span></div>
   <div class="q-price" data-flash="">--</div>
   <div class="q-right"><div class="q-chg muted">—</div><div class="q-sub muted"></div></div>
 </div>`;
@@ -2358,8 +2357,8 @@ function syncWatchRows(host, symbols, editing) {
     if (editing && !nodes.remove) {
       nodes.remove = watchRemoveTemplate.content.firstElementChild.cloneNode(true);
       nodes.remove.dataset.remove = symbol;
-      nodes.remove.title = 'Remove '+symbol;
-      nodes.remove.setAttribute('aria-label',nodes.remove.title);
+      nodes.remove.ariaDescription = 'Remove '+symbol;
+      nodes.remove.setAttribute('aria-label',nodes.remove.ariaDescription);
       nodes.row.append(nodes.remove);
     } else if (!editing && nodes.remove) {
       nodes.remove.remove();
