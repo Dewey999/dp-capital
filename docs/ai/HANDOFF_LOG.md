@@ -635,3 +635,6 @@ Baseline ab700a9. Shared estimated ceiling 55 per rolling minute with background
 
 ### 2026-12-29 — Approved watchlist release
 Owner selected 44 normal, 24 recovery and 57 total estimated units per page per rolling minute, plus 20-symbol addition cap. Rollback ab700a9. 284 unit tests, standalone mocked Chromium smoke, engine and release checks passed. Five-minute 20-symbol fallback replay improved median gap from 45 to 30 seconds and maximum from 60 to 42. Verify Pages assets. Actual Finnhub use unmeasured.
+
+### 2026-12-29 Compact price chart side cards
+From 1417357, cap each desktop level card at 200 CSS pixels and reduce padding. The chart takes remaining width. Price chart and valuation tests passed (42), isolated Chromium grid checked at 390–1800px. Owner approved publication of build 20261229.183318.209 after release checks. Previous live build 20261229.180813.583.

@@ -9,7 +9,7 @@
 #proApp .dp-pr-track{height:4px;border-radius:4px;background:var(--border);position:relative;margin:5px 3px}
 #proApp .dp-pr-track[hidden]{display:none}
 #proApp .dp-pr-track i{position:absolute;top:50%;left:var(--pos,50%);width:9px;height:9px;transform:translate(-50%,-50%);border:1px solid var(--card);border-radius:50%;background:var(--text)}
-#proApp #v122Tech>.v902-range-results{grid-template-columns:minmax(0,.92fr) minmax(0,3.25fr) minmax(0,.92fr);align-items:start}
+#proApp #v122Tech>.v902-range-results{grid-template-columns:min(18%,200px) minmax(0,1fr) min(18%,200px);align-items:start}
 #proApp #v122Tech #dpPriceChart{display:flex;flex-direction:column;min-width:0;gap:5px;padding:10px!important}
 #proApp .dp-pc-head,#proApp .dp-pc-footer,#proApp .dp-pc-periods{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
 #proApp .dp-pc-head strong{font-size:13px}
@@ -65,7 +65,7 @@
 #proApp #dpPriceChart #dpPcReset{padding:0 7px}
 #proApp #dpPriceChart #dpPcHoverVolume{background:var(--text);color:var(--card)}
 #proApp #v122Tech>.v902-range-results{align-items:stretch}
-#proApp #v122Tech>.v902-range-results>.dp-ir-support,#proApp #v122Tech>.v902-range-results>.dp-ir-resistance{align-self:stretch;grid-template-rows:auto repeat(4,minmax(min-content,1fr));grid-auto-rows:auto;gap:0;padding:10px 12px!important}
+#proApp #v122Tech>.v902-range-results>.dp-ir-support,#proApp #v122Tech>.v902-range-results>.dp-ir-resistance{align-self:stretch;grid-template-rows:auto repeat(4,minmax(min-content,1fr));grid-auto-rows:auto;gap:0;padding:8px 9px!important}
 #proApp #v122Tech .dp-struct-tier{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:5px 0}
 #proApp #v122Tech .dp-struct-tier+.dp-struct-tier{border-top:1px solid var(--border)}
 #proApp #v122Tech .dp-struct-distance{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
